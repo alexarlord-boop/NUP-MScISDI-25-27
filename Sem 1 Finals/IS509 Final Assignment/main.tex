@@ -317,9 +317,17 @@ Anthropic's **Model Context Protocol (MCP)** standardizes how agents connect to 
 
 \paragraph{Syntactic Protocols (A2A):}
 The \textbf{Agent-to-Agent (A2A)} protocol represents the state-of-the-art for interoperability. It provides a robust JSON-based envelope for routing, discovery, and security \cite{LinuxFoundation2025_A2A}. However, as noted in the specification, A2A relies on "opaque execution," meaning it treats the message content as a black box \cite{A2A2025}. A comprehensive survey by Yang et al. (2025) highlights that while protocols like A2A solve the \textit{connection} problem, they lack the \textit{interaction semantics} necessary for reliable enterprise delegation \cite{Yang2025SurveyAIProtocol}.
+This observation is reinforced by Du et al. (2025), who found that protocol choice alone can alter task completion time by up to 36.5\% and failure resilience by 18\%, underscoring the critical need for formalized interaction standards \cite{du2025protocol}.
+
+\subsection{Neuro-Symbolic and Verifiable Approaches}
+Emerging research is beginning to address the "semantic gap" through hybrid architectures. 
+Akarlar (2025) demonstrated that while pure LLM agents suffer from catastrophic failures in high-stakes trade-offs (e.g., brand safety violations), neuro-symbolic architectures with formally verified constraints achieve zero violations \cite{akarlar2025beyond}.
+Similarly, Jin (2025) proposed the "FASTRIC" specification language, treating prompts as Finite State Machines to enforce "Procedural Conformance" rather than relying on probabilistic instruction following \cite{jin2025fastric}.
+Grigor et al. (2025) further argue for "Verifiable Execution Traces," where agents generate cryptographic proofs of their reasoning steps, moving beyond simple logging to auditable autonomy \cite{grigor2025vet}.
+Li et al. (2025) explicitly call for a "Layer 1-3" Reference Model for agent communication, similar to the OSI model in telecommunications, to guarantee transactional integrity \cite{li2025lacp}.
 
 \paragraph{Synthesis:}
-There is a clear gap in the literature: effective agent coordination requires the flexibility of natural language (LLMs) combined with the verifiability of formal acts (FIPA). This research proposes a "Typed Semantic Layer" to bridge this gap.
+There is a clear gap in the literature: effective agent coordination requires the flexibility of natural language (LLMs) combined with the verifiability of formal acts (FIPA). While neuro-symbolic approaches exist for single agents, no current standard provides a semantic verification layer for the distributed A2A protocol. This research proposes a "Typed Semantic Layer" to bridge this gap.
 
 \begin{enumerate}
   \item \textbf{RQ1 (Evaluation):} To what extent does integration of a typed semantic layer in A2A bring determinism (measured by task completion consistency) in collaborative activities among LLM-based agents compared to standard A2A?
