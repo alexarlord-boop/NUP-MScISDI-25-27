@@ -19,7 +19,7 @@
 
 \usepackage[
 backend=biber,
-style=ieee,
+style=apa,
 ]{biblatex}
 
 
@@ -41,7 +41,8 @@ style=ieee,
       {\large \textbf{Audience Instructor:} Marios Touloupos}
     \end{tabular} \\[2cm]
 
-    {\huge \textbf{Final Project Assignment}} \\[1.5cm]
+    {\huge \textbf{Bridging the Semantic Gap in Distributed Intelligence:}} \\[0.5cm]
+    {\Large \textbf{A Typed Semantic Extension for the Agent-to-Agent (A2A) Communication Protocol}} \\[1.5cm]
 
      \begin{tabular}{@{}l@{}}
       {\large \textbf{Name:} Aleksandr Petrunin} \\[0.3cm]
@@ -77,7 +78,7 @@ This assignment is worth 20\% of your final grade.
 
 \newpage
 \begin{abstract}
- 250-word abstract summarizing the study
+The rapid proliferation of Large Language Model (LLM)-based multi-agent systems (MAS) has highlighted a critical disconnect between syntactic interoperability and semantic reliability. While the emerging Agent-to-Agent (A2A) protocol provides a robust infrastructure for message routing and agent discovery, it relies on "opaque execution," leaving the interpretation of message intent to the probabilistic nature of natural language. This introduces non-determinism, semantic drift, and coordination failures within enterprise-grade autonomous workflows. Grounded in the philosophy of Pragmatism, this study employs a Design Science Research (DSR) methodology to develop a typed semantic extension for the A2A protocol. The proposed artifact introduces formal performatives, interaction contracts, and schema-based verification constraints integrated directly into the A2A extension mechanism. By bridging formal Agent Communication Languages (ACL) with the flexibility of generative AI, the research evaluates the utility of structured semantics in enhancing task consistency and coordination efficiency. Preliminary expectations suggest a 15--25\% improvement in task completion consistency and significant performance gains for smaller language models ($<$14B parameters) when governed by the semantic layer. The study contributes a novel reference implementation to the open-source agent ecosystem and provides a benchmarking framework for measuring internal semantic consistency in distributed AI systems. This research moves the field toward "auditable autonomy," enabling the deployment of multi-agent systems in high-stakes, regulated environments where deterministic communication is a prerequisite for operational safety and accountability.
 \end{abstract}  
 
 \section{Introduction}
