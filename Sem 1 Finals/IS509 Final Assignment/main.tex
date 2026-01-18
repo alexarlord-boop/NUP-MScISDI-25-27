@@ -458,6 +458,30 @@ This research involves specific ethical trade-offs inherent in formalizing AI be
 
 \newpage
 \section{Expected findings and contributions}
+
+This research expects to demonstrate that the introduction of a formal semantic layer into the A2A protocol provides the necessary "guardrails" for autonomous agent coordination without sacrificing the emergent capabilities of modern LLMs.
+
+\subsection{Expected Research Findings}
+Based on the proposed methodology and pilot observations in the literature, we anticipate the following results:
+\begin{enumerate}
+    \item \textbf{Significant Increase in Determinism (RQ1):} We expect a $15-25\%$ improvement in task completion consistency in the semantic-enabled MAS compared to the natural-language baseline. We anticipate that "semantic drift"—where agents hallucinate task states—will be virtually eliminated in the experimental group.
+    \item \textbf{Architectural Feasibility (RQ2):} We expect to prove that the A2A extension mechanism can successfully carry complex type schemas (JSON-LD or similar) without increasing the core protocol latency beyond a negligible $\approx 50ms$ per interaction.
+    \item \textbf{Efficiency in Scaling (RQ3):} We anticipate that as the number of agents grows from 2 to 10, the "coordination overhead" (message volume) will scale linearly, whereas natural language systems typically exhibit exponential growth due to recursive clarification loops.
+    \item \textbf{Model Democratization (RQ4):} A key expected finding is that smaller models ($<14$B parameters) will achieve reliability scores comparable to foundation models ($>70$B) when constrained by the semantic layer, effectively "leveling the playing field" for local, privacy-preserving deployments.
+\end{enumerate}
+
+\subsection{Theoretical and Practical Contributions}
+The outcomes of this research will provide value across three domains:
+
+\paragraph{Theoretical Contributions:}
+This work advances the field of **Neuro-symbolic AI** by providing an empirical framework for bridging probabilistic LLM outputs with symbolic communicative acts. It contributes to **Agent Communication Theory** by redefining "Speech Acts" for the era of distributed, autonomous transformers.
+
+\paragraph{Practical Contributions (The Artifact):}
+The primary output is a **typed semantic extension for the A2A protocol**, which can be proposed to the Linux Foundation A2A project. This includes a reference implementation (middleware) and a suite of "Action Contracts" that developers can use to build verifiable multi-agent workflows.
+
+\paragraph{Methodological Contributions:}
+We establish a reproducible **Benchmarking Framework** for measuring "Internal Semantic Consistency" in MAS, providing future researchers with a standardized way to audit agent-to-agent negotiations beyond simple success/failure outcomes.
+
 \newpage
 \section{Reflection and limitations}
 
