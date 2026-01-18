@@ -279,8 +279,47 @@ While this research primarily targets horizontal agent-to-agent communication, t
 
 \newpage
 \section{Literature review}
-\newpage
-\section{Research questions and hypotheses}
+
+The evolution of agent communication has oscillated between two distinct paradigms: the rigid, semantically precise world of symbolic AI and the flexible, probabilistic world of Large Language Models (LLMs). This review analyzes the shift from formal Agent Communication Languages (ACLs) to modern natural language prompts, identifying the "semantic gap" that current standards like A2A fail to address.
+
+\subsection{Theoretical Foundations: The Symbolic Era (1990s-2010s)}
+Early research in Multi-Agent Systems (MAS) was grounded in **Speech Act Theory** (Austin, 1962; Searle, 1969), which posits that communication is not just transferring information but performing actions (e.g., promising, requesting, denying).
+
+\paragraph{Standardization Efforts:}
+This theoretical basis led to the development of formal protocols:
+\begin{itemize}
+    \item \textbf{KQML (Knowledge Query and Manipulation Language):} Developed by DARPA, KQML introduced the concept of "performatives" to define the intent of a message distinct from its content \cite{Finin1994KQML}.
+    \item \textbf{FIPA-ACL:} The Foundation for Intelligent Physical Agents (FIPA) refined KQML by enforcing a formal commitment to "mental attitudes" (Belief, Desire, Intention - BDI). In FIPA-ACL, a \textit{request} was not just a string; it was a verifiable attempt to change the state of another agent \cite{Aparicio1999_FIPATheoryPractice, inbook}.
+\end{itemize}
+
+\paragraph{Limitations:}
+While these protocols offered high verifiability, they suffered from "ontological rigidity." Agents could only communicate if they shared strict, pre-defined knowledge graphs. This lack of flexibility prevented widespread adoption outside academic simulations \cite{DeRidder2024_SmythOS_ACLcomparison}.
+
+\subsection{The Shift to Natural Language: The LLM Era (2020s)}
+The advent of Large Language Models (LLMs) fundamentally disrupted agent communication. Instead of rigid performatives, modern agents use natural language as the universal protocol.
+
+\paragraph{Generative Autonomy:}
+Frameworks like AutoGPT and LangChain empowered agents to generate their own plans and messages without pre-defined ontologies \cite{yang2024llm}. This enabled "zero-shot" coordination, where agents could collaborate on novel tasks without prior configuration \cite{ye2025x}.
+
+\paragraph{The Cost of Flexibility:}
+However, this flexibility unleashed new challenges. Zhou et al. (2025) argue that communicating in human language introduces "inevitable ambiguity." Without formal types, agents are prone to:
+\begin{itemize}
+    \item \textbf{Hallucination:} Inventing non-existent task states.
+    \item \textbf{Misinterpretation:} Failing to distinguish between a \textit{Query} and a \textit{Command} \cite{zhou2025ai}.
+    \item \textbf{Non-determinism:} Producing different outputs for the exact same input, breaking standard engineering verification methods \cite{Sinha2025BuildingMultiAgent}.
+\end{itemize}
+
+\subsection{The Current Landscape: Optimization vs. Semantics}
+Recent industry standards have attempted to stabilize this chaos, but primarily focus on syntax and tooling rather than communication semantics.
+
+\paragraph{Tooling Protocols (MCP):}
+Anthropic's **Model Context Protocol (MCP)** standardizes how agents connect to data sources (databases, APIs). It solves the "perception" problem (how agents \textit{read} the world) but does not address the "social" problem (how agents \textit{negotiate} with each other) \cite{Anthropic2024_MCP}.
+
+\paragraph{Syntactic Protocols (A2A):}
+The \textbf{Agent-to-Agent (A2A)} protocol represents the state-of-the-art for interoperability. It provides a robust JSON-based envelope for routing, discovery, and security \cite{LinuxFoundation2025_A2A}. However, as noted in the specification, A2A relies on "opaque execution," meaning it treats the message content as a black box \cite{A2A2025}. A comprehensive survey by Yang et al. (2025) highlights that while protocols like A2A solve the \textit{connection} problem, they lack the \textit{interaction semantics} necessary for reliable enterprise delegation \cite{Yang2025SurveyAIProtocol}.
+
+\paragraph{Synthesis:}
+There is a clear gap in the literature: effective agent coordination requires the flexibility of natural language (LLMs) combined with the verifiability of formal acts (FIPA). This research proposes a "Typed Semantic Layer" to bridge this gap.
 
 \begin{enumerate}
   \item \textbf{RQ1 (Evaluation):} To what extent does integration of a typed semantic layer in A2A bring determinism (measured by task completion consistency) in collaborative activities among LLM-based agents compared to standard A2A?
