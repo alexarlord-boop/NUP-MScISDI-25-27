@@ -369,6 +369,58 @@ The conceptual framework for this study (Figure \ref{fig:conceptual_framework}) 
 
 \newpage
 \section{Research Questions/Hypotheses}
+
+\begin{enumerate}
+  \item \textbf{RQ1 (Evaluation):} To what extent does integration of a typed semantic layer in A2A bring determinism (measured by task completion consistency) in collaborative activities among LLM-based agents compared to standard A2A?
+  \item \textbf{RQ2 (Design):} How can a typed semantic layer be architected to preserve backward compatibility while enforcing determinism in A2A?
+  \item \textbf{RQ3 (Scaling):} How does coordination overhead and task completion accuracy of the typed semantic layer scale with MAS size (2, 5, and 10 agents) in the A2A framework?
+  \item \textbf{RQ4 (Capabilities):} Does the effectiveness of the typed semantic layer differ between MAS using small language models ($<$14B parameters) versus foundation models ($>$70B parameters) in terms of protocol adherence and negotiation success rates?
+\end{enumerate}
+
+
+\subsection{RQ1: Does it work? (Evaluation)}
+\paragraph{Research Question:} To what extent does integration of a typed semantic layer in A2A bring determinism (measured by task completion consistency) in collaborative activities among LLM-based agents compared to standard A2A?
+\paragraph{Hypothesis:} The integration of a typed semantic layer in A2A will enhance determinism in collaborative activities among LLM-based agents, leading to higher task completion consistency (at least 15\% increase) compared to standard A2A without a semantic layer.
+\paragraph{IV:} Integration of a typed semantic layer in A2A (with vs. without).
+\paragraph{DV:} Task completion consistency (measured by the percentage of successful task completions across multiple trials).
+\paragraph{Explanation:} If we get a 15\% or more increase in task completions on some random MAS setup, it indicates that the typed semantics might actually help agents interpret and execute tasks more reliably. 
+This would provide evidence to support the alternative hypothesis that a formal semantic layer enhances determinism in multi-agent collaborations.
+This evidence would allow to further explore the specific semantic constructs that contribute to this improvement.
+\textbf{Alternatively}, if no improvement is observed, it would suggest that other factors may be more critical in achieving deterministic communication among LLM-based agents. In this case we rethink out approach.
+
+\newpage
+\subsection{RQ2: How is it built? (Design Inquiry)}
+\paragraph{Research Question:} How can a typed semantic layer be architected to preserve backward compatibility while enforcing determinism in A2A?
+\paragraph{Design Proposition:} A strictly-typed semantic layer can be implemented as an optional extension within the A2A `Message` envelope. By defining formal schemas for `performatives` (e.g., `PROPOSE`, `ACCEPT`) and validating them via middleware before LLM inference, we can ensure determinstic interaction patterns without breaking compatibility for existing clients that ignore the extension.
+\paragraph{Method of Verification:} This question is answered through the \textbf{Design \& Development} phase of the DSR cycle. Success is defined by the artifact's ability to pass the A2A compliance suite while successfully enforcing semantic constraints.
+
+\newpage
+\subsection{RQ3: When does it work? (Scaling)}
+\paragraph{Research Question:} How does coordination overhead and task completion accuracy of the typed semantic layer scale with MAS size (2, 5, and 10 agents) in the A2A framework?
+\paragraph{Hypothesis:} As the number of agents in the MAS increases, the coordination overhead introduced by the typed semantic layer will grow sub-linearly, while task completion accuracy will improve up to a certain threshold (e.g., 5 agents), after which it will plateau or slightly decline due to increased communication complexity.
+\paragraph{IV:} Number of agents in the MAS (2, 5, and 10).
+\paragraph{DV:} Coordination overhead and task completion accuracy.
+\paragraph{Explanation:} By varying the number of agents in the MAS, we can observe how the typed semantic layer affects efficiency and effectiveness of agent coordination. 
+Coordination overhead can be measured by metrics such as message volume, latency, and processing time. 
+Task completion accuracy can be assessed by the percentage of successfully completed tasks. 
+If the hypothesis holds true, it would suggest that the typed semantic layer is effective in managing communication complexity up to a certain point, beyond which additional agents may introduce diminishing returns due to increased interaction complexity. 
+This insight would inform the scalability limits of the proposed semantic layer within the A2A framework.
+
+\newpage
+\subsection{RQ4: For whom does it work? (Capabilities)}
+\paragraph{Research Question:} Does the effectiveness of the typed semantic layer differ between MAS using small language models ($<$14B parameters) versus foundation models ($>$70B parameters) in terms of protocol adherence and negotiation success rates?
+\paragraph{Hypothesis:} The typed semantic layer will yield greater improvements in protocol adherence and negotiation success rates for MAS using small language models compared to those using foundation models, due to the limited inherent language understanding capabilities of smaller models.
+\paragraph{IV:} Model size category (small language models $<$14B parameters, foundation models $>$70B parameters).
+\paragraph{DV:} Protocol adherence and negotiation success rates.
+\paragraph{Explanation:} By comparing MAS composed of small language models versus foundation models, we can assess how model capabilities influence the effectiveness of the typed semantic layer.
+Small models may struggle with natural language nuances, making them more reliant on structured semantics for accurate communication. 
+In contrast, foundation models possess advanced language understanding, potentially reducing their dependence on formal semantics.
+If the hypothesis is confirmed, it would indicate that the typed semantic layer is particularly beneficial for enhancing communication reliability in MAS with limited language models, guiding future design considerations for multi-agent systems based on model capabilities.
+
+
+
+\newpage
+\section{Methodology}
 \subsection{Research Approach: Design Science Research}
 This study adopts a Design Science Research (DSR) methodology, as defined by Hevner et al. (2004) and Peffers et al. (2007). DSR is appropriate for this study because the primary objective is to create and evaluate a novel artifact (the typed semantic extensions for A2A) that solves a specific practical problem (indeterminism in agent communication) while generating new theoretical insights.
 
@@ -442,6 +494,15 @@ This research involves specific ethical trade-offs inherent in formalizing AI be
     \item \textbf{Determinism vs. Agency:} By imposing a strict semantic layer, we deliberately reduce the "autonomy" and "creativity" of the agents. This is an explicit value choice: we prioritize **accountability** and **safety** over agent freedom in enterprise contexts.
     \item \textbf{Ontological Bias:} The semantic layer requires defining a shared ontology (e.g., what constitutes a "Contract" or "Agreement"). There is a risk that this ontology encodes specific cultural or business biases (e.g., Western legal concepts). To mitigate this, our artifact is designed with an extensible ontology mechanism, allowing diverse domain definitions rather than enforcing a single universal standard.
     \item \textbf{Algorithmic Accountability:} While the semantic layer improves verifiability, it does not absolve the human operator of efficient oversight. We frame the system as "human-accountable" rather than "fully autonomous."
+\end{enumerate}
+
+\subsection{Data Governance \& Privacy}
+Given the use of LLMs in processing agent interactions, stringent data governance protocols will be enforced:
+\begin{enumerate}
+    \item \textbf{No Proprietary Leakage:} The experimental design ensures that no sensitive or Personally Identifiable Information (PII) is included in the test prompts. All task scenarios will use synthetic data generated locally.
+    \item \textbf{Inference Isolation:} To prevent model training on experimental data, all API calls to foundation models (e.g., GPT-4) will be made with the \texttt{opt-out} flag for training, or served via private endpoints (Azure OpenAI) where applicable.
+    \item \textbf{Artifact Anonymization:} The resulting agent logs (interaction artifacts) will be scrubbed of any API keys or infrastructure metadata before being stored in the public research repository.
+    \item \textbf{Human-in-the-Loop Consent:} If the qualitative evaluation involves human review of agent logs, reviewers will sign non-disclosure agreements regarding the specific prompts used, though the data itself is synthetic.
 \end{enumerate}
 
 
