@@ -535,6 +535,30 @@ We establish a reproducible **Benchmarking Framework** for measuring "Internal S
 \newpage
 \section{Reflection and limitations}
 
+This research confronts the inherent tension between the desire for deterministic engineering systems and the emergent, probabilistic nature of Generative AI. While the proposed semantic layer offers significant benefits for reliability, it introduces specific limitations and tradeoffs that must be acknowledged.
+
+\subsection{Limitations of the Proposed Study}
+
+\subsubsection{Theoretical Limitations: The Cost of Rigidity}
+By imposing a typed semantic layer, we reintroduce a degree of "ontological rigidity" reminiscent of FIPA-ACL. While this increases safety, it may unintentionally limit the "creative" problem-solving capabilities of the agents. This reflects the "No Free Lunch" theorem in optimization; the semantic layer optimizes for consistency at the expense of adaptability in novel, undefined scenarios.
+
+\subsubsection{Methodological Limitations: The "Reality Gap"}
+Our evaluation relies on synthetic benchmarks (simulatedMAS environments). As noted in robotics research, a "reality gap" often exists between simulation and deployment. Real-world enterprise environments contain "noisy" data, network latency, and malicious actors that our controlled experiment may not fully replicate. Consequently, the 15-25\% improvement in determinism observed in the lab may not fully translate to wild deployments without further hardening.
+
+\subsubsection{Scope Limitations: Model Generalizability}
+The study focuses on a specific subset of dominant Large Language Models (e.g., GPT-4o, Llama 3). Due to the rapid pace of model evolution, the specific "semantic drift" patterns identified in 2025/2026 models may differ in future architectures. Our artifact is designed to be model-agnostic, but model-specific prompting strategies may still be required.
+
+\subsection{Reflections on the Research Process}
+Adopting the Design Science Research (DSR) methodology provided a structured approach to solving a "wicked problem" in AI governance.
+A key realization during the design phase was the ethical weight of "defining meaning." By creating a semantic protocol, we are effectively legislating the "laws of physics" for these digital agents—deciding what counts as a verifiable "promise" or "contract." This highlights that protocol design is not merely a technical exercise but a form of digital governance.
+
+\subsection{Future Research Directions}
+To address these limitations, future work should explore:
+\begin{enumerate}
+    \item \textbf{Dynamic Ontology Generation:} Allowing agents to negotiate and extend their own semantic types on-the-fly, rather than relying on human-defined schemas.
+    \item \textbf{Human-Factor Analysis:} Conducting studies with human operators to assess whether typed error messages actually help humans debug agent failures more effectively than natural language logs.
+\end{enumerate}
+
 
 
 
