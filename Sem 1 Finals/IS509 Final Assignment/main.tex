@@ -14,7 +14,7 @@
 \usepackage[table]{xcolor}
 \usepackage[colorlinks=true, allcolors=blue]{hyperref}
 \usepackage{tikz}
-\usetikzlibrary{positioning}
+\usetikzlibrary{positioning,calc}
 \usepackage{enumitem}
 
 \usepackage[
@@ -330,57 +330,45 @@ Li et al. (2025) explicitly call for a "Layer 1-3" Reference Model for agent com
 \paragraph{Synthesis:}
 There is a clear gap in the literature: effective agent coordination requires the flexibility of natural language (LLMs) combined with the verifiability of formal acts (FIPA). While neuro-symbolic approaches exist for single agents, no current standard provides a semantic verification layer for the distributed A2A protocol. This research proposes a "Typed Semantic Layer" to bridge this gap.
 
+\subsection{Conceptual Framework}
+The conceptual framework for this study (Figure \ref{fig:conceptual_framework}) is grounded in the transition from unstructured natural language interaction to structured, contract-based communication. It posits that the "Semantic Ambiguity" inherent in standard A2A implementations acts as a barrier to deterministic MAS performance.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    block/.style={rectangle, draw, fill=blue!10, text width=3cm, text centered, rounded corners, minimum height=1.2cm, font=\small},
+    arrow/.style={thick,->,>=stealth},
+    label/.style={font=\scriptsize\itshape}
+]
+    % Nodes
+    \node [block] (iv) {Independent Variable: \\ \textbf{Typed Semantic Layer} \\ (Formal Performatives \& Contracts)};
+    \node [block, right=2.5cm of iv] (dv) {Dependent Variables: \\ \textbf{MAS Performance} \\ (Consistency, Accuracy, Efficiency)};
+    \node [block, above=1cm of $(iv)!0.5!(dv)$] (mod) {Moderating Variables: \\ \textbf{Model Size} ($<$14B vs $>$70B) \\ \textbf{MAS Size} (2, 5, 10 agents)};
+
+    % Connections
+    \draw [arrow] (iv) -- (dv);
+    \draw [arrow] (mod) -- ($(iv)!0.5!(dv)$);
+
+    % Labels
+    \node [label, below=0.1cm of iv] {The Artifact};
+    \node [label, below=0.1cm of dv] {The Outcomes};
+    \node [label, right=0.1cm of mod] {Contextual Factors};
+
+\end{tikzpicture}
+\caption{Conceptual framework illustrating the impact of typed semantics on multi-agent coordination.}
+\label{fig:conceptual_framework}
+\end{figure}
+
+\subsubsection{Core Propositions}
 \begin{enumerate}
-  \item \textbf{RQ1 (Evaluation):} To what extent does integration of a typed semantic layer in A2A bring determinism (measured by task completion consistency) in collaborative activities among LLM-based agents compared to standard A2A?
-  \item \textbf{RQ2 (Design):} How can a typed semantic layer be architected to preserve backward compatibility while enforcing determinism in A2A?
-  \item \textbf{RQ3 (Scaling):} How does coordination overhead and task completion accuracy of the typed semantic layer scale with MAS size (2, 5, and 10 agents) in the A2A framework?
-  \item \textbf{RQ4 (Capabilities):} Does the effectiveness of the typed semantic layer differ between MAS using small language models ($<$14B parameters) versus foundation models ($>$70B parameters) in terms of protocol adherence and negotiation success rates?
+    \item \textbf{Syntactic-to-Semantic Shift:} By moving from purely syntactic envelopes (Standard A2A) to typed envelopes, the cognitive load on agents for "intent inference" is reduced, directly improving task success rates.
+    \item \textbf{Moderation by Model Capability:} The framework suggests that "Small Language Models" ($<$14B) lack the inherent reasoning to maintain state via natural language alone. Therefore, the Typed Semantic Layer will provide a more significant "performance boost" for smaller models than for foundation models.
+    \item \textbf{Scaling Determinism:} In standard MAS, as the number of agents increases, the "state space" of communication explodes. The framework proposes that typed performatives (e.g., \texttt{COMMIT}, \texttt{REFUSE}) act as pruning mechanisms, stabilizing coordination efficiency as the system scales.
 \end{enumerate}
 
-
-\subsection{RQ1: Does it work? (Evaluation)}
-\paragraph{Research Question:} To what extent does integration of a typed semantic layer in A2A bring determinism (measured by task completion consistency) in collaborative activities among LLM-based agents compared to standard A2A?
-\paragraph{Hypothesis:} The integration of a typed semantic layer in A2A will enhance determinism in collaborative activities among LLM-based agents, leading to higher task completion consistency (at least 15\% increase) compared to standard A2A without a semantic layer.
-\paragraph{IV:} Integration of a typed semantic layer in A2A (with vs. without).
-\paragraph{DV:} Task completion consistency (measured by the percentage of successful task completions across multiple trials).
-\paragraph{Explanation:} If we get a 15\% or more increase in task completions on some random MAS setup, it indicates that the typed semantics might actually help agents interpret and execute tasks more reliably. 
-This would provide evidence to support the alternative hypothesis that a formal semantic layer enhances determinism in multi-agent collaborations.
-This evidence would allow to further explore the specific semantic constructs that contribute to this improvement.
-\textbf{Alternatively}, if no improvement is observed, it would suggest that other factors may be more critical in achieving deterministic communication among LLM-based agents. In this case we rethink out approach.
-
 \newpage
-\subsection{RQ2: How is it built? (Design Inquiry)}
-\paragraph{Research Question:} How can a typed semantic layer be architected to preserve backward compatibility while enforcing determinism in A2A?
-\paragraph{Design Proposition:} A strictly-typed semantic layer can be implemented as an optional extension within the A2A `Message` envelope. By defining formal schemas for `performatives` (e.g., `PROPOSE`, `ACCEPT`) and validating them via middleware before LLM inference, we can ensure determinstic interaction patterns without breaking compatibility for existing clients that ignore the extension.
-\paragraph{Method of Verification:} This question is answered through the \textbf{Design \& Development} phase of the DSR cycle. Success is defined by the artifact's ability to pass the A2A compliance suite while successfully enforcing semantic constraints.
-
-\newpage
-\subsection{RQ3: When does it work? (Scaling)}
-\paragraph{Research Question:} How does coordination overhead and task completion accuracy of the typed semantic layer scale with MAS size (2, 5, and 10 agents) in the A2A framework?
-\paragraph{Hypothesis:} As the number of agents in the MAS increases, the coordination overhead introduced by the typed semantic layer will grow sub-linearly, while task completion accuracy will improve up to a certain threshold (e.g., 5 agents), after which it will plateau or slightly decline due to increased communication complexity.
-\paragraph{IV:} Number of agents in the MAS (2, 5, and 10).
-\paragraph{DV:} Coordination overhead and task completion accuracy.
-\paragraph{Explanation:} By varying the number of agents in the MAS, we can observe how the typed semantic layer affects efficiency and effectiveness of agent coordination. 
-Coordination overhead can be measured by metrics such as message volume, latency, and processing time. 
-Task completion accuracy can be assessed by the percentage of successfully completed tasks. 
-If the hypothesis holds true, it would suggest that the typed semantic layer is effective in managing communication complexity up to a certain point, beyond which additional agents may introduce diminishing returns due to increased interaction complexity. 
-This insight would inform the scalability limits of the proposed semantic layer within the A2A framework.
-
-\newpage
-\subsection{RQ4: For whom does it work? (Capabilities)}
-\paragraph{Research Question:} Does the effectiveness of the typed semantic layer differ between MAS using small language models ($<$14B parameters) versus foundation models ($>$70B parameters) in terms of protocol adherence and negotiation success rates?
-\paragraph{Hypothesis:} The typed semantic layer will yield greater improvements in protocol adherence and negotiation success rates for MAS using small language models compared to those using foundation models, due to the limited inherent language understanding capabilities of smaller models.
-\paragraph{IV:} Model size category (small language models $<$14B parameters, foundation models $>$70B parameters).
-\paragraph{DV:} Protocol adherence and negotiation success rates.
-\paragraph{Explanation:} By comparing MAS composed of small language models versus foundation models, we can assess how model capabilities influence the effectiveness of the typed semantic layer.
-Small models may struggle with natural language nuances, making them more reliant on structured semantics for accurate communication. 
-In contrast, foundation models possess advanced language understanding, potentially reducing their dependence on formal semantics.
-If the hypothesis is confirmed, it would indicate that the typed semantic layer is particularly beneficial for enhancing communication reliability in MAS with limited language models, guiding future design considerations for multi-agent systems based on model capabilities.
-
-
-
-\newpage
-\section{Methodology}
+\section{Research Questions/Hypotheses}
 \subsection{Research Approach: Design Science Research}
 This study adopts a Design Science Research (DSR) methodology, as defined by Hevner et al. (2004) and Peffers et al. (2007). DSR is appropriate for this study because the primary objective is to create and evaluate a novel artifact (the typed semantic extensions for A2A) that solves a specific practical problem (indeterminism in agent communication) while generating new theoretical insights.
 
