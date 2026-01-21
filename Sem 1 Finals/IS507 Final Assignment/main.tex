@@ -12,6 +12,8 @@
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage[table]{xcolor}
+\usepackage{pgfgantt} % For Gantt charts
+\usepackage{booktabs} % For professional tables
 \usepackage[colorlinks=true, allcolors=blue]{hyperref}
 
 \usepackage[
@@ -53,41 +55,185 @@ style=ieee,
 \vspace{5cm}
 
 \begin{abstract}
-A concise overview of the project (max. 250 words), including the call for
-proposals selected (can be either past, ongoing or upcoming call).
+\textbf{Proposal Call:} HORIZON-CL4-2024-TWIN-TRANSITION-01-03: Manufacturing as a Service: Technologies for customised, flexible and decentralised production on demand (Made in Europe Partnership).
+
+\textbf{Project Acronym:} GreenMaaS
+
+The ``GreenMaaS'' project addresses the urgent EU need for resilient, manufacturing supply chains by establishing a decentralized Manufacturing-as-a-Service (MaaS) platform. Aligning with the European Green Deal and the Circular Economy Action Plan, GreenMaaS leverages AI-driven matchmaking and Digital Twin (DT) technology to connect designers with idle manufacturing capacity in local SMEs, effectively moving from ``mass production'' to ``production on demand.'' 
+
+Current supply chains create excessive waste through overproduction and long-distance logistics. GreenMaaS solves this by validating products virtually via Digital Twins before physical production occurs at the nearest available facility. The project integrates with the Digital Product Passport (DPP) to track lifecycle data. The consortium, comprising research institutions, DT software providers, and manufacturing SMEs, will demonstrate the platform through two use cases: on-demand automotive spare parts and personalized medical orthotics. The expected outcome is a 30\% reduction in logistics-related CO2 emissions and a 25\% increase in asset utilization for participating SMEs, fostering a resilient, digitalized EU industry.
 \end{abstract}  
 
 \newpage
 \section{Context and rationale}
 \subsection{Background and problem definition}
+The modern industrial landscape is characterized by rigidity. Traditional supply chains rely on centralized mass production, which, while cost-effective at scale, lacks the agility to respond to disruptions—as evidenced by the COVID-19 pandemic and recent geopolitical instability. Furthermore, this model generates significant environmental waste; up to 20\% of manufactured goods are never sold or are discarded due to overproduction.
+
+This proposal addresses the specific challenge outlined in call \textbf{HORIZON-CL4-2024-TWIN-TRANSITION-01-03}: the need for ``distributed systems of production'' that allow manufacturers to access providers on demand. Currently, SMEs face high barriers to entry for advanced manufacturing technologies, and industrial machines often sit idle (average utilization rates in some sectors are below 60\%). There is a lack of a unified, trusted framework that allows these assets to be ``servitized'' securely.
+
 \subsection{Relevance to EU policy priorities}
-\subsection{Evidence of need (supported by references and data)}
+GreenMaaS supports the \textbf{Twin Green and Digital Transition} by optimizing resource usage.
+\begin{itemize}
+    \item \textbf{Made in Europe Partnership:} We contribute to the goal of ``resilient and competitive manufacturing'' by enabling flexible production networks.
+    \item \textbf{Circular Economy Action Plan:} By producing only what is needed, when and where it is needed, the project minimizes waste and inventory overhead.
+    \item \textbf{Digital Product Passport (DPP):} The platform will issue a digital certificate for every item produced, logging its origin, material data, and carbon footprint regarding the call's requirement for ``standardization'' and ``lifecycle data.''
+\end{itemize}
+
+\subsection{Evidence of need}
+Recent academic literature supports the shift to MaaS. Singh et al. (2023) highlight that Digital Twins are essential for sustainability but note a gap in ``cross-organizational'' implementation. Furthermore, Leng et al. (2023) argue that decentralized manufacturing requires blockchain-based trust mechanisms to protect Intellectual Property (IP), a key barrier we address. The call specifically requests solutions for ``secure, real-time data exchange,'' confirming the industry need for the GreenMaaS architecture.
 
 \newpage
 \section{Objectives and expected outcomes}
 \subsection{General and specific objectives}
+The general objective is to validate a TRL 6 (Technology Readiness Level) framework for decentralized, AI-driven manufacturing.
+
+\textbf{Specific Objectives (SOs):}
+\begin{itemize}
+    \item \textbf{SO1 (Digital Twin Framework):} Develop an interoperable Digital Twin interface that allows ``creators'' to virtually validate manufacturability on specific remote machines before ordering (Addressing call scope: \textit{``Availability of automation... for servitisation of assets''}).
+    \item \textbf{SO2 (AI Asset Matching):} Create an AI-based decision support system that matches production orders to the optimal facility based on proximity, cost, and carbon footprint (Addressing call scope: \textit{``Real-time AI-based decision support systems''}).
+    \item \textbf{SO3 (Trust \& Security):} Implement a Blockchain-based IP protection layer and Smart Contracts to automate payments and data access between non-trusting entities (Addressing call scope: \textit{``Secure... cross-company data exchange''}).
+\end{itemize}
+
 \subsection{Anticipated impacts and beneficiaries}
+\begin{itemize}
+    \item \textbf{Impact 1: Environmental Sustainability.} A targeted 30\% reduction in logistics-related CO2 emissions for products manufactured via the platform (local production).
+    \item \textbf{Impact 2: SME Competitiveness.} Enabling SMEs to monetize idle machine time, increasing asset utilization by an estimated 25\%.
+    \item \textbf{Impact 3: Supply Chain Resilience.} Reduction of lead times for critical spare parts from weeks to roughly 48 hours.
+\end{itemize}
 
 \newpage
 \section{Work plan and methodology}
 \subsection{Work packages, tasks, and deliverables}
+The project follows a \textbf{Design Science Research} methodology, structured into five Work Packages (WPs).
+
+\textbf{WP1: Project Management (M1-M36)}
+\begin{itemize}
+    \item Task 1.1: Coordination and reporting.
+    \item D1.1: Quality Assurance Plan.
+\end{itemize}
+
+\textbf{WP2: Semantic Interoperability \& Standards (M1-M12)}
+\begin{itemize}
+    \item Focuses on the call requirement to ``build on existing standards'' (e.g., Asset Administration Shell).
+    \item Task 2.1: Defining the data model for the ``GreenMaaS Asset Twin.''
+\end{itemize}
+
+\textbf{WP3: AI \& Platform Development (M6-M24)}
+\begin{itemize}
+    \item Task 3.1: Development of the matchmaking algorithm (AI).
+    \item Task 3.2: Integration of Blockchain for IP management.
+\end{itemize}
+
+\textbf{WP4: Pilot Demonstration (M18-M34)}
+\begin{itemize}
+    \item \textbf{Use Case A (Automotive):} On-demand production of out-of-stock spare parts for older vehicles (Circular economy).
+    \item \textbf{Use Case B (Medical):} Decentralized production of patient-specific 3D-printed orthotics.
+    \item D4.1: Validation Report on Use Cases.
+\end{itemize}
+
+\textbf{WP5: Dissemination \& Exploitation (M1-M36)}
+\begin{itemize}
+    \item Task 5.1: Creation of a training academy for SMEs.
+\end{itemize}
+
 \subsection{Timeline (Gantt chart)}
+The project timeline is structured over 36 months, ensuring parallel development of technology and business modeling.
+
+\begin{center}
+\resizebox{\textwidth}{!}{
+    \begin{ganttchart}[
+        vgrid,
+        hgrid,
+        x unit=0.4cm,
+        y unit chart=0.6cm,
+        time slot format=isodate-yearmonth,
+        time slot unit=month
+    ]{2025-01}{2027-12}
+    \gantttitlecalendar{year, month=name} \\
+    
+    % WP1
+    \ganttgroup{WP1: Project Mgmt}{2025-01}{2027-12} \\
+    \ganttbar{T1.1 Coordination}{2025-01}{2027-12} \\
+    
+    % WP2
+    \ganttgroup{WP2: Standards}{2025-01}{2025-12} \\
+    \ganttbar{T2.1 Data Model}{2025-01}{2025-06} \\
+    \ganttmilestone{M2.1 Model Defined}{2025-06} \\
+    
+    % WP3
+    \ganttgroup{WP3: AI \& Platform}{2025-06}{2026-12} \\
+    \ganttbar{T3.1 AI Matchmaking}{2025-06}{2026-06} \\
+    \ganttbar{T3.2 Blockchain}{2026-01}{2026-12} \\
+    \ganttmilestone{M3.1 Beta Release}{2026-06} \\
+    
+    % WP4
+    \ganttgroup{WP4: Pilots}{2026-06}{2027-10} \\
+    \ganttbar{Use Case A (Auto)}{2026-06}{2027-06} \\
+    \ganttbar{Use Case B (Med)}{2026-09}{2027-10} \\
+    
+    % WP5
+    \ganttgroup{WP5: Dissemination}{2025-01}{2027-12} \\
+    \ganttbar{T5.1 Training}{2026-01}{2027-12}
+    \end{ganttchart}
+}
+\end{center}
+
 \subsection{Risk management plan}
+\begin{itemize}
+    \item \textbf{Risk:} IP Leakage during data transfer. \textbf{Mitigation:} Use of encrypted data spaces and legally binding Smart Contracts.
+    \item \textbf{Risk:} Lack of Standardization adoption. \textbf{Mitigation:} WP2 is dedicated to aligning with the International Data Spaces Association (IDSA).
+\end{itemize}
 
 \newpage
 \section{Partnership formation}
 \subsection{Description of consortium partners and their roles}
+The consortium is formed to ensure the ``cross-value chain'' collaboration required by the call.
+\begin{enumerate}
+    \item \textbf{Neapolis University Pafos (Academic Coordinator):} Responsible for AI algorithms and Project Management.
+    \item \textbf{TechTwin Solutions (Tech Provider - SME):} Specializes in Digital Twin software and Industrial IoT integration.
+    \item \textbf{AutoPart Manufacturing (Industrial User - Large Enterprise):} Provides the testbed for Use Case A (Automotive).
+    \item \textbf{Ortho3D (End User - SME):} A medical device SME providing the testbed for Use Case B.
+\end{enumerate}
+
 \subsection{Governance and communication plan}
+A Steering Committee (SC) comprising one representative from each partner will meet quarterly. Decision-making will be by consensus.
 
 \newpage
 \section{Budget and resources}
-\subsection{Estimated cost breakdown (e.g., staff, travel, equipment,
-subcontracting)}
+\subsection{Estimated cost breakdown}
+The total estimated budget is \textbf{€2.8 Million}, structured according to Horizon Europe financial rules (100\% funding rate). Indirect costs are calculated as a flat 25\% of eligible direct costs (excluding subcontracting).
+
+\begin{table}[h]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}llrr@{}}
+    \toprule
+    \textbf{Cost Category} & \textbf{Description} & \textbf{Amount (€)} & \textbf{\%} \\ \midrule
+    \textbf{A. Personnel} & R\&D Staff (60 PM), Project Mgr & 1,500,000 & 53.5\% \\
+    \textbf{B. Equipment} & Industrial 3D Printers, Edge Computing & 400,000 & 14.3\% \\
+    \textbf{C. Purchase of Goods} & Travel, Consumables, Dissemination & 260,000 & 9.3\% \\ \midrule
+    \textbf{Total Direct Costs} & (A + B + C) & 2,160,000 & 77.1\% \\ \midrule
+    \textbf{D. Indirect Costs} & 25\% Flat Rate on Direct Costs & 540,000 & 19.3\% \\
+    \textbf{E. Subcontracting} & Legal Audits, Ethics Checks (No Overheads) & 100,000 & 3.6\% \\ \midrule
+    \textbf{GRAND TOTAL} & & \textbf{2,800,000} & \textbf{100\%} \\ \bottomrule
+    \end{tabular}
+    \caption{Estimated Budget Breakdown per Category}
+    \label{tab:budget}
+\end{table}
+
 \subsection{Funding requested from EU vs. co-financing}
+As a Research and Innovation Action (RIA), the funding rate is 100\% of eligible costs for all beneficiaries. The total requested EU contribution is €2.8M.
 
 \newpage
 \section{Dissemination, communication, and exploitation plan}
 \subsection{How project results will be shared and sustained}
+\textbf{Dissemination:} We will publish 4 Open Access academic papers and present at key EU industry events like Hannover Messe.
+\textbf{Exploitation:}
+\begin{itemize}
+    \item The GreenMaaS platform will be commercialized as a SaaS model.
+    \item A ``Foundation'' will be established to maintain the Open Standards developed in WP2.
+    \item The pilot SMEs (AutoPart, Ortho3D) will continue to use the system, acting as flagship reference cases.
+\end{itemize}
 
 
 
