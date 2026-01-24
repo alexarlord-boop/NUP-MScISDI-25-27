@@ -82,7 +82,31 @@ GreenMaaS supports the \textbf{Twin Green and Digital Transition} by optimizing 
 \end{itemize}
 
 \subsection{Evidence of need}
-Recent academic literature supports the shift to MaaS. \textcite{singh2023measuring} highlight that Digital Twins are essential for sustainability but note a gap in ``cross-organizational'' implementation. Furthermore, \textcite{leng2023manuchain} argue that decentralized manufacturing requires blockchain-based trust mechanisms to protect Intellectual Property (IP), a key barrier we address. The call specifically requests solutions for ``secure, real-time data exchange,'' confirming the industry need for the GreenMaaS architecture.
+Recent academic literature and policy data support the urgent shift to MaaS.
+
+\textbf{1. The Digitalization Gap:} While 69\% of EU SMEs have basic digital intensity, the adoption of advanced technologies critical for decentralized production remains low: only 8\% use AI and 14\% use big data analytics \cite{ec2023desi}. GreenMaaS addresses this by providing a "low-code" platform that lowers the technical barrier for SMEs to join the network.
+
+\textbf{2. Idle Capacity \& Efficiency:} Traditional manufacturing is plagued by inefficiency. \textcite{fisher2022cloud} confirm that Cloud Manufacturing (CMfg) can significantly lower energy consumption by "servitizing" decentralized assets, yet utilization rates in non-digitized factories often remain below 75\%.
+
+\textbf{3. Need for Trust:} \textcite{rauh2023maas} identify that while MaaS technology exists, the primary barrier is now "lack of trust" and "missing standardized data interfaces." GreenMaaS directly targets this gap by integrating Blockchain (for trust) and AAS Standards (for interfaces) \cite{leng2023manuchain,singh2023measuring}.
+
+\textbf{4. Resilience:} The shift from efficiency-driven to resilience-driven supply chains is critical. \textcite{ivanov2023industry50} argues that decentralized manufacturing nodes are the single most critical factor for ensuring viability during global disruptions.
+
+\subsection{Ambition: State of the Art vs. Innovation}
+While Cloud Manufacturing (CMfg) and Digital Twins (DT) are established concepts, current solutions remain siloed. Table \ref{tab:soa} highlights how GreenMaaS advances beyond the current State of the Art.
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|X|X|}
+\hline
+\rowcolor{gray!15} \textbf{Current State of the Art (SoA)} & \textbf{GreenMaaS Innovation} \\ \hline
+\textbf{Siloed Digital Twins:} DTs are proprietary and tied to specific machine vendors (vendor lock-in). & \textbf{Interoperable Asset Administration Shell (AAS):} Uses open-standard AAS to allow any CAD file to "talk" to any machine, regardless of vendor. \\ \hline
+\textbf{Centralized Marketplaces:} Relies on a central broker, creating a single point of failure and lack of trust in IP handling. & \textbf{Decentralized Blockchain Trust:} Eliminates the broker. Smart contracts automatically execute NDAs and royalties, ensuring IP sovereignty. \\ \hline
+\textbf{Static Capacity Planning:} Manufacturing slots are booked manually weeks in advance. & \textbf{AI-Driven Dynamic Matching:} Real-time matching of orders to idle capacity based on instantaneous energy pricing and carbon footprint data. \\ \hline
+\end{tabularx}
+\caption{Advancement beyond State of the Art}
+\label{tab:soa}
+\end{table}
 
 \newpage
 \section{Objectives and expected outcomes}
@@ -104,8 +128,35 @@ Guided by the Standard Application Form's focus on \textit{Pathway to Impact}:
     \item \textbf{Impact 3: Supply Chain Resilience.} Reduction of lead times for critical spare parts from weeks to roughly 48 hours.
 \end{itemize}
 
+\paragraph{Scale and Significance of Impact}
+The \textbf{scale} of the impact is defined by the consortium's access to the "Made in Europe" partnership network, allowing potential replication across 500+ SMEs within 3 years post-project. The \textbf{significance} lies in EU strategic autonomy: by creating a distributed manufacturing grid, GreenMaaS prevents the supply chain paralysis seen during COVID-19, ensuring that critical medical and automotive components can be produced locally anywhere in Europe within 48 hours of a crisis.
+
 \newpage
 \section{Work plan and methodology}
+The project follows a \textbf{Design Science Research} methodology, incorporating \textbf{Open Science} practices (open data repositories, open access publishing).
+
+\paragraph{Do No Significant Harm (DNSH) Principle}
+In line with the European Green Deal, the project complies with the DNSH principle.
+\begin{itemize}
+    \item \textbf{Climate Change Mitigation:} The core objective is reducing logistics emissions (-30\%).
+    \item \textbf{Circular Economy:} The project enables "repair-over-replace" business models (spare parts), significantly reducing waste.
+    \item \textbf{Pollution Prevention:} Virtual prototyping via Digital Twins eliminates physical scrap waste during the design iteration phase.
+\end{itemize}
+
+\paragraph{AI Trustworthiness and Robustness}
+The AI decision support system (WP3) adheres to the EU Ethics Guidelines for Trustworthy AI.
+\begin{itemize}
+    \item \textbf{Technical Robustness:} The matching algorithms utilize adversarial training techniques to remain stable even with noisy or incomplete sensor data from older SME machines.
+    \item \textbf{Transparency (XAI):} The platform uses Explainable AI (XAI) to ensure that when a manufacturer is recommended to a designer, the reasons (e.g., "lowest carbon footprint" vs. "fastest delivery") are human-readable and auditable.
+\end{itemize}
+
+\paragraph{Gender Dimension}
+The project integrates the gender dimension in both research content and consortium management, in line with Horizon Europe requirements.
+\begin{itemize}
+    \item \textbf{In Research Content:} The AI optimization algorithms (WP3) will be rigorously tested for bias to ensure that the "matching" logic does not inadvertently disadvantage women-owned SMEs (who often face funding gaps). Furthermore, Use Case B (Medical Orthotics) explicitly addresses biological sex differences in anatomical design. The Digital Twins will use distinct male/female parametric models rather than a generic "unisex" standard, ensuring better health outcomes.
+    \item \textbf{In Project Management:} The consortium targets at least 40\% female representation in the Steering Committee and has appointed a dedicated "Gender Equality Officer" within WP1 to monitor recruitment practices.
+\end{itemize}
+
 The work plan is structured into 5 Work Packages (WPs) to ensure the effective implementation of the GreenMaaS platform.
 
 \subsection{Work packages, tasks, and deliverables}
@@ -268,13 +319,21 @@ Delay in Pilot Integrations & WP4 & Med & Pre-testing with Digital Twins (Simula
 \newpage
 \section{Partnership formation}
 \subsection{Description of consortium partners and their roles}
-The consortium is formed to ensure the ``cross-value chain'' collaboration required by the call.
+The consortium brings together complementary expertise across the value chain, ensuring high effort in both R\&D and industrial application.
 \begin{enumerate}
-    \item \textbf{Neapolis University Pafos (Academic Coordinator):} Responsible for AI algorithms and Project Management.
-    \item \textbf{TechTwin Solutions (Tech Provider - SME):} Specializes in Digital Twin software and Industrial IoT integration.
-    \item \textbf{AutoPart Manufacturing (Industrial User - Large Enterprise):} Provides the testbed for Use Case A (Automotive).
-    \item \textbf{Ortho3D (End User - SME):} A medical device SME providing the testbed for Use Case B.
+    \item \textbf{Neapolis University Pafos (NUP) - Coordinator (72 PM):} NUP leads the consortium (WP1) and provides the core scientific excellence for the AI Matchmaking Engine (WP3). Their large effort reflects the complexity of the "Decision Support System" algorithms.
+    \item \textbf{TechTwin Solutions - SME (60 PM):} A key technology provider, TechTwin leads WP2 (Standards) and is heavily involved in WP3. They are responsible for the "Asset Administration Shell" implementation and the high-performance computing infrastructure. Their 60 PMs emphasize the project's focus on deep-tech software development.
+    \item \textbf{AutoPart Manufacturing - Large Enterprise (12 PM):} Leading WP4, AutoPart provides the industrial validation environment for the automotive use case. Their effort is focused on the physical deployment of the Digital Twin interface on the shop floor.
+    \item \textbf{Ortho3D - SME (12 PM):} Leading WP5, Ortho3D validates the medical use case and manages the dissemination strategy, ensuring the platform's uptake by other SMEs.
 \end{enumerate}
+
+\subsection{Access to critical infrastructure}
+The consortium's capacity is underpinned by access to significant existing infrastructure, ensuring low risk during implementation:
+\begin{itemize}
+    \item \textbf{NUP (Coordinator):} Access to the "AI \& Robotics Lab" equipped with NVIDIA HGX systems for training the large-scale matching models (WP3).
+    \item \textbf{AutoPart (Industry):} Provides a pre-existing "Living Lab" factory floor measuring 2,000 $m^2$, fully instrumented with IoT sensors for real-time data collection (WP4).
+    \item \textbf{TechTwin (SME):} Brings a proprietary, TRL-5 validated "Asset Shell Container" software stack, serving as the foundational architectural baseline for WP2.
+\end{itemize}
 
 \subsection{Governance and communication plan}
 A Steering Committee (SC) comprising one representative from each partner will meet quarterly. Decision-making will be by consensus.
