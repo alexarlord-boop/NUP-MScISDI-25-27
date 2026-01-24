@@ -22,7 +22,6 @@ backend=biber,
 style=apa,
 ]{biblatex}
 
-
 \addbibresource{sample.bib} %Imports bibliography file
 
 \begin{document}
@@ -35,21 +34,21 @@ style=apa,
     \includegraphics[width=5cm]{nup_logo.png} \\[1cm]
     {\Large Neapolis University Pafos} \\[0.5cm]
 
-    \begin{tabular}{@{}l@{}}
+\begin{tabular}{@{}l@{}}
       {\large \textbf{Course Code:} IS509} \\[0.2cm]
       {\large \textbf{Course Title:} Research Methodology} \\[0.2cm]
       {\large \textbf{Audience Instructor:} Marios Touloupos}
     \end{tabular} \\[2cm]
 
-    {\huge \textbf{Bridging the Semantic Gap in Distributed Intelligence:}} \\[0.5cm]
+{\huge \textbf{Bridging the Semantic Gap in Distributed Intelligence:}} \\[0.5cm]
     {\Large \textbf{A Typed Semantic Extension for the Agent-to-Agent (A2A) Communication Protocol}} \\[1.5cm]
 
-     \begin{tabular}{@{}l@{}}
+\begin{tabular}{@{}l@{}}
       {\large \textbf{Name:} Aleksandr Petrunin} \\[0.3cm]
       {\large \textbf{Student ID:} 1251114137}
     \end{tabular} \\[2cm]
 
-    {\large \today}
+{\large \today}
   \end{center}
 \end{titlepage}
 
@@ -79,7 +78,7 @@ This assignment is worth 20\% of your final grade.
 \newpage
 \begin{abstract}
 The rapid proliferation of Large Language Model (LLM)-based multi-agent systems (MAS) has highlighted a critical disconnect between syntactic interoperability and semantic reliability. While the emerging Agent-to-Agent (A2A) protocol provides a robust infrastructure for message routing and agent discovery, it relies on "opaque execution," leaving the interpretation of message intent to the probabilistic nature of natural language. This introduces non-determinism, semantic drift, and coordination failures within enterprise-grade autonomous workflows. Grounded in the philosophy of Pragmatism, this study employs a Design Science Research (DSR) methodology to develop a typed semantic extension for the A2A protocol. The proposed artifact introduces formal performatives, interaction contracts, and schema-based verification constraints integrated directly into the A2A extension mechanism. By bridging formal Agent Communication Languages (ACL) with the flexibility of generative AI, the research evaluates the utility of structured semantics in enhancing task consistency and coordination efficiency. Preliminary expectations suggest a 15--25\% improvement in task completion consistency and significant performance gains for smaller language models ($<$14B parameters) when governed by the semantic layer. The study contributes a novel reference implementation to the open-source agent ecosystem and provides a benchmarking framework for measuring internal semantic consistency in distributed AI systems. This research moves the field toward "auditable autonomy," enabling the deployment of multi-agent systems in high-stakes, regulated environments where deterministic communication is a prerequisite for operational safety and accountability.
-\end{abstract}  
+\end{abstract}
 
 \section{Introduction}
 
@@ -94,22 +93,20 @@ Businesses and individuals can leverage LLMs to build autonomous multi-agent sys
 CrewAI, and Langchain to automate workflows and optimize decision-making \cite{Sinha2025RiseOfMAS} \cite{Sinha2025BuildingMultiAgent} \cite{Chen2024PromiseOfMultiAgentAI}. 
 Despite this industrial enthusiasm, recent surveys indicate that scalability remains a primary bottleneck for enterprise adoption, with coordination overhead growing super-linearly as agent count increases \cite{nguyen2025orchestration}.
 
-
-
 \subsubsection{Narrow focus: Agent-to-agent communication concepts and standards}
 \subparagraph{}
 However, current implementations of multi-agent systems predominantly rely on natural language processing (NLP) for inter-agent communication.
 Agent-to-agent communication through natural language introduces several challenges, including ambiguity, misinterpretation, and inefficiencies in task execution \cite{zhou2025ai}.
 Recent empirical studies have quantified this "semantic drift," showing that purely natural language protocols degrade in reliability by up to 30\% in multi-turn negotiations compared to structured alternatives \cite{chen2024semantic}.
-A pool of protocols and orchestration mechanisms for structured communication between agents exists \cite{Yang2025SurveyAIProtocol}. 
+A pool of protocols and orchestration mechanisms for structured communication between agents exists \cite{Yang2025SurveyAIProtocol}.
 
 \subparagraph{Older agent communication standards.} 
 KQML (Knowledge Query and Manipulation Language) by DARPA is an early standard that provides a framework for knowledge sharing and querying among agents \cite{Finin1994KQML}.
-FIPA Agent Communication Language (ACL) tried to cover KQML limitations and defines a set of communicative acts and message structures for agent communication \cite{inbook}. 
+FIPA Agent Communication Language (ACL) tried to cover KQML limitations. It defines a set of communicative acts and message structures for agent communication \cite{inbook}.
 
 These languages found early adoption in academic, research, and experimental environments. They layed the foundation of modern software ecosystems, enabling everything from automated trading to smart home devices to work together \cite{DeRidder2024_SmythOS_ACLcomparison}.
 
-However, FIPA-ACL and KQML were designed for symbolic AI systems with explicit knowledge representations. They are not so suitable for modern LLM-based agents that operate on distributed representations and natural language. 
+However, FIPA-ACL and KQML were designed for symbolic AI systems with explicit knowledge representations: they are not so suitable for modern LLM-based agents that operate on distributed representations and natural language. 
 Their fixed ontology requirements and predefined performative sets make them incompatible with the emergent behaviors of current multi-agent systems. 
 On top of that, these languages lack of modern web protocol integration like HTTP, JSON, REST APIs. It might have prevented widespread adoption beyond research contexts.
 
@@ -126,11 +123,9 @@ It defines message envelopes, routing, agent metadata, capability discovery, and
 \subsubsection{Specific gap: Semantic limitations of A2A protocol}
 \subparagraph{}
 Figure \ref{fig:semantic_gap} illustrates the communication landscape in multi-agent systems. 
-Traditional formal protocols (FIPA-ACL, KQML) offered high semantic precision and verifiability. 
-But they suffered from inflexibility and poor industry adoption. 
+Traditional formal protocols (FIPA-ACL, KQML) offered high semantic precision and verifiability, but they suffered from inflexibility and poor industry adoption. 
 Modern LLM-based agents communicate through natural language prompts, planning steps, and role assignments. It provides adaptability, but also introduces ambiguity and non-determinism. 
-Current standards like A2A provide syntactic infrastructure (message envelopes, routing, discovery) but lack semantic guarantees, leaving a gap. 
-Our research targets this gap by proposing a typed semantic layer. This layer should bridge formal verification with LLM emergence behavior.
+Current standards like A2A provide syntactic infrastructure (message envelopes, routing, discovery) but lack semantic guarantees - our research targets this gap by proposing a typed semantic layer. This layer should bridge formal verification with LLM emergence behavior.
 
 \begin{figure}[h]
 \centering
@@ -139,7 +134,7 @@ Our research targets this gap by proposing a typed semantic layer. This layer sh
     \draw[->] (0,0) -- (6,0) node[right] {Flexibility \& Adaptability};
     \draw[->] (0,0) -- (0,5) node[above] {Semantic Precision \& Verifiability};
 
-    % Grid lines
+% Grid lines
     \draw[gray, dashed] (0,2.5) -- (6,2.5);
     \draw[gray, dashed] (3,0) -- (3,5);
     
@@ -149,8 +144,7 @@ Our research targets this gap by proposing a typed semantic layer. This layer sh
     \node[text=gray, align=center] at (0.8, -0.5) {\small Low};
     \node[text=gray, align=center] at (4.5, -0.5) {\small High};
 
-    
-    % FIPA-ACL / KQML (top-left quadrant center: high precision, low flexibility)
+% FIPA-ACL / KQML (top-left quadrant center: high precision, low flexibility)
     \fill[red!70] (1.5, 3.75) circle (3pt);
     \node[align=center, font=\small] at (1.5, 3.15) {FIPA-ACL\\[-2pt]KQML};
     \node[font=\scriptsize, align=center] at (1.5, 2.65) {(formal semantics)};
@@ -176,8 +170,6 @@ Our research targets this gap by proposing a typed semantic layer. This layer sh
 \label{fig:semantic_gap}
 \end{figure}
 
-
-
 \subparagraph{}
 A2A protocol provides a much-needed open standard for agent interoperability. 
 However, A2A standardizes only the syntax of communication: message envelopes, routing, and discovery. Unlike FIPA-ACL and KQML, which defined performatives and semantic frameworks, A2A does not prescribe message semantics, ontologies, shared meaning representations, or reasoning-level guarantees.
@@ -196,38 +188,38 @@ We will prototype LLM-based MAS with this semantic layer and evaluate improvemen
 The A2A protocol, now the dominant open standard for agent-to-agent communication under the Linux Foundation, provides a robust syntactic infrastructure but deliberately leaves semantic interpretation unspecified. The specification (Section 4.6) explicitly supports extensions for additional functionality, yet provides no guidance on semantic guarantees \cite{A2A2025}.
 
 \subparagraph{Syntactic completeness without semantic guarantees.}
-A2A defines three architectural layers: canonical data model (Task, Message, Artifact), abstract operations (Send Message, Get Task, etc.), and protocol bindings (JSON-RPC, gRPC, HTTP+JSON). However, the protocol intentionally adopts "opaque execution" as a guiding principle—agents collaborate based on declared capabilities without sharing internal reasoning or imposing semantic constraints on message interpretation \cite{A2A2025}. This lack of constraints makes formal verification impossible for safety-critical applications, a problem that necessitates neuro-symbolic interventions to validate bounded behavior \cite{dubois2025neurosymbolic}.
+A2A defines three architectural layers: canonical data model (Task, Message, Artifact), abstract operations (Send Message, Get Task, etc.), and protocol bindings (JSON-RPC, gRPC, HTTP+JSON). However, the protocol intentionally adopts "opaque execution" as a guiding principle  - agents collaborate based on declared capabilities without sharing internal reasoning or imposing semantic constraints on message interpretation \cite{A2A2025}. This lack of constraints makes formal verification impossible for safety-critical applications, a problem that necessitates neuro-symbolic interventions to validate bounded behavior \cite{dubois2025neurosymbolic}.
 
 \subparagraph{Concrete manifestations of the semantic gap.}
 The absence of semantic layer results in:
 \begin{enumerate}
   \item \textbf{No performatives:} Unlike FIPA-ACL (request, inform, query-ref), A2A provides no standard communicative acts. It forces agents to infer intent from natural language;
 
-  \item \textbf{No interaction contracts:} Message exchange lacks pre/post-conditions or verification constraints. It results in weak formal validation of agent behavior;
+\item \textbf{No interaction contracts:} Message exchange lacks pre/post-conditions or verification constraints - this results in weak formal validation of agent behavior;
 
-  \item \textbf{No shared ontologies:} The protocol provides no mechanism for establishing common meaning representations;
+\item \textbf{No shared ontologies - } The protocol provides no mechanism for establishing common meaning representations;
 
-  \item \textbf{Task state ambiguity:} A2A state transitions carry no semantic guarantees about what agents have agreed upon or accomplished.
+\item \textbf{Task state ambiguity:} A2A state transitions carry no semantic guarantees about what agents have agreed upon or accomplished.
 \end{enumerate}
 
 \subparagraph{Research questions.}
-This gap raises critical questions: How can agents achieve deterministic communication within A2A's extension mechanism? What formal semantics are necessary for verifiable multi-agent coordination? Can a typed semantic layer maintain A2A's flexibility while enabling reliable task delegation and negotiation?
+This gap raises critical questions. How can agents achieve deterministic communication within A2A's extension mechanism?; What formal semantics are necessary for coordination?; Can a typed semantic layer maintain A2A's flexibility AND enable reliable task negotiation?
 
 \newpage
 \subsection{Justification of significance}
-\subparagraph{}
-This research addresses a gap in the emerging standard for agent-to-agent communication. 
-A2A's explicit extension mechanism could provide a semi-standardized pathway for semantic enhancement, making this work potentially applicable to real-world deployments.
+\subparagraph{}.
+This research addresses a gap in the standard for agentic communication. 
+A2A's explicit extension mechanism could provide a semi-standardized pathway for semantic enhancement - potentially, it will make this work applicable to real-world deployments.
 
 \subsubsection{Magnitude: Industry momentum and standardization urgency}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Standard consolidation:} A2A emerged from the collaboration of Google's and IBM's competing protocols under Linux Foundation governanc. It is a signal of industry consensus on agent interoperability \cite{LinuxFoundation2025_A2A};
+  \item \textbf{Standard consolidation:} A2A emerged from the collaboration of Google's and IBM's competitor protocols under Linux Foundation governanc - It is a signal of industry consensus on agent interoperability \cite{LinuxFoundation2025_A2A};
 
-  \item \textbf{Enterprise readiness:} A2A's design principles explicitly target enterprise deployment with built-in authentication, authorization, asynchronous processing, and security considerations (Sections 7, 13);
+\item \textbf{Enterprise readiness:} A2A's design principles explicitly target enterprise deployment with built-in authentication, authorization, asynchronous processing, and security considerations (Sections 7, 13);
 
-  \item \textbf{Ecosystem growth:} Multi-agent frameworks (LangChain, AutoGPT, CrewAI) are adopting A2A as the interoperability layer;
+\item \textbf{Ecosystem growth:} Multi-agent frameworks (LangChain, AutoGPT, CrewAI) are adopting A2A as the interoperability layer;
 
-  \item \textbf{Extension mechanism adoption window:} As A2A moves from draft (v1.0) to production.
+\item \textbf{Extension mechanism adoption window} As A2A moves from draft (v1.0) to production.
 \end{enumerate}
 
 \subsubsection{Urgency: Real-world deployment challenges}
@@ -235,11 +227,11 @@ A2A's explicit extension mechanism could provide a semi-standardized pathway for
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Task coordination failures:} Agents misinterpret delegation intent in multi-turn interactions (contextId-linked tasks), leading to incorrect task state transitions;
 
-  \item \textbf{Negotiation non-determinism:} Without formal performatives, agents cannot reliably establish commitments, preconditions, or mutual beliefs;
+\item \textbf{Negotiation non-determinism:} Without formal performatives, agents cannot reliably establish commitments, preconditions, or mutual beliefs;
 
-  \item \textbf{Prompt drift in long-running tasks:} A2A's async-first design supports tasks spanning hours or days, but semantic drift compounds over extended interactions;
+\item \textbf{Prompt drift in long-running tasks:} A2A's async-first design supports tasks spanning hours or days, but semantic drift compounds over extended interactions;
 
-  \item \textbf{Verification impossibility:} Enterprise deployments require audit trails and compliance verification, but natural language messages in Task.history cannot be formally validated.
+\item \textbf{Verification impossibility:} Enterprise deployments require audit trails and compliance verification, but natural language messages in Task.history cannot be formally validated.
 \end{enumerate}
 
 \textbf{Consequences of inaction:}
@@ -263,7 +255,7 @@ Production multi-agent systems will continue to exhibit unreliable behavior, lim
 \textbf{For standardization bodies:}
 \begin{enumerate}[label=\alph*)]
   \item Demonstrates practical use of A2A's extension mechanism for protocol evolution;
-  \item Provides evidence-based guidance for potential inclusion in future A2A core specification;
+  \item Provides evidence-based guidance for potential inclusion in future A2A core specification.
   \item Establishes patterns for domain-specific semantic extensions in multi-agent ecosystems.
 \end{enumerate}
 
@@ -273,10 +265,10 @@ While this research primarily targets horizontal agent-to-agent communication, t
 \newpage
 \section{Literature review}
 
-The evolution of agent communication has oscillated between two distinct paradigms: the rigid, semantically precise world of symbolic AI and the flexible, probabilistic world of Large Language Models (LLMs). This review analyzes the shift from formal Agent Communication Languages (ACLs) to modern natural language prompts, identifying the "semantic gap" that current standards like A2A fail to address.
+The evolution of agent communication has oscillated between two distinct paradigms: the rigid, semantically precise world of symbolic AI and the flexible, probabilistic world of Large Language Models (LLMs). This review analyzes the shift from formal Agent Communication Languages (ACLs) to modern natural language prompts. This identifies the "semantic gap" that current standards like A2A fail to address.
 
 \subsection{Theoretical Foundations: The Symbolic Era (1990s-2010s)}
-Early research in Multi-Agent Systems (MAS) was grounded in  Speech Act Theory  (Austin, 1962; Searle, 1969), which posits that communication is not just transferring information but performing actions (e.g., promising, requesting, denying).
+Early research in Multi-Agent Systems (MAS) was grounded in  Speech Act Theory  (Austin, 1962; Searle, 1969), which posits that communication is not just transfer information but perform actions (e.g., promise, request, deny).
 
 \paragraph{Standardization Efforts:}
 This theoretical basis led to the development of formal protocols:
@@ -286,27 +278,27 @@ This theoretical basis led to the development of formal protocols:
 \end{itemize}
 
 \paragraph{Limitations:}
-While these protocols offered high verifiability, they suffered from "ontological rigidity." Agents could only communicate if they shared strict, pre-defined knowledge graphs. This lack of flexibility prevented widespread adoption outside academic simulations \cite{DeRidder2024_SmythOS_ACLcomparison}.
+While these protocols offered high verifiability, they suffered from "ontological rigidity": agents could communicate only if they shared strict pre-defined knowledge graphs. This lack of flexibility prevented widespread adoption outside academic simulations \cite{DeRidder2024_SmythOS_ACLcomparison}.
 
 \subsection{The Shift to Natural Language: The LLM Era (2020s)}
-The advent of Large Language Models (LLMs) fundamentally disrupted agent communication. Instead of rigid performatives, modern agents use natural language as the universal protocol.
+The advent of Large Language Models (LLMs) fundamentally disrupted agent communication: instead of rigid performatives, modern agents use natural language as the universal protocol.
 
 \paragraph{Generative Autonomy:}
-Frameworks like AutoGPT and LangChain empowered agents to generate their own plans and messages without pre-defined ontologies \cite{yang2024llm}. This enabled "zero-shot" coordination, where agents could collaborate on novel tasks without prior configuration \cite{ye2025x}.
+Frameworks like AutoGPT and LangChain empowered agents to generate their own plans and messages without pre-defined ontologies \cite{yang2024llm} - this enabled "zero-shot" coordination, where agents could collaborate on novel tasks without prior configuration \cite{ye2025x}.
 
 \paragraph{The Cost of Flexibility:}
-However, this flexibility unleashed new challenges. Zhou et al. (2025) argue that communicating in human language introduces "inevitable ambiguity." Without formal types, agents are prone to:
+However, this flexibility unleashed new challenges. Zhou et al. (2025) argue that communication in human language introduces "inevitable ambiguity." Without formal types, agents are prone to:
 \begin{itemize}
-    \item \textbf{Hallucination:} Inventing non-existent task states.
-    \item \textbf{Misinterpretation:} Failing to distinguish between a \textit{Query} and a \textit{Command} \cite{zhou2025ai}.
-    \item \textbf{Non-determinism:} Producing different outputs for the exact same input, breaking standard engineering verification methods \cite{Sinha2025BuildingMultiAgent}.
+    \item \textbf{Hallucination:} Invention of non-existent task states.
+    \item \textbf{Misinterpretation:} Failure to distinguish between a \textit{Query} and a \textit{Command} \cite{zhou2025ai}.
+    \item \textbf{Non-determinism:} Produce different outputs for the exact same input, which breakes standard engineer verification methods \cite{Sinha2025BuildingMultiAgent}.
 \end{itemize}
 
 \subsection{The Current Landscape: Optimization vs. Semantics}
-Recent industry standards have attempted to stabilize this chaos, but primarily focus on syntax and tooling rather than communication semantics.
+Recent industry standards have attempted to stabilize this chaos, but primarily focus on syntax and tooling over communication semantics.
 
 \paragraph{Tooling Protocols (MCP):}
-Anthropic's  Model Context Protocol (MCP)  standardizes how agents connect to data sources (databases, APIs). It solves the "perception" problem (how agents \textit{read} the world) but does not address the "social" problem (how agents \textit{negotiate} with each other) \cite{Anthropic2024_MCP}.
+Anthropic's  Model Context Protocol (MCP)  standardizes how agents connect to data (databases, APIs). It solves the "perception" problem (how agents \textit{read} the world) but does not address the "social" problem (how agents \textit{negotiate} with each other) \cite{Anthropic2024_MCP}.
 
 \paragraph{Syntactic Protocols (A2A):}
 The \textbf{Agent-to-Agent (A2A)} protocol represents the state-of-the-art for interoperability. It provides a robust JSON-based envelope for routing, discovery, and security \cite{LinuxFoundation2025_A2A}. However, as noted in the specification, A2A relies on "opaque execution," meaning it treats the message content as a black box \cite{A2A2025}. A survey by Yang et al. (2025) highlights that while protocols like A2A solve the \textit{connection} problem, they lack the \textit{interaction semantics} necessary for reliable enterprise delegation \cite{Yang2025SurveyAIProtocol}.
@@ -315,7 +307,7 @@ This observation is reinforced by Du et al. (2025), who found that protocol choi
 \subsection{Neuro-Symbolic and Verifiable Approaches}
 Emerging research is beginning to address the "semantic gap" through hybrid architectures. 
 Akarlar (2025) demonstrated that while pure LLM agents suffer from catastrophic failures in high-stakes trade-offs (e.g., brand safety violations), neuro-symbolic architectures with formally verified constraints achieve zero violations \cite{akarlar2025beyond}.
-Similarly, Jin (2025) proposed the "FASTRIC" specification language, treating prompts as Finite State Machines to enforce "Procedural Conformance" rather than relying on probabilistic instruction following \cite{jin2025fastric}.
+Similarly, Jin (2025) proposed the "FASTRIC" specification language, treating prompts as Finite State Machines to enforce "Procedural Conformance" instead of relying on probabilistic instruction following \cite{jin2025fastric}.
 Grigor et al. (2025) further argue for "Verifiable Execution Traces," where agents generate cryptographic proofs of their reasoning steps, moving beyond simple logging to auditable autonomy \cite{grigor2025vet}.
 Li et al. (2025) explicitly call for a "Layer 1-3" Reference Model for agent communication, similar to the OSI model in telecommunications, to guarantee transactional integrity \cite{li2025lacp}.
 
@@ -323,7 +315,7 @@ Li et al. (2025) explicitly call for a "Layer 1-3" Reference Model for agent com
 There is a clear gap in the literature: effective agent coordination requires the flexibility of natural language (LLMs) combined with the verifiability of formal acts (FIPA). While neuro-symbolic approaches exist for single agents, no current standard provides a semantic verification layer for the distributed A2A protocol. This research proposes a "Typed Semantic Layer" to bridge this gap.
 
 \subsection{Conceptual Framework}
-The conceptual framework for this study (Figure \ref{fig:conceptual_framework}) is grounded in the transition from unstructured natural language interaction to structured, contract-based communication. It posits that the "Semantic Ambiguity" inherent in standard A2A implementations acts as a barrier to deterministic MAS performance.
+The conceptual framework for this study (Figure \ref{fig:conceptual_framework}) is grounded in the transition from natural language interaction to contract-based communication. From unstructured to structured. It posits that the "Semantic Ambiguity" inherent in standard A2A implementations acts as a barrier to deterministic MAS performance.
 
 \begin{figure}[h]
 \centering
@@ -338,11 +330,11 @@ The conceptual framework for this study (Figure \ref{fig:conceptual_framework}) 
     \node [block, right=2.5cm of iv] (dv) {Dependent Variables: \\ \textbf{MAS Performance} \\ (Consistency, Accuracy, Efficiency)};
     \node [block, above=1cm of $(iv)!0.5!(dv)$] (mod) {Moderating Variables: \\ \textbf{Model Size} ($<$14B vs $>$70B) \\ \textbf{MAS Size} (2, 5, 10 agents)};
 
-    % Connections
+% Connections
     \draw [arrow] (iv) -- (dv);
     \draw [arrow] (mod) -- ($(iv)!0.5!(dv)$);
 
-    % Labels
+% Labels
     \node [label, below=0.1cm of iv] {The Artifact};
     \node [label, below=0.1cm of dv] {The Outcomes};
     \node [label, right=0.1cm of mod] {Contextual Factors};
@@ -369,7 +361,6 @@ The conceptual framework for this study (Figure \ref{fig:conceptual_framework}) 
   \item \textbf{RQ4 (Capabilities):} Does the effectiveness of the typed semantic layer differ between MAS using small language models ($<$14B parameters) versus foundation models ($>$70B parameters) in terms of protocol adherence and negotiation success rates?
 \end{enumerate}
 
-
 \subsection{RQ1: Does it work? (Evaluation)}
 \paragraph{Research Question:} To what extent does integration of a typed semantic layer in A2A bring determinism (measured by task completion consistency) in collaborative activities among LLM-based agents compared to standard A2A?
 \paragraph{Hypothesis:} The integration of a typed semantic layer in A2A will enhance determinism in collaborative activities among LLM-based agents, leading to higher task completion consistency (at least 15\% increase) compared to standard A2A without a semantic layer.
@@ -383,7 +374,7 @@ This evidence would allow to further explore the specific semantic constructs th
 \newpage
 \subsection{RQ2: How is it built? (Design Inquiry)}
 \paragraph{Research Question:} How can a typed semantic layer be architected to preserve backward compatibility while enforcing determinism in A2A?
-\paragraph{Design Proposition:} A strictly-typed semantic layer can be implemented as an optional extension within the A2A `Message` envelope. By defining formal schemas for `performatives` (e.g., `PROPOSE`, `ACCEPT`) and validating them via middleware before LLM inference, we can enforce deterministic interaction patterns without breaking compatibility for existing clients that ignore the extension.
+\paragraph{Design Proposition:} A strictly-typed semantic layer can be implemented as an optional extension within the A2A `Message` envelope. By defining formal schemas for `performatives` (e.g., `PROPOSE`, `ACCEPT`) and validating them via middleware before LLM inference, we can ensure determinstic interaction patterns without breaking compatibility for existing clients that ignore the extension.
 \paragraph{Method of Verification:} This question is answered through the \textbf{Design \& Development} phase of the DSR cycle. Success is defined by the artifact's ability to pass the A2A compliance suite while successfully enforcing semantic constraints.
 
 \newpage
@@ -409,8 +400,6 @@ Small models may struggle with natural language nuances, making them more relian
 In contrast, foundation models possess advanced language understanding, potentially reducing their dependence on formal semantics.
 If the hypothesis is confirmed, it would indicate that the typed semantic layer is particularly beneficial for enhancing communication reliability in MAS with limited language models, guiding future design considerations for multi-agent systems based on model capabilities.
 
-
-
 \newpage
 \section{Methodology}
 \subsection{Research Approach: Design Science Research}
@@ -418,10 +407,10 @@ This study adopts a Design Science Research (DSR) methodology, as defined by Hev
 
 Our research follows the standard DSR cycle:
 \begin{enumerate}
-    \item \textbf{Problem Identification:} Analyzing the semantic gaps in the A2A specification (Section 1).
-    \item \textbf{Objectives of a Solution:} Defining the requirements for performatives and interaction contracts.
-    \item \textbf{Design \& Development:} Constructing the typed semantic extension artifact (The prototype).
-    \item \textbf{Demonstration \& Evaluation:} Testing the artifact via the experimental design below.
+    \item \textbf{Problem Identification:} Analyze the semantic gaps in the A2A specification (Section 1).
+    \item \textbf{Objectives of a Solution:} Define the requirements for performatives and interaction contracts.
+    \item \textbf{Design \& Development:} Construct the typed semantic extension artifact (The prototype).
+    \item \textbf{Demonstration \& Evaluation:} Test the artifact via the experimental design below.
 \end{enumerate}
 
 \paragraph{Philosophical Stance:}
@@ -458,7 +447,7 @@ This research expects to demonstrate that the introduction of a formal semantic 
 \subsection{Expected Research Findings}
 Based on the proposed methodology and pilot observations in the literature, we anticipate the following results:
 \begin{enumerate}
-    \item \textbf{Significant Increase in Determinism (RQ1):} We expect a $15-25\%$ improvement in task completion consistency in the semantic-enabled MAS compared to the natural-language baseline. We anticipate that "semantic drift"—where agents hallucinate task states—will be virtually eliminated in the experimental group.
+    \item \textbf{Significant Increase in Determinism (RQ1):} We expect a $15-25\%$ improvement in task completion consistency in the semantic-enabled MAS compared to the natural-language baseline. We anticipate that "semantic drift"  - where agents hallucinate task states  - will be virtually eliminated in the experimental group.
     \item \textbf{Architectural Feasibility (RQ2):} We expect to prove that the A2A extension mechanism can successfully carry complex type schemas (JSON-LD or similar) without increasing the core protocol latency beyond a negligible $\approx 50ms$ per interaction.
     \item \textbf{Efficiency in Scaling (RQ3):} We anticipate that as the number of agents grows from 2 to 10, the "coordination overhead" (message volume) will scale linearly, whereas natural language systems typically exhibit exponential growth due to recursive clarification loops.
     \item \textbf{Model Democratization (RQ4):} A key expected finding is that smaller models ($<14$B parameters) will achieve reliability scores comparable to foundation models ($>70$B) when constrained by the semantic layer, effectively "leveling the playing field" for local, privacy-preserving deployments.
@@ -494,7 +483,7 @@ The study focuses on a specific subset of dominant Large Language Models (e.g., 
 
 \subsection{Reflections on the Research Process}
 Adopting the Design Science Research (DSR) methodology provided a structured approach to solving a "wicked problem" in AI governance.
-A key realization during the design phase was the ethical weight of "defining meaning." By creating a semantic protocol, we are effectively legislating the "laws of physics" for these digital agents—deciding what counts as a verifiable "promise" or "contract." This highlights that protocol design is not merely a technical exercise but a form of digital governance.
+A key realization during the design phase was the ethical weight of "defining meaning." By creating a semantic protocol, we are effectively legislating the "laws of physics" for these digital agents - deciding what counts as a verifiable "promise" or "contract." This highlights that protocol design is not merely a technical exercise but a form of digital governance.
 
 \subsection{Future Research Directions}
 To address these limitations, future work should explore:
@@ -502,13 +491,6 @@ To address these limitations, future work should explore:
     \item \textbf{Dynamic Ontology Generation:} Allowing agents to negotiate and extend their own semantic types on-the-fly, rather than relying on human-defined schemas.
     \item \textbf{Human-Factor Analysis:} Conducting studies with human operators to assess whether typed error messages actually help humans debug agent failures more effectively than natural language logs.
 \end{enumerate}
-
-
-
-
-
-
-
 
 \newpage
 \printbibliography
