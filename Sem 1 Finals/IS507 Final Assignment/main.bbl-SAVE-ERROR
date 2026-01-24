@@ -1,0 +1,177 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{ec2019greendeal}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=a1b813a6e85874b4c945aec2cdbea74c}{%
+           family={{European Commission}},
+           familyi={E\bibinitperiod}}}%
+      }
+      \strng{namehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{fullhash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{fullhashraw}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{bibnamehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{authorbibnamehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{authornamehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{authorfullhash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{authorfullhashraw}{a1b813a6e85874b4c945aec2cdbea74c}
+      \field{extraname}{1}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{COM(2019) 640 final}
+      \field{title}{The European Green Deal}
+      \field{year}{2019}
+    \endentry
+    \entry{ec2020circular}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=a1b813a6e85874b4c945aec2cdbea74c}{%
+           family={{European Commission}},
+           familyi={E\bibinitperiod}}}%
+      }
+      \strng{namehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{fullhash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{fullhashraw}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{bibnamehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{authorbibnamehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{authornamehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{authorfullhash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{authorfullhashraw}{a1b813a6e85874b4c945aec2cdbea74c}
+      \field{extraname}{2}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{COM(2020) 98 final}
+      \field{title}{A new Circular Economy Action Plan: For a cleaner and more competitive Europe}
+      \field{year}{2020}
+    \endentry
+    \entry{singh2023measuring}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=fb84494ae9e81ba81012811a81708634}{%
+           family={Singh},
+           familyi={S\bibinitperiod},
+           given={G.},
+           giveni={G\bibinitperiod}}}%
+        {{hash=527e6a66913975262c0b61a2572b6de5}{%
+           family={Singh},
+           familyi={S\bibinitperiod},
+           given={S.},
+           giveni={S\bibinitperiod}}}%
+        {{hash=09af7aebc1c61dcd8573457c5edd435e}{%
+           family={Daultani},
+           familyi={D\bibinitperiod},
+           given={Y.},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=a2bfb3c0b7967cc54ba37381efd29b71}{%
+           family={Chouhan},
+           familyi={C\bibinitperiod},
+           given={M.},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Elsevier}%
+      }
+      \strng{namehash}{c17847b6172b0237c826282c94e38cf5}
+      \strng{fullhash}{0c4b0a8ac2595be2588fe14027693fb1}
+      \strng{fullhashraw}{0c4b0a8ac2595be2588fe14027693fb1}
+      \strng{bibnamehash}{0c4b0a8ac2595be2588fe14027693fb1}
+      \strng{authorbibnamehash}{0c4b0a8ac2595be2588fe14027693fb1}
+      \strng{authornamehash}{c17847b6172b0237c826282c94e38cf5}
+      \strng{authorfullhash}{0c4b0a8ac2595be2588fe14027693fb1}
+      \strng{authorfullhashraw}{0c4b0a8ac2595be2588fe14027693fb1}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Computers \& Industrial Engineering}
+      \field{title}{Measuring the influence of digital twins on the sustainability of manufacturing supply chain: A mediating role of supply chain resilience and performance}
+      \field{volume}{182}
+      \field{year}{2023}
+      \field{pages}{109386}
+      \range{pages}{1}
+    \endentry
+    \entry{leng2023manuchain}{article}{}{}
+      \name{author}{7}{}{%
+        {{hash=edb55dcdabe8a216e2687cc2b4fb7561}{%
+           family={Leng},
+           familyi={L\bibinitperiod},
+           given={Jiewu},
+           giveni={J\bibinitperiod}}}%
+        {{hash=a6ce5334b2c4a46c7f7d08b1b2f5bc23}{%
+           family={Zhu},
+           familyi={Z\bibinitperiod},
+           given={X},
+           giveni={X\bibinitperiod}}}%
+        {{hash=038f0fdd7e236813f6a46ced7288f3c1}{%
+           family={Huang},
+           familyi={H\bibinitperiod},
+           given={Z},
+           giveni={Z\bibinitperiod}}}%
+        {{hash=b4dc68630a2cfa03b727ed6c81449837}{%
+           family={Xu},
+           familyi={X\bibinitperiod},
+           given={K},
+           giveni={K\bibinitperiod}}}%
+        {{hash=4502ea5dcc2b2cf1ac11fe01b5f68826}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Z},
+           giveni={Z\bibinitperiod}}}%
+        {{hash=c47eb4bdf7506788ca8df6c79ad68a37}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Q},
+           giveni={Q\bibinitperiod}}}%
+        {{hash=60aeb23a507616b6ae2488ddaab41f0e}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={X},
+           giveni={X\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{09c926b672154df022f20ea1b64fbca4}
+      \strng{fullhash}{3eda2d303df686136255424ae71f188e}
+      \strng{fullhashraw}{3eda2d303df686136255424ae71f188e}
+      \strng{bibnamehash}{09c926b672154df022f20ea1b64fbca4}
+      \strng{authorbibnamehash}{09c926b672154df022f20ea1b64fbca4}
+      \strng{authornamehash}{09c926b672154df022f20ea1b64fbca4}
+      \strng{authorfullhash}{3eda2d303df686136255424ae71f188e}
+      \strng{authorfullhashraw}{3eda2d303df686136255424ae71f188e}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IEEE Transactions on Systems, Man, and Cybernetics: Systems}
+      \field{number}{8}
+      \field{title}{ManuChain II: Blockchained smart contract system as the digital twin of decentralized autonomous manufacturing toward resilience in industry 5.0}
+      \field{volume}{53}
+      \field{year}{2023}
+      \field{pages}{4751\bibrangedash 4763}
+      \range{pages}{13}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

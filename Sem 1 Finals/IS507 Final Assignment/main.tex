@@ -14,6 +14,8 @@
 \usepackage[table]{xcolor}
 \usepackage{pgfgantt} % For Gantt charts
 \usepackage{booktabs} % For professional tables
+\usepackage{tabularx} % For extensible tables
+\usepackage{longtable} % For tables spanning pages
 \usepackage[colorlinks=true, allcolors=blue]{hyperref}
 
 \usepackage[
@@ -104,38 +106,108 @@ Guided by the Standard Application Form's focus on \textit{Pathway to Impact}:
 
 \newpage
 \section{Work plan and methodology}
+The work plan is structured into 5 Work Packages (WPs) to ensure the effective implementation of the GreenMaaS platform.
+
 \subsection{Work packages, tasks, and deliverables}
-The project follows a \textbf{Design Science Research} methodology, incorporating \textbf{Open Science} practices (open data repositories, open access publishing) and addressing the \textbf{Gender Dimension} by ensuring bias-free AI dataset curation.
 
-\textbf{WP1: Project Management (M1-M36)}
-\begin{itemize}
-    \item Task 1.1: Coordination and reporting to the EC.
-    \item D1.1: Data Management Plan (DMP).
-\end{itemize}
+\paragraph{Table 3.1a: List of work packages}
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{@{}lXcccc@{}}
+\toprule
+\textbf{WP No} & \textbf{Work Package Title} & \textbf{Lead Partner} & \textbf{Start} & \textbf{End} & \textbf{PMs} \\ \midrule
+1 & Project Management & NUP & M1 & M36 & 24 \\
+2 & Semantic Interoperability \& Standards & TechTwin & M1 & M12 & 30 \\
+3 & AI Matchmaking \& Platform Dev. & NUP & M6 & M24 & 48 \\
+4 & Pilot Demonstration \& Validation & AutoPart & M18 & M34 & 38 \\
+5 & Dissemination, Exploit. \& Training & Ortho3D & M1 & M36 & 16 \\ \midrule
+& \textbf{Total Effort} & & & & \textbf{156} \\ \bottomrule
+\end{tabularx}
+\end{table}
 
-\textbf{WP2: Semantic Interoperability \& Standards (M1-M12)}
-\begin{itemize}
-    \item Focuses on the call requirement to ``build on existing standards'' (e.g., Asset Administration Shell).
-    \item Task 2.1: Defining the data model for the ``GreenMaaS Asset Twin.''
-\end{itemize}
+\paragraph{Table 3.1b: Work package descriptions}
 
-\textbf{WP3: AI \& Platform Development (M6-M24)}
-\begin{itemize}
-    \item Task 3.1: Development of the matchmaking algorithm (AI).
-    \item Task 3.2: Integration of Blockchain for IP management.
-\end{itemize}
+% WP1
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|l|l|l|l|}
+\hline
+\rowcolor{gray!15} \textbf{WP1} & \textbf{Project Management} & \multicolumn{2}{l|}{\textbf{Lead: NUP}} & \textbf{M1} & \textbf{M36} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Objectives:} Ensure efficient coordination, financial management, and communication with the EC. Maintain quality assurance.} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Task 1.1:} Coordination and Reporting (M1-M36). Monitoring of KPIs and financial reporting.} \\ 
+\multicolumn{6}{|X|}{\small \textbf{Task 1.2:} Data Management \& Quality Assurance (M1-M6). Establishing the DMP and quality procedures.} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Deliverables:} D1.1 Data Management Plan (M6), D1.2 Periodic Reports (M18, M36).} \\ \hline
+\end{tabularx}
+\end{table}
 
-\textbf{WP4: Pilot Demonstration (M18-M34)}
-\begin{itemize}
-    \item \textbf{Use Case A (Automotive):} On-demand production of out-of-stock spare parts for older vehicles (Circular economy).
-    \item \textbf{Use Case B (Medical):} Decentralized production of patient-specific 3D-printed orthotics.
-    \item D4.1: Validation Report on Use Cases.
-\end{itemize}
+% WP2
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|l|l|l|l|}
+\hline
+\rowcolor{gray!15} \textbf{WP2} & \textbf{Semantic Interoperability} & \multicolumn{2}{l|}{\textbf{Lead: TechTwin}} & \textbf{M1} & \textbf{M12} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Objectives:} Define the ``GreenMaaS Asset Twin'' data model based on Asset Administration Shell (AAS) standards.} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Task 2.1:} Requirement Analysis (M1-M3). Gathering specs from AutoPart and Ortho3D.} \\ 
+\multicolumn{6}{|X|}{\small \textbf{Task 2.2:} Ontology Development (M3-M12). Creating the semantic layer for machine capabilities.} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Deliverables:} D2.1 GreenMaaS Ontology Definition (M12).} \\ \hline
+\end{tabularx}
+\end{table}
 
-\textbf{WP5: Dissemination \& Exploitation (M1-M36)}
-\begin{itemize}
-    \item Task 5.1: Creation of a training academy for SMEs.
-\end{itemize}
+% WP3
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|l|l|l|l|}
+\hline
+\rowcolor{gray!15} \textbf{WP3} & \textbf{AI \& Platform Development} & \multicolumn{2}{l|}{\textbf{Lead: NUP}} & \textbf{M6} & \textbf{M24} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Objectives:} Develop the core matching engine and the blockchain trust layer.} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Task 3.1:} AI Matchmaking Algorithm (M6-M18). Multi-objective optimization for cost/carbon.} \\ 
+\multicolumn{6}{|X|}{\small \textbf{Task 3.2:} Blockchain Integration (M12-M24). Smart contracts for IP protection.} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Deliverables:} D3.1 AI Matching Engine Beta (M18), D3.2 Integrated Platform (M24).} \\ \hline
+\end{tabularx}
+\end{table}
+
+% WP4
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|l|l|l|l|}
+\hline
+\rowcolor{gray!15} \textbf{WP4} & \textbf{Pilots \& Validation} & \multicolumn{2}{l|}{\textbf{Lead: AutoPart}} & \textbf{M18} & \textbf{M34} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Objectives:} Validate the system in operational environments (TRL 6).} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Task 4.1:} Use Case A - Automotive Spare Parts (M18-M30). On-demand printing of legacy parts.} \\ 
+\multicolumn{6}{|X|}{\small \textbf{Task 4.2:} Use Case B - Medical Orthotics (M20-M34). Decentralized manufacturing network test.} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Deliverables:} D4.1 Pilot Validation Report (M34).} \\ \hline
+\end{tabularx}
+\end{table}
+
+\setcounter{table}{0} % Reset table counter for non-WP tables if needed, or continue
+\renewcommand{\thetable}{3.1\alph{table}} % Change numbering style to 3.1c, 3.1d...
+
+\paragraph{Table 3.1c: List of Deliverables}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXlll@{}}
+\toprule
+\textbf{No} & \textbf{Deliverable Name} & \textbf{WP} & \textbf{Type} & \textbf{Due} \\ \midrule
+D1.1 & Data Management Plan (DMP) & 1 & Report & M6 \\
+D2.1 & GreenMaaS Ontology Definition & 2 & Report & M12 \\
+D3.1 & AI Matching Engine (Beta) & 3 & Demonstrator & M18 \\
+D3.2 & Integrated Platform Release & 3 & System & M24 \\
+D4.1 & Pilot Validation Report & 4 & Report & M34 \\
+D5.1 & SME Training Material & 5 & Other & M36 \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Table 3.1d: List of milestones}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXll@{}}
+\toprule
+\textbf{No} & \textbf{Milestone Name} & \textbf{Means of Verification} & \textbf{Due} \\ \midrule
+MS1 & Data Model Freeze & Architecture Specification Approved & M12 \\
+MS2 & Platform Beta Live & System deployed on test server & M18 \\
+MS3 & Pilots Operational & First part successfully printed & M22 \\
+MS4 & Final Validation & Acceptance by end-users (AutoPart, Ortho) & M34 \\ \bottomrule
+\end{tabularx}
+\end{center}
+
 
 \subsection{Timeline (Gantt chart)}
 The project timeline is structured over 36 months, ensuring parallel development of technology and business modeling.
@@ -159,18 +231,19 @@ The project timeline is structured over 36 months, ensuring parallel development
     % WP2
     \ganttgroup{WP2: Standards}{2025-01}{2025-12} \\
     \ganttbar{T2.1 Data Model}{2025-01}{2025-06} \\
-    \ganttmilestone{M2.1 Model Defined}{2025-06} \\
+    \ganttmilestone{MS1 Model Freeze}{2025-12} \\
     
     % WP3
-    \ganttgroup{WP3: AI \& Platform}{2025-06}{2026-12} \\
+    \ganttgroup{WP3: AI \& Platform}{2026-06}{2027-12} % Adjusted for Gantt visual
     \ganttbar{T3.1 AI Matchmaking}{2025-06}{2026-06} \\
     \ganttbar{T3.2 Blockchain}{2026-01}{2026-12} \\
-    \ganttmilestone{M3.1 Beta Release}{2026-06} \\
+    \ganttmilestone{MS2 Beta Release}{2026-06} \\
     
     % WP4
     \ganttgroup{WP4: Pilots}{2026-06}{2027-10} \\
     \ganttbar{Use Case A (Auto)}{2026-06}{2027-06} \\
     \ganttbar{Use Case B (Med)}{2026-09}{2027-10} \\
+    \ganttmilestone{MS3 Pilots Op.}{2026-10} \\
     
     % WP5
     \ganttgroup{WP5: Dissemination}{2025-01}{2027-12} \\
@@ -180,10 +253,17 @@ The project timeline is structured over 36 months, ensuring parallel development
 \end{center}
 
 \subsection{Risk management plan}
-\begin{itemize}
-    \item \textbf{Risk:} IP Leakage during data transfer. \textbf{Mitigation:} Use of encrypted data spaces and legally binding Smart Contracts.
-    \item \textbf{Risk:} Lack of Standardization adoption. \textbf{Mitigation:} WP2 is dedicated to aligning with the International Data Spaces Association (IDSA).
-\end{itemize}
+\addtocounter{table}{1} % Skip to 3.1e
+\paragraph{Table 3.1e: Critical risks for implementation}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXlX@{}}
+\toprule
+\textbf{Risk Description} & \textbf{WP} & \textbf{Level} & \textbf{Mitigation Measure} \\ \midrule
+IP Leakage during transfer & WP3 & High & Use of IDSA-certified connectors and encrypted Blockchain smart contracts. \\ \midrule
+Lack of Standardization adoption & WP2 & Med & Align ontology strictly with Asset Administration Shell (AAS) and Platform Industrie 4.0. \\ \midrule
+Delay in Pilot Integrations & WP4 & Med & Pre-testing with Digital Twins (Simulation) before physical deployment. \\ \bottomrule
+\end{tabularx}
+\end{center}
 
 \newpage
 \section{Partnership formation}
@@ -202,28 +282,49 @@ A Steering Committee (SC) comprising one representative from each partner will m
 \newpage
 \section{Budget and resources}
 \subsection{Estimated cost breakdown}
-The total estimated budget is \textbf{€6.0 Million}, falling within the call's recommended range (€5.0 - €7.0 M). This reflects the ambitious scale of the two pilot demonstrators and the extensive software development required.
+The total estimated budget is \textbf{€6.0 Million}. The following tables detail the resource allocation as per the Horizon Europe Part B template.
 
-\begin{table}[h]
-    \centering
-    \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{@{}llrr@{}}
-    \toprule
-    \textbf{Cost Category} & \textbf{Description} & \textbf{Amount (€)} & \textbf{\%} \\ \midrule
-    \textbf{A. Personnel} & R\&D Staff (140 PM), Project Mgr & 3,200,000 & 53.3\% \\
-    \textbf{B. Equipment} & Industrial 3D Printers, Cloud Infrastructure & 1,100,000 & 18.3\% \\
-    \textbf{C. Purchase of Goods} & Travel, Consumables, Dissemination & 300,000 & 5.0\% \\ \midrule
-    \textbf{Total Direct Costs} & (A + B + C) & 4,600,000 & 76.6\% \\ \midrule
-    \textbf{D. Indirect Costs} & 25\% Flat Rate on Direct Costs & 1,150,000 & 19.2\% \\
-    \textbf{E. Subcontracting} & Legal Audits, Ethics Checks (No Overheads) & 250,000 & 4.2\% \\ \midrule
-    \textbf{GRAND TOTAL} & & \textbf{6,000,000} & \textbf{100\%} \\ \bottomrule
-    \end{tabular}
-    \caption{Estimated Budget Breakdown per Category}
-    \label{tab:budget}
-\end{table}
+\paragraph{Table 3.1f: Summary of staff effort}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l|ccccc|r@{}}
+\toprule
+\textbf{Partner} & \textbf{WP1} & \textbf{WP2} & \textbf{WP3} & \textbf{WP4} & \textbf{WP5} & \textbf{Total PM} \\ \midrule
+1. NUP (Coord) & 20 & 6 & 24 & 10 & 12 & 72 \\
+2. TechTwin & 4 & 24 & 24 & 8 & 0 & 60 \\
+3. AutoPart & 0 & 0 & 0 & 10 & 2 & 12 \\
+4. Ortho3D & 0 & 0 & 0 & 10 & 2 & 12 \\ \midrule
+\textbf{Total} & \textbf{24} & \textbf{30} & \textbf{48} & \textbf{38} & \textbf{16} & \textbf{156} \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Table 3.1g: 'Subcontracting costs' items}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXr@{}}
+\toprule
+\textbf{Partner} & \textbf{Description of tasks and justification} & \textbf{Cost (€)} \\ \midrule
+NUP & Legal audit of Smart Contracts compliance with EU Data Act & 100,000 \\
+AutoPart & Environmental Impact Assessment (ISO 14040) certification & 50,000 \\
+Ortho3D & Clinical Trial Ethics clearance & 100,000 \\ \midrule
+\textbf{Total} & & \textbf{250,000} \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Table 3.1h: 'Purchase costs' items (Travel, Equipment, Other goods)}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXlr@{}}
+\toprule
+\textbf{Partner} & \textbf{Description} & \textbf{Category} & \textbf{Cost (€)} \\ \midrule
+TechTwin & High-performance Cloud GPU Cluster (36 months) & Equipment & 300,000 \\
+AutoPart & Industrial SLA/SLS 3D Printer (x2) & Equipment & 600,000 \\
+Ortho3D & 3D Scanning Booths (x4) for clinics & Equipment & 200,000 \\
+All & Project meeting travel & Travel & 150,000 \\
+NUP & Open Access Fees & Other & 50,000 \\ \midrule
+\textbf{Total} & & & \textbf{1,300,000} \\ \bottomrule
+\end{tabularx}
+\end{center}
 
 \subsection{Funding requested from EU vs. co-financing}
-As a Research and Innovation Action (RIA), the funding rate is 100\% of eligible costs for all beneficiaries. The total requested EU contribution is **€6.0M**. This investment leverages co-financing in-kind from industry partners (data sets, machine access) valued at approx. €500k, demonstrating strong commitment beyond the grant.
+As a Research and Innovation Action (RIA), the funding rate is 100\% of eligible costs for all beneficiaries. The total requested EU contribution is **€6.0M**. This investment leverages co-financing in-kind from industry partners (data sets, machine access) valued at approx. €500k.
 
 \newpage
 \section{Dissemination, communication, and exploitation plan}
