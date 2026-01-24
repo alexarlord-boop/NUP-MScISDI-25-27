@@ -23,7 +23,6 @@ backend=biber,
 style=ieee,
 ]{biblatex}
 
-
 \addbibresource{sample.bib} %Imports bibliography file
 
 \begin{document}
@@ -36,20 +35,20 @@ style=ieee,
     \includegraphics[width=5cm]{nup_logo.png} \\[1cm]
     {\Large Neapolis University Pafos} \\[0.5cm]
 
-    \begin{tabular}{@{}l@{}}
+\begin{tabular}{@{}l@{}}
       {\large \textbf{Course Code:} IS507} \\[0.2cm]
       {\large \textbf{Course Title:} Disruptive Technologies} \\[0.2cm]
       {\large \textbf{Audience Instructor:} Georgios Sklias}
     \end{tabular} \\[2cm]
 
-    {\huge \textbf{A complete concept proposal for an EU-funded project}} \\[1.5cm]
+{\huge \textbf{A complete concept proposal for an EU-funded project}} \\[1.5cm]
 
-     \begin{tabular}{@{}l@{}}
+\begin{tabular}{@{}l@{}}
       {\large \textbf{Name:} Aleksandr Petrunin} \\[0.3cm]
       {\large \textbf{Student ID:} 1251114137}
     \end{tabular} \\[2cm]
 
-    {\large \today}
+{\large \today}
   \end{center}
 \end{titlepage}
 
@@ -61,39 +60,39 @@ style=ieee,
 \textbf{Topic Destination:} Climate neutral, circular and digitised production.
 \textbf{Project Acronym:} GreenMaaS
 
-The ``GreenMaaS'' project addresses the urgent EU need for resilient manufacturing supply chains by establishing a decentralized Manufacturing-as-a-Service (MaaS) platform. Aligning with the European Green Deal and the Circular Economy Action Plan, GreenMaaS leverages AI-driven matchmaking and Digital Twin (DT) technology to connect designers with idle manufacturing capacity in local SMEs, effectively moving from ``mass production'' to ``production on demand.'' 
+The ``GreenMaaS'' project addresses the urgent EU need for resilient manufacturing supply chains by establishing a decentralized Manufacturing-as-a-Service (MaaS) platform. Aligning with the European Green Deal and the Circular Economy Action Plan, GreenMaaS leverages AI-driven matchmaking and Digital Twin (DT) technology to connect designers with idle manufacturing capacity in local SMEs, effectively moving from ``mass production'' to ``production on demand.''
 
 Current supply chains create excessive waste through overproduction and long-distance logistics. GreenMaaS solves this by validating products virtually via Digital Twins before physical production occurs at the nearest available facility. The project integrates with the Digital Product Passport (DPP) to track lifecycle data. The consortium, comprising research institutions, DT software providers, and manufacturing SMEs, will demonstrate the platform through two large-scale use cases: on-demand automotive spare parts and personalized medical orthotics. The expected outcome is a 30\% reduction in logistics-related CO2 emissions and a 25\% increase in asset utilization for participating SMEs, fostering a resilient, digitalized EU industry.
-\end{abstract}  
+\end{abstract}
 
 \newpage
 \section{Context and rationale}
 \subsection{Background and problem definition}
-The modern industrial landscape is characterized by rigidity. Traditional supply chains rely on centralized mass production, which, while cost-effective at scale, lacks the agility to respond to disruptions—as evidenced by the COVID-19 pandemic and recent geopolitical instability. Furthermore, this model generates significant environmental waste; up to 20\% of manufactured goods are never sold or are discarded due to overproduction.
+Rigidity characterize he modern industrial landscape. Traditional supply chains rely on centralized mass production, which, while cost-effective at scale, lacks the agility to respond to disruptions - as evidenced by the COVID-19 pandemic and recent geopolitical instability. Furthermore, this model generates significant environmental waste; up to 20\% of manufactured goods never sold or discarded due to overproduction.
 
-This proposal addresses the specific challenge outlined in call \textbf{HORIZON-CL4-2024-TWIN-TRANSITION-01-03}: the need for ``distributed systems of production'' that allow manufacturers to access providers on demand. Currently, SMEs face high barriers to entry for advanced manufacturing technologies, and industrial machines often sit idle (average utilization rates in some sectors are below 60\%). There is a lack of a unified, trusted framework that allows these assets to be ``servitized'' securely.
+This proposal addresses the specific challenge outlined in call \textbf{HORIZON-CL4-2024-TWIN-TRANSITION-01-03}: the need for ``distributed systems of production'' that allow manufacturers to find and follow providers on demand. SMEs face barriers to entry for advanced manufacture technologies. And industrial machines often sit idle (average utilization rates in some sectors are below 60\%). There is a lack of a unified, trusted framework that allows these assets to be ``servitized'' securely.
 
 \subsection{Relevance to EU policy priorities}
 GreenMaaS supports the \textbf{Twin Green and Digital Transition} by optimizing resource usage \cite{ec2019greendeal}. It specifically addresses Key Strategic Orientation (KSO) C: \textit{``Making Europe the first digitally led circular, climate-neutral and sustainable economy.''}
 \begin{itemize}
     \item \textbf{Made in Europe Partnership:} We contribute to the goal of ``resilient and competitive manufacturing'' by enabling flexible production networks.
     \item \textbf{Circular Economy Action Plan:} By producing only what is needed, when and where it is needed, the project minimizes waste and inventory overhead \cite{ec2020circular}.
-    \item \textbf{Digital Product Passport (DPP):} The platform will issue a digital certificate for every item produced, logging its origin, material data, and carbon footprint regarding the call's requirement for ``standardization'' and ``lifecycle data.''
+    \item \textbf{Digital Product Passport (DPP):} The platform will issue an e-certificate for every item produced, logging its origin, material data, and carbon footprint regarding the call's requirement for ``standardization'' and ``lifecycle data.''
 \end{itemize}
 
 \subsection{Evidence of need}
 Recent academic literature and policy data support the urgent shift to MaaS.
 
-\textbf{1. The Digitalization Gap:} While 69\% of EU SMEs have basic digital intensity, the adoption of advanced technologies critical for decentralized production remains low: only 8\% use AI and 14\% use big data analytics \cite{ec2023desi}. GreenMaaS addresses this by providing a "low-code" platform that lowers the technical barrier for SMEs to join the network.
+\textbf{1. The Digitalization Gap:} While 69\% of EU SMEs have basic computerized intensity, the adoption of advanced technologies important for decentralized production remains low: only 8\% use AI and 14\% use big data analytics \cite{ec2023desi}. GreenMaaS addresses this by a "low-code" platform that lowers the technical barrier for SMEs to join the network.
 
-\textbf{2. Idle Capacity \& Efficiency:} Traditional manufacturing is plagued by inefficiency. \textcite{fisher2022cloud} confirm that Cloud Manufacturing (CMfg) can significantly lower energy consumption by "servitizing" decentralized assets, yet utilization rates in non-digitized factories often remain below 75\%.
+\textbf{2. Idle Capacity \& Efficiency:} Traditional manufacture might drawn in inefficiency. \textcite{fisher2022cloud} confirm that Cloud Manufacturing (CMfg) can significantly lower energy consumption by "servitizing" decentralized assets, yet utilization rates in non-digitized factories often remain below 75\%.
 
-\textbf{3. Need for Trust:} \textcite{rauh2023maas} identify that while MaaS technology exists, the primary barrier is now "lack of trust" and "missing standardized data interfaces." GreenMaaS directly targets this gap by integrating Blockchain (for trust) and AAS Standards (for interfaces) \cite{leng2023manuchain,singh2023measuring}.
+\textbf{3. Need for Trust:} \textcite{rauh2023maas} identify that the primary barrier is now "lack of trust" and "missing standardized data interfaces" - GreenMaaS directly targets this gap with combination of Blockchain (for trust) and AAS Standards (for interfaces) \cite{leng2023manuchain,singh2023measuring}.
 
-\textbf{4. Resilience:} The shift from efficiency-driven to resilience-driven supply chains is critical. \textcite{ivanov2023industry50} argues that decentralized manufacturing nodes are the single most critical factor for ensuring viability during global disruptions.
+\textbf{4. Resilience:} The shift from efficiency- to resilience-driven supply chains is crucial. \textcite{ivanov2023industry50} argues that decentralized manufacturing nodes are the single most important factor for make assurance viability during global disruptions.
 
 \subsection{Ambition: State of the Art vs. Innovation}
-While Cloud Manufacturing (CMfg) and Digital Twins (DT) are established concepts, current solutions remain siloed. Table \ref{tab:soa} highlights how GreenMaaS advances beyond the current State of the Art.
+Cloud Manufacturing (CMfg) and Digital Twins (DT) are proven concepts, still, current solutions remain siloed. Table \ref{tab:soa} highlights how GreenMaaS advances aside the current State of the Art.
 
 \begin{table}[h]
 \centering
@@ -115,9 +114,9 @@ The general objective is to validate a TRL 6 (Technology Readiness Level) framew
 
 \textbf{Specific Objectives (SOs):}
 \begin{itemize}
-    \item \textbf{SO1 (Digital Twin Framework):} Develop an interoperable Digital Twin interface that allows ``creators'' to virtually validate manufacturability on specific remote machines before ordering (Addressing call scope: \textit{``Availability of automation... for servitisation of assets''}).
-    \item \textbf{SO2 (AI Asset Matching):} Create an AI-based decision support system that matches production orders to the optimal facility based on proximity, cost, and carbon footprint (Addressing call scope: \textit{``Real-time AI-based decision support systems''}).
-    \item \textbf{SO3 (Trust \& Security):} Implement a Blockchain-based IP protection layer and Smart Contracts to automate payments and data access between non-trusting entities (Addressing call scope: \textit{``Secure... cross-company data exchange''}).
+    \item \textbf{SO1 (Digital Twin Framework):} Develop an interoperable  interface that allows ``creators'' to virtually validate manufacturability on specific remote machines before order placement (Address call scope: \textit{``Availability of automation... for servitisation of assets''}).
+    \item \textbf{SO2 (AI Asset Match):} Create an LLM-based decision support system that matches production orders to the optimal facility with dependance on proximity, cost, and carbon footprint (Address call scope: \textit{``Real-time AI-based decision support systems''}).
+    \item \textbf{SO3 (Trust \& Security):} Implement a Blockchain-based IP protection layer and Smart Contracts to automate payments and data access between non-trust entities (Address call scope: \textit{``Secure... cross-company data exchange''}).
 \end{itemize}
 
 \subsection{Anticipated impacts and beneficiaries}
@@ -129,7 +128,7 @@ Guided by the Standard Application Form's focus on \textit{Pathway to Impact}:
 \end{itemize}
 
 \paragraph{Scale and Significance of Impact}
-The \textbf{scale} of the impact is defined by the consortium's access to the "Made in Europe" partnership network, allowing potential replication across 500+ SMEs within 3 years post-project. The \textbf{significance} lies in EU strategic autonomy: by creating a distributed manufacturing grid, GreenMaaS prevents the supply chain paralysis seen during COVID-19, ensuring that critical medical and automotive components can be produced locally anywhere in Europe within 48 hours of a crisis.
+The \textbf{scale} of the impact has outline from the consortium's access to the "Made in Europe" partnership network. It allows potential replication across 500+ SMEs within 3 years post-project. The \textbf{significance} lies in EU strategical autonomy: by a distributed manufactur grid, GreenMaaS prevents the supply chain paralysis seen in COVID-19 period - ensure that vital medical and automotive components can be produced locally anywhere in Europe within 48 hours of a crisis.
 
 \newpage
 \section{Work plan and methodology}
@@ -153,7 +152,7 @@ The AI decision support system (WP3) adheres to the EU Ethics Guidelines for Tru
 \paragraph{Gender Dimension}
 The project integrates the gender dimension in both research content and consortium management, in line with Horizon Europe requirements.
 \begin{itemize}
-    \item \textbf{In Research Content:} The AI optimization algorithms (WP3) will be rigorously tested for bias to ensure that the "matching" logic does not inadvertently disadvantage women-owned SMEs (who often face funding gaps). Furthermore, Use Case B (Medical Orthotics) explicitly addresses biological sex differences in anatomical design. The Digital Twins will use distinct male/female parametric models rather than a generic "unisex" standard, ensuring better health outcomes.
+    \item \textbf{In Research Content:} The AI optimization algorithms (WP3) will be rigorously tested for bias to ensure that the "match" logic does not inadvertently disadvantage women-owned SMEs (who often face fund gaps). Furthermore, Use Case B (Medical Orthotics) explicitly addresses biological sex differences in anatomical design. The Digital Twins will use distinct male/female parametric models inplace of a generic "unisex" standard.
     \item \textbf{In Project Management:} The consortium targets at least 40\% female representation in the Steering Committee and has appointed a dedicated "Gender Equality Officer" within WP1 to monitor recruitment practices.
 \end{itemize}
 
@@ -259,9 +258,8 @@ MS4 & Final Validation & Acceptance by end-users (AutoPart, Ortho) & M34 \\ \bot
 \end{tabularx}
 \end{center}
 
-
 \subsection{Timeline (Gantt chart)}
-The project timeline is structured over 36 months, ensuring parallel development of technology and business modeling.
+The project timeline is over 36 months with focus on parallel development of technology and business model.
 
 \begin{center}
 \resizebox{\textwidth}{!}{
@@ -322,17 +320,17 @@ Delay in Pilot Integrations & WP4 & Med & Pre-testing with Digital Twins (Simula
 The consortium brings together complementary expertise across the value chain, ensuring high effort in both R\&D and industrial application.
 \begin{enumerate}
     \item \textbf{Neapolis University Pafos (NUP) - Coordinator (72 PM):} NUP leads the consortium (WP1) and provides the core scientific excellence for the AI Matchmaking Engine (WP3). Their large effort reflects the complexity of the "Decision Support System" algorithms.
-    \item \textbf{TechTwin Solutions - SME (60 PM):} A key technology provider, TechTwin leads WP2 (Standards) and is heavily involved in WP3. They are responsible for the "Asset Administration Shell" implementation and the high-performance computing infrastructure. Their 60 PMs emphasize the project's focus on deep-tech software development.
-    \item \textbf{AutoPart Manufacturing - Large Enterprise (12 PM):} Leading WP4, AutoPart provides the industrial validation environment for the automotive use case. Their effort is focused on the physical deployment of the Digital Twin interface on the shop floor.
-    \item \textbf{Ortho3D - SME (12 PM):} Leading WP5, Ortho3D validates the medical use case and manages the dissemination strategy, ensuring the platform's uptake by other SMEs.
+    \item \textbf{TechTwin Solutions - SME (60 PM):} A key technology provider, TechTwin leads WP2 (Standards) and is heavily involved in WP3. They are responsible for the "Asset Administration Shell" implementation and the high-performance compute capacity. Their 60 PMs emphasize the project's focus on deep-tech software development.
+    \item \textbf{AutoPart Manufacturing - Large Enterprise (12 PM):} Leading WP4, AutoPart makes the industrial validation environment for the automotive use case. Their focus on the physical deployment of the Digital Twin interface on the shop floor.
+    \item \textbf{Ortho3D - SME (12 PM):} Leading WP5, Ortho3D validates the medical use case and manages the dissemination approach.
 \end{enumerate}
 
-\subsection{Access to critical infrastructure}
-The consortium's capacity is underpinned by access to significant existing infrastructure, ensuring low risk during implementation:
+\subsection{Access to important infra}
+The consortium's capacity is underpinned by access to significant built buildings and structures, with low risk:
 \begin{itemize}
-    \item \textbf{NUP (Coordinator):} Access to the "AI \& Robotics Lab" equipped with NVIDIA HGX systems for training the large-scale matching models (WP3).
-    \item \textbf{AutoPart (Industry):} Provides a pre-existing "Living Lab" factory floor measuring 2,000 $m^2$, fully instrumented with IoT sensors for real-time data collection (WP4).
-    \item \textbf{TechTwin (SME):} Brings a proprietary, TRL-5 validated "Asset Shell Container" software stack, serving as the foundational architectural baseline for WP2.
+    \item \textbf{NUP (Coordinator):} The "AI \& Robotics Lab" equipped with NVIDIA HGX systems for training the large-scale match models (WP3).
+    \item \textbf{AutoPart (Industry):} Supply a pre-existent "Live Lab" factory floor of 2,000 $m^2$, fully instrumented with IoT sensors for real-time data collection (WP4).
+    \item \textbf{TechTwin (SME):} Brings a proprietary, TRL-5 validated "Asset Shell Container" software stack: serves as the foundational architectural baseline for WP2.
 \end{itemize}
 
 \subsection{Governance and communication plan}
@@ -341,7 +339,7 @@ A Steering Committee (SC) comprising one representative from each partner will m
 \newpage
 \section{Budget and resources}
 \subsection{Estimated cost breakdown}
-The total estimated budget is \textbf{€6.0 Million}. The following tables detail the resource allocation as per the Horizon Europe Part B template.
+The total estimated budget is \textbf{€6.0 Million}, the next tables detail the allocation as per the Horizon Europe Part B template.
 
 \paragraph{Table 3.1f: Summary of staff effort}
 \begin{center}
@@ -387,20 +385,14 @@ As a Research and Innovation Action (RIA), the funding rate is 100\% of eligible
 
 \newpage
 \section{Dissemination, communication, and exploitation plan}
-\subsection{How project results will be shared and sustained}
+\subsection{Share of project results}
 \textbf{Dissemination:} We will publish 4 Open Access academic papers and present at key EU industry events like Hannover Messe.
 \textbf{Exploitation:}
 \begin{itemize}
-    \item The GreenMaaS platform will be commercialized as a SaaS model.
+    \item We commercialize the GreenMaaS platform as a SaaS model.
     \item A ``Foundation'' will be established to maintain the Open Standards developed in WP2.
-    \item The pilot SMEs (AutoPart, Ortho3D) will continue to use the system, acting as flagship reference cases.
+    \item The pilot SMEs (AutoPart, Ortho3D) will continue to use the system, they will act as flagship reference cases.
 \end{itemize}
-
-
-
-
-
-
 
 \newpage
 \printbibliography
