@@ -53,26 +53,10 @@ style=apa,
 \end{titlepage}
 
 This project assignment constitutes a major component of IS509 and is designed to integrate the
-theoretical and practical knowledge you acquire during the 13 weeks of lectures. The project will
-allow you to demonstrate your ability to identify a research problem, conduct a literature review,
-develop a conceptual framework, design an appropriate methodology, and critically analyze
-findings.
-\\\\
-\textbf{Project Description:} You are required to develop a comprehensive research proposal or mini-
-dissertation that addresses a clearly defined research problem in your field of interest. Your
-project must demonstrate your understanding of research philosophies, literature review, theory
-building, ethics, methodology design, data collection strategies, analysis, and presentation.
-\\\\
-\textbf{Deliverables:} Final Project Report: 3,500 – 5,000 words (excluding references, tables, and
-appendices). Submission must be in Word or PDF format.
-\\\\
-\textbf{Assessment Criteria:} Your project will be assessed based on clarity, critical analysis, depth of
-engagement with the literature, methodological rigor, originality, and academic writing quality.
-This assignment is worth 20\% of your final grade.
+theoretical and practical knowledge we acquire during the 13 weeks of lectures. 
 
 \newpage
 \tableofcontents
-\listoftables
 \listoffigures
 
 \newpage
@@ -420,7 +404,7 @@ This research is grounded in Pragmatism. We do not seek a single objective truth
 To evaluate the artifact (Phase 4 of DSR), we employ a mixed-methods experiment that combines quantitative performance metrics with qualitative failure analysis. The study utilizes a \textbf{factorial design} to test interactions between semantic formalization levels and agent configurations. To account for the inherent stochasticity of Large Language Models (LLMs), we implement \textbf{repeated measures} with a minimum of 30 trials per experimental condition, adhering to the Central Limit Theorem for approximating normal distribution in sample means. The primary comparison groups consist of the proposed artifact (A2A with typed extensions) against a \textbf{baseline} of standard, natural-language-based A2A implementations. Throughout these trials, we control key variables including task complexity, domain knowledge, and message frequency to isolate the impact of the semantic layer.
 
 \subsection{Implementation}
-The implementation phase centers on the development of a \textbf{typed semantic layer prototype} that leverages the A2A protocol’s existing extension mechanism. This prototype integrates directly with current inference frameworks, such as LangChain and AutoGen, validating compatibility with standard production environments. To facilitate robust testing, we will create a suite of \textbf{benchmark tasks} covering delegation, negotiation, and coordination scenarios. A logging system capturing all state transitions will be deployed to analyze agent interactions, validating that both successful and failed negotiation attempts are recorded with full context.
+The implementation phase centers on the development of a \textbf{typed semantic layer prototype} that leverages the A2A protocol’s extension mechanism. This prototype integrates directly with current inference frameworks, such as LangChain and AutoGen. To facilitate testing, we will create a suite of benchmark tasks for delegation, negotiation, and coordination scenarios. We will also take care of the log system to cover both successful and failed negotiation attempts with context.
 
 \subsection{Data Collection}
 Quantitative data collection focuses on five key metrics: \textbf{task completion consistency} (measuring the success rate across trials), the \textbf{protocol adherence score} (evaluating the percentage of messages that strictly follow the typed schema), and \textbf{negotiation success rates} alongside cycle counts. We track operational efficiency through \textbf{message volume, latency, and processing time}, while measuring \textbf{agreement consistency} to determine inter-agent alignment on decisions.
@@ -428,16 +412,16 @@ Quantitative data collection focuses on five key metrics: \textbf{task completio
 Qualitatively, we capture \textbf{agent conversation logs} to perform root cause analysis on failures. This includes identifying specific instances of \textbf{semantic ambiguity} and documenting \textbf{edge cases} where formal semantics may break down or prove overly rigid compared to natural language flexibility.
 
 \subsection{Statistical Analysis}
-Data analysis proceeds through rigorous statistical testing, primarily utilizing \textbf{ANOVA} or \textbf{Kruskal-Wallis tests} to compare performance across conditions. Significant results will be further explored using \textbf{post-hoc pairwise comparisons} with Bonferroni correction to strictly control for family-wise error rates. We calculate \textbf{effect sizes (Cohen’s d)} to assess practical significance beyond p-values. Regression analysis will be employed to examine scaling behavior, relevant to Research Question 3. Effect significance is determined at a threshold of $\alpha = 0.05$.
+Data analysis proceeds through statistical testing, with focus on ANOVA or Kruskal-Wallis tests to compare performance across conditions; then, we will explore significant results further using \textbf{post-hoc pairwise comparisons} with Bonferroni correction to strictly control for family-wise error rates. We calculate \textbf{effect sizes (Cohen’s d)} to assess practical significance beyond p-values. With regression analysis we are to examine scaling behavior, relevant to Research Question 3. Effect significance is determined at a threshold of $\alpha = 0.05$.
 
 \subsection{Validation}
-Validation of the findings relies on \textbf{cross-validation} across diverse task domains, preventing overfitting to a specific problem type. \textbf{Ablation studies} will isolate the contributions of individual semantic constructs, determining which parts of the protocol provide the most value. We also compare our results directly with existing multi-agent coordination frameworks to benchmark relative performance. To guarantee \textbf{reproducibility}, all experiments use fixed random seeds, version-controlled code, and fully documented hyperparameters.
+Validation of the findings relies on \textbf{cross-validation} across diverse task domains. That prevents overfitting to a specific problem type. \textbf{Ablation studies} will isolate the contributions of individual semantic constructs - this way we determine which parts of the protocol provide the most value. We also compare our results directly with existing multi-agent coordination frameworks to benchmark relative performance, and to guarantee reproducibility, all experiments use version-controlled code and fully documented hyperparameters.
 
 \subsection{Axiological Considerations (Ethics \& Values)}
-This research involves specific ethical trade-offs inherent in formalizing AI behavior. First, there is a tension between \textbf{determinism and agency}. By imposing a strict semantic layer, we deliberately reduce the "autonomy" and "creativity" of the agents. This is an explicit choice to prioritize \textbf{accountability} and \textbf{safety} over agent freedom in enterprise contexts. Second, the potential for \textbf{ontological bias} exists, as the semantic layer requires defining a shared ontology (e.g., what constitutes a "Contract" or "Agreement"). There is a risk that this ontology encodes specific cultural or business biases (e.g., Western legal concepts). To mitigate this, our artifact is designed with an extensible ontology mechanism, allowing diverse domain definitions rather than enforcing a single universal standard. Finally, regarding \textbf{algorithmic accountability}, while the semantic layer improves verifiability, it does not absolve the human operator of efficient oversight; we frame the system as "human-accountable" rather than "fully autonomous."
+This research involves specific ethical trade-offs inherent in formalizing AI behavior. First, there is a tension between \textbf{determinism and agency}. With a strict semantic layer, we reduce the "autonomy" and "creativity" of the agents. This is an explicit choice to prioritize \textbf{accountability} and \textbf{safety} over agent freedom in enterprise contexts. Second, the potential for \textbf{ontological bias} exists, as the semantic layer requires defining a shared ontology (e.g., what constitutes a "Contract" or "Agreement"). There is a risk that this ontology encodes specific cultural or business biases (e.g., Western legal concepts). To mitigate this, our artifact will have design of an extensible ontology mechanism. Finally, regarding \textbf{algorithmic accountability}, the semantic layer improves verifiability, but it does not absolve the human operator of efficient oversight; we frame the system as "human-accountable", not "fully autonomous."
 
 \subsection{Data Governance \& Privacy}
-Given the use of LLMs in processing agent interactions, stringent data governance protocols are enforced. \textbf{No proprietary leakage} is permitted; the experimental design ensures that no sensitive or Personally Identifiable Information (PII) is included in test prompts, utilizing only locally generated synthetic data. We maintain \textbf{inference isolation} by ensuring all API calls to foundation models (e.g., GPT-4) use `opt-out` flags for training or dedicated private endpoints (Azure OpenAI). Resulting \textbf{artifact anonymization} procedures scrub agent logs of API keys and infrastructure metadata before storage. Lastly, for any qualitative evaluation involving human review, reviewers participate under strict \textbf{informed consent} and non-disclosure agreements regarding the specific prompts used.
+Given the use of LLMs in processing agent interactions, strict data governance protocols are enforced, and no proprietary leakage is permitted: the experimental design checks that no sensitive or Personally Identifiable Information (PII) is in test prompts. We maintain inference isolation by forcing all API calls to foundation models (e.g., GPT-4) use `opt-out` flags for training or dedicated private endpoints (Azure OpenAI). Lastly, for any qualitative evaluation involving human review, reviewers participate under strict \textbf{informed consent} and non-disclosure agreements regarding the specific prompts used.
 
 \newpage
 \section{Expected findings and contributions}
@@ -445,30 +429,30 @@ Given the use of LLMs in processing agent interactions, stringent data governanc
 This research expects to demonstrate that the introduction of a formal semantic layer into the A2A protocol provides the necessary "guardrails" for autonomous agent coordination without sacrificing the emergent capabilities of modern LLMs.
 
 \subsection{Expected Research Findings}
-Based on the proposed methodology and pilot observations in the literature, we anticipate the following results:
+Based on the proposed methodology and pilot observations in the literature, we anticipate such results:
 \begin{enumerate}
-    \item \textbf{Significant Increase in Determinism (RQ1):} We expect a $15-25\%$ improvement in task completion consistency in the semantic-enabled MAS compared to the natural-language baseline. We anticipate that "semantic drift"  - where agents hallucinate task states  - will be virtually eliminated in the experimental group.
-    \item \textbf{Architectural Feasibility (RQ2):} We expect to prove that the A2A extension mechanism can successfully carry complex type schemas (JSON-LD or similar) without increasing the core protocol latency beyond a negligible $\approx 50ms$ per interaction.
-    \item \textbf{Efficiency in Scaling (RQ3):} We anticipate that as the number of agents grows from 2 to 10, the "coordination overhead" (message volume) will scale linearly, whereas natural language systems typically exhibit exponential growth due to recursive clarification loops.
-    \item \textbf{Model Democratization (RQ4):} A key expected finding is that smaller models ($<14$B parameters) will achieve reliability scores comparable to foundation models ($>70$B) when constrained by the semantic layer, effectively "leveling the playing field" for local, privacy-preserving deployments.
+    \item \textbf{Significant Increase in Determinism (RQ1):} We expect a $15-25\%$ improvement in task completion consistency in the semantic-enabled MAS compared to the natural-language baseline. We anticipate that "semantic drift"  - where agents hallucinate task states  - will be virtually wiped out in the experimental group.
+    \item \textbf{Architectural Feasibility (RQ2):} We expect to prove that the A2A extension mechanism can carry complex type schemas (JSON-LD or similar) without the core protocol latency increase beyond a negligible $\approx 50ms$ per interaction.
+    \item \textbf{Efficiency in Scale (RQ3):} We anticipate that as the number of agents grows from 2 to 10, the "coordination overhead" (message volume) will scale linearly, whereas natural language systems typically exhibit exponential growth due to recursive clarification loops.
+    \item \textbf{Model Democratization (RQ4):} A key expected discovery is that smaller models ($<14$B parameters) will achieve reliability scores comparable to foundation models ($>70$B) when constrained by the semantic layer, effectively "leveling the playing field" for local, privacy-preserving deployments.
 \end{enumerate}
 
 \subsection{Theoretical and Practical Contributions}
 The outcomes of this research will provide value across three domains:
 
-\paragraph{Theoretical Contributions:}
-This work advances the field of \textbf{Neuro-symbolic AI} by providing an empirical framework for bridging probabilistic LLM outputs with symbolic communicative acts. It contributes to \textbf{Agent Communication Theory} by redefining "Speech Acts" for the era of distributed, autonomous transformers.
+\paragraph{Theoretical Contributions}
+This work advances the field of Neuro-symbolic AI: we create an empirical framework that bridges probabilistic LLM outputs with symbolic communicative acts. Overall, it contributes to Agent Communication Theory. We aim to redefine "Speech Acts" for the era of distributed, autonomous transformers.
 
-\paragraph{Practical Contributions (The Artifact):}
-The primary output is a \textbf{typed semantic extension for the A2A protocol}, which can be proposed to the Linux Foundation A2A project. This includes a reference implementation (middleware) and a suite of "Action Contracts" that developers can use to build verifiable multi-agent workflows.
+\paragraph{Practical Contributions (The Artifact)}
+The primary output is a \textbf{typed semantic extension for the A2A protocol}. It can be proposed to the Linux Foundation A2A project. The output includes a reference implementation - middleware, and a suite of "Action Contracts" that developers can use to build verifiable multi-agent workflows.
 
 \paragraph{Methodological Contributions:}
-We establish a reproducible \textbf{Benchmarking Framework} for measuring "Internal Semantic Consistency" in MAS, providing future researchers with a standardized way to audit agent-to-agent negotiations beyond simple success/failure outcomes.
+We establish a reproducible \textbf{Benchmark Framework}. It will measure "Internal Semantic Consistency" in MAS. With that framework  future researchers have a standardized way to audit agent-to-agent negotiations beyond simple success/failure outcomes.
 
 \newpage
 \section{Reflection and limitations}
 
-This research confronts the inherent tension between the desire for deterministic engineering systems and the emergent, probabilistic nature of Generative AI. While the proposed semantic layer offers significant benefits for reliability, it introduces specific limitations and tradeoffs that must be acknowledged.
+This research confronts the inherent tension between the desire for deterministic engineering systems and the emergent, probabilistic nature of Generative AI. The proposed semantic layer offers significant benefits for reliability. But it also introduces specific limitations and tradeoffs we must  acknowledge.
 
 \subsection{Limitations of the Proposed Study}
 
@@ -476,20 +460,20 @@ This research confronts the inherent tension between the desire for deterministi
 By imposing a typed semantic layer, we reintroduce a degree of "ontological rigidity" reminiscent of FIPA-ACL. While this increases safety, it may unintentionally limit the "creative" problem-solving capabilities of the agents. This reflects the "No Free Lunch" theorem in optimization; the semantic layer optimizes for consistency at the expense of adaptability in novel, undefined scenarios.
 
 \subsubsection{Methodological Limitations: The "Reality Gap"}
-Our evaluation relies on synthetic benchmarks (simulatedMAS environments). As noted in robotics research, a "reality gap" often exists between simulation and deployment. Real-world enterprise environments contain "noisy" data, network latency, and malicious actors that our controlled experiment may not fully replicate. Consequently, the 15-25\% improvement in determinism observed in the lab may not fully translate to wild deployments without further hardening.
+Our evaluation relies on synthetic benchmarks (simulatedMAS environments). As noted in robotics research, a "reality gap" often exists between simulation and deployment: real-world enterprise environments contain noisy data, network latency, and malicious actors that our controlled experiment may not fully replicate. Consequently, the 15-25\% improvement in determinism observed in the lab may not fully translate to wild deployments without further enforcement.
 
 \subsubsection{Scope Limitations: Model Generalizability}
 The study focuses on a specific subset of dominant Large Language Models (e.g., GPT-4o, Llama 3). Due to the rapid pace of model evolution, the specific "semantic drift" patterns identified in 2025/2026 models may differ in future architectures. Our artifact is designed to be model-agnostic, but model-specific prompting strategies may still be required.
 
 \subsection{Reflections on the Research Process}
-Adopting the Design Science Research (DSR) methodology provided a structured approach to solving a "wicked problem" in AI governance.
-A key realization during the design phase was the ethical weight of "defining meaning." By creating a semantic protocol, we are effectively legislating the "laws of physics" for these digital agents - deciding what counts as a verifiable "promise" or "contract." This highlights that protocol design is not merely a technical exercise but a form of digital governance.
+Adoption of the Design Science Research (DSR) methodology provides a structured approach to solving a "wicked problem" in AI governance.
+A key realization during the design phase was the ethical weight of "meaning definition." By creation of a semantic protocol, we effectively legislate the "laws of physics" for these digital agents - our decision what counts as a verifiable "promise" or "contract." This highlights that protocol design is not merely a technical exercise but a form of digital governance.
 
 \subsection{Future Research Directions}
 To address these limitations, future work should explore:
 \begin{enumerate}
-    \item \textbf{Dynamic Ontology Generation:} Allowing agents to negotiate and extend their own semantic types on-the-fly, rather than relying on human-defined schemas.
-    \item \textbf{Human-Factor Analysis:} Conducting studies with human operators to assess whether typed error messages actually help humans debug agent failures more effectively than natural language logs.
+    \item \textbf{Dynamic Ontology Generation:} Allowing agents to negotiate and extend their own semantic types on-the-fly, and not rely on human-defined schemas.
+    \item \textbf{Human-Factor Analysis:} Studies with human operators to assess whether typed error messages actually help humans debug agent failures more effectively than natural language logs.
 \end{enumerate}
 
 \newpage
