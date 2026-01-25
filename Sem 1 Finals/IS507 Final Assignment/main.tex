@@ -72,10 +72,16 @@ The modern industrial landscape is characterized by a paradox: while individual 
 
 Simultaneously, a cultural shift known as the "Maker Movement" has demonstrated the potential of decentralized, bottom-up production. However, this movement remains largely confined to hobbyist or prototyping scales. The industrial reality faces a "scalability chasm": professional manufacturers cannot easily tap into the distributed capacity of SMEs due to a lack of standardization and quality assurance. GreenMaaS seeks to bridge this gap, industrializing the "Maker" concept to create a resilient, pan-European manufacturing mesh.
 
+\paragraph{The Challenge of Servitization and Data Silos}
+A core barrier to the "Manufacturing-as-a-Service" (MaaS) paradigm is the lack of semantic interoperability. Currently, manufacturing assets are "siloed" within proprietary ecosystems. A CNC machine from specific vendor cannot easily communicate its capabilities (e.g., tolerance, spindle speed) to a platform built by another vendor. This fragmentation prevents true \textbf{servitization}—the ability to offer machine hours as a standardized, tradable commodity. GreenMaaS addresses this by aligning strictly with the \textbf{European Manufacturing Data Spaces} initiative, using the Asset Administration Shell (AAS) to create a "common language" for machines. This ensures that a mill in Italy and a 3D printer in Germany can both be "discovered" by the same AI algorithm.
+
 \subsection{Relevance to EU policy priorities}
 GreenMaaS aligns directly with the European Commission's strategic emphasis on the \textbf{Twin Transition} (Green and Digital). By leveraging digital tools to optimize physical resource consumption, the project exemplifies the synergy required to meet the 2050 climate neutrality targets.
 
-Specifically, the proposal adopts the core tenets of \textbf{Industry 5.0}, moving beyond the efficiency-centric models of Industry 4.0 towards a framework that is human-centric, sustainable, and resilient \cite{ivanov2023industry50}. We prioritize \textbf{Human-Centricity} by empowering SME operators with high-value design specifications directly on the shop floor, effectively upskilling workers through interaction with advanced Digital Twins. To ensure \textbf{Resilience}, we distribute production across a network of local SMEs, eliminating dependency on single large-scale factories and ensuring continuity of supply during crises. This supports the \textbf{Made in Europe Partnership} goal of "competitive manufacturing" by enabling flexible production networks that retain high-value jobs within the EU. Furthermore, aligned with the \textbf{Circular Economy Action Plan}, the project minimizes waste and inventory overhead by producing only what is needed, when and where it is needed \cite{ec2020circular}. Finally, the platform issues a verifiable e-certificate for every item—a \textbf{Digital Product Passport (DPP)}—logging origin and carbon footprint to address the call's "lifecycle data" requirement.
+Specifically, the proposal adopts the core tenets of \textbf{Industry 5.0}, moving beyond the efficiency-centric models of Industry 4.0 towards a framework that is human-centric, sustainable, and resilient \cite{ivanov2023industry50}. We prioritize \textbf{Human-Centricity} by empowering SME operators with high-value design specifications directly on the shop floor, effectively upskilling workers through interaction with advanced Digital Twins. To ensure \textbf{Resilience}, we distribute production across a network of local SMEs, eliminating dependency on single large-scale factories and ensuring continuity of supply during crises. This supports the \textbf{Made in Europe Partnership} goal of "competitive manufacturing" by enabling flexible production networks that retain high-value jobs within the EU. Furthermore, aligned with the \textbf{Circular Economy Action Plan}, the project minimizes waste and inventory overhead by producing only what is needed, when and where it is needed \cite{ec2020circular}. Finally, the platform issues a verifiable e-certificate for every item—a \textbf{Digital Product Passport (DPP)}.
+
+\textbf{Digital Product Passport (DPP) Integration:}
+GreenMaaS goes beyond simple matchmaking by generating a full lifecycle record for every manufactured component. In line with the \textit{Ecodesign for Sustainable Products Regulation (ESPR)}, the platform mints a "GreenMaaS Technical Passport." This immutable digital record contains not just the CAD files, but the specific carbon cost of the energy mix used during production, the material provenance, and strict recycling instructions. This directly answers the call's requirement for "technologies to optimise the entire life-cycle of the product including reuse or recycle."
 
 \subsection{Evidence of need}
 The transition to Manufacturing-as-a-Service (MaaS) is hindered by specific market failures that GreenMaaS addresses through empirical evidence.
@@ -124,6 +130,9 @@ To address the trust barrier, GreenMaaS will implement a Blockchain-based IP pro
 \textbf{SO4: Standardization and Interoperability.}
 The project will contribute to the "Made in Europe" standardization efforts by publishing the GreenMaaS Ontology. This ensures that our decentralized network can federate with other EU manufacturing data spaces (e.g., Catena-X), preventing future silos.
 
+\textbf{SO5: Workforce Upskilling and Social Innovation (Industry 5.0).}
+Recognizing the call's emphasis on "skills," GreenMaaS aims to bridge the digital skills gap in the manufacturing sector. We will develop modular "Augmented Operator" training curricula that teach non-technical SME staff to interact with AI decision-support tools (SO5.1). Furthermore, we will pilot a "Human-in-the-Loop" validation interface where experienced machinists can override AI suggestions, capturing their tacit knowledge to further train the algorithm via Reinforcement Learning from Human Feedback (SO5.2).
+
 \subsection{Anticipated impacts and beneficiaries}
 This project is designed to generate measurable scientific, economic, and societal impacts, strictly adhering to the "Pathway to Impact" methodology.
 
@@ -135,6 +144,9 @@ The platform directly enhances \textbf{SME Competitiveness} by monetizing idle m
 
 \textbf{Societal and Environmental Impact (The "Green" Pathway):}
 The project targets an ambitious \textbf{30\% CO2 Reduction} through a dual mechanism. First, by producing items at the nearest available SME, we drastically shorten shipping distances compared to global sourcing. Second, by enabling legitimate on-demand production, we eliminate the inventory waste associated with the 20\% of goods that are typically overproduced and discarded. In terms of \textbf{Job Preservation}, GreenMaaS reinforces the social fabric of industrial regions by making small-batch production economically viable in Europe, retaining skilled manufacturing jobs that would otherwise be outsourced.
+
+\paragraph{Contribution to Open Strategic Autonomy (KSO A)}
+Beyond economic metrics, GreenMaaS contributes to the EU's \textbf{Open Strategic Autonomy}. By validating a technology stack for "rapid re-purposing," the project ensures that Europe's industrial base can pivot instantly during emergencies. For example, in a future health crisis, the network could reconfigure automotive injection molding machines to produce medical consumables within 48 hours. This reduces reliance on external supply chains for critical goods, directly addressing the vulnerabilities exposed by recent geopolitical shifts.
 
 \paragraph{Scale and Significance}
 The \textbf{scale} involves an initial pilot network of 20 SMEs, with a replication plan to reach 500+ nodes within 3 years post-project. The \textbf{significance} lies in EU strategic autonomy: establishing a distributed manufacturing grid prevents the paralysis seen during the COVID-19 crisis, ensuring that vital components (e.g., medical valves, automotive spares) can be produced locally anywhere in Europe within 48 hours.
@@ -207,10 +219,11 @@ The work plan is structured into 5 Work Packages (WPs) to ensure the effective i
 \begin{tabularx}{\textwidth}{|l|X|l|l|l|l|}
 \hline
 \rowcolor{gray!15} \textbf{WP2} & \textbf{Semantic Interoperability} & \multicolumn{2}{l|}{\textbf{Lead: TechTwin}} & \textbf{M1} & \textbf{M12} \\ \hline
-\multicolumn{6}{|X|}{\small \textbf{Objectives:} Define the ``GreenMaaS Asset Twin'' data model based on Asset Administration Shell (AAS) standards.} \\ \hline
-\multicolumn{6}{|X|}{\small \textbf{Task 2.1:} Requirement Analysis (M1-M3). Gathering specs from AutoPart and Ortho3D.} \\ 
-\multicolumn{6}{|X|}{\small \textbf{Task 2.2:} Ontology Development (M3-M12). Creating the semantic layer for machine capabilities.} \\ \hline
-\multicolumn{6}{|X|}{\small \textbf{Deliverables:} D2.1 GreenMaaS Ontology Definition (M12).} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Objectives:} Define the ``GreenMaaS Asset Twin'' data model based on Asset Administration Shell (AAS) and implement Digital Product Passport (DPP) protocols.} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Task 2.1:} Requirement Analysis (M1-M3). Gathering specs from AutoPart and Ortho3D for legacy machine integration.} \\ 
+\multicolumn{6}{|X|}{\small \textbf{Task 2.2:} Ontology Development (M3-M8). Creating the semantic layer for machine capabilities and environmental metrics.} \\ 
+\multicolumn{6}{|X|}{\small \textbf{Task 2.3:} DPP Compliance Layer (M6-M12). Developing standardized data structures for the Digital Product Passport to ensure circular tracking.} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Deliverables:} D2.1 GreenMaaS Ontology Definition (M8), D2.2 DPP Integration Protocol (M12).} \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -237,6 +250,20 @@ The work plan is structured into 5 Work Packages (WPs) to ensure the effective i
 \multicolumn{6}{|X|}{\small \textbf{Task 4.1:} Use Case A - Automotive Spare Parts (M18-M30). On-demand printing of legacy parts.} \\ 
 \multicolumn{6}{|X|}{\small \textbf{Task 4.2:} Use Case B - Medical Orthotics (M20-M34). Decentralized manufacturing network test.} \\ \hline
 \multicolumn{6}{|X|}{\small \textbf{Deliverables:} D4.1 Pilot Validation Report (M34).} \\ \hline
+\end{tabularx}
+\end{table}
+
+% WP5
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|l|l|l|l|}
+\hline
+\rowcolor{gray!15} \textbf{WP5} & \textbf{Dissemination \& Exploitation} & \multicolumn{2}{l|}{\textbf{Lead: Ortho3D}} & \textbf{M1} & \textbf{M36} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Objectives:} Maximize impact through training, standardization, and commercialization planning.} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Task 5.1:} Communication Strategy (M1-M36). Website, social media, and newsletters.} \\ 
+\multicolumn{6}{|X|}{\small \textbf{Task 5.2:} GreenMaaS Academy (M12-M36). Developing curriculum for upskilling 500 workers in digital twin technologies.} \\ 
+\multicolumn{6}{|X|}{\small \textbf{Task 5.3:} Exploitation \& IPR (M18-M36). Refining the business model and establishing the Foundation.} \\ \hline
+\multicolumn{6}{|X|}{\small \textbf{Deliverables:} D5.1 Training Curriculum (M18), D5.2 Final Exploitation Plan (M36).} \\ \hline
 \end{tabularx}
 \end{table}
 
