@@ -76,9 +76,9 @@ Simultaneously, a cultural shift known as the "Maker Movement" has demonstrated 
 A core barrier to the "Manufacturing-as-a-Service" (MaaS) paradigm is the lack of semantic interoperability. Currently, manufacturing assets are "siloed" within proprietary ecosystems. A CNC machine from specific vendor cannot easily communicate its capabilities (e.g., tolerance, spindle speed) to a platform built by another vendor. This fragmentation prevents true \textbf{servitization}—the ability to offer machine hours as a standardized, tradable commodity. GreenMaaS addresses this by aligning strictly with the \textbf{European Manufacturing Data Spaces} initiative, using the Asset Administration Shell (AAS) to create a "common language" for machines. This ensures that a mill in Italy and a 3D printer in Germany can both be "discovered" by the same AI algorithm.
 
 \subsection{Relevance to EU policy priorities}
-GreenMaaS aligns directly with the European Commission's strategic emphasis on the \textbf{Twin Transition} (Green and Digital). By leveraging digital tools to optimize physical resource consumption, the project exemplifies the synergy required to meet the 2050 climate neutrality targets.
+GreenMaaS aligns directly with the European Commission's strategic emphasis on the \textbf{Twin Transition} (Green and Digital): the project exemplifies the synergy required to meet the 2050 climate neutrality targets by digital tools to optimize physical resource consumption.
 
-Specifically, the proposal adopts the core tenets of \textbf{Industry 5.0}, moving beyond the efficiency-centric models of Industry 4.0 towards a framework that is human-centric, sustainable, and resilient \cite{ivanov2023industry50}. We prioritize \textbf{Human-Centricity} by empowering SME operators with high-value design specifications directly on the shop floor, effectively upskilling workers through interaction with advanced Digital Twins. To ensure \textbf{Resilience}, we distribute production across a network of local SMEs, eliminating dependency on single large-scale factories and ensuring continuity of supply during crises. This supports the \textbf{Made in Europe Partnership} goal of "competitive manufacturing" by enabling flexible production networks that retain high-value jobs within the EU. Furthermore, aligned with the \textbf{Circular Economy Action Plan}, the project minimizes waste and inventory overhead by producing only what is needed, when and where it is needed \cite{ec2020circular}. Finally, the platform issues a verifiable e-certificate for every item—a \textbf{Digital Product Passport (DPP)}.
+Specifically, the proposal adopts the core tenets of \textbf{Industry 5.0}, moving beyond the efficiency-centric models of Industry 4.0 towards a framework that is human-centric, sustainable, and resilient \cite{ivanov2023industry50}. We prioritize \textbf{Human-Centricity} by empowering SME operators with high-value design specifications directly on the shop floor, effectively upskilling workers through interaction with advanced Digital Twins. To ensure \textbf{Resilience}, we distribute production across a network of local SMEs, eliminating dependency on single large-scale factories and keeping continuity of supply during crises. This supports the \textbf{Made in Europe Partnership} goal of "competitive manufacturing" by enabling flexible production networks that retain high-value jobs within the EU. Furthermore, aligned with the \textbf{Circular Economy Action Plan}, the project minimizes waste and inventory overhead by producing only what is needed, when and where it is needed \cite{ec2020circular}. Finally, the platform issues a verifiable e-certificate for every item—a \textbf{Digital Product Passport (DPP)}.
 
 \textbf{Digital Product Passport (DPP) Integration:}
 GreenMaaS goes beyond simple matchmaking by generating a full lifecycle record for every manufactured component. In line with the \textit{Ecodesign for Sustainable Products Regulation (ESPR)}, the platform mints a "GreenMaaS Technical Passport." This immutable digital record contains not just the CAD files, but the specific carbon cost of the energy mix used during production, the material provenance, and strict recycling instructions. This directly answers the call's requirement for "technologies to optimise the entire life-cycle of the product including reuse or recycle."
@@ -104,7 +104,7 @@ Cloud Manufacturing (CMfg) and Digital Twins (DT) are proven concepts, still, cu
 \hline
 \rowcolor{gray!15} \textbf{Current State of the Art (SoA)} & \textbf{GreenMaaS Innovation} \\ \hline
 \textbf{Siloed Digital Twins:} DTs are proprietary and tied to specific machine vendors (vendor lock-in). & \textbf{Interoperable Asset Administration Shell (AAS):} Uses open-standard AAS to allow any CAD file to "talk" to any machine. \\ \hline
-\textbf{Centralized Marketplaces:} Relies on a central broker - a single point of failure and lack of trust in IP handling. & \textbf{Decentralized Blockchain Trust:} Eliminates the broker. Smart contracts automatically execute NDAs and royalties. \\ \hline
+\textbf{Centralized Marketplaces:} Relies on a central broker - a weakest link  and lack of trust in IP handling. & \textbf{Decentralized Blockchain Trust:} Eliminates the broker. Smart contracts automatically execute NDAs and royalties. \\ \hline
 \textbf{Static Capacity Planning:} Manufacturing slots are booked manually weeks in advance. & \textbf{AI-Driven Dynamic Matching:} Real-time matching of orders to idle capacity based on instantaneous energy pricing and carbon footprint data. \\ \hline
 \end{tabularx}
 \caption{Advancement beyond State of the Art}
@@ -119,13 +119,13 @@ The general objective of GreenMaaS is to validate a TRL 6 (System Prototype Demo
 \textbf{Specific Objectives (SOs):}
 
 \textbf{SO1: Develop an AAS-based Digital Twin Framework.} 
-This objective focuses on creating an interoperable "Asset Twin" for legacy machines using the Asset Administration Shell (AAS) standard. This enables legacy hardware to communicate capabilities such as tolerance and speed to the network (SO1.1). Concurrently, we will develop a "Product Twin" validator that allows designers to simulate manufacturability on a specific remote machine before order placement, ensuring "first-time-right" production (SO1.2).
+This objective focuses on making an interoperable "Asset Twin" for legacy machines using the Asset Administration Shell (AAS) standard. This enables legacy hardware to communicate capabilities such as tolerance and speed to the network (SO1.1). Concurrently, we will develop a "Product Twin" validator that allows designers to simulate manufacturability on a specific remote machine before order placement - preserves "first-time-right" production (SO1.2).
 
 \textbf{SO2: Implement AI-Driven Supply-Demand Matching.}
 We aim to train a Multi-Objective Optimization algorithm that ranks manufacturing partners based on a weighted score of Proximity, Cost, and Carbon Footprint (SO2.1). This system will function as a real-time decision support engine that adapts to dynamic energy pricing, suggesting production windows when renewable energy availability is highest to minimize environmental impact (SO2.2).
 
 \textbf{SO3: Ensure Trust and Security via DLT.}
-To address the trust barrier, GreenMaaS will implement a Blockchain-based IP protection layer. Design files will be encrypted and only decryptable by the authorized machine during the specifically booked production window (SO3.1). Smart Contracts will further automate financial settlements and enforce penalties for non-compliance, ensuring a trustless yet secure transaction environment (SO3.2).
+To address the trust barrier, GreenMaaS will implement a Blockchain-based IP protection layer: design files will be encrypted and only decryptable by the authorized machine during the specifically booked production window (SO3.1). Smart Contracts will further automate financial settlements and enforce penalties for non-compliance - a trustless yet secure transaction environment (SO3.2).
 
 \textbf{SO4: Standardization and Interoperability.}
 The project will contribute to the "Made in Europe" standardization efforts by publishing the GreenMaaS Ontology. This ensures that our decentralized network can federate with other EU manufacturing data spaces (e.g., Catena-X), preventing future silos.
@@ -137,40 +137,40 @@ Recognizing the call's emphasis on "skills," GreenMaaS aims to bridge the digita
 This project is designed to generate measurable scientific, economic, and societal impacts, strictly adhering to the "Pathway to Impact" methodology.
 
 \textbf{Scientific Impact:}
-GreenMaaS advances the state of the art in Cloud Manufacturing by moving from theoretical models to a working, standards-based implementation. It validates the use of AAS for legacy matchmaking, a novel contribution to the field of Industrial IoT.
+GreenMaaS moves from theoretical models to a working standards-based implementation: it validates the use of AAS for legacy matchmaking, a novel contribution to the field of Industrial IoT.
 
 \textbf{Economic Impact:}
-The platform directly enhances \textbf{SME Competitiveness} by monetizing idle machine time; we project that participating SMEs will increase their asset utilization by 25\%, directly improving their return on investment (ROI). Furthermore, Designers and OEMs will benefit from \textbf{Cost Reduction} by establishing a "virtual inventory," significantly reducing warehousing costs by transitioning to a make-to-order model.
+The platform directly enhances \textbf{SME Competitiveness} with monetization of idle machine time; we project that participant SMEs will increase their asset utilization by 25\% - improve their return on investment (ROI). Furthermore, Designers and OEMs will benefit from \textbf{Cost Reduction} by establishing a "virtual inventory".
 
 \textbf{Societal and Environmental Impact (The "Green" Pathway):}
-The project targets an ambitious \textbf{30\% CO2 Reduction} through a dual mechanism. First, by producing items at the nearest available SME, we drastically shorten shipping distances compared to global sourcing. Second, by enabling legitimate on-demand production, we eliminate the inventory waste associated with the 20\% of goods that are typically overproduced and discarded. In terms of \textbf{Job Preservation}, GreenMaaS reinforces the social fabric of industrial regions by making small-batch production economically viable in Europe, retaining skilled manufacturing jobs that would otherwise be outsourced.
+The project targets an ambitious \textbf{30\% CO2 Reduction} through a dual mechanism. First, by producing items at the nearest available SME, we drastically shorten cargo distances compared to global provision. Second, with offer of legitimate on-demand production, we eliminate the inventory waste associated with the 20\% of goods that are typically face overproduction and discarce. In terms of \textbf{Job Preservation}, GreenMaaS reinforces the social fabric of industrial regions by making small-batch production economically viable in Europe we retain skilled manufacture jobs that would otherwise be outsourced.
 
 \paragraph{Contribution to Open Strategic Autonomy (KSO A)}
 Beyond economic metrics, GreenMaaS contributes to the EU's \textbf{Open Strategic Autonomy}. By validating a technology stack for "rapid re-purposing," the project ensures that Europe's industrial base can pivot instantly during emergencies. For example, in a future health crisis, the network could reconfigure automotive injection molding machines to produce medical consumables within 48 hours. This reduces reliance on external supply chains for critical goods, directly addressing the vulnerabilities exposed by recent geopolitical shifts.
 
 \paragraph{Scale and Significance}
-The \textbf{scale} involves an initial pilot network of 20 SMEs, with a replication plan to reach 500+ nodes within 3 years post-project. The \textbf{significance} lies in EU strategic autonomy: establishing a distributed manufacturing grid prevents the paralysis seen during the COVID-19 crisis, ensuring that vital components (e.g., medical valves, automotive spares) can be produced locally anywhere in Europe within 48 hours.
+The \textbf{scale} involves an initial pilot network of 20 SMEs, with a replication plan to reach 500+ nodes within 3 years post-project. The \textbf{significance} lies in EU strategic autonomy: establishing a distributed manufacturing grid prevents the paralysis seen during the COVID-19 crisis, in result vital components (e.g., medical valves, automotive spares) can be produced locally anywhere in Europe within 48 hours.
 
 \newpage
 \section{Work plan and methodology}
-The GreenMaaS project adopts a rigorous \textbf{Design Science Research (DSR)} methodology, specifically chosen for its efficacy in creating innovative artifacts (the MaaS platform) that solve relevant business problems. Our approach iterates through the \textbf{Three Cycles of DSR}:
+The GreenMaaS project adopts a rigorous \textbf{Design Science Research (DSR)} methodology, specifically chosen for its efficacy in production of innovative artifacts (the MaaS platform) that solve relevant business problems. Our approach iterates through the \textbf{Three Cycles of DSR}:
 \begin{enumerate}
     \item \textbf{Relevance Cycle:} We ground our work in the real-world needs of European SMEs (WP1/WP4) to ensure the solution addresses genuine market failures like "dark capacity."
-    \item \textbf{Design Cycle:} This central loop involves the iterative construction of the "GreenMaaS Technical Artifacts" (WP2/WP3), enabling rapid prototyping of the AI algorithms and Blockchain layers.
-    \item \textbf{Rigor Cycle:} We ensure scientific validity by grounding our innovations in the kernel theories of Cloud Manufacturing and Distributed Ledger Technology, contributing new knowledge back to the scientific database (WP5).
+    \item \textbf{Design Cycle:} This central loop involves the iterative construction of the "GreenMaaS Technical Artifacts" (WP2/WP3), enabling rapid prototype lifecycle of the AI algorithms and Blockchain layers.
+    \item \textbf{Rigor Cycle:} We ensure scientific validity by grounding our innovations in the kernel theories of Cloud Manufacturing and Distributed Ledger Technology, and contribute new knowledge back to the scientific database (WP5).
 \end{enumerate}
 
 \paragraph{Open Science and FAIR Principles}
-We are committed to \textbf{Open Science} as a default, ensuring all research data generated follows the \textbf{FAIR principles}. To ensure data is \textbf{Findable and Accessible}, datasets such as anonymized machine energy profiles will be DOI-indexed and hosted on Zenodo. We guarantee \textbf{Interoperability} by utilizing the Asset Administration Shell (AAS) standard, making metadata schemas machine-readable and compatible with wider Industry 4.0 dataspaces. Finally, to support \textbf{Reusability}, all software artifacts developed in WP2 will be released under open-source licenses (Apache 2.0) to encourage community adoption.
+We are committed to \textbf{Open Science} as a default, keep all research data generated follows the \textbf{FAIR principles}. To ensure data is \textbf{Findable and Accessible}, datasets such as anonymized machine energy profiles will be DOI-indexed and hosted on Zenodo. We guarantee \textbf{Interoperability} by utilizing the Asset Administration Shell (AAS) standard, making metadata schemas machine-readable and compatible with wider Industry 4.0 dataspaces. Finally, to support \textbf{Reusability}, all software artifacts in WP2 will have release under open-source licenses (Apache 2.0) to encourage community adoption.
 
 \paragraph{Agile Development Methodology}
-Technical development in WP2 and WP3 follows an \textbf{Agile/Scrum} framework. This allows the technical partners (TechTwin, NUP) to release bi-weekly "sprints" of the GreenMaaS platform. This iterative approach is crucial for integrating continuous feedback from the Pilot sites (WP4), ensuring that the final "System Prototype" is user-centric and operationally valid.
+Technical development in WP2 and WP3 follows an \textbf{Agile/Scrum} framework. This allows the technical partners (TechTwin, NUP) to release bi-weekly "sprints" of the GreenMaaS platform. This iterative approach is crucial for integrating continuous feedback from the Pilot sites (WP4), and it is important that the final "System Prototype" is user-centric and operationally valid.
 
 \paragraph{Do No Significant Harm (DNSH) Principle}
 In line with the European Green Deal, the project strictly complies with the DNSH principle. We contribute to \textbf{Climate Change Mitigation} by targeting a 30\% reduction in logistics emissions. We support the \textbf{Circular Economy} by enabling "repair-over-replace" business models for spare parts, significantly reducing waste. Furthermore, we ensure \textbf{Pollution Prevention} by utilizing virtual prototyping via Digital Twins, which eliminates physical scrap waste during the design iteration phase.
 
 \paragraph{AI Trustworthiness and Robustness}
-The AI decision support system (WP3) adheres to the EU Ethics Guidelines for Trustworthy AI. Regarding \textbf{Technical Robustness}, the matching algorithms utilize adversarial training techniques to remain stable even with noisy or incomplete sensor data from older SME machines. To ensure \textbf{Transparency (XAI)}, the platform uses Explainable AI techniques, ensuring that when a manufacturer is recommended to a designer, the reasons (e.g., "lowest carbon footprint" vs. "fastest delivery") are human-readable and auditable.
+The AI decision support system (WP3) adheres to the EU Ethics Guidelines for Trustworthy AI. Regarding \textbf{Technical Robustness}, the match algorithms utilize adversarial training techniques to remain stable even with noisy or incomplete sensor data from older SME machines. The platform uses Explainable AI techniques so that when a manufacturer is recommended to a designer, the reasons (e.g., "lowest carbon footprint" vs. "fastest delivery") are human-readable and auditable.
 
 \paragraph{Gender Dimension}
 The project integrates the gender dimension in both research content and consortium management, in line with Horizon Europe requirements.
@@ -179,7 +179,7 @@ The project integrates the gender dimension in both research content and consort
     \item \textbf{In Project Management:} The consortium targets at least 40\% female representation in the Steering Committee and has appointed a dedicated "Gender Equality Officer" within WP1 to monitor recruitment practices.
 \end{itemize}
 
-The work plan is structured into 5 Work Packages (WPs) to ensure the effective implementation of the GreenMaaS platform.
+The work plan is structured into 5 Work Packages (WPs) to complete the effective implementation of the GreenMaaS platform.
 
 \subsection{Work packages, tasks, and deliverables}
 
@@ -359,10 +359,10 @@ Delay in Pilot Integrations & WP4 & Med & Pre-testing with Digital Twins (Simula
 \newpage
 \section{Partnership formation}
 \subsection{Description of consortium partners and their roles}
-The consortium brings together complementary expertise across the value chain, ensuring high effort in both R\&D and industrial application. \textbf{Neapolis University Pafos (NUP) [Cyprus]} acts as the Coordinator (72 PM), leading WP1 and providing core scientific excellence for the AI Matchmaking Engine in WP3, reflecting the complexity of the "Decision Support System" algorithms. \textbf{TechTwin Solutions [Germany]} (60 PM) serves as the key technology provider; based in Berlin, they lead WP2 (Standards) and support WP3 with their "Asset Administration Shell" implementation and high-performance computing capabilities. \textbf{AutoPart Manufacturing [Italy]} (12 PM), a large enterprise headquartered in Turin, leads WP4 to create the industrial validation environment, focusing on physical deployment of the Digital Twin interface. Finally, \textbf{Ortho3D [Spain]} (12 PM), an SME based in Barcelona, leads WP5, validating the medical use case and managing the dissemination approach.
+The consortium brings together complementary expertise across the value chain, that demands high effort in both R\&D and industrial application. \textbf{Neapolis University Pafos (NUP) [Cyprus]} acts as the Coordinator (72 PM), leads WP1 and provides core scientific excellence for the AI Matchmake Engine in WP3, reflects the complexity of the "Decision Support System" algorithms. \textbf{TechTwin Solutions [Germany]} (60 PM) serves as the key technology provider; based in Berlin, they lead WP2 (Standards) and support WP3 with their "Asset Administration Shell" implementation and high-performance compute capabilities. \textbf{AutoPart Manufacturing [Italy]} (12 PM), a large enterprise headquartered in Turin, leads WP4 to create the industrial validation environment, focusing on physical deployment of the Digital Twin interface. Finally, \textbf{Ortho3D [Spain]} (12 PM), an SME based in Barcelona, leads WP5, and validates the medical use case with management of the dissemination approach.
 
 \subsection{Access to important infra}
-The consortium's capacity is underpinned by access to significant infrastructure. \textbf{NUP} provides the "AI \& Robotics Lab," equipped with NVIDIA HGX systems for training large-scale match models (WP3). \textbf{AutoPart} supplies a pre-existing "Live Lab" factory floor of 2,000 $m^2$, fully instrumented with IoT sensors for real-time data collection (WP4). \textbf{TechTwin} contributes a proprietary, TRL-5 validated "Asset Shell Container" software stack, which serves as the foundational architectural baseline for WP2.
+The consortium's capacity is underpinned by access to significant infrastructure: for starters, \textbf{NUP} provides the "AI \& Robotics Lab," equipped with NVIDIA HGX systems for training large-scale match models (WP3). \textbf{AutoPart} supplies a pre-existing "Live Lab" factory floor of 2,000 $m^2$, fully instrumented with IoT sensors for real-time data collection (WP4). \textbf{TechTwin} contributes a proprietary, TRL-5 validated "Asset Shell Container" software stack, which serves as the foundational architectural baseline for WP2.
 
 \subsection{Governance and communication plan}
 To ensure effective coordination across the consortium, GreenMaaS implements a three-tier governance structure designed for transparency and decisiveness.
@@ -373,14 +373,14 @@ Comprising one representative from each partner, the GA is the verified decision
 \textbf{2. Steering Committee (SC) - Operational Level:}
 Led by the Project Coordinator (NUP) and composed of all Work Package (WP) Leaders, the SC meets quarterly (virtual). It monitors technical progress, risk management, and inter-WP dependencies.
 
-\textbf{3. Work Package Leaders (WPL) - Execution Level:}
-WPLs manage day-to-day activities, coordinate tasks, and report progress to the SC. They ensure deliverables are submitted on time and to the required quality.
+\textbf{3. Work Package Leaders (WPL) - Execution Level}
+WPLs manage day-to-day activities, coordinate tasks, and report progress to the SC: they ensure deliverables are submitted on time and to the required quality.
 
 \paragraph{Conflict Resolution}
-In the event of a dispute, the hierarchy of resolution begins with friendly settlement through mediation by the \textbf{Coordinator}. If unresolved, the issue is escalated to the \textbf{General Assembly} for a vote. As a final resort, advice is sought from the \textbf{External Advisory Board (EAB)}, an independent panel of three industry experts.
+In the event of a communication issues, the hierarchy of resolution begins with friendly settlement through mediation by the \textbf{Coordinator}. If unresolved, the issue is escalated to the \textbf{General Assembly} for a vote; as a final resort, advice is asked from the \textbf{External Advisory Board (EAB)}, an independent panel of three industry experts.
 
 \paragraph{IP Management}
-Intellectual Property is managed centrally via the "GreenMaaS IPR Registry," maintained by the designated \textbf{Innovation Manager} (from TechTwin). This registry logs "Background IP" (brought to the project) and "Foreground IP" (generated innovation).
+Intellectual Property is managed centrally via the "GreenMaaS IPR Registry," which is maintained by the designated \textbf{Innovation Manager} (from TechTwin); - this registry logs "Background IP" (brought to the project) and "Foreground IP" (generated innovation).
 
 \newpage
 \section{Budget and resources}
@@ -436,7 +436,7 @@ As a Research and Innovation Action (RIA), the funding rate is 100\% of eligible
 \textbf{Exploitation:}
 \begin{itemize}
     \item We commercialize the GreenMaaS platform as a SaaS model.
-    \item A ``Foundation'' will be established to maintain the Open Standards developed in WP2.
+    \item We establish a ``Foundation'' to maintain the Open Standards developed in WP2.
     \item The pilot SMEs (AutoPart, Ortho3D) will continue to use the system, they will act as flagship reference cases.
 \end{itemize}
 
