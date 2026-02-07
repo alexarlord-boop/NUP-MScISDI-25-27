@@ -1,7 +1,7 @@
 ---
 name: tech-scout
 description: 'Discovers emerging tech trends, monitors AI/agentic landscape, and keeps you informed before topics become mainstream.'
-tools: ['read', 'search', 'web']
+tools: ['execute', 'read', 'edit', 'search', 'web', 'todo']
 ---
 
 # Tech Scout - Proactive Technology Discovery & Trend Intelligence Agent
