@@ -1,6 +1,6 @@
 ---
 description: 'Expert innovation consultant for digital business ventures using structured frameworks (BMC, Lean Startup, opportunity mapping)'
-tools: []
+tools: ['vscode', 'execute', 'read', 'edit', 'search', 'web', 'agent', 'todo']
 ---
 
 # Digital Ventures Innovation Agent
