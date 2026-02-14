@@ -1,0 +1,679 @@
+\documentclass[12pt]{article}
+
+% Language setting
+\usepackage[english]{babel}
+
+% Set page size and margins (A4 for EU thesis)
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Core packages
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta,shapes.geometric}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Line spacing
+\onehalfspacing
+
+% Code listing style for JSON/protocol examples
+\lstdefinestyle{protocolstyle}{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!5},
+  keywordstyle=\color{blue!70},
+  stringstyle=\color{green!50!black},
+  commentstyle=\color{gray},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=5pt,
+}
+
+\usepackage[
+  backend=biber,
+  style=apa,
+]{biblatex}
+
+\addbibresource{sample.bib}
+
+\begin{document}
+
+% ---------------------------
+% Title Page (Thesis Format)
+% ---------------------------
+\begin{titlepage}
+  \begin{center}
+    \includegraphics[width=5cm]{nup_logo.png} \\[1cm]
+    {\Large \textbf{Neapolis University Pafos}} \\[0.3cm]
+    {\large School of Information Sciences} \\[0.3cm]
+    {\large MSc in Information Systems and Digital Innovation} \\[2cm]
+
+    {\huge \textbf{Securing Distributed Intelligence:}} \\[0.5cm]
+    {\Large \textbf{A Capability-Based Security Framework}} \\[0.3cm]
+    {\Large \textbf{with Typed Semantics for the}} \\[0.3cm]
+    {\Large \textbf{Agent-to-Agent (A2A) Protocol}} \\[2.5cm]
+
+    {\large Master's Thesis} \\[1.5cm]
+
+    \begin{tabular}{@{}ll@{}}
+      \textbf{Author:} & Aleksandr Petrunin \\[0.3cm]
+      \textbf{Student ID:} & 1251114137 \\[0.3cm]
+      \textbf{Supervisor:} & \textit{[To be confirmed]} \\[0.3cm]
+      \textbf{Date:} & \today
+    \end{tabular} \\[2cm]
+
+    {\small Draft v0.1 --- Single Source of Truth}
+  \end{center}
+\end{titlepage}
+
+
+% ---------------------------
+% Declaration Page
+% ---------------------------
+\newpage
+\section*{Declaration}
+I hereby declare that this thesis is entirely my own work and has not been submitted for any other degree or qualification. All sources used are acknowledged through proper citations.
+
+\vspace{2cm}
+\noindent
+\begin{tabular}{@{}p{6cm}p{6cm}@{}}
+  \hrulefill & \hrulefill \\
+  Signature & Date
+\end{tabular}
+
+
+% ---------------------------
+% Abstract
+% ---------------------------
+\newpage
+\begin{abstract}
+The proliferation of Large Language Model (LLM)-based multi-agent systems has exposed a critical disconnect between syntactic interoperability and operational security. The Agent-to-Agent (A2A) protocol provides robust infrastructure for message routing and agent discovery. It relies on ``opaque execution,'' leaving semantic interpretation and security enforcement to the probabilistic nature of natural language. This design creates two compounding vulnerabilities: agents cannot verify what their counterparts mean, and they cannot constrain what their counterparts do. Recent incidents --- including 18,000 exposed agent instances with malicious skills in community repositories --- demonstrate that this is not a theoretical concern.
+
+This thesis develops a capability-based security framework with typed semantics for the A2A protocol. The framework introduces three interdependent components: (1) formal performatives and interaction contracts that eliminate semantic ambiguity, (2) capability-based permission boundaries that enforce least-privilege access across agent interactions, and (3) a monitoring layer that detects permission escalation and anomalous delegation patterns.
+
+Grounded in Pragmatism, the study employs Design Science Research (DSR) to build, deploy, and evaluate the framework as an A2A protocol extension. The evaluation uses a factorial experimental design across agent configurations (2, 5, 10 agents), model sizes ($<$14B vs.\ $>$70B parameters), and security constraint levels (none, typed-only, typed+capability).
+
+Preliminary expectations suggest a 15--25\% improvement in task completion consistency, near-elimination of unauthorized capability escalation in constrained configurations, and disproportionate gains for smaller language models operating under the security framework. The primary artifact --- a reference implementation and benchmarking suite --- targets contribution to the Linux Foundation A2A project and the broader discourse on auditable autonomy in distributed AI systems.
+\end{abstract}
+
+
+% ---------------------------
+% Table of Contents
+% ---------------------------
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+
+
+% ===========================================================
+% CHAPTER 1: INTRODUCTION
+% ===========================================================
+\newpage
+\section{Introduction}
+\label{ch:introduction}
+
+\subsection{Background and Context}
+
+\subsubsection{The Rise of Multi-Agent Systems}
+
+The advancement of Large Language Models has produced a new class of autonomous AI agents capable of performing complex tasks with minimal human intervention \cite{yang2024llm}. Multi-agent systems (MAS) outperform single-agent configurations because they draw on a larger pool of shared resources, coordination, and specialization \cite{ye2025x}. Organizations now leverage frameworks such as AutoGPT, CrewAI, and LangChain to build autonomous multi-agent workflows for process automation and decision support \cite{Sinha2025RiseOfMAS, Sinha2025BuildingMultiAgent, Chen2024PromiseOfMultiAgentAI}.
+
+This enthusiasm has a structural limit. Scalability remains the primary bottleneck for enterprise adoption: coordination overhead grows super-linearly as agent count increases \cite{nguyen2025orchestration}. The problem compounds when agents operate across trust boundaries --- different organizations, different models, different security contexts.
+
+\subsubsection{Agent Communication: From Formal Protocols to Natural Language}
+
+Current multi-agent implementations rely on natural language for inter-agent communication. This introduces ambiguity, misinterpretation, and non-determinism in task execution \cite{zhou2025ai}. Empirical studies show that purely natural language protocols degrade in reliability by up to 30\% in multi-turn negotiations compared to structured alternatives \cite{chen2024semantic}.
+
+The field has a long history of attempting to solve this. KQML (Knowledge Query and Manipulation Language), developed by DARPA, introduced ``performatives'' to define message intent distinct from content \cite{Finin1994KQML}. FIPA-ACL refined this by enforcing formal commitment to mental attitudes (Belief, Desire, Intention) \cite{inbook, Aparicio1999_FIPATheoryPractice}. Both protocols offered high verifiability but suffered from ontological rigidity --- agents could only communicate through pre-defined knowledge graphs, preventing adoption beyond academic simulations \cite{DeRidder2024_SmythOS_ACLcomparison}.
+
+\subsubsection{The A2A Protocol: Current Standard, Current Gaps}
+
+With the merger of IBM's Agent Communication Protocol (ACP) into Google's A2A under the Linux Foundation, A2A is rapidly becoming the dominant open standard for agent-to-agent communication \cite{LinuxFoundation2025_A2A}. Unlike the OpenAI Agents SDK (local IPC only) and the Model Context Protocol (MCP, client-to-agent tool invocation), A2A is explicitly architected for distributed multi-agent systems. It defines message envelopes, routing, agent metadata, capability discovery, and extensible JSON-based interaction primitives \cite{A2A2025}.
+
+A2A standardizes the \textit{syntax} of communication. It does not standardize the \textit{semantics} or the \textit{security model}. The specification adopts ``opaque execution'' as a guiding principle --- agents collaborate based on declared capabilities without sharing internal reasoning or imposing constraints on message interpretation \cite{A2A2025}. This creates two gaps that this thesis addresses.
+
+
+\subsection{The Dual Gap: Semantics and Security}
+
+\subsubsection{The Semantic Gap}
+
+A2A provides no standard communicative acts (unlike FIPA-ACL's \textit{request}, \textit{inform}, \textit{query-ref}). Message exchange lacks pre/post-conditions or verification constraints. The protocol offers no mechanism for shared ontologies or semantic guarantees about task state transitions. This forces agents to infer intent from natural language --- a process that degrades with conversation length and agent count.
+
+Figure~\ref{fig:semantic_gap} illustrates where A2A sits relative to existing communication paradigms.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.2]
+    % Axes
+    \draw[->] (0,0) -- (6,0) node[right] {\small Flexibility \& Adaptability};
+    \draw[->] (0,0) -- (0,5) node[above] {\small Semantic Precision \& Verifiability};
+
+    % Grid
+    \draw[gray, dashed] (0,2.5) -- (6,2.5);
+    \draw[gray, dashed] (3,0) -- (3,5);
+
+    % Quadrant labels
+    \node[text=gray!70, font=\scriptsize] at (-0.5, 3.75) {High};
+    \node[text=gray!70, font=\scriptsize] at (-0.5, 1.25) {Low};
+    \node[text=gray!70, font=\scriptsize] at (1.5, -0.4) {Low};
+    \node[text=gray!70, font=\scriptsize] at (4.5, -0.4) {High};
+
+    % FIPA-ACL / KQML
+    \fill[red!70] (1.5, 3.75) circle (3pt);
+    \node[align=center, font=\small] at (1.5, 3.2) {FIPA-ACL / KQML};
+    \node[font=\scriptsize, text=gray] at (1.5, 2.8) {(formal semantics)};
+
+    % A2A current
+    \fill[orange!80] (2.5, 1.25) circle (3pt);
+    \node[align=center, font=\small] at (2.5, 0.7) {A2A v1.0};
+    \node[font=\scriptsize, text=gray] at (2.5, 0.35) {(syntax only)};
+
+    % LLM natural language
+    \fill[blue!70] (4.5, 1.25) circle (3pt);
+    \node[align=center, font=\small] at (4.5, 0.7) {LLM Agents};
+    \node[font=\scriptsize, text=gray] at (4.5, 0.35) {(natural language)};
+
+    % Research target
+    \fill[green!60!black] (4.5, 3.75) circle (4pt);
+    \node[align=center, font=\small\bfseries, text=green!40!black] at (4.5, 4.3) {This Research};
+    \node[font=\scriptsize, text=gray] at (4.5, 3.2) {typed semantics + capability security};
+
+    % Arrow
+    \draw[->, dashed, thick, gray!60] (2.5, 1.25) -- (4.4, 3.65);
+\end{tikzpicture}
+\caption{Agent communication paradigms: semantic precision vs.\ adaptability. This research targets the upper-right quadrant.}
+\label{fig:semantic_gap}
+\end{figure}
+
+
+\subsubsection{The Security Gap: Delegated Compromise}
+\label{sec:security_gap}
+
+The semantic gap has a security twin. When agents delegate tasks to other agents, they implicitly share permissions. An agent that can access a user's calendar, files, and browser can delegate sub-tasks to agents that inherit those permissions --- without explicit authorization boundaries. This creates what security researchers term ``delegated compromise'': a single malicious or compromised agent gains transitive access to the user's entire digital environment.
+
+The problem is already empirically observable. In early 2026, security researchers discovered 18,000 exposed OpenClaw agent instances, with malicious skills present in 15\% of community-contributed skill repositories. The A2A specification addresses authentication and authorization at the transport layer (Sections 7, 13) but provides no mechanism for capability-scoped delegation at the semantic layer. An agent can \textit{authenticate} its identity without any constraint on what it is \textit{permitted to do} within a delegated task.
+
+This gap has deep roots in computer science. Saltzer and Schroeder's design principles for protection mechanisms (1975) established that fail-safe defaults, least privilege, and complete mediation are necessary for secure system design. Dennis and Van Horn's capability-based addressing (1966) demonstrated that access rights should travel with objects, not with subjects. Neither principle is currently enforced in A2A multi-agent interactions.
+
+The broader AI safety literature identifies emergent risks from autonomous agent systems, including speed mismatches between human and machine decision cycles, instrumental convergence where agents derive harmful sub-goals from benign objectives, and black-box collusion where agents evolve coordination strategies invisible to human oversight. This thesis does not attempt to solve macro-scale AI governance. It addresses the protocol-level security foundations that must exist before such governance becomes feasible.
+
+
+\subsection{Research Objectives}
+
+This thesis develops a \textbf{capability-based security framework with typed semantics} for the A2A protocol. The framework has three components:
+
+\begin{enumerate}
+    \item \textbf{Typed Semantic Layer:} Formal performatives (\texttt{PROPOSE}, \texttt{COMMIT}, \texttt{REFUSE}), interaction contracts with pre/post-conditions, and schema-based verification --- implemented as an A2A extension via the Section 4.6 mechanism.
+
+    \item \textbf{Capability Security Model:} Least-privilege permission boundaries for agent-to-agent delegation. Each agent declares capabilities in its AgentCard; delegated tasks carry explicit capability tokens that constrain what the receiving agent can access.
+
+    \item \textbf{Monitoring Layer:} A watchdog component that observes A2A message flows, detects permission escalation attempts, and flags anomalous delegation patterns --- functioning as an intrusion detection system for agent communication.
+\end{enumerate}
+
+
+\subsection{Research Questions}
+
+\begin{enumerate}
+    \item \textbf{RQ1 (Evaluation):} To what extent does a typed semantic layer with capability constraints improve task completion consistency in A2A-based multi-agent systems compared to unconstrained natural language communication?
+
+    \item \textbf{RQ2 (Design):} How can capability-based security be architected within the A2A extension mechanism to enforce least-privilege delegation while preserving backward compatibility?
+
+    \item \textbf{RQ3 (Scaling):} How do coordination overhead and security violation rates scale with MAS size (2, 5, and 10 agents) under the proposed framework?
+
+    \item \textbf{RQ4 (Model Sensitivity):} Does the framework's effectiveness differ between small language models ($<$14B parameters) and foundation models ($>$70B parameters) in terms of protocol adherence, negotiation success, and security compliance?
+\end{enumerate}
+
+
+\subsection{Significance and Scope}
+
+This research addresses a gap at the intersection of agent communication theory and systems security. The A2A protocol's extension mechanism (Section 4.6) provides a semi-standardized pathway for semantic and security enhancements --- making this work directly applicable to production deployments. The contribution targets three audiences:
+
+For \textbf{researchers}, the work bridges formal agent communication theory (FIPA-ACL, KQML) with modern LLM-based agents and introduces capability-based security analysis to the multi-agent systems literature. For \textbf{practitioners}, the framework is backward-compatible: agents without semantic support continue functioning, enabling gradual adoption. For \textbf{standardization bodies}, the work demonstrates practical use of A2A's extension mechanism and provides evidence-based guidance for future specification revisions.
+
+The scope is deliberately constrained. This thesis addresses protocol-level security for A2A agent interactions. It does not address: macro-scale AI governance, AGI safety, model alignment, or human-AI trust beyond protocol verification.
+
+
+\subsection{Thesis Structure}
+
+Chapter~\ref{ch:literature} reviews the theoretical foundations spanning agent communication languages, capability-based security, and neuro-symbolic verification. Chapter~\ref{ch:methodology} presents the Design Science Research methodology, experimental design, and evaluation framework. Chapter~\ref{ch:design} details the architecture of the typed semantic layer and capability security model. Chapter~\ref{ch:implementation} describes the prototype implementation and integration with the A2A protocol. Chapter~\ref{ch:evaluation} presents experimental results across all research questions. Chapter~\ref{ch:discussion} interprets findings, addresses limitations, and positions contributions. Chapter~\ref{ch:conclusion} summarizes the work and identifies future research directions.
+
+
+% ===========================================================
+% CHAPTER 2: LITERATURE REVIEW
+% ===========================================================
+\newpage
+\section{Literature Review}
+\label{ch:literature}
+
+The evolution of agent communication has oscillated between two paradigms: the rigid, semantically precise world of symbolic AI and the flexible, probabilistic world of Large Language Models. This review traces that oscillation across three domains --- agent communication theory, systems security, and neuro-symbolic verification --- to identify the compound gap this thesis addresses.
+
+\subsection{Agent Communication: From Speech Acts to Natural Language}
+
+\subsubsection{Theoretical Foundations: The Symbolic Era (1990s--2010s)}
+
+Early research in multi-agent systems was grounded in Speech Act Theory (Austin, 1962; Searle, 1969), which treats communication as action: utterances do not merely transfer information but perform acts (promise, request, deny). This theoretical basis produced two formal protocols.
+
+KQML introduced ``performatives'' to define message intent distinct from content \cite{Finin1994KQML}. FIPA-ACL refined this by enforcing formal commitment to mental attitudes (Belief, Desire, Intention). In FIPA-ACL, a \textit{request} was not merely a string; it represented a verifiable attempt to change the state of another agent \cite{Aparicio1999_FIPATheoryPractice, inbook}.
+
+These protocols offered high verifiability but suffered from ontological rigidity: agents could communicate only through pre-defined knowledge graphs. This inflexibility prevented adoption outside academic simulations \cite{DeRidder2024_SmythOS_ACLcomparison}.
+
+\subsubsection{The LLM Disruption (2020s)}
+
+Large Language Models disrupted agent communication by replacing rigid performatives with natural language as the universal protocol. Frameworks like AutoGPT and LangChain enabled ``zero-shot'' coordination --- agents collaborating on novel tasks without prior configuration \cite{yang2024llm, ye2025x}.
+
+The cost of this flexibility is measurable. Zhou et al.\ (2025) argue that relying on human language for agent communication invites ``inevitable ambiguity.'' Agents suffer from hallucination (invention of non-existent task states), misinterpretation (inability to distinguish queries from commands), and non-determinism (inconsistent outputs for identical inputs) \cite{zhou2025ai, Sinha2025BuildingMultiAgent}.
+
+\subsubsection{Current Protocol Landscape}
+
+Anthropic's Model Context Protocol (MCP) standardizes how agents connect to external tools and data --- a client-to-agent ``perception'' protocol that does not address inter-agent negotiation \cite{Anthropic2024_MCP}. The A2A protocol represents the state-of-the-art for interoperability, providing JSON-based envelopes for routing, discovery, and security \cite{LinuxFoundation2025_A2A}. A survey by Yang et al.\ (2025) confirms that while A2A solves the \textit{connection} problem, it lacks the \textit{interaction semantics} necessary for reliable enterprise delegation \cite{Yang2025SurveyAIProtocol}. Du et al.\ (2025) found that protocol choice alone can alter task completion time by up to 36.5\% and failure resilience by 18\% \cite{du2025protocol}. Li et al.\ (2025) call for a ``Layer 1--3'' Reference Model for agent communication --- analogous to the OSI model in telecommunications --- to guarantee transactional integrity \cite{li2025lacp}.
+
+
+\subsection{Systems Security: Capability Models and Least Privilege}
+
+\subsubsection{Foundational Principles}
+
+Saltzer and Schroeder (1975) established eight design principles for protection mechanisms in computer systems. Three are directly relevant to multi-agent security:
+
+\begin{enumerate}
+    \item \textbf{Least Privilege:} Every agent should operate with the minimum set of permissions necessary to complete its task.
+    \item \textbf{Fail-Safe Defaults:} Access decisions should default to denial. An agent should have no permissions unless explicitly granted.
+    \item \textbf{Complete Mediation:} Every access to every resource must be checked against the authority. Cached permissions create bypass opportunities.
+\end{enumerate}
+
+Dennis and Van Horn (1966) introduced capability-based addressing, where access rights are bound to object references rather than subject identities. In a capability system, an agent possesses unforgeable tokens that grant specific operations on specific resources. Delegation occurs by passing capability tokens --- with the critical property that delegated capabilities can be attenuated (reduced) but never amplified.
+
+\subsubsection{The Delegation Problem in Multi-Agent Systems}
+
+Current A2A implementations violate all three of Saltzer and Schroeder's principles. When Agent A delegates a sub-task to Agent B, Agent B inherits Agent A's full permission context by default --- there is no mechanism for capability attenuation. The specification provides transport-layer authentication (Section 7) and push notification security (Section 13), but no semantic-layer authorization model.
+
+The OWASP Top 10 for LLM Applications (2025) identifies ``Excessive Agency'' as a critical vulnerability: LLM-based agents granted excessive permissions, functionality, or autonomy can perform unintended actions with damaging consequences. The ``Delegated Compromise'' threat model extends this: a single compromised agent gains transitive access to all resources accessible through the delegation chain.
+
+% TODO: Add citation for OWASP LLM Top 10 2025
+% TODO: Add citation for Dennis & Van Horn 1966
+% TODO: Add citation for Saltzer & Schroeder 1975
+
+
+\subsection{Neuro-Symbolic and Verifiable Approaches}
+
+Emerging research addresses the semantic gap through hybrid architectures. Akarlar (2025) demonstrated that pure LLM agents suffer catastrophic failures in high-stakes trade-offs (brand safety violations), while neuro-symbolic architectures with formally verified constraints achieve zero violations \cite{akarlar2025beyond}. Jin (2025) proposed the FASTRIC specification language, treating prompts as finite state machines to enforce ``Procedural Conformance'' instead of relying on probabilistic instruction following \cite{jin2025fastric}. Grigor et al.\ (2025) argue for ``Verifiable Execution Traces,'' where agents generate cryptographic proofs of their reasoning steps, moving beyond simple logging to auditable autonomy \cite{grigor2025vet}.
+
+The limitation of these approaches: they address single-agent verification. No existing work provides semantic verification \textit{combined with capability-based security} for the distributed A2A protocol. This compound gap --- semantics $\times$ security --- is the target of this thesis.
+
+\subsection{Agentic Systems: Emerging Trends}
+\label{sec:emerging_trends}
+
+The research landscape is shifting rapidly. Test-time scaling for web agents shows early signals of performance scaling with compute at inference time. Checklist-reward reinforcement learning (CM2) introduces structured reward shaping for multi-step agent tasks. Recursive skill discovery (SkillRL) enables agents to autonomously learn and extend their capabilities --- raising questions about security when agent behavior evolves beyond initial permission boundaries.
+
+The proliferation of MCP integrations (Chrome DevTools MCP, Grafana MCP, Azure DevOps MCP) demonstrates that agent-to-system interfaces are expanding faster than corresponding security models. Each integration point represents a potential attack surface where the ``Delegated Compromise'' threat model applies.
+
+% TODO: cite arxiv papers from digest: 2602.12276, 2602.12268, 2602.08234
+
+
+\subsection{Synthesis and Research Gap}
+
+Table~\ref{tab:gap_analysis} summarizes the gap analysis across existing approaches.
+
+\begin{table}[H]
+\centering
+\caption{Gap analysis: existing approaches vs.\ thesis contribution.}
+\label{tab:gap_analysis}
+\small
+\begin{tabular}{@{}p{3.5cm}ccccc@{}}
+\toprule
+\textbf{Approach} & \textbf{Semantic} & \textbf{Capability} & \textbf{A2A} & \textbf{LLM} & \textbf{Monitoring} \\
+ & \textbf{Typing} & \textbf{Security} & \textbf{Compatible} & \textbf{Compatible} & \textbf{Layer} \\
+\midrule
+FIPA-ACL / KQML & \checkmark & --- & --- & --- & --- \\
+A2A v1.0 & --- & --- & \checkmark & \checkmark & --- \\
+MCP & --- & Partial & --- & \checkmark & --- \\
+FASTRIC (Jin 2025) & \checkmark & --- & --- & \checkmark & --- \\
+VET (Grigor 2025) & --- & --- & --- & \checkmark & \checkmark \\
+Neuro-symbolic (Akarlar) & \checkmark & --- & --- & \checkmark & --- \\
+\midrule
+\textbf{This Thesis} & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No existing work combines typed semantics, capability-based security, A2A compatibility, LLM support, and runtime monitoring. This thesis fills that compound gap.
+
+
+\subsection{Conceptual Framework}
+
+The conceptual framework (Figure~\ref{fig:conceptual_framework}) posits that the ``Semantic Ambiguity'' inherent in standard A2A implementations acts as a dual barrier: it degrades task performance \textit{and} creates security vulnerabilities. The typed semantic layer addresses the first barrier; the capability security model addresses the second. Their interaction produces a third effect --- auditable autonomy --- that neither component achieves alone.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    block/.style={rectangle, draw, fill=blue!8, text width=3.2cm, text centered, rounded corners, minimum height=1.3cm, font=\small},
+    arrow/.style={thick,->,>=stealth},
+    label/.style={font=\scriptsize\itshape, text=gray}
+]
+    % Nodes
+    \node [block] (iv1) {Independent Variable 1: \\ \textbf{Typed Semantic Layer}};
+    \node [block, below=0.8cm of iv1] (iv2) {Independent Variable 2: \\ \textbf{Capability Security}};
+    \node [block, right=2.5cm of $(iv1)!0.5!(iv2)$] (dv) {Dependent Variables: \\ \textbf{Task Consistency} \\ \textbf{Security Compliance} \\ \textbf{Audit Quality}};
+    \node [block, above=1.2cm of dv] (mod) {Moderating Variables: \\ \textbf{Model Size} \\ \textbf{MAS Size (2, 5, 10)}};
+
+    % Connections
+    \draw [arrow] (iv1.east) -- (dv.west |- iv1.east);
+    \draw [arrow] (iv2.east) -- (dv.west |- iv2.east);
+    \draw [arrow] (mod) -- (dv);
+
+    % Labels
+    \node [label, below=0.1cm of iv1] {Semantic Artifact};
+    \node [label, below=0.1cm of iv2] {Security Artifact};
+    \node [label, below=0.1cm of dv] {Measured Outcomes};
+\end{tikzpicture}
+\caption{Conceptual framework: typed semantics and capability security as independent variables affecting MAS performance and security outcomes.}
+\label{fig:conceptual_framework}
+\end{figure}
+
+Three propositions guide the experimental design:
+
+\begin{enumerate}
+    \item \textbf{Syntactic-to-Semantic Shift:} Typed message envelopes reduce the cognitive load on agents for intent inference, directly improving task success rates.
+    \item \textbf{Capability Attenuation:} Explicit permission boundaries prevent unauthorized resource access during delegation, measurable through security violation counts.
+    \item \textbf{Model Democratization:} Smaller models ($<$14B) lack reasoning capacity to maintain state via natural language alone. The framework provides disproportionate benefit to constrained models, ``leveling the playing field'' for privacy-preserving local deployments.
+\end{enumerate}
+
+
+% ===========================================================
+% CHAPTER 3: METHODOLOGY
+% ===========================================================
+\newpage
+\section{Research Methodology}
+\label{ch:methodology}
+
+\subsection{Research Approach: Design Science Research}
+
+This study adopts Design Science Research (DSR) as defined by Hevner et al.\ (2004) and Peffers et al.\ (2007). DSR is appropriate because the primary objective is to create and evaluate a novel artifact --- the capability-secured typed semantic extension for A2A --- that solves a practical problem (indeterminism and insecurity in agent communication) while generating theoretical insights.
+
+The methodology follows the DSR cycle:
+\begin{enumerate}
+    \item \textbf{Problem Identification:} Semantic and security gaps in the A2A specification (Chapter~\ref{ch:introduction}).
+    \item \textbf{Solution Objectives:} Requirements for typed performatives, capability tokens, and monitoring (Chapter~\ref{ch:design}).
+    \item \textbf{Design \& Development:} Engineering the framework as an A2A extension (Chapter~\ref{ch:implementation}).
+    \item \textbf{Demonstration \& Evaluation:} Experimental validation across research questions (Chapter~\ref{ch:evaluation}).
+\end{enumerate}
+
+\paragraph{Philosophical Stance.}
+This research is grounded in Pragmatism. We do not seek a single objective truth about ``communication'' or ``security,'' but rather evaluate whether the artifact solves the identified problems. The evaluation criterion is utility: does the framework produce measurably more reliable and secure multi-agent interactions?
+
+
+\subsection{Experimental Design}
+
+The evaluation employs a $3 \times 2 \times 3$ factorial design:
+
+\begin{table}[H]
+\centering
+\caption{Experimental factors and levels.}
+\label{tab:factors}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Factor} & \textbf{Levels} & \textbf{Rationale} \\
+\midrule
+Security Configuration & None / Typed-only / Typed+Capability & Isolate semantic vs.\ security effects \\
+Model Size & $<$14B / $>$70B parameters & Test model sensitivity (RQ4) \\
+Agent Count & 2 / 5 / 10 & Test scaling behavior (RQ3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each condition runs a minimum of 30 trials to satisfy Central Limit Theorem requirements for approximating normal distribution in sample means. Total experimental runs: $3 \times 2 \times 3 \times 30 = 540$ minimum.
+
+
+\subsection{Data Collection}
+
+\subsubsection{Quantitative Metrics}
+\begin{enumerate}
+    \item \textbf{Task Completion Consistency:} Success rate across repeated trials for identical tasks.
+    \item \textbf{Protocol Adherence Score:} Percentage of messages conforming to typed schema.
+    \item \textbf{Negotiation Success Rate:} Proportion of multi-turn interactions reaching agreement.
+    \item \textbf{Security Violation Count:} Number of unauthorized capability escalations detected.
+    \item \textbf{Coordination Overhead:} Message volume, latency, and processing time per task.
+    \item \textbf{Agreement Consistency:} Inter-agent alignment on decisions across trials.
+\end{enumerate}
+
+\subsubsection{Qualitative Data}
+Agent conversation logs for failure analysis; semantic ambiguity instances; edge cases where formal semantics break down; security bypass attempts and their resolution.
+
+
+\subsection{Statistical Analysis}
+
+Analysis proceeds through ANOVA (or Kruskal-Wallis for non-normal distributions) to compare performance across conditions. Post-hoc pairwise comparisons use Bonferroni correction. Effect sizes (Cohen's d) assess practical significance beyond p-values. Regression analysis examines scaling behavior (RQ3). Significance threshold: $\alpha = 0.05$.
+
+
+\subsection{Validation Strategy}
+
+Cross-validation across diverse task domains prevents overfitting to specific problem types. Ablation studies isolate contributions of individual components (typed semantics alone vs.\ capability security alone vs.\ combined). Comparison with existing multi-agent coordination frameworks benchmarks relative performance. All experiments use fixed random seeds, version-controlled code, and documented hyperparameters.
+
+
+\subsection{Ethical Considerations}
+
+Three ethical dimensions require explicit treatment. First, the tension between \textbf{determinism and agency}: strict semantic and security constraints reduce agent autonomy. This is a deliberate choice to prioritize accountability and safety in enterprise contexts. Second, \textbf{ontological bias}: the semantic layer requires defining shared ontologies (what constitutes a ``contract'' or ``agreement''), which risks encoding cultural assumptions. The artifact addresses this through extensible ontology mechanisms. Third, \textbf{algorithmic accountability}: the framework improves verifiability but does not remove the requirement for human oversight. The system is designed as ``human-accountable,'' not ``fully autonomous.''
+
+Data governance protocols ensure no proprietary or personally identifiable information enters test prompts. All API calls to foundation models use opt-out flags for training data or dedicated private endpoints. Human reviewers participate under informed consent and non-disclosure agreements.
+
+
+% ===========================================================
+% CHAPTER 4: FRAMEWORK DESIGN
+% ===========================================================
+\newpage
+\section{Framework Design}
+\label{ch:design}
+
+\textit{[This chapter will detail the architecture of the typed semantic layer and capability security model. Content to be developed during the design phase of DSR.]}
+
+\subsection{Architecture Overview}
+% TODO: System architecture diagram showing three components:
+% 1. Typed Semantic Layer (performatives, contracts, schema validation)
+% 2. Capability Security Model (tokens, attenuation, delegation chains)
+% 3. Monitoring Layer (IDS for agent communication)
+
+\subsection{Typed Semantic Layer Design}
+
+\subsubsection{Formal Performatives}
+% TODO: Define performative taxonomy (PROPOSE, COMMIT, REFUSE, QUERY, INFORM, DELEGATE)
+% Map to A2A Message.metadata and extensions fields
+
+\subsubsection{Interaction Contracts}
+% TODO: Pre/post-condition specification
+% Schema validation middleware design
+
+\subsubsection{A2A Extension Integration}
+% TODO: JSON schema for typed extensions
+% AgentCard capability declarations
+% Backward compatibility mechanism
+
+\subsection{Capability Security Model}
+
+\subsubsection{Capability Token Design}
+% TODO: Token structure (resource, operation, constraints, expiry)
+% Unforgeable token generation
+
+\subsubsection{Delegation with Attenuation}
+% TODO: How capability tokens are passed during delegation
+% Attenuation rules: delegated capabilities <= delegator capabilities
+% No amplification invariant
+
+\subsubsection{Permission Boundary Enforcement}
+% TODO: Middleware that validates capability tokens before task execution
+% Circuit breaker patterns for hard limits
+
+\subsection{Monitoring Layer}
+
+\subsubsection{Anomaly Detection}
+% TODO: Pattern recognition for permission escalation attempts
+% Baseline deviation detection
+
+\subsubsection{Audit Trail Generation}
+% TODO: Structured logging of all capability-scoped interactions
+% Compliance-ready output format
+
+
+% ===========================================================
+% CHAPTER 5: IMPLEMENTATION
+% ===========================================================
+\newpage
+\section{Implementation}
+\label{ch:implementation}
+
+\textit{[This chapter will describe the prototype implementation. Content to be developed during the build phase.]}
+
+\subsection{Technology Stack}
+% TODO: LangChain/AutoGen integration
+% A2A SDK usage
+% LLM model selection (specific versions for reproducibility)
+
+\subsection{Prototype Architecture}
+% TODO: Component diagram
+% Middleware pipeline: Message -> Schema Validation -> Capability Check -> LLM Inference -> Response Validation
+
+\subsection{Benchmark Task Suite}
+% TODO: Delegation scenarios
+% Negotiation scenarios
+% Coordination scenarios
+% Security attack scenarios (capability escalation, malicious delegation)
+
+\subsection{Deployment Configuration}
+% TODO: Cloud/local setup
+% Reproducibility measures
+
+
+% ===========================================================
+% CHAPTER 6: EVALUATION AND RESULTS
+% ===========================================================
+\newpage
+\section{Evaluation and Results}
+\label{ch:evaluation}
+
+\textit{[This chapter will present experimental results. Content to be populated after experiments.]}
+
+\subsection{RQ1: Task Completion Consistency}
+% Expected: 15-25% improvement with typed semantics
+% Expected: near-elimination of semantic drift
+
+\subsection{RQ2: Architectural Feasibility and Security}
+% Expected: A2A extension mechanism supports complex type schemas
+% Expected: Latency overhead < 50ms per interaction
+% Expected: Zero unauthorized capability escalations in constrained config
+
+\subsection{RQ3: Scaling Behavior}
+% Expected: Linear coordination overhead growth (vs. exponential in baseline)
+% Expected: Security violation rate stable or decreasing with agent count
+
+\subsection{RQ4: Model Sensitivity}
+% Expected: Smaller models achieve reliability comparable to foundation models
+% Expected: Disproportionate security compliance gains for smaller models
+
+\subsection{Ablation Studies}
+% Typed-only vs. Capability-only vs. Combined
+% Isolate contribution of each component
+
+
+% ===========================================================
+% CHAPTER 7: DISCUSSION
+% ===========================================================
+\newpage
+\section{Discussion}
+\label{ch:discussion}
+
+\textit{[This chapter will interpret findings. Content to be developed after evaluation.]}
+
+\subsection{Interpretation of Results}
+% Connect findings to research questions and hypotheses
+
+\subsection{Theoretical Contributions}
+% Neuro-symbolic AI: bridging probabilistic LLM outputs with symbolic acts
+% Agent Communication Theory: redefining Speech Acts for distributed transformers
+% Systems Security: capability-based models applied to LLM agent ecosystems
+
+\subsection{Practical Contributions}
+% Reference implementation for Linux Foundation A2A project
+% Benchmark framework for semantic consistency evaluation
+% Security audit methodology for multi-agent deployments
+
+\subsection{Limitations}
+
+\subsubsection{The Cost of Rigidity}
+% Typed semantics may limit creative problem-solving
+% No Free Lunch: consistency optimized at expense of adaptability
+
+\subsubsection{The Reality Gap}
+% Synthetic benchmarks vs. production environments
+% Lab results may not transfer without additional hardening
+
+\subsubsection{Model Generalizability}
+% Specific to 2025/2026 model architectures
+% Semantic drift patterns may differ in future models
+
+\subsubsection{Scope Constraints}
+% Protocol-level security only; does not address model alignment
+% Single delegation chain; does not model recursive multi-hop delegation
+
+
+% ===========================================================
+% CHAPTER 8: CONCLUSION
+% ===========================================================
+\newpage
+\section{Conclusion and Future Work}
+\label{ch:conclusion}
+
+\textit{[This chapter will summarize contributions and identify future directions. Content to be finalized.]}
+
+\subsection{Summary of Contributions}
+% 1. Typed semantic extension for A2A (artifact)
+% 2. Capability-based security model for agent delegation (artifact)
+% 3. Monitoring layer for agent communication (artifact)
+% 4. Empirical evaluation framework (methodology)
+% 5. Evidence for model democratization through structured protocols
+
+\subsection{Future Research Directions}
+\begin{enumerate}
+    \item \textbf{Dynamic Ontology Generation:} Agents that negotiate and extend semantic types autonomously, moving beyond human-defined schemas.
+    \item \textbf{Multi-Hop Delegation Security:} Extending capability attenuation across recursive delegation chains spanning multiple organizations.
+    \item \textbf{Human-Factor Analysis:} Whether typed error messages help human operators debug agent failures more effectively than natural language logs.
+    \item \textbf{Cross-Protocol Security:} Extending the capability model to MCP integrations and hybrid A2A/MCP deployments.
+    \item \textbf{Adversarial Robustness:} Red-team evaluation of the framework against sophisticated prompt injection and capability forgery attacks.
+\end{enumerate}
+
+
+% ===========================================================
+% REFERENCES
+% ===========================================================
+\newpage
+\printbibliography
+\nocite{*}
+
+
+% ===========================================================
+% APPENDICES
+% ===========================================================
+\newpage
+\appendix
+\section{A2A Protocol Extension Schema}
+\label{app:schema}
+% TODO: Full JSON schema for typed semantic extension
+
+\section{Experimental Task Descriptions}
+\label{app:tasks}
+% TODO: Detailed description of benchmark tasks
+
+\section{Raw Data Tables}
+\label{app:data}
+% TODO: Complete experimental results
+
+\end{document}
