@@ -19,7 +19,7 @@
 
 **RQ1 (Problem Characterisation):** What schema-level properties in real-world SME databases — including undeclared relationships, semantic ambiguity, and naming inconsistency — cause NL-to-SQL failures in the absence of a manually configured semantic layer?
 
-**RQ2 (Design):** How can automated schema profiling, statistical column analysis, and LLM-based semantic annotation be combined to construct a business-semantic knowledge graph from an unannotated relational database?
+**RQ2 (Design):** How can automated schema profiling, heuristic relationship inference, lightweight semantic type classification, and local LLM-based label generation be composed into a privacy-preserving pipeline that constructs a business-semantic knowledge graph from an unannotated relational database without requiring any external API calls on real data?
 
 **RQ3 (Evaluation):** To what extent does the AutoSchemaGraph semantic layer improve NL-to-SQL query accuracy compared to schema-naive baselines when evaluated on clean benchmarks (Spider/BIRD) and degraded real-world schemas?
 
@@ -243,12 +243,31 @@
 - Step 4: Confidence scoring: high (declared FK), medium (name match + value overlap), low (name match only)
 - Output: candidate relationship list with confidence scores
 
-**4.5 LLM Semantic Annotator**
-- Input: column name + data type + sample values + table context + top-10 values
-- Prompt design: few-shot with SME-domain examples; asks for (a) business label, (b) entity type, (c) business description, (d) likely join partners
-- Model: local Ollama/llama3.1 for default; GPT-4o as premium option
-- Output: annotation per column/table, stored as SchemaGraph node properties
-- Failure handling: low-confidence annotations flagged for optional human review
+**4.5 Semantic Annotator — Two-Stage Design**
+
+The annotation task decomposes into four sub-tasks with fundamentally different model requirements:
+
+| Sub-task | Approach | Rationale |
+|---|---|---|
+| Relationship inference | Heuristics only (value overlap + name similarity) | Pure statistics problem; no language model needed |
+| Semantic type classification | Trained DistilBERT classifier | Supervised classification on (name, type, samples) → type label; trainable on Spider/BIRD in hours |
+| Business label generation | Ollama llama3.1:8b (local) | Language generation task; local inference preserves data sovereignty |
+| Description generation | Ollama llama3.1:8b (local) | Same; runs once per schema, not per query |
+
+*Stage 1 — Semantic type classifier:*
+- Task: classify each column into a semantic type: `ID / Amount / Date / Category / Name / Flag / Text / Unknown`
+- Training data: Spider (200 DBs with column descriptions) + BIRD — extract `(column_name, data_type, top-10 values) → semantic_type` pairs; ~50K labelled examples available
+- Model: fine-tuned DistilBERT (66M params; ~2h training on CPU/single GPU)
+- Alternative: TF-IDF + logistic regression baseline (minutes to train; useful as ablation)
+- This is a standalone sub-contribution: the first trained classifier specifically for relational schema semantic typing
+
+*Stage 2 — Local LLM label and description generation:*
+- Input: column name + semantic type (from Stage 1) + data type + top-10 sample values + table context
+- Prompt design: few-shot with SME-domain examples; outputs (a) human-readable business label, (b) one-sentence description, (c) likely join partners
+- Default model: `llama3.1:8b` via Ollama — runs fully locally, zero cost, GDPR-compliant
+- Comparison condition: `GPT-4o` via API — applied only to public benchmark schemas (Spider/BIRD), never to real SME data
+- Runs once per schema (~5 min for 100 columns on local hardware); output cached in SchemaGraph
+- Failure handling: confidence score per annotation; below threshold → flagged for lightweight human review via UI
 
 **4.6 SchemaGraph Builder**
 - Graph structure: NetworkX directed graph
@@ -278,11 +297,16 @@
 |---|---|---|
 | DB connectivity | SQLAlchemy + psycopg2 | Widest driver coverage |
 | Profiling | DuckDB (in-process) | No external service; fast column analysis |
-| Graph | NetworkX + JSON-LD | Lightweight, inspectable |
-| LLM inference | Ollama (local) / OpenAI API | Privacy-preserving default; premium option |
-| Embedding | sentence-transformers (all-MiniLM) | Column similarity search |
+| Semantic type classifier | DistilBERT fine-tuned (HuggingFace) | Lightweight, trainable from Spider/BIRD in ~2h; no GPU required |
+| Classifier baseline | TF-IDF + logistic regression (scikit-learn) | Ablation comparison; minutes to train |
+| Embedding | sentence-transformers (all-MiniLM-L6-v2) | Column similarity for FK inference + query routing |
+| Label/description LLM — default | Ollama `llama3.1:8b` (local) | Zero cost; fully local; GDPR-compliant; used for ALL real SME data |
+| Label/description LLM — comparison | OpenAI `gpt-4o` via API | Benchmark-only comparison condition; quantifies local vs. cloud annotation quality gap |
+| Graph | NetworkX + JSON-LD | Lightweight, inspectable, portable |
 | Frontend | Streamlit | Rapid prototype; non-technical user testable |
 | Viz | Vega-Lite | Declarative, browser-native |
+
+**Privacy contract:** GPT-4o is never invoked when processing real SME schemas. The Ollama path is the default and the only one active in Experiment 3. This is enforced in code, not just policy.
 
 **5.2 Demo Scenarios**
 
@@ -337,9 +361,11 @@
 
 **7.3 Limitations**
 - Evaluated primarily on Postgres; MySQL, SQLite differences not fully characterized
-- LLM annotation quality depends on column sample quality — tables with low row counts or uniform values receive weaker annotations
+- Semantic type classifier trained on Spider/BIRD may not generalise to highly domain-specific SME vocabulary (e.g. medical, legal, logistics abbreviations) without domain fine-tuning
+- Local model (llama3.1:8b) produces weaker annotations than GPT-4o for ambiguous columns — the quality gap is quantified in Experiment 1 but not fully closed
+- LLM label generation quality degrades for columns with <5 non-null sample values or highly uniform distributions
 - User study limited to n=15–20 participants; not statistically powerful for generalisable usability conclusions
-- Local model quality gap: Ollama/llama3 vs. GPT-4o annotation quality not fully closed
+- Annotation runs once at ingestion time; schema drift (column renames, type changes) requires re-annotation
 
 **7.4 Ethical Considerations**
 - Risk of false-confidence: user accepts wrong SQL result without SQL knowledge
@@ -357,14 +383,17 @@
 - RQ4: Annotation failure threshold identified at >75% column obfuscation with no sample data
 
 **8.2 Contribution to Knowledge**
-- First pipeline that combines statistical profiling + heuristic FK inference + LLM semantic annotation for automatic semantic layer construction
+- First pipeline decomposing schema annotation into sub-tasks matched to appropriate models: heuristics for FK inference, trained classifier for semantic typing, local LLM for language generation
+- First trained lightweight classifier (`SemanticTypeNet`) for relational column semantic type labelling — trained on Spider/BIRD, evaluated standalone
+- First quantification of the local (Ollama) vs. cloud (GPT-4o) annotation quality gap for schema semantic annotation, providing evidence-based guidance for GDPR-constrained deployments
 - First evaluation of NL-to-SQL systems specifically on synthetically degraded schemas
-- Open-source artefact enabling SMEs to query their databases in natural language without configuration
+- Open-source artefact enabling SMEs to query their databases without external API dependencies or pre-configuration
 
 **8.3 Future Work**
+- Domain-specific fine-tuning of SemanticTypeNet on vertical corpora (retail, healthcare, logistics)
 - Multi-database federation (Postgres + CSV + REST API in one query)
-- Incremental annotation updates as schema evolves
-- Fine-tuned annotation model trained on SME schema corpora
+- Incremental annotation updates as schema evolves (schema drift detection)
+- Distillation: use GPT-4o annotations on public schemas to improve local model quality iteratively
 - Longitudinal study of business decision quality improvement
 
 ---
@@ -385,6 +414,9 @@
 | Chiang et al. (2023) | LLM column semantics inference |
 | Cai et al. (2022) | SADGA schema graph aggregation |
 | Calvanese et al. (2017) | Ontop R2RML to SPARQL |
+| Sanh et al. (2019) | DistilBERT — distilled BERT for fine-tuning |
+| Reimers & Gurevych (2019) | Sentence-BERT — semantic embeddings for similarity |
+| Touvron et al. (2023) | LLaMA model family — basis of Ollama local inference |
 
 ---
 
@@ -392,10 +424,23 @@
 
 1. **Scope of real SME schemas:** How many is sufficient? 3 companies? 5? What counts as "SME"?
 2. **Ethics board process at NUP:** Timeline for data use agreement with real companies?
-3. **LLM API use:** Is external API (GPT-4o) permitted for non-PII schema data, or must it be fully local?
+3. **LLM API use:** GPT-4o is used only on public benchmark data (Spider/BIRD) as a comparison condition. All real SME data uses Ollama locally. Confirm this split satisfies NUP ethics requirements.
 4. **Benchmark choice:** Spider + BIRD sufficient, or should a third domain-specific benchmark be included?
 5. **Chapter 5 vs Chapter 4 split:** Some DSR theses merge design+implementation; confirm structure preference with supervisor.
 
 ---
 
-*Outline v0.1 — March 12, 2026. Ready for supervisor review and IS509 proposal submission.*
+---
+
+## Model Architecture Decision Summary
+
+| Sub-task | Model type | Training required? | Cost | Privacy |
+|---|---|---|---|---|
+| FK relationship inference | Heuristics (no model) | No | $0 | Full |
+| Semantic type classification | DistilBERT fine-tuned | ~2h on CPU/single GPU | $0 | Full |
+| Business label + description (default) | Ollama llama3.1:8b | No | $0 | Full — local only |
+| Business label + description (benchmark comparison) | GPT-4o API | No | ~$0.05/schema | Public data only |
+
+The separation is not merely a convenience — it is a design principle. Language generation is outsourced to a local model; classification is handled by a task-specific trained model; structural inference requires no model at all. This decomposition minimises cost, eliminates API dependency for production use, and provides three distinct ablation conditions for the evaluation.
+
+*Outline v0.2 — March 12, 2026. Updated to reflect model architecture decision.*
