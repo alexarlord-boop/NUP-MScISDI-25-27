@@ -13,11 +13,13 @@
 
 **Gap:** No existing approach combines a physically-grounded digital twin of a semi-arid dam catchment with a Reinforcement Learning (RL) agent trained to learn optimal gate schedules from simulated storm events. Existing hydraulic tools (HEC-RAS, MIKE 21, OpenFlows) model physics accurately but provide no intelligent decision layer; existing RL-for-water literature addresses irrigation networks and urban drainage, not storm-event capture maximisation in low-annual-rainfall, high-intensity regimes.
 
-**Contribution:** AquaFlow — an end-to-end pipeline that constructs a digital twin of the Asprokremmos dam catchment (Ezousa–Diarizos basin, Paphos) from publicly available DEM, satellite soil-moisture, and historical meteorological data, couples it with a physics-informed RL environment, and trains an agent to learn gate-scheduling policies that demonstrably increase modelled capture efficiency relative to static and rule-based baselines — providing, for the first time, a validated computational method for optimising stormwater capture in Mediterranean semi-arid conditions.
+**Contribution:** AquaFlow — an end-to-end pipeline that ingests official WDD 3rd River Basin Management Plan (RBMP) spatial layers via WFS, constructs a directed graph of the ephemeral river network using NetworkX, couples it with a pyswmm hydraulic simulation calibrated against WDD Monitoring Sites flow records, and trains a PPO agent to learn gate-scheduling policies that demonstrably increase modelled capture efficiency relative to static and rule-based baselines. By grounding every model component in legally authoritative EU WFD datasets, AquaFlow produces results directly comparable to — and expressible as critiques of — current RBMP management practice, constituting a policy-relevant computational contribution for semi-arid Mediterranean water systems.
 
 ---
 
 ## Research Questions
+
+**Core Question:** Can a decentralised Reinforcement Learning agent, trained entirely on WDD 3rd RBMP spatial and monitoring data, outperform current manual dam management in capturing flash runoff from ephemeral rivers in the Paphos basin — and if so, by how much, expressed in MCM and €?
 
 **RQ1 (Problem Characterisation):** What are the dominant hydraulic, pedological, and operational factors — including antecedent soil moisture deficit, siltation-driven bypass, and manual gate latency — that cause stormwater to bypass or evade capture in the Asprokremmos dam catchment during short-duration, high-intensity rainfall events?
 
@@ -185,17 +187,17 @@
 - Peffers et al. (2007) DSRM process model: mapped to thesis chapters as in Section above
 
 **3.3 Research Scope and Boundaries**
-- In scope: Asprokremmos dam catchment (Ezousa–Diarizos basin, Paphos); storm events October–March (wet season); gate scheduling at up to 5 virtual control points; rainfall-driven inflow events; turbidity as siltation proxy
-- Out of scope: groundwater model calibration (twin uses surface hydrology only); desalination system integration; physical sensor installation; real infrastructure control; economic cost-benefit modelling
+- In scope: Asprokremmos and Kannaviou dam catchments as delineated by WDD `watersheds_subdivisions` and `watersheds_main` WFS layers; ephemeral river network derived from `Ephemeral Rivers 3rd RBMP`; storm events October–March (wet season); gate scheduling at virtual control points placed at topological junctions in the directed river graph; WDD `Monitoring Sites 3rd RBMP` as observation nodes; `Mapfloods_20year` and `Mapfloods_100year` as hard safety constraints; `KYE_Irrigation_boundaries` for downstream economic quantification; `Ground Water Bodies 3rd RBMP` for MAR action space extension
+- Out of scope: full groundwater calibration; desalination system integration; physical sensor installation; real infrastructure control; cross-basin inter-district allocation policy
 
 **3.4 Evaluation Design**
 
 *Experiment 1 — Digital Twin Fidelity:*
-- Dataset: 10 years of WDD historical daily dam inflow records for Asprokremmos (2015–2025), Cyprus Meteorology hourly rainfall data, ESA CCI daily soil moisture
-- Method: simulate known historical storm events in the AquaFlow digital twin; compare simulated peak inflow and total storm volume against recorded WDD inflow
-- Metric: Nash-Sutcliffe Efficiency (NSE), Peak Flow Error (%), Root Mean Square Error of daily inflow volume (RMSE-V)
-- Target threshold: NSE ≥ 0.65 (acceptable for semi-arid ungauged catchment calibration per WMO guidelines)
-- Baseline: lumped conceptual HBV model (standard simple benchmark in hydrology)
+- Dataset: WDD `Monitoring Sites 3rd RBMP` (WFS-pulled flow observation records at gauge points within the Asprokremmos/Kannaviou catchments); ERA5 hourly rainfall; ESA CCI daily soil moisture
+- Method: the NetworkX DAG assigns each Monitoring Site node a simulated flow time series from pyswmm; compare simulated flow at each monitoring node against observed WDD gauge records for the 2015–2025 historical period
+- Metric: Nash-Sutcliffe Efficiency (NSE) per monitoring node, Peak Flow Error (%), RMSE-V
+- Target threshold: NSE ≥ 0.65 at the primary dam inlet node; ≥ 0.55 at tributary monitoring nodes (acceptable for semi-arid ungauged reaches per WMO guidelines)
+- Baseline: lumped conceptual HBV model using the same ERA5 rainfall input
 
 *Experiment 2 — RL Agent Capture Efficiency:*
 - Dataset: 50 synthetic storm scenarios generated by perturbing historical events (rainfall intensity ×0.5–×2.0, duration ×0.5–×2.0, antecedent soil moisture low/medium/high)
@@ -219,10 +221,12 @@
 | Data robustness | CE under ERA5-only input vs. full-data CE | ≥ 70% retained |
 
 **3.6 Ethics and Data Access**
-- All datasets used are publicly available (WDD public reports, Copernicus, ERA5, Geoportal.gov.cy) or obtainable via formal academic data-sharing request (WDD historical inflow data, LiDAR DTM — letters to be drafted)
-- No personal or sensitive data is involved
-- AquaFlow gate outputs are never connected to physical infrastructure; the artefact is a simulation tool only — safety risk is zero
-- Open-source release: MIT licence; simulation environment documented to allow replication
+- All primary spatial datasets are openly published under EU Water Framework Directive disclosure obligations and accessed programmatically via OWSLib WFS/FeatureServer calls — no formal data-sharing requests required for model construction
+- WDD WFS endpoint: `https://geoportal.gov.cy/arcgis/rest/services/WDD/` — layers consumed: `watersheds_subdivisions`, `watersheds_main`, `Ephemeral Rivers 3rd RBMP`, `Lakes_Dams_Coastal_WBs_3rd_RBMP`, `Monitoring_Sites_3rd_RBMP`, `Mapfloods_20year`, `Mapfloods_100year`, `KYE_Irrigation_boundaries`, `Ground_Water_Bodies_3rd_RBMP`
+- ERA5 and ESA CCI accessed via public Copernicus CDS API; Sentinel-1 via Copernicus Dataspace
+- No personal or sensitive data involved
+- AquaFlow gate outputs are never connected to physical actuators; safety risk is zero
+- Open-source release: MIT licence; all WFS data-ingestion scripts documented for reproducibility
 
 ---
 
@@ -231,53 +235,81 @@
 **4.1 Architecture Overview**
 
 ```
-[GIS Data Ingestion]
-   - EU-DEM / Copernicus DEM (30m)
-   - Sentinel-1 SAR soil moisture (10m, 6-day)
+[WFS Data Ingestion]                    ← OWSLib + requests
+   - WDD Ephemeral Rivers 3rd RBMP      → river network geometries
+   - WDD watersheds_subdivisions        → catchment boundary polygons
+   - WDD Monitoring Sites 3rd RBMP      → observation node locations
+   - WDD Mapfloods_20year/100year       → flood-zone constraint polygons
+   - WDD Lakes_Dams_Coastal_WBs        → reservoir geometry + stage-area
+   - WDD KYE_Irrigation_boundaries     → downstream demand map
+   - WDD Ground Water Bodies           → MAR-candidate zone polygons
+        ↓
+[Elevation + Climate Ingestion]
+   - Copernicus GLO-30 DEM (30m)
+   - ERA5 hourly rainfall (CDS API)
    - ESA CCI Soil Moisture (0.25°, daily)
-   - Cyprus Meteorology hourly rainfall (gauge stations)
-   - ERA5 Reanalysis (gap-fill)
+   - Sentinel-1 SAR (soil moisture proxy, 10m)
         ↓
-[Catchment Delineation Engine]         ← WhiteboxTools Python API
-   - DEM conditioning, depression filling
-   - Flow direction, flow accumulation
-   - Stream network extraction
-   - Sub-catchment delineation (5–15 sub-catchments)
+[Topological Graph Construction]        ← NetworkX
+   - Overlay DEM slope on ephemeral river line segments
+   - Snap Monitoring Sites to nearest river node (observation nodes)
+   - Intersect river edges with flood_20year polygons → candidate gate nodes
+   - Build directed acyclic graph: Node = junction/gate/monitoring point;
+     Edge = river segment weighted by slope, channel width (from DEM), flood class
         ↓
-[State Estimator]                       ← runs every simulation timestep (15 min)
-   - Antecedent Soil Moisture (ASM) index per sub-catchment
-   - Turbidity Proxy: suspended sediment heuristic (rainfall intensity × slope × ASM)
-   - Flow rate at each control point
+[Hydraulic Model Core]                  ← pyswmm (EPA SWMM 5)
+   - SWMM topology generated programmatically from NetworkX DAG
+     (subcatchments, conduits, junctions all derived from WDD graph — not hand-built)
+   - Green-Ampt infiltration per subcatchment; kinematic wave channel routing
+   - Gate objects at candidate gate nodes (flood-zone intersection points)
+   - Reservoir storage node geometry from WDD Lakes_Dams layer
         ↓
-[Hydraulic Model Core]                  ← pyswmm (EPA SWMM 5 backend)
-   - Subcatchment rainfall-runoff (Green-Ampt infiltration)
-   - Channel routing (kinematic wave)
-   - Reservoir storage simulation
-   - Gate objects (configurable, programmable)
+[State Estimator]                       ← runs every 15-min timestep
+   - ASM per subcatchment (ESA CCI / Sentinel-1 fusion)
+   - Turbidity proxy at each gate node
+   - Flow rate at each Monitoring Site node (pyswmm conduit output)
         ↓
 [Gymnasium RL Environment]              ← custom Env wrapping pyswmm
-   - Observation space: ASM[5], turbidity[5], flow[5], gate_state[5], storage%
-   - Action space: gate open fraction per control point [0.0–1.0] × 5
-   - Reward: capture_volume − α × siltation_penalty − β × flood_penalty
-   - Episode: one storm event (onset to 48h post-peak)
+   - Observation nodes = WDD Monitoring Sites (not arbitrary sub-catchment indices)
+   - Action nodes = gate positions derived from flood-zone topology
+   - Reward: ΔV_store − α × P_silt − β × P_flood − γ × |Δa|
         ↓
-[RL Agent]                              ← Stable Baselines3 (PPO / SAC)
-   - Trained on 50 synthetic storm scenarios (augmented from historical events)
-   - Policy: MLP (3 hidden layers × 256 units); trained ~500K timesteps
-   - Checkpoint: best policy by mean CE on validation storm set
+[RL Agent]                              ← Stable Baselines3 PPO / SAC
+   - 500K timesteps; 40 synthetic + historical storm scenarios
         ↓
-[Gate Schedule Output + Visualisation]
-   - Time-series gate schedule per control point
-   - Animated flow map (PyGIS / QGIS Python layer)
-   - Summary dashboard: CE, SP, FR per simulated event
+[Output + Economic Quantification]
+   - Gate schedule time series
+   - CE% improvement expressed as MCM/year
+   - Economic impact: MCM × (€1.00/m³ desalination − €0.25/m³ dam water)
+     overlaid on KYE_Irrigation_boundaries → irrigated hectares sustained
 ```
 
-**4.2 GIS Data Ingestion and Preprocessing**
-- Source: Copernicus GLO-30 DEM downloaded for tile covering Ezousa–Diarizos basin (34.5°–35.0°N, 32.4°–32.8°E)
-- Reprojection: ETRS89 / UTM zone 36N (EPSG:25836) — consistent with Cyprus Cadastre coordinate system
-- DEM conditioning (WhiteboxTools): breach depressions (Lindsay method), D8 flow direction, contributing area, Strahler stream order
-- Sub-catchment delineation: outlets defined at (a) existing dam inlet, (b) candidate MAR injection points on Ezousa riverbed, (c) major tributary junctions
-- Validation: delineated catchment area compared against WDD published catchment area for Asprokremmos (276 km²); target ≤5% area error
+**4.2 WFS Data Ingestion and Graph Construction**
+
+*WFS ingestion (OWSLib):*
+All WDD spatial layers are fetched programmatically from the Cyprus Geoportal WFS/FeatureServer endpoint. Example for ephemeral rivers:
+```python
+import geopandas as gpd, requests
+
+wfs_url = "https://geoportal.gov.cy/arcgis/rest/services/WDD/WDD_Data/FeatureServer/14/query"
+rivers_gdf = gpd.read_file(
+    requests.get(wfs_url, params={'where': '1=1', 'outFields': '*', 'f': 'geojson'}).text
+)
+```
+The same pattern is applied for each of the 9 WDD layers. All layers are reprojected to EPSG:25836 (ETRS89 / UTM zone 36N) for consistent coordinate arithmetic with the Copernicus DEM.
+
+*NetworkX DAG construction:*
+1. Snap river line endpoints to junctions → NetworkX `DiGraph` nodes
+2. Assign edge weights: `slope` (from DEM 30m raster at each segment centroid), `channel_capacity` (estimated from DEM contributing area via Manning's approximation)
+3. Snap `Monitoring Sites` to nearest river node → these become **observation nodes** in the RL state vector
+4. Overlay river edges on `Mapfloods_20year` polygon → intersection points become **candidate gate nodes** (locations where a virtual gate modulates flow before it enters a flood-risk zone)
+   ```python
+   gate_candidates = gpd.overlay(river_edges_gdf, flood_20yr_gdf, how='intersection')
+   ```
+5. Validate derived catchment against WDD `watersheds_subdivisions` polygon area (target: ≤5% area error)
+
+*SWMM topology derivation:*
+The SWMM `.inp` file is generated programmatically from the NetworkX DAG — subcatchments, conduits, junctions, and gate objects are written by a Python script, not manually configured. This is a core CS contribution: the hydraulic model topology is a deterministic function of the official WDD river network graph, not a hand-built artefact.
 
 **4.3 State Estimator**
 - Antecedent Soil Moisture Index (ASMI): exponential decay model between events, recharged by cumulative rainfall; initialised from ESA CCI / Sentinel-1 SAR fusion product
@@ -339,6 +371,8 @@ R_t = ΔV_store_t − α × P_silt_t − β × P_flood_t − γ × |Δa_t|
 
 | Component | Technology | Rationale |
 |---|---|---|
+| WFS/API ingestion | OWSLib + requests | Standards-compliant WFS/FeatureServer pull of all 9 WDD RBMP spatial layers |
+| River network graph | NetworkX (DiGraph) | Directed acyclic graph of ephemeral river network; SWMM topology and gate placement derived programmatically |
 | DEM processing | WhiteboxTools Python API | Open-source; best-in-class DEM hydrological conditioning; Python-native |
 | Catchment GIS | GeoPandas + Rasterio | Standard geospatial stack; handles raster/vector interop |
 | Hydraulic simulation | pyswmm (EPA SWMM 5) | Python-controlled SWMM; supports real-time gate stepping at sub-minute resolution |
@@ -353,13 +387,18 @@ R_t = ΔV_store_t − α × P_silt_t − β × P_flood_t − γ × |Δa_t|
 
 | Dataset | Source | Access Method | Status |
 |---|---|---|---|
+| Ephemeral Rivers 3rd RBMP | WDD / Cyprus Geoportal WFS | OWSLib FeatureServer pull (free) | **Available** |
+| watersheds_subdivisions / watersheds_main | WDD / Cyprus Geoportal WFS | OWSLib WFS (free) | **Available** |
+| Lakes_Dams_Coastal_WBs 3rd RBMP | WDD / Cyprus Geoportal WFS | OWSLib WFS (free) | **Available** |
+| Monitoring Sites 3rd RBMP | WDD / Cyprus Geoportal WFS | OWSLib WFS (free) | **Available** |
+| Mapfloods_20year / Mapfloods_100year | WDD / Cyprus Geoportal WFS | OWSLib WFS (free) | **Available** |
+| KYE_Irrigation_boundaries | WDD / Cyprus Geoportal WFS | OWSLib WFS (free) | **Available** |
+| Ground Water Bodies 3rd RBMP | WDD / Cyprus Geoportal WFS | OWSLib WFS (free) | **Available** |
 | EU-DEM 25m / GLO-30 30m | Copernicus Land Service | Direct download (free) | Available |
 | ERA5 hourly rainfall | Copernicus CDS API | Python cdsapi (free) | Available |
 | ESA CCI Soil Moisture | ESA CCI portal | Direct download (free) | Available |
 | Sentinel-1 SAR | Copernicus Dataspace | Python API (free) | Available |
-| Cyprus hourly rain gauge records | Dept of Meteorology | Formal academic request (letter required) | Pending |
-| WDD historical daily dam inflow (Asprokremmos 2015–2025) | Water Development Dept | Formal academic data-sharing request | Pending |
-| LiDAR 1m DTM (Paphos district) | Cyprus Cadastre | Academic request to KIOS CoE / Cadastre | Optional (enhancement) |
+| Cyprus hourly rain gauge records | Dept of Meteorology | Formal academic request | Pending (optional — ERA5 fallback) |
 
 **5.3 Demo Scenarios**
 
@@ -412,18 +451,20 @@ R_t = ΔV_store_t − α × P_silt_t − β × P_flood_t − γ × |Δa_t|
 - First Gymnasium-compatible simulation environment for semi-arid reservoir catchment hydrology — establishes a reusable benchmark for future RL-for-water research
 - Evidence that short-duration gate scheduling (15-minute timestep) combined with turbidity-proxy safety constraints can substantially increase capture efficiency without physical infrastructure change
 - Quantified relationship between input data quality and RL policy performance — provides data-requirement guidance for practical deployment
+- Demonstrates that official EU WFD/RBMP spatial infrastructure (WFS-accessible, legally authoritative) is sufficient to programmatically construct a hydraulic simulation topology without manual model-building — establishing a replicable pattern for any EU member state river basin
+- First application of NetworkX graph topology to derive RL gate-placement candidates from flood-zone intersection geometry, converting a planning GIS layer into a CS action space definition
 
 **7.2 Practical Implications**
 - Zero hardware change needed: AquaFlow requires only that existing gates are motorised and connected to a SCADA system accepting set-point commands — an upgrade costing approximately €15,000–30,000 per gate, amortised in < 2 wet seasons at DAM-water vs. desalination cost differential
-- Replicability: the same pipeline applies to any Mediterranean reservoir where DEM and basic meteo data are publicly available (southern Spain, Jordan, Lebanon, Tunisia)
-- Policy pathway: the Streamlit dashboard is designed for demonstration to WDD officials — providing a concrete evidence base for infrastructure digitalisation investment
+- Economic quantification grounded in official data: captured volume improvement (MCM/year) × €0.75/m³ cost differential (desalination vs. dam) = direct € savings, overlaid on `KYE_Irrigation_boundaries` to express impact as irrigated hectares sustained — a number directly legible to WDD and Ministry of Agriculture stakeholders
+- Replicability: the same pipeline applies to any EU river basin where RBMP WFS layers are published — the programmatic SWMM-from-graph approach is not Cyprus-specific
+- Policy pathway strengthened: results framed as a critique of current 3rd RBMP implementation using the RBMP’s own datasets — a standard of evidence directly relevant to 4th RBMP preparation (due ~2027)
 
 **7.3 Limitations**
 - Turbidity proxy is a heuristic model, not a calibrated physical measurement — sediment transport physics is not modelled to the standard of a full SWAT or HSPF model
 - pyswmm (SWMM 5) uses kinematic wave channel routing, which underestimates backwater effects; hydraulic accuracy improves if HEC-RAS 2D integration is pursued in future work
 - No physical sensors were installed; the digital twin cannot self-update from real-time dam telemetry in the current implementation
 - RL training relies on synthetic storm augmentation; if real storm statistics shift outside the augmentation range (climate change), retraining is required
-- The WDD historical inflow data request (Section 3.6) may be delayed or partially fulfilled — contingency: use public annual dam level statistics for calibration at lower temporal resolution
 
 **7.4 Ethical and Safety Considerations**
 - AquaFlow is a simulation and decision-support tool only; gate outputs are not connected to physical actuators in this work
