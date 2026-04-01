@@ -3,7 +3,7 @@
 
 **Programme:** MSc in Information Systems and Digital Innovation — Neapolis University Pafos
 **Candidate:** Aleksandr Petrunin
-**Date:** April 1, 2026 | **Status:** Outline v0.1
+**Date:** April 1, 2026 | **Status:** Outline v0.2 — Prior art, innovation claim, evaluation targets, and BI scope boundary added
 
 ---
 
@@ -14,6 +14,37 @@
 **Gap:** Existing tools occupy two non-overlapping extremes. At the expert end, dbt, Fivetran, Airbyte, and cloud data warehouses provide powerful primitives but presuppose a data engineer who can author SQL transformations, design fact and dimension tables, declare surrogate key policies, and maintain slowly-changing dimension logic. At the consumer end, Excel, Google Looker Studio, and simple BI dashboards accept raw tabular data but perform no dimensional modelling: they expose only flat row-level query semantics that collapse at multi-source join and aggregation complexity. No tool automatically profiles heterogeneous multi-source SME data, infers dimensional structure through statistical and heuristic analysis, constructs a Kimball-style star schema, and exposes the result as a self-service analytics interface — all on commodity local hardware without cloud dependency or pre-configuration by a data engineer.
 
 **Contribution:** Stratum — a fully local, privacy-preserving data lakehouse tool that (1) ingests data from heterogeneous SME sources (CSV/Excel, SQLite, PostgreSQL/MySQL, and JSON REST APIs) into a DuckDB in-process analytical engine; (2) runs a multi-signal dimensional profiler that classifies every ingested table and column as fact candidate, dimension candidate, junction table, or reference table, using cardinality ratios, naming-pattern heuristics, referential signal inference, and temporal/numeric distribution tests; (3) constructs a Kimball-conformant star schema within DuckDB — materialising fact tables, dimension tables with auto-generated surrogate keys, and conformed date/calendar dimensions — with a per-decision audit log a practitioner can inspect and override; (4) exposes the schema through a hybrid query interface offering both a visual star schema explorer with point-and-click metric selection and a natural language query layer backed by a local LLM (Ollama + Llama-3) that grounds generation against the auto-produced semantic metadata layer. The entire stack runs on a single laptop without network access to external services, making it viable for regulated industries, privacy-sensitive contexts, and low-connectivity environments.
+
+---
+
+## Prior Art and Innovation Claim
+
+### Has It Been Done Before?
+
+**Partially, but the precise combination has not.** Existing work occupies adjacent spaces without crossing into the specific automated dimensional modelling problem that Stratum targets:
+
+| Prior Work | What It Does | What It Does Not Do |
+|---|---|---|
+| **dbt + Fivetran / Airbyte** | Transforms and loads data into a warehouse at production scale | Requires a data engineer to author every SQL transformation model — does not classify tables or infer dimensional roles |
+| **Schema matching literature** (Rahm & Bernstein, 2001; Shvaiko & Euzenat, 2013) | Column-to-column structural and linguistic mapping between schema pairs | Framed as pairwise alignment, not whole-schema Kimball-role classification; produces mappings, not star schemas |
+| **Web table typing** (Venetis et al., 2011; Limaye et al., 2010) | Entity type and relation detection in HTML tables | Different domain (web entity linking), different role vocabulary; no dimensional modelling output |
+| **AutoSchemaGraph** | Single-OLTP-database → semantic layer → NL-to-SQL interface | Single source only; no multi-source integration; no OLAP modelling; no Kimball structural output |
+| **Commercial BI autopilot tools** (Sigma, Omni, Looker) | Guided analysis and auto-charting on top of an existing warehouse | Cloud-only; expensive; require a manually modelled warehouse as input — do not automate the modelling step |
+| **Snowflake / BigQuery / Redshift** | Managed cloud analytical databases | Reduce infrastructure cost, not design complexity; raw data still arrives unmodelled and must be transformed via dbt or equivalent |
+
+**The empty cell Stratum occupies:** automated fact/dimension/junction role classification using purely statistical and structural signals → automated Kimball star schema construction → local NL query interface grounded on auto-generated semantic metadata. No prior artefact chains all three, and no prior work frames Kimball-role classification as a formal inference problem on arbitrary business data.
+
+### Three Novel Contributions
+
+1. **Dimensional profiler formulation** — the first framing of Kimball role classification (fact / dimension / reference / junction) as a multi-signal inference problem using the signal vector $\vec{s}(T_i) = [\lambda_c, \lambda_r, \phi_t, \phi_n, \phi_s, \rho_{\text{ref}}, \gamma_{\text{name}}]$ operating on statistical properties alone, without FK declarations, schema documentation, or user annotation.
+
+2. **Automated star schema construction** — surrogate key assignment, conformed dimension deduplication, date dimension generation, and fact table materialisation triggered entirely by the profiler's output, with a per-decision audit log that a practitioner can inspect and override. The first implementation of this pipeline inside DuckDB's in-process engine, making it viable on commodity laptop hardware.
+
+3. **Semantic grounding effect on an automatically constructed schema** — the first empirical study measuring whether an *automatically constructed* (not manually authored) Kimball star schema + auto-generated metadata layer produces equivalent NL-to-SQL accuracy improvement as a manually built schema, using Execution Accuracy (EX) on real SME datasets and standard benchmarks.
+
+### What Stratum Is Not
+
+Stratum is the **missing data foundation layer** — it produces a clean, analytically correct star schema inside DuckDB. It is **not** a BI tool and does not replicate any capability from the standard BI portfolio (dashboards, reporting, predictive analytics, MS Office integration, mobile BI). Those presentation-layer tools — Metabase, Apache Superset, Power BI, Evidence — all connect to DuckDB natively and sit *downstream* of Stratum's output. The thesis contribution claim is precisely bounded: Stratum supplies the analytical model that makes those tools viable for an SMB that currently has none.
 
 ---
 
@@ -51,6 +82,18 @@
 5. Evaluate → Classification accuracy; query accuracy; schema quality; failure-mode taxonomy (Chapter 6)
 6. Communicate → Thesis + open-source release (pip-installable Python package, MIT licence)
 
+**Evaluation Targets Summary:**
+
+| Claim | Metric | Target | Dataset |
+|---|---|---|---|
+| Profiler classifies table roles correctly | Macro-averaged F1 (fact / dim / ref / junction) | ≥ **0.80** | TPC-H, SSB, Northwind (ground-truth annotated) |
+| Star schema is structurally valid | Automated validation suite pass rate | **100%** — every fact has ≥1 FK; surrogates unique/non-null; conformed dims deduplicated | All 5 datasets |
+| Auto-built schema improves NL-to-SQL | Execution Accuracy (EX): condition (a) Stratum schema+metadata vs. (b) raw tables | ≥ **+15pp EX** | Northwind + real SME datasets |
+| Pipeline is fast enough to be practical | End-to-end runtime on MacBook M3 16 GB; p95 query latency | < **120 s** on 5M rows; queries < **2 s** | Real SME dataset 1 |
+| Graceful degradation, not silent failure | F1 vs. perturbation severity curve; breakpoint identification | Breakpoint identified; annotation prompts restore F1 ≥ **0.80** | Northwind (controlled perturbation study) |
+
+The ablation study (removing one signal at a time from $\vec{s}$) is a secondary deliverable — it identifies which signals are load-bearing and constitutes a standalone publishable finding.
+
 ---
 
 ## Chapter Structure
@@ -80,7 +123,8 @@
 
 **1.5 Contribution and Scope**
 - Stratum artefact: ingestor → dimensional profiler → star schema builder → query interface
-- Out of scope: real-time streaming ingestion (batch/micro-batch only); enterprise-scale (>100M rows per source); automatic SCD Type 2 tracking (Type 1 overwrite as default with extensible override)
+- **Layer boundary:** Stratum is the *data foundation layer* — it produces a clean, analytically correct Kimball star schema inside DuckDB. It is not a BI tool. Standard BI and analytics tools (Metabase, Apache Superset, Power BI, Evidence) all connect to DuckDB natively and sit downstream of Stratum's output. This boundary is a deliberate positioning choice: the novel contribution is automating the *modelling step*, which is the gap that currently blocks SMBs from using any BI tool effectively.
+- Out of scope: real-time streaming ingestion (batch/micro-batch only); enterprise-scale (>100M rows per source); automatic SCD Type 2 tracking (Type 1 overwrite as default with extensible override); dashboard creation, reporting, or presentation-layer BI capabilities
 - Privacy guarantee: no row-level data leaves the local machine at any point; the local LLM receives only schema metadata and anonymised sample statistics, never raw values
 
 **1.6 Thesis Structure**
