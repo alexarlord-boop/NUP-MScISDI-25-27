@@ -1,0 +1,12 @@
+{
+  "cell_type": "markdown",
+  "id": "a4d5e6f8",
+  "metadata": {},
+  "source": [
+    "## Interpreting the Metrics\n",
+    "\n",
+    "- **MSE / RMSE**: The root mean squared error tells me the average error in the same units as the target (hundreds of thousands of dollars). An RMSE of 0.5 means the model is off by ~$50,000 on average — not great for buyers, but reasonable for a linear-ish model on noisy census data.\n",
+    "- **MAE**: Less sensitive to large errors than MSE. If MAE << RMSE, it suggests the model makes a few large mistakes rather than consistent moderate ones.\n",
+    "- **R²**: Proportion of variance explained. An R² of ~0.7–0.8 is typical for this dataset with an MLP — it means the model captures most of the underlying pattern but there's still unexplained variance (likely from features not captured in the dataset, like school quality or crime rates)."
+  ]
+}

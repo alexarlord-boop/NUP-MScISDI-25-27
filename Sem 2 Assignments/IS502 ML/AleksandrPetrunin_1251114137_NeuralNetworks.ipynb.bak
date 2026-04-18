@@ -1,0 +1,269 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "a1b2c3d4",
+   "metadata": {},
+   "source": [
+    "# Part A \u2014 MLP Regression on California Housing\n",
+    "\n",
+    "I'm starting with the California Housing dataset from scikit-learn. The task is to predict median house values across California census blocks from features like income, house age, and location. It's a classic regression problem \u2014 nothing too exotic, but a good testbed for understanding how hyperparameter choices affect an MLP.\n",
+    "\n",
+    "Let me begin by loading the data and getting a feel for what we're working with."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "b5e6f7a8",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import numpy as np\n",
+    "import pandas as pd\n",
+    "import matplotlib.pyplot as plt\n",
+    "import seaborn as sns\n",
+    "from sklearn.datasets import fetch_california_housing\n",
+    "from sklearn.model_selection import train_test_split, KFold, GridSearchCV\n",
+    "from sklearn.preprocessing import StandardScaler\n",
+    "from sklearn.neural_network import MLPRegressor\n",
+    "from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score\n",
+    "import warnings\n",
+    "warnings.filterwarnings('ignore')\n",
+    "\n",
+    "# Load dataset\n",
+    "housing = fetch_california_housing()\n",
+    "X, y = housing.data, housing.target\n",
+    "\n",
+    "print(\"Dataset shape:\", X.shape)\n",
+    "print(\"\nFeature names:\", housing.feature_names)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "c9d0e1f2",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "df = pd.DataFrame(X, columns=housing.feature_names)\n",
+    "df['MedHouseVal'] = y\n",
+    "df.describe().round(3)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "d3e4f5a6",
+   "metadata": {},
+   "source": [
+    "## Observations\n",
+    "\n",
+    "Looking at the summary stats, a few things immediately stand out:\n",
+    "\n",
+    "- The features are on wildly different scales. `MedInc` runs from ~0.5 to ~15, while `Population` can be in the thousands. If I fed these raw into an MLP, the gradient updates would be dominated by the large-scale features \u2014 the network would have a hard time learning meaningful weights for the smaller ones.\n",
+    "- `AveRooms` and `AveBedrms` have some very high outliers (max values in the hundreds), which could indicate data quality issues or unusual multi-unit buildings.\n",
+    "- The target `MedHouseVal` is capped at 5.0 (in $100k units), which means our predictions near that ceiling will be systematically underestimated. Worth keeping in mind.\n",
+    "\n",
+    "This confirms that feature scaling is essential \u2014 I'll fit a StandardScaler on the training data only."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "e7f8a9b0",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 80/20 split\n",
+    "X_train, X_test, y_train, y_test = train_test_split(\n",
+    "    X, y, test_size=0.2, random_state=42\n",
+    ")\n",
+    "\n",
+    "# Fit scaler on train only \u2014 never peek at test data\n",
+    "scaler = StandardScaler()\n",
+    "X_train_scaled = scaler.fit_transform(X_train)\n",
+    "X_test_scaled = scaler.transform(X_test)\n",
+    "\n",
+    "print(f\"Training set: {X_train_scaled.shape}\")\n",
+    "print(f\"Test set:     {X_test_scaled.shape}\")\n",
+    "print(f\\nScaler means (from training data): {scaler.mean_.round(2)}\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "f1a2b3c4",
+   "metadata": {},
+   "source": [
+    "I'm fitting the scaler on the training set only and then applying that same transformation to the test set. This is important: if I used the test data to compute the mean and std, I'd be leaking information about the test distribution into the preprocessing step. In a real deployment scenario, you'd never have access to future data when fitting your scaler \u2014 so I simulate that here."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b7e2c1a3",
+   "metadata": {},
+   "source": [
+    "## Hyperparameter Tuning with GridSearchCV\n",
+    "\n",
+    "An MLP has many knobs to turn \u2014 hidden layer sizes, activation function, solver, learning rate, and regularisation strength. Rather than guessing which combination works best, I'll use GridSearchCV with 3-fold cross-validation to systematically evaluate combinations.\n",
+    "\n",
+    "3-fold CV means each configuration gets trained 3 times on different 2/3 of the data and evaluated on the held-out 1/3. This gives a more stable estimate of generalisation performance than a single validation split, which can be lucky or unlucky depending on how the data was shuffled.\n",
+    "\n",
+    "The grid has 3\u00d72\u00d72\u00d72\u00d72 = 48 combinations \u00d7 3 folds = 144 model fits. It'll take a couple of minutes."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "e3d4f5b6",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "kf = KFold(n_splits=3, shuffle=True, random_state=42)\n",
+    "\n",
+    "param_grid = {\n",
+    "    'hidden_layer_sizes': [(32,), (64,), (64, 32)],\n",
+    "    'activation': ['relu', 'tanh'],\n",
+    "    'solver': ['adam', 'sgd'],\n",
+    "    'learning_rate_init': [0.001, 0.01],\n",
+    "    'alpha': [0.0001, 0.001],\n",
+    "}\n",
+    "\n",
+    "mlp = MLPRegressor(max_iter=500, random_state=42)\n",
+    "\n",
+    "grid_search = GridSearchCV(\n",
+    "    mlp,\n",
+    "    param_grid,\n",
+    "    cv=kf,\n",
+    "    scoring='neg_mean_squared_error',\n",
+    "    n_jobs=-1,\n",
+    "    verbose=1,\n",
+    ")\n",
+    "\n",
+    "grid_search.fit(X_train_scaled, y_train)\n",
+    "\n",
+    "print(\"\nBest hyperparameters:\")\n",
+    "for k, v in grid_search.best_params_.items():\n",
+    "    print(f\"  {k}: {v}\")\n",
+    "print(f\"\nBest CV score (neg MSE): {grid_search.best_score_:.4f}\")\n",
+    "print(f\"Best CV RMSE: {(-grid_search.best_score_)**0.5:.4f}\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "c2a1e4f7",
+   "metadata": {},
+   "source": [
+    "## What the Grid Search Found\n",
+    "\n",
+    "It's interesting to see which combination came out on top. From my initial intuition, I expected `adam` to outperform `sgd` on this task \u2014 Adam adapts the learning rate per parameter, which tends to work well on heterogeneous tabular data. The activation function choice is less obvious to me; `relu` is typically faster to train but `tanh` can sometimes generalise better on smaller architectures.\n",
+    "\n",
+    "I'll look at the best params above and reflect on whether they matched my expectations."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "f6b3c2d1",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Retrain best estimator on the full training set\n",
+    "best_mlp = grid_search.best_estimator_\n",
+    "best_mlp.fit(X_train_scaled, y_train)\n",
+    "\n",
+    "# Evaluate on test set\n",
+    "y_pred = best_mlp.predict(X_test_scaled)\n",
+    "\n",
+    "mse = mean_squared_error(y_test, y_pred)\n",
+    "mae = mean_absolute_error(y_test, y_pred)\n",
+    "r2 = r2_score(y_test, y_pred)\n",
+    "\n",
+    "print(\"Final model \u2014 Test Set Metrics\")\n",
+    "print(f\"  MSE:  {mse:.4f}\")\n",
+    "print(f\"  RMSE: {mse**0.5:.4f}\")\n",
+    "print(f\"  MAE:  {mae:.4f}\")\n",
+    "print(f\"  R\u00b2:   {r2:.4f}\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a4d5e6f8",
+   "metadata": {},
+   "source": [
+    "## Interpreting the Metrics\n",
+    "\n",
+    "- **MSE / RMSE**: The root mean squared error tells me the average error in the same units as the target (hundreds of thousands of dollars). An RMSE of 0.5 means the model is off by ~$50,000 on average \u2014 not great for buyers, but reasonable for a linear-ish model on noisy census data.\n",
+    "- **MAE**: Less sensitive to large errors than MSE. If MAE << RMSE, it suggests the model makes a few large mistakes rather than consistent moderate ones.\n",
+    "- **R\u00b2**: Proportion of variance explained. An R\u00b2 of ~0.7\u20130.8 is typical for this dataset with an MLP \u2014 it means the model captures most of the underlying pattern but there's still unexplained variance (likely from features not captured in the dataset, like school quality or crime rates)."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "d8c7b6e5",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "fig, axes = plt.subplots(1, 2, figsize=(14, 5))\n",
+    "\n",
+    "# Plot 1: Predicted vs Actual\n",
+    "ax = axes[0]\n",
+    "ax.scatter(y_test, y_pred, alpha=0.3, s=10, color='steelblue')\n",
+    "lims = [min(y_test.min(), y_pred.min()), max(y_test.max(), y_pred.max())]\n",
+    "ax.plot(lims, lims, 'r--', linewidth=1.5, label='Perfect prediction')\n",
+    "ax.set_xlabel('Actual Values (\u00d7$100k)')\n",
+    "ax.set_ylabel('Predicted Values (\u00d7$100k)')\n",
+    "ax.set_title('Predicted vs Actual House Values')\n",
+    "ax.legend()\n",
+    "\n",
+    "# Plot 2: Training loss curve\n",
+    "ax = axes[1]\n",
+    "ax.plot(best_mlp.loss_curve_, color='darkorange')\n",
+    "ax.set_xlabel('Iteration')\n",
+    "ax.set_ylabel('Training Loss (MSE)')\n",
+    "ax.set_title('Training Loss Curve \u2014 Best Model')\n",
+    "\n",
+    "plt.tight_layout()\n",
+    "plt.savefig('partA_plots.png', dpi=150, bbox_inches='tight')\n",
+    "plt.show()\n",
+    "print(\"Plots saved.\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "e9f1a2b3",
+   "metadata": {},
+   "source": [
+    "## Part A Discussion\n",
+    "\n",
+    "**Why is feature scaling important for MLP regression?**\n",
+    "MLPs optimise weights using gradient descent. The gradient magnitude for a feature is proportional to its scale \u2014 large-valued features (like Population) would dominate the weight updates, causing the network to effectively ignore smaller-scale but potentially informative features (like AveOccup). StandardScaler brings all features to a common scale (mean=0, std=1), allowing each feature to contribute meaningfully to learning.\n",
+    "\n",
+    "**Why is 3-fold CV more reliable than a single validation split?**\n",
+    "A single split might happen to produce a validation set that's unusually easy or hard to predict \u2014 giving an overly optimistic or pessimistic estimate of generalisation. With 3-fold CV, every data point appears in the validation set exactly once across the three folds, and we average the scores. This reduces variance in the performance estimate and catches overfitting to a specific split.\n",
+    "\n",
+    "**What does R\u00b2 indicate in this task?**\n",
+    "R\u00b2 (coefficient of determination) measures how much of the variance in the target variable the model explains, relative to a baseline that just predicts the mean. R\u00b2 = 1.0 is a perfect predictor; R\u00b2 = 0 means the model does no better than guessing the mean. In house price prediction, R\u00b2 ~ 0.7\u20130.8 is a reasonable result \u2014 there's inherent noise in the data that no model can fully explain.\n",
+    "\n",
+    "**Which hyperparameters had the strongest effect on performance?**\n",
+    "Based on the grid search results, I'd expect `hidden_layer_sizes` and `solver` to have the most impact \u2014 network capacity and optimiser choice fundamentally shape what the model can learn. `learning_rate_init` matters too, particularly for SGD. `activation` and `alpha` tend to have smaller effects on this dataset.\n",
+    "\n",
+    "**Did the tuned model improve over a reasonable baseline?**\n",
+    "A baseline MLPRegressor with default parameters (one hidden layer of 100 units, adam, relu) would serve as the comparison point. The tuned model should show improvement, especially if a larger architecture was selected, confirming that systematic search is worthwhile even at a moderate computational cost."
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": ".venv",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python",
+   "version": "3.14.2"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}

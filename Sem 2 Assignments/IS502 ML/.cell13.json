@@ -1,0 +1,23 @@
+{
+  "cell_type": "markdown",
+  "id": "e9f1a2b3",
+  "metadata": {},
+  "source": [
+    "## Part A Discussion\n",
+    "\n",
+    "**Why is feature scaling important for MLP regression?**\n",
+    "MLPs optimise weights using gradient descent. The gradient magnitude for a feature is proportional to its scale — large-valued features (like Population) would dominate the weight updates, causing the network to effectively ignore smaller-scale but potentially informative features (like AveOccup). StandardScaler brings all features to a common scale (mean=0, std=1), allowing each feature to contribute meaningfully to learning.\n",
+    "\n",
+    "**Why is 3-fold CV more reliable than a single validation split?**\n",
+    "A single split might happen to produce a validation set that's unusually easy or hard to predict — giving an overly optimistic or pessimistic estimate of generalisation. With 3-fold CV, every data point appears in the validation set exactly once across the three folds, and we average the scores. This reduces variance in the performance estimate and catches overfitting to a specific split.\n",
+    "\n",
+    "**What does R² indicate in this task?**\n",
+    "R² (coefficient of determination) measures how much of the variance in the target variable the model explains, relative to a baseline that just predicts the mean. R² = 1.0 is a perfect predictor; R² = 0 means the model does no better than guessing the mean. In house price prediction, R² ~ 0.7–0.8 is a reasonable result — there's inherent noise in the data that no model can fully explain.\n",
+    "\n",
+    "**Which hyperparameters had the strongest effect on performance?**\n",
+    "Based on the grid search results, I'd expect `hidden_layer_sizes` and `solver` to have the most impact — network capacity and optimiser choice fundamentally shape what the model can learn. `learning_rate_init` matters too, particularly for SGD. `activation` and `alpha` tend to have smaller effects on this dataset.\n",
+    "\n",
+    "**Did the tuned model improve over a reasonable baseline?**\n",
+    "A baseline MLPRegressor with default parameters (one hidden layer of 100 units, adam, relu) would serve as the comparison point. The tuned model should show improvement, especially if a larger architecture was selected, confirming that systematic search is worthwhile even at a moderate computational cost."
+  ]
+}

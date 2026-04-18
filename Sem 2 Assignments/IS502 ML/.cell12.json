@@ -1,0 +1,32 @@
+{
+  "cell_type": "code",
+  "execution_count": null,
+  "id": "d8c7b6e5",
+  "metadata": {},
+  "outputs": [],
+  "source": [
+    "fig, axes = plt.subplots(1, 2, figsize=(14, 5))\n",
+    "\n",
+    "# Plot 1: Predicted vs Actual\n",
+    "ax = axes[0]\n",
+    "ax.scatter(y_test, y_pred, alpha=0.3, s=10, color='steelblue')\n",
+    "lims = [min(y_test.min(), y_pred.min()), max(y_test.max(), y_pred.max())]\n",
+    "ax.plot(lims, lims, 'r--', linewidth=1.5, label='Perfect prediction')\n",
+    "ax.set_xlabel('Actual Values (×$100k)')\n",
+    "ax.set_ylabel('Predicted Values (×$100k)')\n",
+    "ax.set_title('Predicted vs Actual House Values')\n",
+    "ax.legend()\n",
+    "\n",
+    "# Plot 2: Training loss curve\n",
+    "ax = axes[1]\n",
+    "ax.plot(best_mlp.loss_curve_, color='darkorange')\n",
+    "ax.set_xlabel('Iteration')\n",
+    "ax.set_ylabel('Training Loss (MSE)')\n",
+    "ax.set_title('Training Loss Curve — Best Model')\n",
+    "\n",
+    "plt.tight_layout()\n",
+    "plt.savefig('partA_plots.png', dpi=150, bbox_inches='tight')\n",
+    "plt.show()\n",
+    "print(\"Plots saved.\")"
+  ]
+}

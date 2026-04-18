@@ -1,0 +1,25 @@
+{
+  "cell_type": "code",
+  "execution_count": null,
+  "id": "f6b3c2d1",
+  "metadata": {},
+  "outputs": [],
+  "source": [
+    "# Retrain best estimator on the full training set\n",
+    "best_mlp = grid_search.best_estimator_\n",
+    "best_mlp.fit(X_train_scaled, y_train)\n",
+    "\n",
+    "# Evaluate on test set\n",
+    "y_pred = best_mlp.predict(X_test_scaled)\n",
+    "\n",
+    "mse = mean_squared_error(y_test, y_pred)\n",
+    "mae = mean_absolute_error(y_test, y_pred)\n",
+    "r2 = r2_score(y_test, y_pred)\n",
+    "\n",
+    "print(\"Final model — Test Set Metrics\")\n",
+    "print(f\"  MSE:  {mse:.4f}\")\n",
+    "print(f\"  RMSE: {mse**0.5:.4f}\")\n",
+    "print(f\"  MAE:  {mae:.4f}\")\n",
+    "print(f\"  R²:   {r2:.4f}\")"
+  ]
+}

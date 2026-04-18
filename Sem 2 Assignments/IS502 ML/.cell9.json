@@ -1,0 +1,12 @@
+{
+  "cell_type": "markdown",
+  "id": "c2a1e4f7",
+  "metadata": {},
+  "source": [
+    "## What the Grid Search Found\n",
+    "\n",
+    "It's interesting to see which combination came out on top. From my initial intuition, I expected `adam` to outperform `sgd` on this task — Adam adapts the learning rate per parameter, which tends to work well on heterogeneous tabular data. The activation function choice is less obvious to me; `relu` is typically faster to train but `tanh` can sometimes generalise better on smaller architectures.\n",
+    "\n",
+    "I'll look at the best params above and reflect on whether they matched my expectations."
+  ]
+}

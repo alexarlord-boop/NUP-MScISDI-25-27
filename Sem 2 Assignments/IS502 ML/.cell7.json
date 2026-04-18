@@ -1,0 +1,14 @@
+{
+  "cell_type": "markdown",
+  "id": "b7e2c1a3",
+  "metadata": {},
+  "source": [
+    "## Hyperparameter Tuning with GridSearchCV\n",
+    "\n",
+    "An MLP has many knobs to turn — hidden layer sizes, activation function, solver, learning rate, and regularisation strength. Rather than guessing which combination works best, I'll use GridSearchCV with 3-fold cross-validation to systematically evaluate combinations.\n",
+    "\n",
+    "3-fold CV means each configuration gets trained 3 times on different 2/3 of the data and evaluated on the held-out 1/3. This gives a more stable estimate of generalisation performance than a single validation split, which can be lucky or unlucky depending on how the data was shuffled.\n",
+    "\n",
+    "The grid has 3×2×2×2×2 = 48 combinations × 3 folds = 144 model fits. It'll take a couple of minutes."
+  ]
+}
