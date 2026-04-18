@@ -226,13 +226,6 @@ Pixel values range from 0 to 16 (lower-bit encoding).
 The data was normalised by dividing by 16 (values $\in [0, 1]$) and reshaped to
 \texttt{(N, 1, 8, 8)} for convolutional input.
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.75\textwidth]{partB_confusion_matrix.png}
-  \caption{Confusion matrix of the best CNN model on the test set.}
-  \label{fig:cm}
-\end{figure}
-
 \subsection{Data Splits}
 
 \begin{table}[H]
@@ -318,6 +311,13 @@ F1-Score  & 0.9776 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{partB_confusion_matrix.png}
+  \caption{Confusion matrix of the best CNN model on the test set.}
+  \label{fig:cm}
+\end{figure}
 
 Per-class precision and recall are uniformly high across all ten digit classes,
 as confirmed by the confusion matrix (Figure~\ref{fig:cm}).
