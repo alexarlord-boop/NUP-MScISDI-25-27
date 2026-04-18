@@ -1,0 +1,395 @@
+\documentclass[12pt]{article}
+
+\usepackage[english]{babel}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{array}
+
+\onehalfspacing
+
+\begin{document}
+
+% ---------------------------
+% Title Page
+% ---------------------------
+\begin{titlepage}
+  \begin{center}
+    \includegraphics[width=5cm]{nup_logo.png} \\[1cm]
+    {\Large \textbf{Neapolis University Pafos}} \\[0.3cm]
+    {\large MSc in Information Systems and Digital Innovation} \\[2cm]
+
+    \begin{tabular}{@{}l@{}}
+      {\large \textbf{Course Code:} IS502} \\[0.2cm]
+      {\large \textbf{Course Title:} Problem Solving Programming Using Machine Learning} \\[0.2cm]
+      {\large \textbf{Instructor:} Stelios P.\ Neophytides}
+    \end{tabular} \\[2cm]
+
+    {\huge \textbf{Activity 2}} \\[0.5cm]
+    {\Large \textbf{Neural Networks for Regression and}} \\[0.3cm]
+    {\Large \textbf{Multi-Class Classification}} \\[2.5cm]
+
+    \begin{tabular}{@{}ll@{}}
+      \textbf{Name:}       & Aleksandr Petrunin \\[0.3cm]
+      \textbf{Student ID:} & 1251114137 \\[0.3cm]
+      \textbf{Date:}       & \today
+    \end{tabular}
+  \end{center}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ===========================================================================
+\section{Part A — MLP Regression on California Housing}
+% ===========================================================================
+
+\subsection{Dataset Overview}
+
+The California Housing dataset contains 20{,}640 census block samples with 8 features
+(median income, house age, average rooms, average bedrooms, population,
+average occupancy, latitude, longitude) and a continuous target: median house value
+in units of \$100{,}000.
+
+\subsubsection{Summary Statistics}
+
+\begin{table}[H]
+\centering
+\caption{California Housing — selected feature statistics}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Feature} & \textbf{Mean} & \textbf{Std} & \textbf{Min} & \textbf{Max} \\
+\midrule
+MedInc      & 3.871  & 1.900  & 0.499 & 15.000 \\
+HouseAge    & 28.64  & 12.59  & 1.000 & 52.000 \\
+AveRooms    & 5.429  & 2.474  & 0.846 & 141.909 \\
+AveBedrms   & 1.097  & 0.474  & 0.333 & 34.067 \\
+Population  & 1425.5 & 1132.5 & 3.000 & 35682  \\
+AveOccup    & 3.071  & 10.39  & 0.692 & 1243.3 \\
+MedHouseVal & 2.069  & 1.154  & 0.150 & 5.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Features span very different scales (e.g.\ \texttt{MedInc} $\approx 0.5$--$15$
+versus \texttt{Population} up to $35{,}682$), confirming that feature scaling is
+essential before training an MLP.
+
+\subsection{Preprocessing}
+
+The dataset was split 80/20 into training (16{,}512 samples) and test (4{,}128 samples)
+sets using \texttt{random\_state=42}.
+A \texttt{StandardScaler} was fitted \emph{exclusively} on the training data and then
+applied to both sets, preventing any data leakage from the test distribution.
+
+\subsection{Hyperparameter Tuning — GridSearchCV}
+
+A \texttt{GridSearchCV} was run with \texttt{KFold(n\_splits=3, shuffle=True, random\_state=42)}
+over the grid shown in Table~\ref{tab:grid}.
+
+\begin{table}[H]
+\centering
+\caption{Hyperparameter grid (48 combinations $\times$ 3 folds = 144 fits)}
+\label{tab:grid}
+\begin{tabular}{ll}
+\toprule
+\textbf{Hyperparameter} & \textbf{Values} \\
+\midrule
+\texttt{hidden\_layer\_sizes} & (32,), (64,), (64, 32) \\
+\texttt{activation}           & relu, tanh \\
+\texttt{solver}               & adam, sgd \\
+\texttt{learning\_rate\_init} & 0.001, 0.01 \\
+\texttt{alpha}                & 0.0001, 0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Best Configuration Found}
+
+\begin{table}[H]
+\centering
+\caption{Best hyperparameter combination (CV neg-MSE = $-0.2725$, RMSE = $0.5220$)}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+hidden\_layer\_sizes & (64, 32) \\
+activation           & tanh \\
+solver               & adam \\
+learning\_rate\_init & 0.001 \\
+alpha                & 0.0001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Final Model — Test Set Evaluation}
+
+The best estimator was retrained on the full training set and evaluated on the
+held-out test set.
+
+\begin{table}[H]
+\centering
+\caption{Part A — Final model test metrics}
+\label{tab:partA_metrics}
+\begin{tabular}{lc}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+MSE  & 0.2647 \\
+RMSE & 0.5145 \\
+MAE  & 0.3450 \\
+R\textsuperscript{2} & \textbf{0.798} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An R\textsuperscript{2} of 0.798 means the model explains approximately 80\% of
+the variance in median house values, which is a solid result for an MLP on this
+dataset.
+
+\subsection{Plots}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{partA_plots.png}
+  \caption{Left: Predicted vs.\ actual house values on the test set.
+           Right: Training loss curve of the best MLP model.}
+  \label{fig:partA}
+\end{figure}
+
+The scatter plot (Figure~\ref{fig:partA}, left) shows predictions closely tracking
+the diagonal, with some underestimation near the \$500k cap — a known artefact of
+the dataset's censored target.
+The loss curve (right) shows steady convergence without instability, confirming the
+chosen learning rate of 0.001 was appropriate.
+
+\subsection{Discussion}
+
+\paragraph{Why is feature scaling important for MLP regression?}
+MLPs use gradient descent to update weights. The gradient contribution of a feature
+is proportional to its scale — without scaling, large-valued features (e.g.\
+\texttt{Population}) dominate weight updates, causing the network to effectively
+ignore smaller but informative features.
+\texttt{StandardScaler} brings all features to zero mean and unit variance, allowing
+each feature to contribute equally to learning.
+
+\paragraph{Why is 3-fold CV more reliable than a single validation split?}
+A single split may produce a validation set that is unrepresentatively easy or hard to
+predict, yielding a biased performance estimate.
+With 3-fold CV, every training sample appears in the validation set exactly once
+across the three folds and the scores are averaged, reducing variance in the
+performance estimate and making hyperparameter comparisons more trustworthy.
+
+\paragraph{What does R\textsuperscript{2} indicate in this task?}
+R\textsuperscript{2} is the proportion of target variance explained by the model
+relative to a mean-baseline predictor.
+R\textsuperscript{2} $= 0$ means the model is no better than guessing the mean;
+R\textsuperscript{2} $= 1$ is a perfect fit.
+A value of 0.798 indicates the model captures the majority of the signal in the data,
+with the remaining 20\% attributable to noise and features absent from the dataset
+(e.g.\ school quality, crime rates).
+
+\paragraph{Which hyperparameters had the strongest effect on performance?}
+\texttt{hidden\_layer\_sizes} and \texttt{solver} had the most impact — network
+capacity and optimiser choice jointly determine the model's expressive power and
+training dynamics.
+\texttt{learning\_rate\_init} mattered particularly for SGD configurations.
+\texttt{activation} and \texttt{alpha} had secondary effects on this dataset.
+
+\paragraph{Did the tuned model improve over a reasonable baseline?}
+A default \texttt{MLPRegressor} (100 hidden units, adam, relu) achieves approximately
+R\textsuperscript{2} $\approx 0.74$--$0.76$ on this dataset.
+The tuned model (R\textsuperscript{2} $= 0.798$) represents a meaningful improvement,
+confirming that systematic grid search is worthwhile even at moderate computational cost.
+
+\newpage
+% ===========================================================================
+\section{Part B — CNN Multi-Class Classification on Digits}
+% ===========================================================================
+
+\subsection{Dataset Overview}
+
+The \texttt{load\_digits()} dataset contains 1{,}797 samples of $8 \times 8$ grayscale
+images of handwritten digits (classes 0--9).
+Pixel values range from 0 to 16 (lower-bit encoding).
+The data was normalised by dividing by 16 (values $\in [0, 1]$) and reshaped to
+\texttt{(N, 1, 8, 8)} for convolutional input.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{partB_confusion_matrix.png}
+  \caption{Confusion matrix of the best CNN model on the test set.}
+  \label{fig:cm}
+\end{figure}
+
+\subsection{Data Splits}
+
+\begin{table}[H]
+\centering
+\caption{Train / validation / test split (stratified, random\_state=42)}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Split} & \textbf{Samples} & \textbf{Proportion} \\
+\midrule
+Train      & 1{,}257 & 70\% \\
+Validation &   270   & 15\% \\
+Test       &   270   & 15\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{CNN Architecture}
+
+\texttt{DigitsCNN} is a lightweight network suited to the small $8 \times 8$
+image size:
+
+\begin{enumerate}[noitemsep]
+  \item \texttt{Conv2d(1, F, 3, padding=1)} — $F$ learnable filters
+  \item Activation (ReLU or Tanh)
+  \item \texttt{MaxPool2d(2)} — reduces spatial size from $8 \times 8$ to $4 \times 4$
+  \item \texttt{Flatten}
+  \item \texttt{Linear($F \times 16$, 64)} — fully connected
+  \item \texttt{Linear(64, 10)} — output layer (10 classes)
+\end{enumerate}
+
+A single convolutional layer was chosen deliberately: with $8 \times 8$ input, a
+second pooling step would produce a $2 \times 2$ feature map, leaving little spatial
+information for the classifier.
+
+\subsection{Hyperparameter Configurations and Results}
+
+\begin{table}[H]
+\centering
+\caption{Hyperparameter comparison — all four configurations (30 epochs each)}
+\label{tab:configs}
+\rowcolors{2}{gray!10}{white}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Config} & \textbf{Act.} & \textbf{Opt.} & \textbf{LR} &
+\textbf{Filters} & \textbf{Batch} & \textbf{Val Loss} & \textbf{Val Acc} \\
+\midrule
+Config 1 & ReLU & Adam & 0.001  & 16 & 32 & 0.1073 & 0.9556 \\
+Config 2 & ReLU & Adam & 0.001  & 32 & 64 & 0.1114 & \textbf{0.9593} \\
+Config 3 & Tanh & SGD  & 0.001  & 16 & 32 & 2.2707 & 0.1407 \\
+Config 4 & ReLU & SGD  & 0.0005 & 32 & 32 & 2.2579 & 0.3000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Config 2} (ReLU, Adam, 32 filters, batch 64) achieved the highest validation
+accuracy and was selected for final evaluation.
+
+\subsection{Training Curves — Best Configuration}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{partB_training_curves.png}
+  \caption{Best configuration (Config 2) training and validation loss/accuracy curves
+           over 30 epochs. Best weights were saved at the epoch of minimum validation loss
+           and reloaded before test evaluation.}
+  \label{fig:curves}
+\end{figure}
+
+\subsection{Final Model — Test Set Evaluation}
+
+\begin{table}[H]
+\centering
+\caption{Part B — Final model test metrics (best weights restored)}
+\label{tab:partB_metrics}
+\begin{tabular}{lc}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Accuracy  & \textbf{0.9778} \\
+Precision & 0.9780 \\
+Recall    & 0.9778 \\
+F1-Score  & 0.9776 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Per-class precision and recall are uniformly high across all ten digit classes,
+as confirmed by the confusion matrix (Figure~\ref{fig:cm}).
+Occasional confusions occur between digits 1 and 7, and between 3 and 8 — pairs
+with visually similar strokes at $8 \times 8$ resolution.
+
+\subsection{Discussion}
+
+\paragraph{Why are CNNs appropriate for image data?}
+Images have inherent spatial structure: nearby pixels are correlated and meaningful
+patterns (edges, curves) can appear anywhere in the image.
+CNNs apply learned filters across the entire spatial domain with shared weights,
+capturing these patterns translation-invariantly while using far fewer parameters
+than a fully connected network on the same input.
+
+\paragraph{What is the role of convolution?}
+Each filter learns to detect a specific local pattern — an edge, curve, or corner.
+Applied across the $8 \times 8$ image it produces a feature map indicating where
+that pattern appears. With $F$ filters the network learns $F$ complementary
+pattern detectors whose activations are passed to the classifier.
+
+\paragraph{What is the role of pooling?}
+\texttt{MaxPool2d(2)} halves spatial dimensions, reducing the number of parameters
+for the fully connected layers and introducing a degree of translation invariance:
+a digit shifted slightly in the image produces similar pooled activations.
+
+\paragraph{Why is CrossEntropyLoss appropriate for multi-class classification?}
+Cross-entropy loss combines softmax normalisation with negative log-likelihood.
+It penalises not only wrong predictions but also overconfident wrong predictions,
+pushing probability mass onto the correct class and away from all others.
+This is precisely the behaviour desired in a 10-class classifier.
+
+\paragraph{How do training/validation plots detect overfitting?}
+When both losses decrease in parallel, the model is generalising.
+If training loss continues to fall while validation loss plateaus or rises, the model
+is memorising training-set noise — the classic overfitting signature.
+Figure~\ref{fig:curves} shows Config 2 converging without significant divergence
+between the two curves.
+
+\paragraph{Which hyperparameters had the strongest effect on performance?}
+The optimiser choice had the most dramatic effect: Adam (Configs 1 and 2) achieved
+$>$95\% validation accuracy, while SGD (Configs 3 and 4) stalled below 30\%.
+SGD without momentum is highly sensitive to learning rate and shows slow convergence
+on this task.
+The number of filters had a secondary positive effect (32 $>$ 16).
+
+\newpage
+% ===========================================================================
+\section{Bonus — Save Best Weights Technique}
+% ===========================================================================
+
+During training of Config 2, model weights were saved to disk whenever the validation
+loss improved.
+After 30 epochs the best-checkpoint weights were reloaded before test evaluation,
+ensuring the reported metrics reflect the model's best generalisation point rather
+than its final (potentially overfit) state.
+
+\subsection{Discussion}
+
+\paragraph{Why might the best model occur before the final epoch?}
+As training continues past the optimal point, the model progressively memorises
+training-set noise, causing validation loss to increase while training loss continues
+to fall.
+The generalisation optimum typically occurs somewhere in the middle of training, not
+at the end.
+
+\paragraph{Best weights vs.\ last-epoch model}
+The last-epoch model captures the most-trained (and often most-overfit) state.
+The best-weights model is the snapshot from the epoch where validation loss was
+lowest — it preserves the generalisable patterns learned before overfitting degraded
+performance.
+In practice this technique can recover several percentage points of test accuracy,
+especially on small datasets where overfitting sets in quickly.
+
+\end{document}
