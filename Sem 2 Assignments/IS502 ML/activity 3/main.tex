@@ -1,0 +1,306 @@
+\documentclass[12pt]{article}
+
+\usepackage[english]{babel}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\onehalfspacing
+
+\begin{document}
+
+% ---------------------------
+% Title Page
+% ---------------------------
+\begin{titlepage}
+  \begin{center}
+    \includegraphics[width=5cm]{nup_logo.png} \\[1cm]
+    {\Large \textbf{Neapolis University Pafos}} \\[0.3cm]
+    {\large MSc in Information Systems and Digital Innovation} \\[2cm]
+
+    \begin{tabular}{@{}l@{}}
+      {\large \textbf{Course Code:} IS502} \\[0.2cm]
+      {\large \textbf{Course Title:} Problem Solving Programming Using Machine Learning} \\[0.2cm]
+      {\large \textbf{Instructor:} Stelios P.\ Neophytides}
+    \end{tabular} \\[2cm]
+
+    {\huge \textbf{Activity 3}} \\[0.5cm]
+    {\Large \textbf{Supervised Learning on a Real-World Dataset}} \\[2.5cm]
+
+    \begin{tabular}{@{}ll@{}}
+      \textbf{Name:}       & Aleksandr Petrunin \\[0.3cm]
+      \textbf{Student ID:} & 1251114137 \\[0.3cm]
+      \textbf{Date:}       & \today
+    \end{tabular}
+  \end{center}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ===========================================================================
+\section{Part A: Data Exploration}
+% ===========================================================================
+
+\subsection{Dataset Overview}
+
+The Breast Cancer Wisconsin dataset was loaded from \texttt{sklearn.datasets.load\_breast\_cancer}.
+It contains \textbf{569 samples} and \textbf{30 numerical features} derived from digitised
+images of fine needle aspirate (FNA) biopsies of breast masses (radius, texture, perimeter,
+area, smoothness, and related statistics).
+
+\subsection{Summary Statistics}
+
+Features vary significantly in scale:\ \texttt{mean area} has a mean of approximately 654,
+while \texttt{mean fractal dimension} has a mean of approximately 0.063, a difference of
+four orders of magnitude.\ Selected statistics are shown in Table~\ref{tab:stats}.
+
+\begin{table}[H]
+\centering
+\caption{Selected feature summary statistics}
+\label{tab:stats}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Feature} & \textbf{Mean} & \textbf{Std} & \textbf{Min} & \textbf{Max} \\
+\midrule
+mean radius          & 14.13  & 3.52  & 6.98  & 28.11 \\
+mean texture         & 19.29  & 4.30  & 9.71  & 39.28 \\
+mean perimeter       & 91.97  & 24.30 & 43.79 & 188.5 \\
+mean area            & 654.9  & 351.9 & 143.5 & 2501  \\
+mean smoothness      & 0.096  & 0.014 & 0.053 & 0.163 \\
+mean fractal dim.    & 0.063  & 0.007 & 0.050 & 0.097 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Target Variable Distribution}
+
+\begin{itemize}
+  \item Benign (class 1): 357 samples (62.7\%)
+  \item Malignant (class 0): 212 samples (37.3\%)
+\end{itemize}
+
+No missing values were found.
+
+\subsection{Discussion}
+
+\begin{enumerate}
+  \item \textbf{Problem type:} Binary classification. The target is a binary label
+        (malignant / benign).
+
+  \item \textbf{Class balance:} The dataset is moderately imbalanced (63\,/\,37).
+        Accuracy alone can therefore be misleading; F1-score is the more reliable primary
+        metric.
+
+  \item \textbf{Feature scaling:} Features differ by orders of magnitude.
+        Logistic Regression uses gradient-descent optimisation, which is sensitive to
+        feature scale: without scaling, large-valued features dominate gradient updates,
+        causing slow convergence and biased coefficients.
+\end{enumerate}
+
+% ===========================================================================
+\section{Part B: Data Preprocessing}
+% ===========================================================================
+
+The dataset was split into training (80\,\%) and test (20\,\%) sets using
+\texttt{train\_test\_split} with \texttt{random\_state=42}.\ \texttt{StandardScaler} was
+fitted \emph{only} on the training set and then applied to both sets.
+
+\subsection{Discussion}
+
+\begin{enumerate}
+  \item \textbf{Fit on training data only:}\ The scaler learns the mean and standard
+        deviation from the training subset.\ Fitting on the full dataset would allow test
+        statistics to leak into the training transformation, producing an overly optimistic
+        performance estimate that does not reflect true generalisation.
+
+  \item \textbf{Incorrect scaling:}\ Fitting the scaler on the full dataset (or on the
+        test set) causes data leakage: the test set is no longer truly unseen, leading
+        to inflated evaluation scores and poor generalisation on real-world data.
+\end{enumerate}
+
+% ===========================================================================
+\section{Part C: Logistic Regression with 10-Fold Cross-Validation}
+% ===========================================================================
+
+\subsection{Method}
+
+Logistic Regression (\texttt{max\_iter=1000}) was trained on the scaled training data.
+A \texttt{Pipeline} (StandardScaler + LogisticRegression) was used for 10-fold
+cross-validation so that the scaler is re-fitted per fold, preventing data leakage into
+the validation splits.
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\caption{Logistic Regression: Test-Set Classification Report}
+\label{tab:lr}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Support} \\
+\midrule
+Malignant (0) & 0.98 & 0.95 & 0.96 & 43 \\
+Benign (1)    & 0.97 & 0.99 & 0.98 & 71 \\
+\midrule
+Accuracy      & \multicolumn{3}{c}{0.97} & 114 \\
+Macro avg     & 0.97 & 0.97 & 0.97 & 114 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent 10-fold CV average accuracy: \textbf{0.974} ($\pm$\,0.021).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{lr_confusion_matrix.png}
+  \caption{Logistic Regression: Confusion Matrix on the Test Set}
+  \label{fig:lr_cm}
+\end{figure}
+
+\subsection{Discussion}
+
+\begin{enumerate}
+  \item \textbf{Metric definitions:}
+  \begin{itemize}
+    \item \emph{Accuracy}: proportion of all correct predictions,
+          $(TP+TN)\,/\,(TP+TN+FP+FN)$.\ Reliable only on balanced datasets.
+    \item \emph{Precision}: fraction of true positives among all predicted positives,
+          $TP\,/\,(TP+FP)$.\ Relevant when false positives are costly.
+    \item \emph{Recall}: fraction of true positives among all actual positives,
+          $TP\,/\,(TP+FN)$.\ Critical when false negatives are costly (e.g.\ missing
+          a cancer diagnosis).
+    \item \emph{F1-score}: harmonic mean of precision and recall,
+          $2PR\,/\,(P+R)$.\ Balances both when classes are unequal.
+  \end{itemize}
+
+  \item \textbf{Accuracy insufficiency:}\ With a 63/37 class split, a naive classifier
+        that always predicts ``benign'' would achieve 63\,\% accuracy while detecting zero
+        malignant cases.\ In a clinical context, missing a malignant tumour (false
+        negative) is far more dangerous than a false positive, making recall the decisive
+        metric.
+\end{enumerate}
+
+% ===========================================================================
+\section{Part D: Random Forest with 10-Fold Cross-Validation}
+% ===========================================================================
+
+\subsection{Method}
+
+Random Forest (\texttt{n\_estimators=100}, \texttt{random\_state=42}) was trained on the
+scaled training data.\ A \texttt{Pipeline} was used for 10-fold CV for the same
+leakage-prevention reason as in Part C.
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\caption{Random Forest: Test-Set Classification Report}
+\label{tab:rf}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Support} \\
+\midrule
+Malignant (0) & 0.98 & 0.93 & 0.95 & 43 \\
+Benign (1)    & 0.96 & 0.99 & 0.97 & 71 \\
+\midrule
+Accuracy      & \multicolumn{3}{c}{0.96} & 114 \\
+Macro avg     & 0.97 & 0.96 & 0.96 & 114 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent 10-fold CV average accuracy: \textbf{0.963} ($\pm$\,0.027).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{rf_confusion_matrix.png}
+  \caption{Random Forest: Confusion Matrix on the Test Set}
+  \label{fig:rf_cm}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{rf_feature_importance.png}
+  \caption{Random Forest: Top 15 Feature Importances}
+  \label{fig:rf_fi}
+\end{figure}
+
+\subsection{Discussion}
+
+\begin{enumerate}
+  \item \textbf{Random Forest vs Logistic Regression:}
+  \begin{itemize}
+    \item LR is a linear model: it fits a single hyperplane decision boundary in feature
+          space and optimises a log-loss function via gradient descent.
+    \item RF is an ensemble of decorrelated decision trees.\ It captures non-linear
+          decision boundaries and feature interactions without explicit feature
+          engineering, and is less sensitive to outliers.
+  \end{itemize}
+
+  \item \textbf{Performance:}\ Both models achieve comparable test accuracy (96\,\%).
+        LR has a slightly higher 10-fold CV mean (0.974 vs 0.963) and tighter variance,
+        suggesting it is marginally more stable on this dataset.\ This is consistent with
+        the data being largely linearly separable, so LR's linear boundary is sufficient
+        and does not require the additional complexity of RF.
+\end{enumerate}
+
+% ===========================================================================
+\section{Part E: Model Comparison}
+% ===========================================================================
+
+\subsection{Results Summary}
+
+\begin{table}[H]
+\centering
+\caption{Model comparison summary}
+\label{tab:compare}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Model} & \textbf{Test Accuracy} & \textbf{CV Mean} & \textbf{CV Std} & \textbf{Macro F1} \\
+\midrule
+Logistic Regression & 0.97 & 0.974 & 0.021 & 0.97 \\
+Random Forest       & 0.96 & 0.963 & 0.027 & 0.96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{cv_comparison.png}
+  \caption{10-fold CV mean accuracy with standard deviation error bars}
+  \label{fig:cv}
+\end{figure}
+
+Both models achieve near-identical test accuracy and macro F1-score.\ Logistic Regression
+outperforms Random Forest on 10-fold CV mean accuracy and exhibits lower fold-to-fold
+variance, indicating more consistent generalisation.
+
+\subsection{Discussion}
+
+\begin{enumerate}
+  \item \textbf{Model choice:}\ For this clinical dataset, Logistic Regression is
+        preferred.\ Its CV accuracy is competitive with Random Forest, and it produces
+        calibrated probability scores that clinicians can interpret directly.\ The model
+        coefficients reveal which tumour features drive the prediction, supporting medical
+        auditing and explainability that RF cannot provide at the same
+        level.
+
+  \item \textbf{Trade-offs:}\ Random Forest typically gains performance on complex,
+        high-dimensional tabular data by modelling non-linear boundaries and feature
+        interactions, at the cost of interpretability (a ``black-box'' ensemble of
+        hundreds of trees).\ Logistic Regression offers full transparency but assumes a
+        linear decision boundary.\ In high-stakes domains such as oncology, the
+        interpretability benefit of LR often outweighs a marginal accuracy gain from RF.
+\end{enumerate}
+
+\end{document}
