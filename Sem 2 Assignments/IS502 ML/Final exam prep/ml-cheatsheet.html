@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>E2E ML Cheat Sheet – IS502</title>
+<style>
+  body { font-family: monospace; max-width: 900px; margin: 40px auto; padding: 0 20px; background: #fff; color: #111; }
+  h1 { font-size: 1.2em; border-bottom: 2px solid #111; padding-bottom: 6px; }
+  h2 { font-size: 1em; margin: 0; }
+  .step { border: 1px solid #ccc; margin: 10px 0; padding: 10px 14px; }
+  .step-label { font-weight: bold; font-size: 0.85em; color: #555; margin-bottom: 4px; }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; font-size: 0.9em; color: #0000aa; }
+  summary:hover { text-decoration: underline; }
+  pre { background: #f4f4f4; padding: 10px; margin: 6px 0 0 0; overflow-x: auto; font-size: 0.82em; line-height: 1.5; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+  .branch { border: 1px solid #aaa; padding: 10px 14px; }
+  .branch h3 { margin: 0 0 6px 0; font-size: 0.9em; }
+  .reg { border-left: 4px solid #2196F3; }
+  .cls { border-left: 4px solid #4CAF50; }
+  .warn { background: #fff8dc; border-left: 4px solid #f0a800; padding: 6px 10px; font-size: 0.85em; margin: 6px 0; }
+  .arrow { text-align: center; font-size: 1.3em; color: #888; margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<h1>E2E ML – Exam Cheat Sheet</h1>
+<p style="font-size:0.85em;color:#555;">Click any ▶ to reveal code. All sklearn unless noted.</p>
+
+<!-- ─── STEP 0: IDENTIFY PROBLEM ─── -->
+<div class="step">
+  <div class="step-label">STEP 0 — Identify Problem Type</div>
+  <h2>Is the target continuous or categorical?</h2>
+  <div class="split" style="margin-top:8px;">
+    <div class="branch reg"><h3>📈 Regression</h3>Target is a number (price, temperature, score)</div>
+    <div class="branch cls"><h3>🏷 Classification</h3>Target is a category (spam/ham, disease, label)</div>
+  </div>
+</div>
+
+<div class="arrow">↓</div>
+
+<!-- ─── STEP 1: EXPLORE ─── -->
+<div class="step">
+  <div class="step-label">STEP 1 — Explore Dataset</div>
+  <details>
+    <summary>▶ shape, types, stats, nulls, class balance</summary>
+<pre>
+import pandas as pd
+
+df = pd.DataFrame(X, columns=feature_names)
+print(df.shape)           # rows × cols
+print(df.dtypes)          # feature types
+print(df.describe())      # count, mean, std, min, 25%, 50%, 75%, max
+print(df.isnull().sum())  # missing values per column
+
+# Target distribution
+print(pd.Series(y).value_counts())      # classification: class counts
+# print(pd.Series(y).describe())        # regression: use describe()
+</pre>
+  </details>
+  <div class="warn">⚠ Imbalanced classes? → accuracy alone is misleading → use F1-score</div>
+</div>
+
+<div class="arrow">↓</div>
+
+<!-- ─── STEP 2: PREPROCESS ─── -->
+<div class="step">
+  <div class="step-label">STEP 2 — Preprocess</div>
+  <details>
+    <summary>▶ handle missing values, encode categoricals</summary>
+<pre>
+# Missing values
+df.fillna(df.mean(), inplace=True)   # option A: fill with mean
+df.dropna(inplace=True)              # option B: drop rows
+
+# Duplicates
+df.drop_duplicates(inplace=True)
+
+# Encode categorical columns (if any)
+from sklearn.preprocessing import LabelEncoder
+le = LabelEncoder()
+df['col'] = le.fit_transform(df['col'])
+# OR one-hot encode
+df = pd.get_dummies(df, columns=['col'])
+</pre>
+  </details>
+</div>
+
+<div class="arrow">↓</div>
+
+<!-- ─── STEP 3: SPLIT ─── -->
+<div class="step">
+  <div class="step-label">STEP 3 — Split (do this BEFORE scaling)</div>
+  <details>
+    <summary>▶ train_test_split</summary>
+<pre>
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=42,
+    # stratify=y   # classification ONLY — removes for regression (crashes on continuous target)
+)
+</pre>
+  </details>
+  <div class="warn">⚠ Never split AFTER scaling — that leaks test data into training.</div>
+</div>
+
+<div class="arrow">↓</div>
+
+<!-- ─── STEP 4: SCALE ─── -->
+<div class="step">
+  <div class="step-label">STEP 4 — Scale Features</div>
+  <details>
+    <summary>▶ StandardScaler (fit on train only!)</summary>
+<pre>
+from sklearn.preprocessing import StandardScaler
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)  # learn mean/std from train
+X_test_scaled  = scaler.transform(X_test)       # apply same rules to test
+</pre>
+  </details>
+  <div class="warn">⚠ Always .fit() on training data only. Never .fit_transform() on test data.</div>
+  <details>
+    <summary>▶ MinMaxScaler (alternative — sensitive to outliers)</summary>
+<pre>
+from sklearn.preprocessing import MinMaxScaler
+scaler = MinMaxScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled  = scaler.transform(X_test)
+</pre>
+  </details>
+</div>
+
+<div class="arrow">↓</div>
+
+<!-- ─── STEP 5: CHOOSE + TRAIN MODEL ─── -->
+<div class="step">
+  <div class="step-label">STEP 5 — Choose &amp; Train Model</div>
+  <div class="split">
+    <div class="branch reg">
+      <h3>📈 Regression models</h3>
+      <details>
+        <summary>▶ Random Forest Regressor</summary>
+<pre>
+from sklearn.ensemble import RandomForestRegressor
+model = RandomForestRegressor(
+    n_estimators=100,
+    random_state=42
+)
+model.fit(X_train_scaled, y_train)
+y_pred = model.predict(X_test_scaled)
+</pre>
+      </details>
+      <details>
+        <summary>▶ Linear Regression</summary>
+<pre>
+from sklearn.linear_model import LinearRegression
+model = LinearRegression()
+model.fit(X_train_scaled, y_train)
+y_pred = model.predict(X_test_scaled)
+</pre>
+      </details>
+      <details>
+        <summary>▶ Ridge / Lasso (regularized)</summary>
+<pre>
+from sklearn.linear_model import Ridge, Lasso
+model = Ridge(alpha=1.0)      # L2 penalty
+# model = Lasso(alpha=0.1)    # L1 penalty (sparse weights)
+model.fit(X_train_scaled, y_train)
+y_pred = model.predict(X_test_scaled)
+</pre>
+      </details>
+      <details>
+        <summary>▶ MLPRegressor (neural net)</summary>
+<pre>
+from sklearn.neural_network import MLPRegressor
+model = MLPRegressor(
+    hidden_layer_sizes=(64, 32),
+    activation='relu',
+    max_iter=500,
+    random_state=42
+)
+model.fit(X_train_scaled, y_train)
+y_pred = model.predict(X_test_scaled)
+</pre>
+      </details>
+    </div>
+    <div class="branch cls">
+      <h3>🏷 Classification models</h3>
+      <details>
+        <summary>▶ Logistic Regression</summary>
+<pre>
+from sklearn.linear_model import LogisticRegression
+model = LogisticRegression(
+    max_iter=1000,
+    class_weight='balanced'  # add when classes are imbalanced
+)
+model.fit(X_train_scaled, y_train)
+y_pred = model.predict(X_test_scaled)
+</pre>
+      </details>
+      <details>
+        <summary>▶ Random Forest</summary>
+<pre>
+from sklearn.ensemble import RandomForestClassifier
+model = RandomForestClassifier(
+    n_estimators=100,
+    random_state=42,
+    class_weight='balanced'  # add when classes are imbalanced
+)
+model.fit(X_train_scaled, y_train)
+y_pred = model.predict(X_test_scaled)
+</pre>
+      </details>
+      <details>
+        <summary>▶ MLPClassifier (neural net)</summary>
+<pre>
+from sklearn.neural_network import MLPClassifier
+model = MLPClassifier(
+    hidden_layer_sizes=(64, 32),
+    activation='relu',
+    max_iter=500,
+    random_state=42
+)
+model.fit(X_train_scaled, y_train)
+y_pred = model.predict(X_test_scaled)
+</pre>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div class="arrow">↓</div>
+
+<!-- ─── STEP 6: CROSS-VALIDATION ─── -->
+<div class="step">
+  <div class="step-label">STEP 6 — Cross-Validation (on training data)</div>
+  <div class="warn">⚠ Use Pipeline inside CV so scaling is re-fit per fold — prevents leakage.</div>
+  <details>
+    <summary>▶ cross_val_score + Pipeline (universal pattern)</summary>
+<pre>
+from sklearn.pipeline import Pipeline
+from sklearn.model_selection import cross_val_score
+
+pipeline = Pipeline([
+    ('scaler', StandardScaler()),
+    ('model', model)         # any sklearn estimator
+])
+
+# Choose scoring based on problem type:
+# Regression:      scoring='r2'  or  'neg_mean_squared_error'
+# Classification:  scoring='accuracy'  or  'f1_macro'
+cv_scores = cross_val_score(pipeline, X_train, y_train, cv=10, scoring='f1_macro')
+
+print("CV scores:", cv_scores)
+print("Mean:", cv_scores.mean().round(4),
+      "Std:", cv_scores.std().round(4))
+</pre>
+  </details>
+  <details>
+    <summary>▶ StratifiedKFold (classification — keeps class ratios per fold)</summary>
+<pre>
+from sklearn.model_selection import StratifiedKFold
+skf = StratifiedKFold(n_splits=10, shuffle=True, random_state=42)
+cv_scores = cross_val_score(pipeline, X_train, y_train, cv=skf, scoring='f1_macro')
+</pre>
+  </details>
+  <details>
+    <summary>▶ KFold (regression)</summary>
+<pre>
+from sklearn.model_selection import KFold
+kf = KFold(n_splits=10, shuffle=True, random_state=42)
+cv_scores = cross_val_score(pipeline, X_train, y_train, cv=kf, scoring='neg_mean_squared_error')
+rmse_scores = (-cv_scores) ** 0.5
+print("CV RMSE:", rmse_scores.mean().round(4))
+</pre>
+  </details>
+</div>
+
+<div class="arrow">↓</div>
+
+<!-- ─── STEP 7: HP TUNING ─── -->
+<div class="step">
+  <div class="step-label">STEP 7 — Hyperparameter Tuning</div>
+  <details>
+    <summary>▶ GridSearchCV (exhaustive — all combinations)</summary>
+<pre>
+from sklearn.model_selection import GridSearchCV
+
+param_grid = {
+    'model__n_estimators': [50, 100, 200],         # RF example
+    'model__max_depth':    [None, 5, 10],
+}
+# For MLPRegressor/Classifier:
+# param_grid = {
+#     'model__hidden_layer_sizes': [(32,), (64,), (64, 32)],
+#     'model__activation':         ['relu', 'tanh'],
+#     'model__learning_rate_init': [0.001, 0.01],
+#     'model__alpha':              [0.0001, 0.001],
+# }
+
+gs = GridSearchCV(
+    pipeline,
+    param_grid,
+    cv=5,
+    scoring='accuracy',    # or 'neg_mean_squared_error' for regression
+    n_jobs=-1
+)
+gs.fit(X_train, y_train)
+
+print("Best params:", gs.best_params_)
+print("Best CV score:", gs.best_score_.round(4))
+</pre>
+  </details>
+  <details>
+    <summary>▶ RandomizedSearchCV (faster — samples random combos)</summary>
+<pre>
+from sklearn.model_selection import RandomizedSearchCV
+
+param_dist = {
+    'model__n_estimators': [50, 100, 200, 300],
+    'model__max_depth':    [None, 3, 5, 10, 20],
+}
+rs = RandomizedSearchCV(pipeline, param_dist, n_iter=20, cv=5,
+                        scoring='accuracy', random_state=42, n_jobs=-1)
+rs.fit(X_train, y_train)
+print("Best params:", rs.best_params_)
+</pre>
+  </details>
+  <div class="warn">⚠ GridSearchCV refits best_estimator_ on full X_train automatically (refit=True by default).<br>⚠ best_estimator_ is a Pipeline — always pass raw X_test (not scaled) to .predict().</div>
+</div>
+
+<div class="arrow">↓</div>
+
+<!-- ─── STEP 8: EVALUATE ─── -->
+<div class="step">
+  <div class="step-label">STEP 8 — Evaluate on Test Set</div>
+  <div class="split">
+    <div class="branch reg">
+      <h3>📈 Regression metrics</h3>
+      <details>
+        <summary>▶ MAE / MSE / RMSE / R²</summary>
+<pre>
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+best_model = gs.best_estimator_   # Pipeline from GridSearchCV — scaler is INSIDE
+y_pred = best_model.predict(X_test)  # pass RAW X_test — pipeline scales internally
+
+mae  = mean_absolute_error(y_test, y_pred)
+mse  = mean_squared_error(y_test, y_pred)
+rmse = mse ** 0.5
+r2   = r2_score(y_test, y_pred)
+
+print(f"MAE:  {mae:.4f}")
+print(f"MSE:  {mse:.4f}")
+print(f"RMSE: {rmse:.4f}")
+print(f"R²:   {r2:.4f}")
+</pre>
+      </details>
+      <p style="font-size:0.82em;margin:6px 0 0;">
+        <b>MAE</b> — average error in original units<br>
+        <b>RMSE</b> — same units, penalises big errors more<br>
+        <b>R²</b> — 1.0 = perfect, 0 = useless baseline
+      </p>
+    </div>
+    <div class="branch cls">
+      <h3>🏷 Classification metrics</h3>
+      <details>
+        <summary>▶ classification_report + confusion_matrix</summary>
+<pre>
+from sklearn.metrics import (
+    classification_report,
+    confusion_matrix
+)
+best_model = gs.best_estimator_   # Pipeline from GridSearchCV — scaler is INSIDE
+y_pred = best_model.predict(X_test)  # pass RAW X_test — pipeline scales internally
+
+print(classification_report(y_test, y_pred))
+print(confusion_matrix(y_test, y_pred))
+</pre>
+      </details>
+      <details>
+        <summary>▶ Confusion matrix heatmap</summary>
+<pre>
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+cm = confusion_matrix(y_test, y_pred)
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')
+plt.xlabel('Predicted'); plt.ylabel('Actual')
+plt.title('Confusion Matrix')
+plt.show()
+</pre>
+      </details>
+      <p style="font-size:0.82em;margin:6px 0 0;">
+        <b>Accuracy</b> — misleading on imbalanced data<br>
+        <b>Precision</b> — of all predicted +, how many real?<br>
+        <b>Recall</b> — of all actual +, how many caught?<br>
+        <b>F1</b> — harmonic mean, use when imbalanced
+      </p>
+      <details style="margin-top:6px;">
+        <summary>▶ Imbalanced data — fix options</summary>
+        <p style="font-size:0.82em;padding:6px 0 2px;">Option A — tell the model to compensate (easiest):</p>
+<pre>
+# LogisticRegression or RandomForestClassifier:
+model = LogisticRegression(max_iter=1000, class_weight='balanced')
+</pre>
+        <p style="font-size:0.82em;padding:6px 0 2px;">Option B — use the right metric (always do this regardless):</p>
+<pre>
+print(classification_report(y_test, y_pred))  # check F1 per class
+# scoring='f1_macro' or 'f1_weighted' in CV / GridSearch
+</pre>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div class="arrow">↓</div>
+
+<!-- ─── STEP 9: PRINT / COMPARE ─── -->
+<div class="step">
+  <div class="step-label">STEP 9 — Print &amp; Compare Results</div>
+  <details>
+    <summary>▶ Compare two models side by side</summary>
+<pre>
+# If models are Pipelines (e.g. from GridSearchCV): use X_test (raw)
+# If models are plain estimators (fit on X_train_scaled): use X_test_scaled
+for name, m in [("Logistic Regression", lr_pipeline), ("Random Forest", rf_pipeline)]:
+    pred = m.predict(X_test)   # Pipeline — scaler is inside
+    print(f"\n=== {name} ===")
+    print(classification_report(y_test, pred))
+    # or for regression:
+    # print(f"RMSE: {mean_squared_error(y_test,pred)**0.5:.4f}  R²: {r2_score(y_test,pred):.4f}")
+</pre>
+  </details>
+  <details>
+    <summary>▶ CV score comparison bar chart</summary>
+<pre>
+import matplotlib.pyplot as plt
+models  = ['Model A', 'Model B']
+means   = [scores_a.mean(), scores_b.mean()]
+stds    = [scores_a.std(),  scores_b.std()]
+plt.bar(models, means, yerr=stds, capsize=6)
+plt.ylabel('CV Score'); plt.title('Cross-Validation Comparison')
+plt.ylim(min(means) - 0.05, 1.0)
+plt.show()
+</pre>
+  </details>
+  <details>
+    <summary>▶ Feature importances (tree models)</summary>
+<pre>
+import numpy as np
+importances = rf_model.feature_importances_
+idx = np.argsort(importances)[-10:]      # top 10
+plt.barh(range(10), importances[idx])
+plt.yticks(range(10), feature_names[idx])
+plt.title('Feature Importances')
+plt.show()
+</pre>
+  </details>
+  <details>
+    <summary>▶ Predicted vs Actual scatter (regression)</summary>
+<pre>
+import matplotlib.pyplot as plt
+
+plt.scatter(y_test, y_pred, alpha=0.4, s=15)
+lims = [min(y_test.min(), y_pred.min()), max(y_test.max(), y_pred.max())]
+plt.plot(lims, lims, 'r--', label='Perfect prediction')
+plt.xlabel('Actual'); plt.ylabel('Predicted')
+plt.title('Predicted vs Actual')
+plt.legend(); plt.tight_layout(); plt.show()
+# Points close to the red line = good model
+</pre>
+  </details>
+  <details>
+    <summary>▶ MLP loss curve (detect overfitting)</summary>
+<pre>
+# After fitting an MLP (MLPRegressor or MLPClassifier):
+plt.plot(model.loss_curve_, color='darkorange')
+plt.xlabel('Epoch'); plt.ylabel('Training Loss')
+plt.title('Loss Curve')
+plt.show()
+
+# Healthy:    curve goes down and flattens
+# Overfitting: train loss down, but CV/val score diverges
+# If not converging: increase max_iter or lower learning_rate_init
+</pre>
+  </details>
+</div>
+
+<div class="arrow">↓</div>
+
+<!-- ─── QUICK REFERENCE ─── -->
+<div class="step">
+  <div class="step-label">QUICK REFERENCE — Decision Rules</div>
+  <details open>
+    <summary>▶ Which metric to use?</summary>
+    <table style="font-size:0.85em;border-collapse:collapse;width:100%;margin-top:6px;">
+      <tr style="background:#f0f0f0;"><th style="text-align:left;padding:4px 8px;">Situation</th><th style="text-align:left;padding:4px 8px;">Use</th></tr>
+      <tr><td style="padding:4px 8px;">Regression, errors matter equally</td><td style="padding:4px 8px;">MAE</td></tr>
+      <tr style="background:#fafafa;"><td style="padding:4px 8px;">Regression, big errors are catastrophic</td><td style="padding:4px 8px;">RMSE</td></tr>
+      <tr><td style="padding:4px 8px;">Regression, explain variance</td><td style="padding:4px 8px;">R²</td></tr>
+      <tr style="background:#fafafa;"><td style="padding:4px 8px;">Classification, balanced classes</td><td style="padding:4px 8px;">Accuracy</td></tr>
+      <tr><td style="padding:4px 8px;">Classification, imbalanced classes</td><td style="padding:4px 8px;">F1-score (macro/weighted)</td></tr>
+      <tr style="background:#fafafa;"><td style="padding:4px 8px;">Minimise false positives (spam filter)</td><td style="padding:4px 8px;">Precision</td></tr>
+      <tr><td style="padding:4px 8px;">Minimise false negatives (cancer test)</td><td style="padding:4px 8px;">Recall</td></tr>
+    </table>
+  </details>
+  <details>
+    <summary>▶ Which CV strategy?</summary>
+    <table style="font-size:0.85em;border-collapse:collapse;width:100%;margin-top:6px;">
+      <tr style="background:#f0f0f0;"><th style="padding:4px 8px;text-align:left;">Situation</th><th style="padding:4px 8px;text-align:left;">Use</th></tr>
+      <tr><td style="padding:4px 8px;">Regression</td><td style="padding:4px 8px;">KFold(n_splits=10)</td></tr>
+      <tr style="background:#fafafa;"><td style="padding:4px 8px;">Classification</td><td style="padding:4px 8px;">StratifiedKFold(n_splits=10)</td></tr>
+      <tr><td style="padding:4px 8px;">Related samples (patients, time)</td><td style="padding:4px 8px;">GroupKFold</td></tr>
+    </table>
+  </details>
+  <details>
+    <summary>▶ Which HP tuning strategy?</summary>
+    <table style="font-size:0.85em;border-collapse:collapse;width:100%;margin-top:6px;">
+      <tr style="background:#f0f0f0;"><th style="padding:4px 8px;text-align:left;">Situation</th><th style="padding:4px 8px;text-align:left;">Use</th></tr>
+      <tr><td style="padding:4px 8px;">Small param grid, thorough</td><td style="padding:4px 8px;">GridSearchCV</td></tr>
+      <tr style="background:#fafafa;"><td style="padding:4px 8px;">Large grid, limited time</td><td style="padding:4px 8px;">RandomizedSearchCV</td></tr>
+      <tr><td style="padding:4px 8px;">Smart sequential tuning</td><td style="padding:4px 8px;">Optuna (Bayesian)</td></tr>
+    </table>
+  </details>
+  <details>
+    <summary>▶ Model underfitting / overfitting?</summary>
+    <table style="font-size:0.85em;border-collapse:collapse;width:100%;margin-top:6px;">
+      <tr style="background:#f0f0f0;"><th style="padding:4px 8px;text-align:left;">Symptom</th><th style="padding:4px 8px;text-align:left;">Fix</th></tr>
+      <tr><td style="padding:4px 8px;">Bad on train AND test (underfit)</td><td style="padding:4px 8px;">More layers/neurons, more features, train longer</td></tr>
+      <tr style="background:#fafafa;"><td style="padding:4px 8px;">Great on train, bad on test (overfit)</td><td style="padding:4px 8px;">Regularisation (alpha), early stopping, less complexity, more data</td></tr>
+    </table>
+  </details>
+  <details>
+    <summary>▶ GridSearchCV scoring param values</summary>
+<pre>
+# Classification
+scoring='accuracy'
+scoring='f1'           # binary
+scoring='f1_macro'     # multi-class (equal weight)
+scoring='f1_weighted'  # multi-class (weighted by support)
+
+# Regression
+scoring='r2'
+scoring='neg_mean_squared_error'    # negate → higher = better
+scoring='neg_mean_absolute_error'
+</pre>
+  </details>
+</div>
+
+<p style="font-size:0.75em;color:#999;margin-top:30px;">IS502 ML — exam prep — May 2026</p>
+</body>
+</html>
