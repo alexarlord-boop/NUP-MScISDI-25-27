@@ -120,7 +120,7 @@ I hereby declare that this thesis is my own original work. Where other sources h
 \textit{[To be completed in Month 7. Target: 250--300 words.]}
 
 \vspace{1em}
-\noindent\textbf{Keywords:} Learning Management System, Telegram Mini App, TON blockchain, Soulbound Token, Design Science Research, on-chain credentials, Web3 education
+\noindent\textbf{Keywords:} Learning Management System, Telegram Mini App, TON blockchain, Soulbound Token, Design Science Research, on-chain credentials, achievement badges, Learn-to-Earn, Telegram Stars, Web3 education
 
 \newpage
 
@@ -156,16 +156,19 @@ A third structural problem is administrative overhead. Conventional LMS platform
 
 Telegram has 900 million monthly active users as of 2024, with dominant penetration in Eastern Europe, the Middle East, Central Asia, and Southeast Asia. Its Telegram Web Apps (TWA) platform allows full web applications to run inside Telegram's WebView, accessing user identity, notifications, and social graph without a separate install. The context switch is eliminated entirely. Crucially, Telegram's phone-verified \texttt{user\_id} provides a stable, trusted identity anchor that can replace institutional account provisioning entirely --- students are authenticated and provisioned automatically on first interaction.
 
-The second structural problem is credential portability. PDF certificates are trivially forgeable and server-dependent. The TON blockchain --- native to the Telegram ecosystem --- supports Soulbound Tokens (SBTs): non-transferable, permanently on-chain credentials verifiable by anyone without contacting the issuing institution.
+The second structural problem is credential portability and motivational design. PDF certificates are trivially forgeable and server-dependent. More fundamentally, traditional LMS platforms offer no persistent, student-owned record of intermediate achievements --- attendance streaks, passed exams, competition wins --- that could serve as ongoing motivational anchors. The TON blockchain --- native to the Telegram ecosystem --- supports Soulbound Tokens (SBTs): non-transferable, permanently on-chain records verifiable by anyone without contacting the issuing institution. Applied to a full achievement layer, SBTs provide tangible, portable, employer-visible milestones at every stage of a course, not just at completion. This aligns with self-determination theory \parencite{deci2000sdt}: competence-confirming artifacts that the student permanently owns constitute an intrinsic motivational signal qualitatively different from a grade in a closed gradebook.
+
+A fourth dimension is monetisation friction. Paid courses, premium content, and competition entry fees in conventional platforms require students to navigate to an external payment gateway, create or authenticate a billing account, and return to the LMS. Telegram's Stars payment system --- a platform-native digital currency purchasable in-app --- enables one-tap course purchase without leaving the application. This eliminates the payment context-switch and provides institutions with a zero-infrastructure revenue mechanism for premium offerings.
 
 \section{Research Gap}
-No peer-reviewed study has designed, implemented, and evaluated an LMS delivered natively inside a messaging platform with blockchain-issued credentials. Existing mobile LMS research focuses on responsive web design or native apps. The design knowledge required to build structured academic workflows on TWA --- what the SDK enables, what it constrains, how it compares to Discord and traditional LMS --- does not exist in the literature. Furthermore, no prior work has evaluated whether a messaging platform's native identity model can replace institutional identity management and administrative provisioning in LMS contexts, eliminating the account-creation and enrollment-provisioning overhead that remains a documented adoption barrier for small and emerging-market institutions.
+No peer-reviewed study has designed, implemented, and evaluated an LMS delivered natively inside a messaging platform with blockchain-issued credentials. Existing mobile LMS research focuses on responsive web design or native apps. The design knowledge required to build structured academic workflows on TWA --- what the SDK enables, what it constrains, how it compares to Discord and traditional LMS --- does not exist in the literature. Furthermore, no prior work has evaluated whether a messaging platform's native identity model can replace institutional identity management and administrative provisioning in LMS contexts, eliminating the account-creation and enrollment-provisioning overhead that remains a documented adoption barrier for small and emerging-market institutions. The intersection of on-chain achievement records, platform-native payments, and messaging-platform delivery has not been studied as an integrated motivational design pattern.
 
 \section{Research Questions}
 \begin{enumerate}[label=\textbf{RQ\arabic*:}]
   \item Can the full catalogue of standard LMS workflows --- spanning student, lecturer, and administrative actors --- be implemented as a Telegram-native system satisfying defined functional and performance design requirements, without a dedicated administrative application?
   \item How does the Telegram-native LMS compare to Moodle across all identified workflow categories, measured by task step count and administrative action dependency per workflow?
   \item What design trade-offs and constraints does the TWA platform impose on LMS architecture, and how are they resolved in the implemented system?
+  \item How does the integration of on-chain achievement records (SBT milestone layer) and platform-native payments (Telegram Stars) alter the motivational and monetisation friction profile of the system relative to conventional LMS platforms?
 \end{enumerate}
 
 \section{Research Paradigm}
@@ -207,6 +210,15 @@ Chapter 2 reviews related literature. Chapter 3 defines the research methodology
 
 \subsection{Soulbound Tokens and Non-Transferable Credentials}
 % TODO: Buterin's SBT paper (2022). TEP-85 TON SBT standard.
+% Extend to cover achievement SBTs (not just diplomas): Mozilla Open Badges precedent,
+% MIT Digital Diplomas. Cite Deci & Ryan SDT (2000) for the motivational argument.
+
+\subsection{Gamification, Digital Badges, and Learn-to-Earn}
+% TODO: Gamification in education: Deterding et al. (2011). Digital badge research: Mozilla Open Badges
+% pilot studies. Learn-to-Earn concept: contrast with Play-to-Earn (Axie Infinity) to distinguish
+% educational purpose. Note: no peer-reviewed Learn-to-Earn in LMS literature -- this is a gap.
+% Telegram Stars: grey literature (Telegram blog 2024). Payment friction in EdTech: cite conversion
+% rate studies showing drop-off at external payment gateway step.
 
 \subsection{TON Blockchain Architecture}
 % TODO: Actor model, async message passing, Tact language, TON Connect 2.0.
@@ -283,7 +295,9 @@ Design requirements are defined prior to implementation and tested post-implemen
   \item \textbf{DR8:} Gradebook displays all module grades with lecturer feedback inline.
   \item \textbf{DR9:} Certificate SBT is non-transferable and permanently on-chain.
   \item \textbf{DR11:} QR-based attendance registration completable by student in under 10 seconds (from QR display to confirmed record).
-  \item \textbf{DR12:} Administrative onboarding of a new student requires no manual admin action --- enrollment triggered by student self-action within the Mimi App, identity resolved from Telegram ID.
+  \item \textbf{DR12:} Administrative onboarding of a new student requires no manual admin action --- enrollment triggered by student self-action within the Mini App, identity resolved from Telegram ID.
+  \item \textbf{DR13:} Achievement SBT (attendance milestone, exam pass, competition win) issued on-chain within 60 seconds of triggering event, verifiable at a public URL without wallet connection.
+  \item \textbf{DR14:} Premium course purchase via Telegram Stars completable in one tap from the course catalog, with no external payment gateway or billing account required.
 \end{itemize}
 
 \section{Workflow Coverage Mapping and Interaction Efficiency Analysis}
@@ -305,8 +319,18 @@ The central hypothesis driving this mapping is that Telegram's phone-verified id
 
 No participants are required for workflow step-count measurement. Step counts are determined analytically by tracing the minimum interaction path through each system from an authenticated starting state.
 
-\section{Supplementary Usability Assessment}
-Five participants from the MSc cohort complete a 15-minute structured task session followed by the System Usability Scale (SUS) --- a validated 10-item questionnaire \parencite{bangor2008sus}. Results reported descriptively (mean SUS score, score band classification). No inferential statistics are drawn from $n=5$; findings are framed as early-stage usability signal, not generalizable claims.
+\section{Supplementary Usability and Perceived Engagement Assessment}
+Five participants from the MSc cohort complete a 15-minute structured task session followed by two instruments: (1) the System Usability Scale (SUS) --- a validated 10-item questionnaire \parencite{bangor2008sus}; and (2) a four-item perceived engagement supplement on a 5-point Likert scale. Results reported descriptively (mean SUS score, score band classification; mean Likert per item). No inferential statistics are drawn from $n=5$; findings are framed as early-stage signal, not generalizable claims.
+
+The perceived engagement supplement items address motivational friction specifically:
+\begin{enumerate}
+  \item ``Compared to your current university LMS, how likely are you to check a grade notification within one hour of receiving it on this system?'' (1 = Much less likely, 5 = Much more likely)
+  \item ``How often do you currently miss course announcements on your university LMS?'' (1 = Never, 5 = Very often) --- baseline calibration item
+  \item ``Receiving a permanent, wallet-owned badge for passing an exam would motivate me to complete courses more consistently.'' (1 = Strongly disagree, 5 = Strongly agree)
+  \item ``The ability to purchase a premium course with one tap, without leaving the app, would remove a barrier that currently stops me from enrolling in paid content.'' (1 = Strongly disagree, 5 = Strongly agree)
+\end{enumerate}
+
+Items 3 and 4 are framed as hypothetical because achievement SBTs and Stars payments are evaluated as implemented features, not in a longitudinal engagement study. The responses serve as supporting evidence for the theoretical engagement mechanism argued in Section~\ref{sec:blockchain-engagement}.
 
 \section{Ethical Considerations}
 No sensitive academic data is processed during evaluation. Participants use a test course with seeded dummy content. Participation is voluntary. Telegram user IDs used during evaluation are deleted post-study. Low-risk classification; standard NUP ethics exemption applies. Ethics clearance to be confirmed with supervisor in Month 1.
@@ -403,6 +427,63 @@ The lightweight admin role --- institution configuration and user role assignmen
 
 No web-based admin dashboard is implemented. The thesis argues this is architecturally appropriate: the administrative tasks that EduGram needs --- role assignment and basic oversight --- are low-frequency, low-complexity operations that do not justify a separate application. High-complexity admin workflows (analytics, LDAP integration, billing) remain out of scope and are documented as future work in Section~\ref{sec:future-work}.
 
+\section{Blockchain Engagement Layer}
+\label{sec:blockchain-engagement}
+
+This section documents the design of the on-chain engagement layer: SBT achievement records and Telegram Stars payments. Both are implemented as extensions of the TON contract infrastructure (Section~\ref{subsec:ton-contract}) and the Telegram Bot (Section~\ref{subsec:bot}).
+
+\subsection{Theoretical Grounding: On-Chain Achievements as Motivational Design}
+
+Self-determination theory \parencite{deci2000sdt} identifies three psychological needs that sustain intrinsic motivation: competence, autonomy, and relatedness. Conventional LMS platforms address competence through grades, but grades are institution-siloed, non-portable, and invisible outside the platform. An on-chain SBT achievement addresses all three deficiencies: it is permanently owned by the student (\textit{autonomy}), publicly verifiable by any employer or institution without access credentials (\textit{competence signal with external validity}), and tied to specific milestone events that mark progress (\textit{mastery granularity}).
+
+Prior work on digital badges in education --- Mozilla Open Badges \parencite{mozilla2012openbadges}, MIT Digital Diplomas \parencite{chen2018digitalcert} --- demonstrates that portable, student-owned credential artifacts increase completion rates and self-reported motivation. SBTs extend this principle by making the badge non-forgeable at the protocol level, not merely at the issuer policy level.
+
+\subsection{Achievement SBT Types}
+\label{subsec:achievement-sbts}
+
+The following achievement types are defined as triggerable events that result in on-chain SBT issuance:
+
+\begin{table}[H]
+  \centering
+  \caption{Achievement SBT Types and Trigger Conditions}
+  \begin{tabularx}{\textwidth}{llX}
+    \toprule
+    \textbf{Achievement} & \textbf{Trigger} & \textbf{Notes} \\
+    \midrule
+    Attendance milestone & $\geq$80\% session attendance in a module & Calculated automatically from QR attendance records \\
+    Exam pass & Grade $\geq$ pass threshold on submitted assignment & Lecturer confirms grade entry \\
+    Course completion & All module requirements met & Backend automated check \\
+    Competition/olympiad win & Lecturer-assigned exceptional achievement & Manual lecturer trigger \\
+    Premium course access & Successful Telegram Stars payment & Instant; no manual step \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:achievement-types}
+\end{table}
+
+Each achievement SBT records: achievement type, course ID, trigger date, institution hash, and student wallet address. SBT metadata follows TEP-85 \parencite{ton2023tep85} with a custom achievement schema in the \texttt{content} cell. Issuance is automated end-to-end --- no manual action from administrator or lecturer is required for the four automated types.
+
+\subsection{Telegram Stars Payment Integration}
+\label{subsec:stars-payment}
+
+Telegram Stars is Telegram's platform-native digital currency, purchasable in-app via Apple Pay, Google Pay, or Telegram's own purchase flow. The Bot Payments API allows bots to invoice users in Stars for digital goods and services.
+
+EduGram uses Stars for two purposes: (1) premium course access (institution-defined price per course), and (2) olympiad/competition entry fees (optional, institution-configured).
+
+The payment flow for premium course enrollment:
+\begin{enumerate}
+  \item Student taps ``Enroll (Premium)'' on a course card in the Mini App.
+  \item The backend issues a Telegram Stars invoice via the Bot API.
+  \item Telegram renders the native payment sheet --- one tap to confirm (biometric auth on device).
+  \item On payment confirmation, the backend enrolls the student and optionally issues a ``premium access'' SBT.
+  \item Student receives bot notification: enrollment confirmed + Stars receipt.
+\end{enumerate}
+
+The total interaction depth is 2 taps (Enroll → Confirm payment) with no context switch, no external browser, and no account creation on a payment processor. This is the operationalisation of DR14. The comparison workflow in Moodle requires: navigate to course → locate enrollment key or payment link → open external payment gateway in browser → create/authenticate billing account → complete payment → return to LMS → verify enrollment. Analytical step count: 7--10 steps with 1--2 context switches.
+
+\subsection{Learn-to-Earn: Design Pattern and Future Extension}
+
+A natural extension of the achievement SBT layer is a \textit{Learn-to-Earn} economy: fungible token rewards issued by smart contract on achievement events, redeemable for course credits, reduced fees, or institution-defined benefits. The infrastructure built in this thesis --- achievement event triggers, TON contract deployment, student wallet linkage --- is architecturally ready for fungible token issuance. The full token economy design (tokenomics, anti-gaming logic, redemption mechanics) is documented as future work in Section~\ref{sec:future-work} because it introduces financial instrument design scope beyond the thesis boundary. The design pattern, however, is articulated here as a contribution: \textit{platform-native identity + on-chain event recording + in-app payment creates the minimum viable substrate for an institutional Learn-to-Earn programme without external infrastructure}.
+
 \section{Data Model}
 % TODO: ER diagram of PostgreSQL schema.
 % Entities: Institution, Course, Module, Material, User, Enrollment, Assignment, Submission, Grade, Certificate.
@@ -481,6 +562,8 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
     Course creation    & Lecturer & Equivalent & 5--7 & 0 & 4 & 0 \\
     Material upload    & Lecturer & Equivalent & 3   & 0 & 3 & 0 \\
     Certificate issue  & Lecturer & Improved  & 3--5 & 0 & 1 & 0 \\
+    Achievement SBT issue & Auto/Lecturer & Novel & n/a & n/a & 0--1 & 0 \\
+    Premium course purchase & Student & Novel & 7--10 & 0 & 2 & 0 \\
     \bottomrule
     \multicolumn{7}{l}{\textit{Note: step counts are analytical minimum paths; Admin Deps = prerequisite admin actions before student can execute workflow.}} \\
     \multicolumn{7}{l}{\textit{Values to be verified against live Moodle installation and implemented EduGram system in Chapter 6.}} \\
@@ -510,6 +593,8 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
     DR10 & Perf. & 50 concurrent users & $<$20\% degr. & \textit{TBD} \\
     DR11 & Func. & QR attendance $\leq$10s & Yes/No & \textit{TBD} \\
     DR12 & Func. & Student onboarding: 0 admin actions & 0 & \textit{TBD} \\
+    DR13 & Func. & Achievement SBT issued $\leq$60s & Yes/No & \textit{TBD} \\
+    DR14 & Func. & Stars payment: 1-tap, no context switch & Yes/No & \textit{TBD} \\
     \bottomrule
   \end{tabularx}
   \label{tab:dr-results}
@@ -548,6 +633,13 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
 % in EduGram vs. Moodle; 3 workflows (account creation, enrollment, attendance) reduce admin
 % actions to zero.
 
+\subsection{RQ4: Engagement and Monetisation Friction Profile}
+% TODO: Report perceived engagement Likert results (items 3 and 4).
+% Connect to theoretical mechanism: SDT competence signal (SBT) + payment friction reduction (Stars).
+% Quantify Stars payment step count vs. Moodle external gateway (workflow matrix row).
+% Acknowledge limitation: Likert n=5 is perception, not longitudinal behaviour measurement.
+% Position Learn-to-Earn as the logical extension enabled by this architecture.
+
 \subsection{RQ3: Design Trade-offs and Constraints}
 % TODO: Document the key TWA constraints encountered during implementation.
 % Notable: WebView memory limits, initData security model, file handling, TON Connect UX friction.
@@ -576,7 +668,8 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
     On-chain verifiable certificate & Yes (TON SBT) & No & No \\
     Self-hosted + white-label & Yes & Yes (complex) & No \\
     Zero-friction student auth & Telegram identity & Username/pw & Discord account \\
-    Admin-free student onboarding & Yes (auto from Tg ID) & No (admin required) & No \\
+    Achievement milestone SBT & Yes (5 types, automated) & No & No \\
+    In-app payment (1-tap) & Yes (Telegram Stars) & No (external gateway) & No \\
     Platform-native attendance & Yes (QR + bot) & Plugin required & No \\
     Open source & Yes & Yes & N/A \\
     \bottomrule
@@ -608,6 +701,7 @@ The following directions are identified for post-thesis development:
   \item Live lecture integration via Telegram video calls or third-party embedding
   \item Cross-chain certificate portability (EVM-compatible SBT for Ethereum/Polygon)
   \item Empirical user study at scale ($n \geq 30$) for statistically generalisable usability findings
+  \item Learn-to-Earn token economy: fungible TON token rewards on achievement events, with anti-gaming logic and institutional redemption mechanics --- the contract infrastructure is in place; tokenomics design is required
   \item LDAP/SAML integration for institutions with existing identity infrastructure
   \item AI-assisted course content recommendation based on student progress graph
 \end{itemize}
