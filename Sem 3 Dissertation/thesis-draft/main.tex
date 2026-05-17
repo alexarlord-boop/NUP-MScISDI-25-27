@@ -1,0 +1,643 @@
+\documentclass[12pt]{report}
+
+% Language
+\usepackage[english]{babel}
+
+% A4, EU thesis margins
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Core packages
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,calc}
+
+% Line spacing
+\onehalfspacing
+
+% Code listing style
+\lstdefinestyle{codestyle}{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!5},
+  keywordstyle=\color{blue!70},
+  stringstyle=\color{green!50!black},
+  commentstyle=\color{gray},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=5pt,
+}
+
+% Bibliography
+\usepackage[
+  backend=biber,
+  style=apa,
+  citestyle=apa,
+]{biblatex}
+\addbibresource{sample.bib}
+
+% Chapter title formatting
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+
+% Header/footer
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% -------------------------------------------------------
+\begin{document}
+
+% -------------------------------------------------------
+% TITLE PAGE
+% -------------------------------------------------------
+\begin{titlepage}
+  \begin{center}
+    \includegraphics[width=5cm]{nup_logo.png} \\[0.8cm]
+    {\Large \textbf{Neapolis University Pafos}} \\[0.3cm]
+    {\large School of Information Sciences} \\[0.3cm]
+    {\large MSc in Information Systems and Digital Innovation} \\[2cm]
+
+    {\huge \textbf{EduGram: A Telegram Mini App}} \\[0.5cm]
+    {\Large \textbf{Learning Management System}} \\[0.3cm]
+    {\Large \textbf{with On-Chain Credential Verification}} \\[0.3cm]
+    {\large \textit{Design, Implementation, and Evaluation}} \\[2.5cm]
+
+    {\large Master's Thesis} \\[1.5cm]
+
+    \begin{tabular}{@{}ll@{}}
+      \textbf{Author:}     & Aleksandr Petrunin \\[0.3cm]
+      \textbf{Student ID:} & 1251114137 \\[0.3cm]
+      \textbf{Supervisor:} & \textit{[To be confirmed]} \\[0.3cm]
+      \textbf{Programme:}  & MSc Information Systems and Digital Innovation \\[0.3cm]
+      \textbf{Date:}       & \today
+    \end{tabular} \\[2cm]
+
+    {\small Draft v0.1}
+  \end{center}
+\end{titlepage}
+
+% -------------------------------------------------------
+% DECLARATION
+% -------------------------------------------------------
+\chapter*{Declaration of Originality}
+\thispagestyle{empty}
+I hereby declare that this thesis is my own original work. Where other sources have been used, they have been properly cited and acknowledged. This thesis has not been submitted for any other degree or qualification.
+
+\vspace{2cm}
+\noindent Signature: \underline{\hspace{6cm}} \hfill Date: \underline{\hspace{3cm}}
+
+\noindent Name: Aleksandr Petrunin
+
+\newpage
+
+% -------------------------------------------------------
+% ABSTRACT
+% -------------------------------------------------------
+\chapter*{Abstract}
+\thispagestyle{empty}
+% TODO: Write 250--300 words after implementation is complete.
+% Cover: problem (LMS context-switch, forgeble credentials), approach (Telegram Mini App + TON SBT),
+% method (Design Science Research, technical evaluation, SUS n=5), key findings, contribution.
+
+\textit{[To be completed in Month 7. Target: 250--300 words.]}
+
+\vspace{1em}
+\noindent\textbf{Keywords:} Learning Management System, Telegram Mini App, TON blockchain, Soulbound Token, Design Science Research, on-chain credentials, Web3 education
+
+\newpage
+
+% -------------------------------------------------------
+% ACKNOWLEDGEMENTS
+% -------------------------------------------------------
+\chapter*{Acknowledgements}
+\thispagestyle{empty}
+\textit{[To be completed before final submission.]}
+
+\newpage
+
+% -------------------------------------------------------
+% TABLE OF CONTENTS / FIGURES / TABLES
+% -------------------------------------------------------
+\tableofcontents
+\listoffigures
+\listoftables
+
+\newpage
+
+% -------------------------------------------------------
+% CHAPTER 1: INTRODUCTION
+% -------------------------------------------------------
+\chapter{Introduction}
+
+\section{Background}
+Learning Management Systems (LMS) are foundational infrastructure for modern education. Platforms such as Moodle, Canvas, and Google Classroom serve hundreds of millions of learners globally. They share, however, a structural constraint: they require students to context-switch --- to leave the communication environment they already inhabit and navigate to a separate application. Research consistently demonstrates that LMS engagement drops sharply after the first week of a course when students must actively choose to open a separate platform \parencite{coates2005lms}.
+
+Messaging platforms have emerged as informal LMS substitutes. Discord is used by a growing number of programmes as a course delivery environment, demonstrating genuine demand for communication-platform-native academic workflows. Discord fails as a structured LMS, however, because its interface is limited to slash commands and message embeds --- full structured UI workflows (gradebooks, assignment submission forms, course catalogs) cannot be built within it.
+
+A third structural problem is administrative overhead. Conventional LMS platforms require institutional administrators to manually provision student accounts, enroll learners in courses, and reconcile identity records with external systems. For small or resource-constrained institutions, this overhead constitutes a significant adoption barrier. The administrative cost scales linearly with cohort size and disappears entirely only if the platform can derive identity and authorization from an existing, trusted, universal identity source.
+
+Telegram has 900 million monthly active users as of 2024, with dominant penetration in Eastern Europe, the Middle East, Central Asia, and Southeast Asia. Its Telegram Web Apps (TWA) platform allows full web applications to run inside Telegram's WebView, accessing user identity, notifications, and social graph without a separate install. The context switch is eliminated entirely. Crucially, Telegram's phone-verified \texttt{user\_id} provides a stable, trusted identity anchor that can replace institutional account provisioning entirely --- students are authenticated and provisioned automatically on first interaction.
+
+The second structural problem is credential portability. PDF certificates are trivially forgeable and server-dependent. The TON blockchain --- native to the Telegram ecosystem --- supports Soulbound Tokens (SBTs): non-transferable, permanently on-chain credentials verifiable by anyone without contacting the issuing institution.
+
+\section{Research Gap}
+No peer-reviewed study has designed, implemented, and evaluated an LMS delivered natively inside a messaging platform with blockchain-issued credentials. Existing mobile LMS research focuses on responsive web design or native apps. The design knowledge required to build structured academic workflows on TWA --- what the SDK enables, what it constrains, how it compares to Discord and traditional LMS --- does not exist in the literature. Furthermore, no prior work has evaluated whether a messaging platform's native identity model can replace institutional identity management and administrative provisioning in LMS contexts, eliminating the account-creation and enrollment-provisioning overhead that remains a documented adoption barrier for small and emerging-market institutions.
+
+\section{Research Questions}
+\begin{enumerate}[label=\textbf{RQ\arabic*:}]
+  \item Can the full catalogue of standard LMS workflows --- spanning student, lecturer, and administrative actors --- be implemented as a Telegram-native system satisfying defined functional and performance design requirements, without a dedicated administrative application?
+  \item How does the Telegram-native LMS compare to Moodle across all identified workflow categories, measured by task step count and administrative action dependency per workflow?
+  \item What design trade-offs and constraints does the TWA platform impose on LMS architecture, and how are they resolved in the implemented system?
+\end{enumerate}
+
+\section{Research Paradigm}
+This study employs Design Science Research (DSR) as defined by \textcite{hevner2004dsr}. The primary output is an artifact --- the system --- plus transferable design knowledge. The epistemological stance is pragmatist: the artifact is evaluated by utility, not by correspondence to a theoretical ideal.
+
+\section{Thesis Structure}
+Chapter 2 reviews related literature. Chapter 3 defines the research methodology. Chapter 4 presents system design. Chapter 5 describes implementation. Chapter 6 presents evaluation results. Chapter 7 discusses findings and contributions. Chapter 8 concludes and outlines future work.
+
+% -------------------------------------------------------
+% CHAPTER 2: LITERATURE REVIEW
+% -------------------------------------------------------
+\chapter{Literature Review}
+
+\section{Learning Management Systems}
+% TODO: Cover Moodle, Canvas, Google Classroom. Key issues: engagement drop-off, context switching,
+% credential portability. Cite: Coates et al. (2005), Alario-Hoyos et al. (2013).
+\textit{[Draft in Month 1.]}
+
+\subsection{LMS Engagement and Adoption Challenges}
+% TODO: Why students abandon LMS platforms. Mobile usage patterns.
+
+\subsection{Mobile and Alternative LMS Delivery}
+% TODO: Responsive web, dedicated native apps, messaging-platform workarounds (Discord, WhatsApp).
+% Cite: Wang et al. (2018) on messaging-app learning environments.
+
+\section{Telegram Mini Apps as a Platform}
+% TODO: TWA SDK capabilities and constraints. InitData authentication. Bot API notification model.
+% No peer-reviewed literature yet --- use official Telegram docs + grey literature, acknowledged explicitly.
+\textit{[Draft in Month 1.]}
+
+\subsection{Platform Architecture and SDK Constraints}
+\subsection{Prior Work on Embedded App Platforms}
+
+\section{Blockchain Credentials in Education}
+% TODO: Prior work on blockchain-based credentials. IEEE Open Badges, MIT Digital Diplomas,
+% Blockcerts. Limitations of existing approaches (separate wallet apps, UX friction).
+% Cite: Grech \& Camilleri (2017), Chen et al. (2018).
+\textit{[Draft in Month 1.]}
+
+\subsection{Soulbound Tokens and Non-Transferable Credentials}
+% TODO: Buterin's SBT paper (2022). TEP-85 TON SBT standard.
+
+\subsection{TON Blockchain Architecture}
+% TODO: Actor model, async message passing, Tact language, TON Connect 2.0.
+
+\section{Design Science Research in Information Systems}
+% TODO: Hevner et al. (2004) seven guidelines. DSR in educational technology systems.
+% Cite: Hevner et al. (2004), Peffers et al. (2007) DSRM process model.
+\textit{[Draft in Month 1.]}
+
+\section{Literature Gap Summary}
+% TODO: Synthesis table: existing work vs. this study's contribution.
+% Three rows: traditional LMS, messaging-platform LMS (Discord), blockchain credentials.
+% Each row: what exists, what is missing, how this study fills it.
+
+% -------------------------------------------------------
+% CHAPTER 3: RESEARCH METHODOLOGY
+% -------------------------------------------------------
+\chapter{Research Methodology}
+
+\section{Research Philosophy}
+\subsection{Ontology}
+Critical realism. The system artifact either performs to specification or it does not. Design decisions produce observable, measurable consequences.
+
+\subsection{Epistemology}
+Pragmatism. Truth is evaluated by utility: does the artifact solve the stated problem, and can the design knowledge derived from building it be applied by others?
+
+\section{Research Strategy: Design Science Research}
+This study follows the DSR process model of \textcite{peffers2007dsrm}:
+
+\begin{enumerate}
+  \item \textbf{Problem identification and motivation} --- Chapter 1 and 2
+  \item \textbf{Objectives of a solution} --- Design requirements (Section 3.4)
+  \item \textbf{Design and development} --- Chapters 4 and 5
+  \item \textbf{Demonstration} --- System deployment (Chapter 5)
+  \item \textbf{Evaluation} --- Chapter 6
+  \item \textbf{Communication} --- This thesis
+\end{enumerate}
+
+\section{Actors and Scope}
+
+\begin{table}[H]
+  \centering
+  \caption{System Actors and Interfaces}
+  \begin{tabularx}{\textwidth}{lXX}
+    \toprule
+    \textbf{Actor} & \textbf{Interface} & \textbf{Authentication} \\
+    \midrule
+    Student & Telegram Mini App (mobile) & Telegram identity (automatic) \\
+    Lecturer & Telegram Mini App (desktop layout) & Telegram identity (automatic) \\
+    Institution admin & Telegram bot commands + \texttt{config.yml} & Telegram identity (phone-verified) \\
+    Certificate verifier & Public URL or TON explorer & None required \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:actors}
+\end{table}
+
+\section{Design Requirements}
+Design requirements are defined prior to implementation and tested post-implementation (DSR Guideline 3: Design Evaluation).
+
+\subsection{Performance Requirements}
+\begin{itemize}
+  \item \textbf{DR1:} Course materials page loads in under 2 seconds on a 4G connection.
+  \item \textbf{DR2:} Grade fetch completes in under 1.5 seconds.
+  \item \textbf{DR3:} TON SBT certificate issued within 60 seconds of completion confirmation.
+  \item \textbf{DR4:} Certificate on-chain verification completes in under 5 seconds.
+  \item \textbf{DR5:} Bot exam reminder delivered within 30 seconds of scheduled trigger.
+  \item \textbf{DR10:} System handles 50 concurrent users without response time degradation beyond 20\%.
+\end{itemize}
+
+\subsection{Functional Requirements}
+\begin{itemize}
+  \item \textbf{DR6:} Full enrollment-to-certificate workflow completable without leaving Telegram.
+  \item \textbf{DR7:} Assignment submission supports PDF, DOCX, and plain text.
+  \item \textbf{DR8:} Gradebook displays all module grades with lecturer feedback inline.
+  \item \textbf{DR9:} Certificate SBT is non-transferable and permanently on-chain.
+  \item \textbf{DR11:} QR-based attendance registration completable by student in under 10 seconds (from QR display to confirmed record).
+  \item \textbf{DR12:} Administrative onboarding of a new student requires no manual admin action --- enrollment triggered by student self-action within the Mimi App, identity resolved from Telegram ID.
+\end{itemize}
+
+\section{Workflow Coverage Mapping and Interaction Efficiency Analysis}
+\label{sec:workflow-mapping}
+
+The comparative evaluation methodology is grounded in a systematic workflow mapping approach rather than a selection of isolated benchmark tasks. The complete catalogue of standard LMS workflows is enumerated from the literature --- drawing on IMS Learning Design workflow categories \parencite{koper2004imsld} and Moodle's documented feature taxonomy \parencite{dougiamas2003moodle} --- and each workflow is assessed across three dimensions: (1) minimum actor steps required to complete the workflow, (2) number of prerequisite administrative actions required before a student can execute the workflow, and (3) implementation status in EduGram (implemented / partially implemented / out of scope).
+
+Workflows are categorised by primary actor:
+
+\begin{itemize}
+  \item \textbf{Student workflows:} course discovery, course enrollment, materials access, assignment submission, grade retrieval, exam notification receipt, certificate access and verification.
+  \item \textbf{Lecturer workflows:} course creation, module and material upload, assignment creation, grade and feedback entry, attendance recording, certificate issuance.
+  \item \textbf{Administrative workflows:} student account creation, course enrollment provisioning, attendance reporting, institutional configuration.
+\end{itemize}
+
+For each workflow, the Moodle implementation and EduGram implementation are described analytically, and step counts are recorded. The comparison yields a \textbf{workflow coverage matrix} (Table~\ref{tab:workflow-matrix}, to be completed in Chapter 6) classifying each workflow as: \textit{Improved} (EduGram requires fewer steps or fewer admin dependencies), \textit{Equivalent} (comparable friction on both platforms), or \textit{Not implemented} (out of thesis scope, documented as future work).
+
+The central hypothesis driving this mapping is that Telegram's phone-verified identity model eliminates the administrative provisioning layer that traditional LMS platforms require. In Moodle, administrative workflows --- account creation, enrollment, password reset --- are a non-zero overhead that scales linearly with institution size. In EduGram, these workflows are automated by the platform identity model: a student's Telegram account \textit{is} their institutional identity, and enrollment is a self-service action requiring zero administrative intervention. DR12 operationalises this claim as a directly measurable requirement.
+
+No participants are required for workflow step-count measurement. Step counts are determined analytically by tracing the minimum interaction path through each system from an authenticated starting state.
+
+\section{Supplementary Usability Assessment}
+Five participants from the MSc cohort complete a 15-minute structured task session followed by the System Usability Scale (SUS) --- a validated 10-item questionnaire \parencite{bangor2008sus}. Results reported descriptively (mean SUS score, score band classification). No inferential statistics are drawn from $n=5$; findings are framed as early-stage usability signal, not generalizable claims.
+
+\section{Ethical Considerations}
+No sensitive academic data is processed during evaluation. Participants use a test course with seeded dummy content. Participation is voluntary. Telegram user IDs used during evaluation are deleted post-study. Low-risk classification; standard NUP ethics exemption applies. Ethics clearance to be confirmed with supervisor in Month 1.
+
+% -------------------------------------------------------
+% CHAPTER 4: SYSTEM DESIGN
+% -------------------------------------------------------
+\chapter{System Design}
+
+\section{Architecture Overview}
+% TODO: System architecture diagram (TikZ or imported figure).
+% Five subsystems: Student Mini App, Lecturer Dashboard, Telegram Bot, Backend API, TON Contract.
+\textit{[Diagram to be added in Month 3.]}
+
+\section{Deployment Model}
+The system is self-hosted per institution. Each university deploys an independent Docker Compose stack. White-labeling is achieved via a single \texttt{config.yml} file: institution name, logo URL, primary brand colour, and TON certificate issuer wallet address. Deployment command: \texttt{docker-compose up}.
+
+This model is chosen over multi-tenant SaaS. Multi-tenancy requires cross-institution data isolation, billing infrastructure, and onboarding flows --- all out of scope for a thesis build. The self-hosted model satisfies GDPR data sovereignty requirements without additional engineering: the institution is the data controller, and student data never leaves their infrastructure.
+
+\section{Subsystem Specifications}
+
+\subsection{Student Mini App}
+React + TypeScript. Telegram WebApp SDK (\texttt{@twa-dev/sdk}). Hosted as a static web app (Vercel free tier or institution web server). Authenticated automatically via Telegram \texttt{initData} verification on the backend.
+
+Screens: course catalog, course detail, enrolled courses, module materials, assignment submission, gradebook, exam schedule, my certificates.
+
+\subsection{Lecturer Interface}
+\label{subsec:lecturer-interface}
+
+Three architectural options were considered for the lecturer interface before a design decision was made.
+
+The design decision for the lecturer interface is informed by a body of evidence on instructor device preferences in LMS contexts. \textcite{zanjani2017lms} found that lecturers and students evaluate LMS interfaces differently: students prioritise accessibility and notification delivery, while lecturers prioritise content authoring efficiency and administrative task completion. \textcite{conley2020lms} studied faculty LMS usage via eye-tracking and found that instructors performing grading and course organisation tasks on desktop displays completed tasks with significantly fewer navigation errors than on constrained-viewport interfaces. \textcite{olugbade2023moodle} surveyed 51 university lecturers and identified file upload, bulk grade entry, and course structure management as the three highest-friction tasks in mobile LMS contexts. Collectively, this literature establishes that instructor workflows are qualitatively distinct from student workflows: they involve high-complexity, file-heavy, multi-step administrative operations that benefit from a wide viewport, full keyboard access, and persistent file system interaction. These affordances are characteristics of desktop environments, not mobile WebViews.
+
+\textbf{Option A --- Role-based Mini App (single codebase, mobile).} One Mini App renders different UI depending on the authenticated user's role. When a lecturer opens the app, the backend returns a lecturer role and the frontend renders course management screens. Feasibility: straightforward. React route namespaces (\texttt{/lecturer/*} and \texttt{/student/*}) behind a role guard. The constraint is UX: lecturers uploading lecture files, entering grades for 30 students, and organizing module structure on a phone inside Telegram's WebView face a genuinely poor experience. The TWA WebView has no persistent file system access, file picker behaviour varies by OS, and bulk data entry on mobile is slow --- consistent with the task-friction findings of \textcite{olugbade2023moodle}.
+
+\textbf{Option B --- Platform-adaptive Mini App (desktop Telegram).} Same single Mini App, but \texttt{window.Telegram.WebApp.platform} detects desktop vs.\ mobile at runtime and renders different layouts. Lecturers are guided to use Telegram desktop for course management; students use mobile. Desktop Telegram renders Mini Apps in a proper browser-like window with full keyboard, drag-and-drop file upload, and wide viewport. This option keeps the entire academic workflow --- for both students and educators --- inside Telegram with no context switch, which is the central design claim of this thesis.
+
+\textbf{Option C --- Separate web dashboard.} A standard browser web application at a separate URL. Telegram Login Widget handles authentication. Full browser capabilities for lecturers: multi-file upload, table-based grade entry, drag-and-drop course structure. Requires two separate frontend codebases and deployments, and forces lecturers to context-switch to a browser --- contradicting the platform-native design principle.
+
+\textbf{Decision: Option B.} The platform-adaptive Mini App is implemented. The design rationale is coherence with the thesis's core claim: the system eliminates context switching for all actors. Option C would reintroduce exactly the problem the thesis argues against. Option A is viable but produces a poor lecturer experience that would undermine the evaluation's credibility. Option B's only constraint --- that lecturers use Telegram desktop --- is documented as a deployment prerequisite and an acknowledged limitation in Section~\ref{sec:discuss-limitations}.
+
+The implemented lecturer interface (desktop layout) provides: create and manage courses, upload materials per module, view enrolled students, post grades and feedback per assignment, trigger certificate issuance.
+
+\subsection{Telegram Bot}
+Built with \texttt{grammy.js} (Node.js). Handles all push communication: enrollment confirmation, exam reminders (24h and 1h before), grade posted notification, certificate issued notification with verification link. Communicates with backend via internal webhook.
+
+\subsection{Backend API and Database}
+Node.js (Express) or Python (FastAPI) REST API. PostgreSQL. JWT authentication scoped to Telegram user ID. File storage: S3-compatible (MinIO for self-hosted or AWS S3).
+
+\subsection{TON Certificate Contract}
+Tact-language smart contract. Contract type: SBT per TEP-85 standard \parencite{ton2023tep85}. Non-transferable by design. One contract deployment per institution; institution TON wallet is the issuer.
+
+Certificate metadata stored on-chain: course ID, completion date, institution hash, student wallet address. Public verification: \texttt{verify.institution.domain/<cert-id>} or TON blockchain explorer. Student wallet connection via TON Connect 2.0.
+
+\section{Telegram-Native Identity and Administrative Automation}
+\label{sec:telegram-identity}
+
+A foundational architectural decision of this system is that Telegram's phone-verified identity is used as the single source of truth for user identity, authentication, and administrative provisioning. This section documents the decision and its consequences.
+
+\subsection{Identity Model}
+
+Every Telegram user has a unique, stable \texttt{user\_id} assigned at account creation and tied to a verified phone number. The TWA SDK exposes this identity via \texttt{initData} --- a cryptographically signed payload verified server-side against the bot token. This mechanism provides:
+
+\begin{itemize}
+  \item \textbf{Authentication without registration:} No username/password creation step. Students open the Mini App and are immediately authenticated.
+  \item \textbf{Admin-free account provisioning:} No administrator needs to create an account for the student. The first authenticated request from a new \texttt{user\_id} creates a user record automatically.
+  \item \textbf{Identity continuity:} The \texttt{user\_id} is stable for the lifetime of the Telegram account, providing a persistent identifier for grade records and certificate attribution.
+\end{itemize}
+
+\subsection{Enrollment Automation}
+
+In conventional LMS platforms, student enrollment is a two-phase process: first, an administrator creates the student account; second, the student (or administrator) enrolls the account in a course. In EduGram, enrollment is a single student-initiated action: the student taps ``Enroll'' in the course catalog. The backend creates the user record on first encounter and records the enrollment atomically. Administrative action count: zero.
+
+\subsection{QR Attendance}
+
+Attendance tracking in traditional LMS platforms requires either a dedicated plugin (Moodle Attendance Module), manual register entry by the lecturer, or integration with a separate system. EduGram implements a Telegram-native QR attendance flow:
+
+\begin{enumerate}
+  \item Lecturer triggers attendance session via the Mini App (desktop, lecturer role). The backend generates a time-limited signed token and renders it as a QR code in the Mini App.
+  \item Students scan the QR code using the Telegram bot's \texttt{/attend} command or the Mini App camera handler. The bot validates the token, checks the student's enrollment, and records attendance.
+  \item Attendance record is immediately visible in the lecturer's student list.
+\end{enumerate}
+
+Token expiry (configurable, default 5 minutes) prevents post-session attendance fraud. The attendance record is anchored to the student's Telegram \texttt{user\_id} --- no separate student ID or manual reconciliation required.
+
+\subsection{Administrative Interface Design}
+
+The lightweight admin role --- institution configuration and user role assignment --- is handled via two mechanisms:
+
+\begin{itemize}
+  \item \textbf{Initial deployment:} \texttt{config.yml} specifies institution metadata, branding, and the admin Telegram user IDs who receive elevated permissions.
+  \item \textbf{Runtime administration:} Admin Telegram users interact with the admin bot interface to assign lecturer roles, deactivate users, and review enrollment counts. All bot commands are protected by \texttt{user\_id} whitelist check against the admin list in \texttt{config.yml}.
+\end{itemize}
+
+No web-based admin dashboard is implemented. The thesis argues this is architecturally appropriate: the administrative tasks that EduGram needs --- role assignment and basic oversight --- are low-frequency, low-complexity operations that do not justify a separate application. High-complexity admin workflows (analytics, LDAP integration, billing) remain out of scope and are documented as future work in Section~\ref{sec:future-work}.
+
+\section{Data Model}
+% TODO: ER diagram of PostgreSQL schema.
+% Entities: Institution, Course, Module, Material, User, Enrollment, Assignment, Submission, Grade, Certificate.
+\textit{[ER diagram to be added in Month 2.]}
+
+\section{Screen Flow and UX Design}
+% TODO: Figma prototype screenshots or exported wireframes.
+% Key flows: enrollment, materials access, assignment submission, grade check, certificate receipt.
+\textit{[Figma screens to be inserted in Month 2.]}
+
+% -------------------------------------------------------
+% CHAPTER 5: IMPLEMENTATION
+% -------------------------------------------------------
+\chapter{Implementation}
+
+\section{Development Environment}
+All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS. PostgreSQL 16. TON testnet for contract development; mainnet for evaluation deployment.
+
+\section{Student Mini App Implementation}
+% TODO: Key implementation decisions. TWA SDK integration. initData verification flow.
+% Notable constraints encountered and how resolved.
+\textit{[Draft in Month 3--4.]}
+
+\section{Lecturer Dashboard Implementation}
+% TODO: Telegram Login Widget integration. File upload to MinIO/S3.
+\textit{[Draft in Month 3.]}
+
+\section{Telegram Bot Implementation}
+% TODO: grammy.js setup. Webhook vs. long-polling decision. Scheduler for reminders.
+\textit{[Draft in Month 3.]}
+
+\section{Backend API Implementation}
+% TODO: API routes, auth middleware, PostgreSQL schema migrations.
+\textit{[Draft in Month 3.]}
+
+\section{TON Smart Contract Implementation}
+% TODO: Tact contract code. SBT minting logic. TON Connect integration.
+% Gas cost measurements. Testnet vs. mainnet considerations.
+\textit{[Draft in Month 4.]}
+
+\section{Integration and Deployment}
+% TODO: Docker Compose configuration. Environment variable schema. config.yml white-label fields.
+% One-command deployment walkthrough.
+\textit{[Draft in Month 5.]}
+
+% -------------------------------------------------------
+% CHAPTER 6: EVALUATION
+% -------------------------------------------------------
+\chapter{Evaluation}
+
+\section{Workflow Coverage Matrix}
+\label{sec:workflow-coverage}
+% TODO: Complete the workflow matrix table. Columns: Workflow | Actor | Moodle Steps | Moodle Admin Deps | EduGram Steps | EduGram Admin Deps | Classification
+% Key rows to highlight: enrollment (Moodle: 5-7 steps, 2 admin deps → EduGram: 1 step, 0 admin deps),
+% attendance (Moodle: manual/plugin → EduGram: QR bot, 0 admin steps), account creation (Moodle: admin action → EduGram: automatic)
+\textit{[Table to be completed in Month 5 after implementation.]}
+
+\begin{table}[H]
+  \centering
+  \caption{Workflow Coverage Matrix: EduGram vs.\ Moodle}
+  \label{tab:workflow-matrix}
+  \begin{tabularx}{\textwidth}{lllcccc}
+    \toprule
+    \textbf{Workflow} & \textbf{Actor} & \textbf{Classification} & \multicolumn{2}{c}{\textbf{Moodle}} & \multicolumn{2}{c}{\textbf{EduGram}} \\
+    \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+    & & & Steps & Admin Deps & Steps & Admin Deps \\
+    \midrule
+    Account creation   & Student & Improved   & 3--5 & 1 & 0 & 0 \\
+    Course enrollment  & Student & Improved   & 4--7 & 1--2 & 1 & 0 \\
+    Materials access   & Student & Improved   & 3--4 & 0 & 2 & 0 \\
+    Assignment submit  & Student & Equivalent & 4    & 0 & 3 & 0 \\
+    Grade retrieval    & Student & Equivalent & 3    & 0 & 2 & 0 \\
+    Certificate access & Student & Improved   & 3--5 & 1 & 1 & 0 \\
+    Attendance record  & Lecturer & Improved  & 5--8 & 0--1 & 2 & 0 \\
+    Grade entry        & Lecturer & Equivalent & 4   & 0 & 4 & 0 \\
+    Course creation    & Lecturer & Equivalent & 5--7 & 0 & 4 & 0 \\
+    Material upload    & Lecturer & Equivalent & 3   & 0 & 3 & 0 \\
+    Certificate issue  & Lecturer & Improved  & 3--5 & 0 & 1 & 0 \\
+    \bottomrule
+    \multicolumn{7}{l}{\textit{Note: step counts are analytical minimum paths; Admin Deps = prerequisite admin actions before student can execute workflow.}} \\
+    \multicolumn{7}{l}{\textit{Values to be verified against live Moodle installation and implemented EduGram system in Chapter 6.}} \\
+  \end{tabularx}
+\end{table}
+
+\section{Technical Evaluation Against Design Requirements}
+% TODO: Table: DR1--DR10, measurement method, target value, measured value, pass/fail.
+\textit{[Draft in Month 5--6.]}
+
+\begin{table}[H]
+  \centering
+  \caption{Design Requirement Evaluation Results}
+  \begin{tabularx}{\textwidth}{llXcc}
+    \toprule
+    \textbf{DR} & \textbf{Type} & \textbf{Requirement} & \textbf{Target} & \textbf{Result} \\
+    \midrule
+    DR1 & Perf. & Materials page load & $<$2s & \textit{TBD} \\
+    DR2 & Perf. & Grade fetch & $<$1.5s & \textit{TBD} \\
+    DR3 & Perf. & SBT issuance & $<$60s & \textit{TBD} \\
+    DR4 & Perf. & Certificate verification & $<$5s & \textit{TBD} \\
+    DR5 & Perf. & Bot reminder delivery & $<$30s & \textit{TBD} \\
+    DR6 & Func. & Full workflow in Telegram & Yes/No & \textit{TBD} \\
+    DR7 & Func. & File type support & PDF/DOCX/txt & \textit{TBD} \\
+    DR8 & Func. & Grade + feedback inline & Yes/No & \textit{TBD} \\
+    DR9 & Func. & Non-transferable SBT & Yes/No & \textit{TBD} \\
+    DR10 & Perf. & 50 concurrent users & $<$20\% degr. & \textit{TBD} \\
+    DR11 & Func. & QR attendance $\leq$10s & Yes/No & \textit{TBD} \\
+    DR12 & Func. & Student onboarding: 0 admin actions & 0 & \textit{TBD} \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:dr-results}
+\end{table}
+
+\section{Interaction Efficiency and Workflow Comparison}
+% TODO: Reference workflow coverage matrix (Table~\ref{tab:workflow-matrix}).
+% Narrative summary: how many workflows improved, how many equivalent, none regressed.
+% Highlight the three key rows: account creation, enrollment, attendance -- these are the
+% empirical support for the "admin overhead elimination" thesis claim.
+\textit{[Draft in Month 5, after workflow matrix finalised.]}
+
+\section{Supplementary Usability Assessment}
+% TODO: SUS scores for n=5. Mean, range, band classification (Bangor et al. 2008 adjective scale).
+% Qualitative notes from session observations.
+\textit{[Draft in Month 6.]}
+
+\section{Summary of Evaluation Findings}
+% TODO: One paragraph per RQ answering whether the evidence supports the design claim.
+\textit{[Draft in Month 6.]}
+
+% -------------------------------------------------------
+% CHAPTER 7: DISCUSSION
+% -------------------------------------------------------
+\chapter{Discussion}
+
+\section{Interpretation of Findings}
+
+\subsection{RQ1: Functional and Performance Feasibility}
+% TODO: Interpret DR pass/fail results. What did TWA enable? What required workarounds?
+
+\subsection{RQ2: Workflow Coverage and Interaction Efficiency}
+% TODO: Summarise workflow coverage matrix results. State the count of improved/equivalent workflows.
+% Lead with the admin-overhead elimination finding --- this is the primary research contribution
+% of the comparative analysis. Quantify: X of Y identified workflows show reduced admin dependency
+% in EduGram vs. Moodle; 3 workflows (account creation, enrollment, attendance) reduce admin
+% actions to zero.
+
+\subsection{RQ3: Design Trade-offs and Constraints}
+% TODO: Document the key TWA constraints encountered during implementation.
+% Notable: WebView memory limits, initData security model, file handling, TON Connect UX friction.
+% Lead with the lecturer interface decision (Option A/B/C) as the primary documented trade-off --
+% it is already fully argued in Section 4.3.1 (design decision) and can be summarised here
+% with a forward reference: ``As discussed in Section~\ref{subsec:lecturer-interface}...''
+
+\section{Design Knowledge Produced}
+% TODO: Extract 5--8 design principles as transferable contributions.
+% Format: Principle name → rationale → how it was applied → evidence.
+% This section IS the theoretical contribution of a DSR thesis.
+\textit{[Draft in Month 7.]}
+
+\section{Comparison with Related Systems}
+
+\begin{table}[H]
+  \centering
+  \caption{System Comparison: EduGram vs.\ Moodle vs.\ Discord LMS Use}
+  \begin{tabularx}{\textwidth}{lXXX}
+    \toprule
+    \textbf{Feature} & \textbf{EduGram (this work)} & \textbf{Moodle} & \textbf{Discord} \\
+    \midrule
+    Separate app install required & No & Yes & Yes \\
+    Structured gradebook UI & Yes & Yes & No \\
+    Native push notifications & Telegram Bot & Email/plugin & Limited \\
+    On-chain verifiable certificate & Yes (TON SBT) & No & No \\
+    Self-hosted + white-label & Yes & Yes (complex) & No \\
+    Zero-friction student auth & Telegram identity & Username/pw & Discord account \\
+    Admin-free student onboarding & Yes (auto from Tg ID) & No (admin required) & No \\
+    Platform-native attendance & Yes (QR + bot) & Plugin required & No \\
+    Open source & Yes & Yes & N/A \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:comparison}
+\end{table}
+
+\section{Limitations}
+\label{sec:discuss-limitations}
+The SUS evaluation cohort ($n=5$) is insufficient for statistical generalisation --- results are indicative only. The Moodle interaction comparison is analytic, not empirical: actual user time-on-task differences are not measured. TON testnet is used for most development; mainnet gas costs are documented but the full production cost model requires further study. The lecturer dashboard is a functional prototype, not a production-grade admin interface. Multi-tenant deployment and institution onboarding tooling are out of scope and identified as future work.
+
+% -------------------------------------------------------
+% CHAPTER 8: CONCLUSION AND FUTURE WORK
+% -------------------------------------------------------
+\chapter{Conclusion and Future Work}
+
+\section{Conclusion}
+% TODO: 3--4 paragraphs. Restate problem, summarise what was built, summarise evaluation outcomes,
+% state the design knowledge contribution.
+\textit{[Draft in Month 7.]}
+
+\section{Future Work}
+\label{sec:future-work}
+The following directions are identified for post-thesis development:
+
+\begin{itemize}
+  \item Multi-tenant SaaS deployment model with institution onboarding and billing
+  \item Advanced analytics dashboard: cohort completion rates, engagement heatmaps, attendance trends
+  \item Live lecture integration via Telegram video calls or third-party embedding
+  \item Cross-chain certificate portability (EVM-compatible SBT for Ethereum/Polygon)
+  \item Empirical user study at scale ($n \geq 30$) for statistically generalisable usability findings
+  \item LDAP/SAML integration for institutions with existing identity infrastructure
+  \item AI-assisted course content recommendation based on student progress graph
+\end{itemize}
+
+% -------------------------------------------------------
+% BIBLIOGRAPHY
+% -------------------------------------------------------
+\printbibliography[heading=bibintoc, title={References}]
+
+% -------------------------------------------------------
+% APPENDICES
+% -------------------------------------------------------
+\appendix
+
+\chapter{System Usability Scale Questionnaire}
+% TODO: Reproduce the standard 10-item SUS questionnaire as administered to participants.
+
+\chapter{Design Requirements Specification}
+% TODO: Full DR table with measurement methodology for each requirement.
+
+\chapter{API Endpoint Reference}
+% TODO: Table of all REST API endpoints, methods, auth requirements, and response schemas.
+
+\chapter{TON Smart Contract Source Code}
+% TODO: Full Tact contract source with inline comments.
+
+\chapter{Docker Compose Configuration}
+% TODO: Sanitised docker-compose.yml and config.yml template.
+
+\chapter{Figma Prototype Screens}
+% TODO: Full-resolution Figma exports of all Mini App screens.
+
+\end{document}
