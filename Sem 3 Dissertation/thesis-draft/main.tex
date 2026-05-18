@@ -333,7 +333,9 @@ The central hypothesis driving this mapping is that Telegram's phone-verified id
 No participants are required for workflow step-count measurement. Step counts are determined analytically by tracing the minimum interaction path through each system from an authenticated starting state.
 
 \section{Supplementary Usability and Perceived Engagement Assessment}
-Five participants from the MSc cohort complete a 15-minute structured task session followed by two instruments: (1) the System Usability Scale (SUS) --- a validated 10-item questionnaire \parencite{bangor2008sus}; and (2) a four-item perceived engagement supplement on a 5-point Likert scale. Results reported descriptively (mean SUS score, score band classification; mean Likert per item). No inferential statistics are drawn from $n=5$; findings are framed as early-stage signal, not generalizable claims.
+The primary evaluation of EduGram is the analytical workflow coverage matrix (Section~\ref{sec:workflow-coverage}), which measures the thesis's central claim --- administrative overhead elimination --- through step-count and admin-dependency analysis across every identified LMS workflow category. This section describes a supplementary, \textit{formative usability check} conducted alongside implementation. It does not constitute a full empirical user study; its purpose is to surface usability issues in the implemented prototype and provide early-stage perceived engagement signal to complement the analytical findings.
+
+Five participants from the MSc cohort complete a 15-minute structured task session followed by two instruments: (1) the System Usability Scale (SUS) --- a validated 10-item questionnaire \parencite{bangor2008sus}, administered as a formative check --- and (2) a four-item perceived engagement supplement on a 5-point Likert scale. Results are reported descriptively (mean SUS score, score band classification; mean Likert per item). No inferential statistics are drawn from $n=5$; SUS results are treated as formative usability signal, not a summative evaluation. Statistically generalizable usability findings ($n \geq 30$) are identified as future work in Section~\ref{sec:future-work}. The analytical workflow comparison remains the primary evaluative claim of the thesis.
 
 The perceived engagement supplement items address motivational friction specifically:
 \begin{enumerate}
@@ -347,6 +349,9 @@ Items 3 and 4 are framed as hypothetical because achievement SBTs and Stars paym
 
 \section{Ethical Considerations}
 No sensitive academic data is processed during evaluation. Participants use a test course with seeded dummy content. Participation is voluntary. Telegram user IDs used during evaluation are deleted post-study. Low-risk classification; standard NUP ethics exemption applies. Ethics clearance to be confirmed with supervisor in Month 1.
+
+\paragraph{Data Sovereignty and Regulatory Compliance.}
+The self-hosted Docker Compose deployment model achieves GDPR compliance by architecture rather than by policy. Because each institution deploys an independent stack, student data --- including Telegram \texttt{user\_id}s, enrollment records, grades, and assignment content --- resides exclusively within the institution's own infrastructure. The institution is the data controller by default; no third-party SaaS operator has access to or processes the data. This eliminates the data-processing-agreement overhead that multi-tenant SaaS LMS deployments require. For institutions in GDPR-regulated jurisdictions, the self-hosted model constitutes a stronger compliance posture than institutional subscriptions to externally hosted LMS vendors, where cross-border data transfer must be managed through Standard Contractual Clauses or equivalent mechanisms. The on-chain SBT records contain no personally identifiable information (see Section~\ref{subsec:ton-contract}), preserving the right to erasure for all off-chain student data while maintaining the permanent, publicly verifiable provenance record on-chain.
 
 % -------------------------------------------------------
 % CHAPTER 4: SYSTEM DESIGN
@@ -400,6 +405,9 @@ Tact-language smart contract. Contract type: SBT per TEP-85 standard \parencite{
 
 Certificate metadata stored on-chain: course ID, completion date, institution hash, student wallet address. Public verification: \texttt{verify.institution.domain/<cert-id>} or TON blockchain explorer. Student wallet connection via TON Connect 2.0.
 
+\paragraph{On-chain / Off-chain Data Boundary.}\label{subsec:ton-contract}
+A deliberate data separation principle governs what is stored on-chain versus off-chain. Data stored \textit{on-chain} (within the SBT) is minimal: course identifier, completion date, a deterministic institution hash (not a name), and the student's TON wallet address. No personally identifiable information --- name, institutional email, grade score --- is written to the blockchain. All pedagogical data --- grades, feedback, assignment content, enrollment records, and attendance logs --- is stored off-chain in the PostgreSQL database. This boundary is motivated by two considerations: (1) \textit{gas efficiency} --- minimising on-chain payload reduces the transaction cost per SBT issuance to a small fraction of a TON; (2) \textit{privacy and erasure compliance} --- blockchain data is permanently public and immutable, and storing sensitive personal data on-chain would violate GDPR's right to erasure (Article 17). The on-chain record therefore serves as an unforgeable provenance anchor, while the off-chain database provides the full, erasable, institution-controlled data record.
+
 \section{Telegram-Native Identity and Administrative Automation}
 \label{sec:telegram-identity}
 
@@ -429,7 +437,9 @@ Attendance tracking in traditional LMS platforms requires either a dedicated plu
   \item Attendance record is immediately visible in the lecturer's student list.
 \end{enumerate}
 
-Token expiry (configurable, default 5 minutes) prevents post-session attendance fraud. The attendance record is anchored to the student's Telegram \texttt{user\_id} --- no separate student ID or manual reconciliation required.
+Token expiry (configurable, default 5 minutes) mitigates post-session attendance fraud. The attendance record is anchored to the student's Telegram \texttt{user\_id} --- no separate student ID or manual reconciliation required.
+
+A known residual risk of time-limited static tokens is \textit{screenshot-based proxy attendance}: a student physically present could share the QR image via message to an absent peer before expiry. The current implementation constrains this through short expiry windows. A hardened future implementation would replace the static signed token with a \textit{dynamic TOTP-style payload} rotating every 5--10 seconds, rendering a seconds-old screenshot invalid. Geo-fence validation --- checking that the scanning device's reported location falls within a threshold radius of the lecture venue coordinate --- provides an additional layer that requires only standard Telegram location permissions. Both mitigations are documented as future hardening work in Section~\ref{sec:future-work}.
 
 \subsection{Administrative Interface Design}
 
@@ -735,7 +745,7 @@ The following directions are identified for post-thesis development:
   \item Live lecture integration via Telegram video calls or third-party embedding
   \item Cross-chain certificate portability (EVM-compatible SBT for Ethereum/Polygon)
   \item Empirical user study at scale ($n \geq 30$) for statistically generalisable usability findings
-  \item Learn-to-Earn token economy: fungible TON token rewards on achievement events, with anti-gaming logic and institutional redemption mechanics --- the contract infrastructure is in place; tokenomics design is required
+  \item Learn-to-Earn token economy: fungible TON token rewards on achievement events, redeemable for course credits, reduced fees, or institution-defined benefits. The achievement event infrastructure and TON contract deployment are in place; full implementation requires tokenomics design, Sybil-resistance mechanisms, and redemption contract logic. Key anti-gaming challenges include: (a) \textit{proxy attendance} --- mitigated architecturally by replacing static QR tokens with TOTP-rotating payloads (5--10 second rotation) and optional geo-fence validation at scan time; (b) \textit{automated low-complexity assessment completion} --- addressed through randomised question banks and time-bounded exam sessions; (c) \textit{wallet farming} --- addressed by anchoring all reward issuance to the phone-verified Telegram \texttt{user\_id}, which is non-trivially Sybil-resistant due to Telegram's phone number verification requirement
   \item LDAP/SAML integration for institutions with existing identity infrastructure
   \item AI-assisted course content recommendation based on student progress graph
 \end{itemize}
