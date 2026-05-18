@@ -200,6 +200,19 @@ Chapter 2 reviews related literature. Chapter 3 defines the research methodology
 \textit{[Draft in Month 1.]}
 
 \subsection{Platform Architecture and SDK Constraints}
+% TODO: TWA SDK capabilities: initData authentication, launch params, viewport API, back button,
+% theme params CSS variables, haptic feedback, native popups. Bot API notification model.
+% Critically document the SDK's scope boundary:
+%   - @telegram-apps/telegram-ui provides STYLING portability only: ios vs base visual tokens,
+%     resolved automatically from Telegram launch context (macos/ios → 'ios'; all others → 'base').
+%   - The library ships NO sidebar component, NO responsive layout system, NO desktop panel.
+%   - Multi-form-factor layout adaptation is NOT a framework feature -- it is a custom design decision
+%     requiring manual platform detection via tgWebAppPlatform launch parameter.
+%   - Source: @telegram-apps/telegram-ui v2.1.x source, AppRoot.tsx, getInitialPlatform.ts (grey lit.)
+% This gap is directly relevant to RQ3 and produces DP2 in Section~\ref{sec:design-knowledge}.
+% No peer-reviewed literature on TWA SDK constraints exists -- acknowledged explicitly; grey literature
+% (official Telegram docs, library source, community reports) is the primary source, standard practice
+% for rapidly evolving platforms.
 \subsection{Prior Work on Embedded App Platforms}
 
 \section{Blockchain Credentials in Education}
@@ -366,7 +379,9 @@ The design decision for the lecturer interface is informed by a body of evidence
 
 \textbf{Option A --- Role-based Mini App (single codebase, mobile).} One Mini App renders different UI depending on the authenticated user's role. When a lecturer opens the app, the backend returns a lecturer role and the frontend renders course management screens. Feasibility: straightforward. React route namespaces (\texttt{/lecturer/*} and \texttt{/student/*}) behind a role guard. The constraint is UX: lecturers uploading lecture files, entering grades for 30 students, and organizing module structure on a phone inside Telegram's WebView face a genuinely poor experience. The TWA WebView has no persistent file system access, file picker behaviour varies by OS, and bulk data entry on mobile is slow --- consistent with the task-friction findings of \textcite{olugbade2023moodle}.
 
-\textbf{Option B --- Platform-adaptive Mini App (desktop Telegram).} Same single Mini App, but \texttt{window.Telegram.WebApp.platform} detects desktop vs.\ mobile at runtime and renders different layouts. Lecturers are guided to use Telegram desktop for course management; students use mobile. Desktop Telegram renders Mini Apps in a proper browser-like window with full keyboard, drag-and-drop file upload, and wide viewport. This option keeps the entire academic workflow --- for both students and educators --- inside Telegram with no context switch, which is the central design claim of this thesis.
+\textbf{Option B --- Platform-adaptive Mini App (desktop Telegram).} Same single Mini App, but \texttt{window.Telegram.WebApp.platform} (or \texttt{retrieveLaunchParams().tgWebAppPlatform} in the \texttt{@tma.js/sdk-react} SDK) detects \texttt{'tdesktop'}, \texttt{'macos'}, \texttt{'ios'}, or \texttt{'android'} at runtime and renders different layouts. Lecturers are guided to use Telegram desktop for course management; students use mobile. Desktop Telegram renders Mini Apps in a proper browser-like window with full keyboard, drag-and-drop file upload, and wide viewport. This option keeps the entire academic workflow --- for both students and educators --- inside Telegram with no context switch, which is the central design claim of this thesis.
+
+A technically important note about the UI framework: the official Telegram UI kit (\texttt{@telegram-apps/telegram-ui}) handles \textit{styling} portability --- iOS-style vs.\ base (Material-adjacent) design tokens, switched via the \texttt{platform} prop of \texttt{AppRoot} --- but it does not handle \textit{layout} portability. The library contains no sidebar component, no panel layout, and no built-in responsive breakpoint logic for desktop form factors. The \texttt{getInitialPlatform()} helper inside the library resolves \texttt{'ios'} and \texttt{'macos'} to the iOS token set and everything else to \texttt{'base'} --- entirely a visual concern. The platform-adaptive \textit{layout} (mobile single-column navigation vs.\ desktop sidebar-plus-content-panel) is therefore a custom composition decision built on top of the library's primitives. The implementation uses a \texttt{useIsDesktop} hook that reads the TWA launch parameters and returns a boolean, driving conditional rendering of either a mobile tab-navigation shell or a desktop sidebar shell. This architectural gap in the UI kit is itself a transferable finding documented in Section~\ref{sec:design-knowledge}: TWA developers targeting multiple form factors must implement layout adaptation manually; the official toolkit does not provide it.
 
 \textbf{Option C --- Separate web dashboard.} A standard browser web application at a separate URL. Telegram Login Widget handles authentication. Full browser capabilities for lecturers: multi-file upload, table-based grade entry, drag-and-drop course structure. Requires two separate frontend codebases and deployments, and forces lecturers to context-switch to a browser --- contradicting the platform-native design principle.
 
@@ -642,15 +657,34 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
 
 \subsection{RQ3: Design Trade-offs and Constraints}
 % TODO: Document the key TWA constraints encountered during implementation.
-% Notable: WebView memory limits, initData security model, file handling, TON Connect UX friction.
 % Lead with the lecturer interface decision (Option A/B/C) as the primary documented trade-off --
-% it is already fully argued in Section 4.3.1 (design decision) and can be summarised here
-% with a forward reference: ``As discussed in Section~\ref{subsec:lecturer-interface}...''
+% it is already fully argued in Section~\ref{subsec:lecturer-interface} and summarised here.
+% Then address the following confirmed SDK constraint:
+%   - The @telegram-apps/telegram-ui kit provides STYLING portability (ios vs base tokens via AppRoot)
+%     but NOT layout portability (no sidebar, no responsive breakpoint system, no desktop panel).
+%     Platform detection in the library resolves to 'ios' or 'base' for visual tokens only.
+%     Custom useIsDesktop hook reading tgWebAppPlatform was required for layout branching.
+%     This is a gap in the official TWA developer toolchain, documented here as a constraint finding.
+% Also cover: WebView memory limits on mobile, initData expiry and server-side revalidation pattern,
+%   file picker OS inconsistencies, TON Connect 2.0 wallet availability friction for non-crypto students.
 
 \section{Design Knowledge Produced}
-% TODO: Extract 5--8 design principles as transferable contributions.
-% Format: Principle name → rationale → how it was applied → evidence.
-% This section IS the theoretical contribution of a DSR thesis.
+\label{sec:design-knowledge}
+% TODO: Extract 5--8 design principles. Format: Principle name → rationale → how applied → evidence.
+% Confirmed principles to include:
+%   DP1: Platform-identity-as-provisioning -- use messaging platform user_id as institutional identity
+%        anchor to eliminate account creation overhead. Evidence: DR12 (0 admin actions).
+%   DP2: Styling vs layout separation in TWA -- the official UI kit handles visual tokens; layout
+%        adaptation for multi-form-factor deployment requires custom platform detection and layout
+%        composition. Applies to any TWA targeting both mobile and desktop Telegram.
+%   DP3: SBT as motivational artifact -- non-transferable on-chain records serve as competence
+%        signals (SDT) with verifiability guarantees PDF badges cannot provide.
+%   DP4: In-app payment as enrollment accelerator -- platform-native payment (Stars) reduces
+%        purchase-to-enrollment to 1 tap; external gateway introduces 7--10 steps of friction.
+%   DP5: QR attendance as identity-anchored presence verification -- bot-mediated attendance
+%        anchors presence record to phone-verified identity, eliminating proxy attendance risk.
+%   DP6: Self-hosted white-label as GDPR-by-architecture -- data sovereignty achieved through
+%        deployment model, not policy; institution is data controller by default.
 \textit{[Draft in Month 7.]}
 
 \section{Comparison with Related Systems}
