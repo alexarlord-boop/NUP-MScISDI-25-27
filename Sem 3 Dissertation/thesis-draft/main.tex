@@ -308,7 +308,7 @@ Design requirements are defined prior to implementation and tested post-implemen
   \item \textbf{DR8:} Gradebook displays all module grades with lecturer feedback inline.
   \item \textbf{DR9:} Certificate SBT is non-transferable and permanently on-chain.
   \item \textbf{DR11:} QR-based attendance registration completable by student in under 10 seconds (from QR display to confirmed record).
-  \item \textbf{DR12:} Administrative onboarding of a new student requires no manual admin action --- enrollment triggered by student self-action within the Mini App, identity resolved from Telegram ID.
+  \item \textbf{DR12:} Student onboarding scales as $O(1)$ administrative actions per cohort, not $O(n)$ per student. An admin generates one signed intake deep-link per cohort; any student who activates it is authenticated and provisioned automatically via Telegram identity. No per-student account creation, password assignment, or enrollment action is required from an administrator.
   \item \textbf{DR13:} Achievement SBT (attendance milestone, exam pass, competition win) issued on-chain within 60 seconds of triggering event, verifiable at a public URL without wallet connection.
   \item \textbf{DR14:} Premium course purchase via Telegram Stars completable in one tap from the course catalog, with no external payment gateway or billing account required.
 \end{itemize}
@@ -328,7 +328,7 @@ Workflows are categorised by primary actor:
 
 For each workflow, the Moodle implementation and EduGram implementation are described analytically, and step counts are recorded. The comparison yields a \textbf{workflow coverage matrix} (Table~\ref{tab:workflow-matrix}, to be completed in Chapter 6) classifying each workflow as: \textit{Improved} (EduGram requires fewer steps or fewer admin dependencies), \textit{Equivalent} (comparable friction on both platforms), or \textit{Not implemented} (out of thesis scope, documented as future work).
 
-The central hypothesis driving this mapping is that Telegram's phone-verified identity model eliminates the administrative provisioning layer that traditional LMS platforms require. In Moodle, administrative workflows --- account creation, enrollment, password reset --- are a non-zero overhead that scales linearly with institution size. In EduGram, these workflows are automated by the platform identity model: a student's Telegram account \textit{is} their institutional identity, and enrollment is a self-service action requiring zero administrative intervention. DR12 operationalises this claim as a directly measurable requirement.
+The central hypothesis driving this mapping is that Telegram's phone-verified identity model reduces the administrative provisioning overhead of traditional LMS platforms from a per-student cost to a per-cohort cost. Moodle's provisioning model is not uniformly $O(n)$: bulk CSV upload reduces per-student cost to zero (one file per cohort), self-registration eliminates admin provisioning but introduces an email confirmation loop, and LDAP/SSO sync achieves $O(1)$ provisioning automatically. However, each Moodle path below $O(n)$ carries a prerequisite infrastructure cost --- a prepared CSV keyed on institutional identity records, a configured email verification system, or institutional IT investment in LDAP/SSO integration --- that constitutes a documented adoption barrier for small and emerging-market institutions \parencite{coates2005lms}. EduGram's provisioning achieves $O(1)$ per cohort with no external identity infrastructure, no email loop, and no CSV preparation, because the Telegram account is itself the identity record. DR12 operationalises this claim as a directly measurable requirement.
 
 No participants are required for workflow step-count measurement. Step counts are determined analytically by tracing the minimum interaction path through each system from an authenticated starting state.
 
@@ -367,6 +367,9 @@ The self-hosted Docker Compose deployment model achieves GDPR compliance by arch
 The system is self-hosted per institution. Each university deploys an independent Docker Compose stack. White-labeling is achieved via a single \texttt{config.yml} file: institution name, logo URL, primary brand colour, and TON certificate issuer wallet address. Deployment command: \texttt{docker-compose up}.
 
 This model is chosen over multi-tenant SaaS. Multi-tenancy requires cross-institution data isolation, billing infrastructure, and onboarding flows --- all out of scope for a thesis build. The self-hosted model satisfies GDPR data sovereignty requirements without additional engineering: the institution is the data controller, and student data never leaves their infrastructure.
+
+\paragraph{Vertical Portability and the 3-Party Platform Pattern.}
+The deployment architecture is deliberately domain-agnostic. EduGram is validated in the LMS domain, but the underlying stack --- phone-verified identity anchor (Telegram \texttt{user\_id}), role-differentiated Mini App frontend, bot-mediated push communication, and optional on-chain record issuance --- constitutes a reusable template for any \textbf{3-party institutional workflow} deliverable as a Telegram-native application. Structurally, EduGram occupies the position of a white-label \textit{platform provider} (party 3) in a 4-party model: Telegram (meta-platform, party 1) → EduGram stack (platform provider, party 2) → deploying institution (party 3) → end user (party 4). This is analogous to the Shopify model, but scoped to institutional workflow delivery inside a super-app rather than e-commerce. Vertically portable applications of the same stack include: a healthcare clinic platform (clinic + clinician + patient), a legal services portal (firm + solicitor + client), or a public-services kiosk (agency + officer + citizen) --- each inheriting the zero-provisioning and zero-context-switch properties demonstrated in this thesis. This generalisability is documented as design principle DP7 (Section~\ref{sec:design-knowledge}) and as a future-work direction in Section~\ref{sec:future-work}.
 
 \section{Subsystem Specifications}
 
@@ -418,14 +421,33 @@ A foundational architectural decision of this system is that Telegram's phone-ve
 Every Telegram user has a unique, stable \texttt{user\_id} assigned at account creation and tied to a verified phone number. The TWA SDK exposes this identity via \texttt{initData} --- a cryptographically signed payload verified server-side against the bot token. This mechanism provides:
 
 \begin{itemize}
-  \item \textbf{Authentication without registration:} No username/password creation step. Students open the Mini App and are immediately authenticated.
-  \item \textbf{Admin-free account provisioning:} No administrator needs to create an account for the student. The first authenticated request from a new \texttt{user\_id} creates a user record automatically.
+  \item \textbf{Authentication without registration:} No username/password creation step. Students activate a cohort intake link and are immediately authenticated.
+  \item \textbf{Per-student provisioning cost eliminated:} No administrator creates an individual account per student. Institutional boundary control is enforced at the cohort level via a signed intake deep-link ($O(1)$ per cohort); within that boundary, the first authenticated request from a new \texttt{user\_id} creates a user record automatically.
   \item \textbf{Identity continuity:} The \texttt{user\_id} is stable for the lifetime of the Telegram account, providing a persistent identifier for grade records and certificate attribution.
 \end{itemize}
 
 \subsection{Enrollment Automation}
 
-In conventional LMS platforms, student enrollment is a two-phase process: first, an administrator creates the student account; second, the student (or administrator) enrolls the account in a course. In EduGram, enrollment is a single student-initiated action: the student taps ``Enroll'' in the course catalog. The backend creates the user record on first encounter and records the enrollment atomically. Administrative action count: zero.
+In conventional LMS platforms, student enrollment is a two-phase process: first, an administrator creates the student account; second, the student (or administrator) enrolls the account in a course. Both steps are per-student operations. Moodle's default provisioning model is $O(n)$; bulk upload and LDAP reduce this but require infrastructure investment not universally available (see Section~\ref{sec:workflow-mapping}).
+
+EduGram provides two complementary boundary-enforcement patterns. Both achieve $O(1)$ administrative actions per cohort with zero per-student admin involvement.
+
+\paragraph{Pattern A: Group-Membership-as-Boundary (primary pattern).}
+Lecturers routinely create a Telegram group for each cohort as part of normal course administration. EduGram treats group membership in a registered cohort group as the institutional boundary. The enrollment flow:
+
+\begin{enumerate}
+  \item Lecturer creates (or designates) a Telegram group for the cohort and adds the EduGram bot. One bot command registers the group as the boundary for a course: \texttt{/register\_cohort <course\_id>}.
+  \item Lecturer distributes the EduGram Mini App link inside the group --- a message the lecturer would send in any case.
+  \item Student taps the link. The backend calls the Telegram Bot API \texttt{getChatMember(chat\_id, user\_id)} to verify the student is a member of the registered cohort group. If confirmed: user record is upserted keyed on \texttt{user\_id}, cohort assignment is recorded atomically, student is enrolled.
+  \item Non-members receive a clear rejection prompt directing them to contact the lecturer.
+\end{enumerate}
+
+This pattern has no expiring tokens, no revocation infrastructure, and no separate link to manage. The lecturer's group membership list \textit{is} the enrollment gate, maintained through an interface the lecturer already uses. Admin actions per cohort: 1 (the \texttt{/register\_cohort} command).
+
+\paragraph{Pattern B: Signed Intake Deep-Link (fallback pattern).}
+For deployments where no pre-existing cohort group exists --- bulk external enrollments, cross-institution cohorts, or automated onboarding pipelines --- the admin generates a signed Telegram deep-link scoped to a cohort and intake period (e.g.\ \texttt{t.me/EduGramBot?start=intake\_2026\_cs\_a1b2c3}). The signed token encodes institution ID, cohort identifier, and expiry timestamp (HMAC-SHA256 signed against a server secret). Distribution is via existing institutional channels (admissions email, student portal). The backend validates token signature, expiry, and nonce on activation; the student is provisioned and cohort-assigned atomically. Admin actions per cohort: 1 (token generation). The token can be distributed inside a Telegram group just as in Pattern A, unifying both approaches when a group exists.
+
+For a cohort of $n$ students, both patterns require 1 admin action (group registration or link generation), compared to Moodle's manual-provisioning default of $n$ per-student actions. The critical distinction from a fully open system is that group membership verification or token validation enforces the institutional boundary.
 
 \subsection{QR Attendance}
 
@@ -576,7 +598,7 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
     \cmidrule(lr){4-5} \cmidrule(lr){6-7}
     & & & Steps & Admin Deps & Steps & Admin Deps \\
     \midrule
-    Account creation   & Student & Improved   & 3--5 & 1 & 0 & 0 \\
+    Account creation   & Student & Improved   & 3--5 & 1 & 0\textsuperscript{a} & 0\textsuperscript{a} \\
     Course enrollment  & Student & Improved   & 4--7 & 1--2 & 1 & 0 \\
     Materials access   & Student & Improved   & 3--4 & 0 & 2 & 0 \\
     Assignment submit  & Student & Equivalent & 4    & 0 & 3 & 0 \\
@@ -591,6 +613,8 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
     Premium course purchase & Student & Novel & 7--10 & 0 & 2 & 0 \\
     \bottomrule
     \multicolumn{7}{l}{\textit{Note: step counts are analytical minimum paths; Admin Deps = prerequisite admin actions before student can execute workflow.}} \\
+    \multicolumn{7}{l}{\textsuperscript{a}\textit{Per-student admin actions = 0. One $O(1)$ cohort registration or intake link generation is required for institutional boundary control; this is not a per-student cost.}} \\
+    \multicolumn{7}{l}{\textsuperscript{b}\textit{Moodle default (manual provisioning). Bulk CSV upload and LDAP/SSO achieve $O(1)$ but require external infrastructure not universally available.}} \\
     \multicolumn{7}{l}{\textit{Values to be verified against live Moodle installation and implemented EduGram system in Chapter 6.}} \\
   \end{tabularx}
 \end{table}
@@ -617,7 +641,7 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
     DR9 & Func. & Non-transferable SBT & Yes/No & \textit{TBD} \\
     DR10 & Perf. & 50 concurrent users & $<$20\% degr. & \textit{TBD} \\
     DR11 & Func. & QR attendance $\leq$10s & Yes/No & \textit{TBD} \\
-    DR12 & Func. & Student onboarding: 0 admin actions & 0 & \textit{TBD} \\
+    DR12 & Func. & Student onboarding: $O(1)$ admin actions per cohort (not per student) & 1 per cohort, 0 per student & \textit{TBD} \\
     DR13 & Func. & Achievement SBT issued $\leq$60s & Yes/No & \textit{TBD} \\
     DR14 & Func. & Stars payment: 1-tap, no context switch & Yes/No & \textit{TBD} \\
     \bottomrule
@@ -683,7 +707,9 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
 % TODO: Extract 5--8 design principles. Format: Principle name → rationale → how applied → evidence.
 % Confirmed principles to include:
 %   DP1: Platform-identity-as-provisioning -- use messaging platform user_id as institutional identity
-%        anchor to eliminate account creation overhead. Evidence: DR12 (0 admin actions).
+%        anchor to reduce per-student provisioning overhead to zero. Residual O(1) per-cohort admin
+%        action (intake deep-link generation) maintains institutional boundary control.
+%        Evidence: DR12 (O(1) per cohort vs O(n) in Moodle).
 %   DP2: Styling vs layout separation in TWA -- the official UI kit handles visual tokens; layout
 %        adaptation for multi-form-factor deployment requires custom platform detection and layout
 %        composition. Applies to any TWA targeting both mobile and desktop Telegram.
@@ -695,6 +721,15 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
 %        anchors presence record to phone-verified identity, eliminating proxy attendance risk.
 %   DP6: Self-hosted white-label as GDPR-by-architecture -- data sovereignty achieved through
 %        deployment model, not policy; institution is data controller by default.
+%   DP7: Vertical-agnostic 3-party Telegram platform pattern -- the identity-as-provisioning +
+%        bot-notifications + Mini App frontend + optional on-chain records stack is a reusable
+%        architectural template for any 3-party institutional workflow on Telegram. EduGram occupies
+%        the platform-provider position in a 4-party model (Telegram meta-platform → EduGram stack
+%        → deploying institution → end user), analogous to the Shopify pattern inside a super-app.
+%        The LMS domain is the validation context; the architecture is vertically portable to
+%        healthcare, legal services, public administration, and corporate training.
+%        Evidence: config.yml white-label model; Docker Compose self-hosted deployment; DR12 (O(1) per-cohort admin
+%        provisioning actions) replicable in any domain using the same identity mechanism.
 \textit{[Draft in Month 7.]}
 
 \section{Comparison with Related Systems}
@@ -748,6 +783,7 @@ The following directions are identified for post-thesis development:
   \item Learn-to-Earn token economy: fungible TON token rewards on achievement events, redeemable for course credits, reduced fees, or institution-defined benefits. The achievement event infrastructure and TON contract deployment are in place; full implementation requires tokenomics design, Sybil-resistance mechanisms, and redemption contract logic. Key anti-gaming challenges include: (a) \textit{proxy attendance} --- mitigated architecturally by replacing static QR tokens with TOTP-rotating payloads (5--10 second rotation) and optional geo-fence validation at scan time; (b) \textit{automated low-complexity assessment completion} --- addressed through randomised question banks and time-bounded exam sessions; (c) \textit{wallet farming} --- addressed by anchoring all reward issuance to the phone-verified Telegram \texttt{user\_id}, which is non-trivially Sybil-resistant due to Telegram's phone number verification requirement
   \item LDAP/SAML integration for institutions with existing identity infrastructure
   \item AI-assisted course content recommendation based on student progress graph
+  \item Generic white-label Telegram platform framework for 3-party institutional workflows: the EduGram architecture --- identity-as-provisioning, bot-mediated notifications, Mini App frontend, and optional on-chain record issuance --- is vertically portable beyond education. Productising it as a configurable \texttt{config.yml}-driven scaffold, parameterised by domain entity schema and workflow definitions, would enable rapid deployment of Telegram-native platforms for healthcare (clinic + clinician + patient), legal services (firm + solicitor + client), and public administration (agency + officer + citizen), each inheriting the zero-provisioning and zero-context-switch properties demonstrated here. The architectural proof of viability is a direct output of this thesis.
 \end{itemize}
 
 % -------------------------------------------------------
