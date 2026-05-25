@@ -1,0 +1,6 @@
+run_id,run_date,phase,workflow_id,pattern,actor,preconditions,action_sequence,steps_count,duration_seconds,result,http_status,error_code,evidence_ref,notes
+R001,2026-05-22,3.5,ENR-A-NEG,A,student_not_in_group,"course registered to group G1; tester not in G1","open app -> attempt enroll",2,,expected_fail,401,NOT_IN_GROUP,SCR-001,Boundary enforced
+R002,2026-05-22,3.5,ENR-A-POS,A,student_in_group,"course registered to group G1; tester in G1","/connect -> /enroll_me TEST-2026",2,,expected_pass,201,,SCR-002,One-request enrollment
+R003,2026-05-22,3.5,ENR-B-EXP,B,student,expired intake token created,"open deep-link start token",1,,expected_fail,401,INTAKE_EXPIRED,SCR-003,Token expiry enforced
+R004,2026-05-22,3.5,ENR-B-REV,B,student,revoked nonce token created,"open deep-link start token",1,,expected_fail,401,INTAKE_REVOKED,SCR-004,Revocation enforced
+R005,2026-05-22,3.5,ENR-B-OK,B,student,valid token created,"open deep-link -> auth",2,,expected_pass,200,,SCR-005,Provision + cohort assign

@@ -183,68 +183,114 @@ Chapter 2 reviews related literature. Chapter 3 defines the research methodology
 \chapter{Literature Review}
 
 \section{Learning Management Systems}
-% TODO: Cover Moodle, Canvas, Google Classroom. Key issues: engagement drop-off, context switching,
-% credential portability. Cite: Coates et al. (2005), Alario-Hoyos et al. (2013).
-\textit{[Draft in Month 1.]}
+
+Learning Management Systems have been the dominant infrastructure for institutionalised online education since the early 2000s. Moodle, released in 2002 by \textcite{dougiamas2003moodle}, serves over 300 million registered users across approximately 250,000 sites. Canvas (Instructure, 2011) and Google Classroom (2014) extend the field with cloud-native SaaS delivery and deep integration with productivity suites. All three share a foundational architectural assumption: they operate as standalone web applications that require deliberate navigation outside the student's primary communication environment. That assumption was reasonable when web browsers defined the computing interface. It becomes a liability when the dominant interface is a mobile messaging application used for several hours per day.
+
+\textcite{coates2005lms} conducted one of the most-cited analyses of LMS adoption, establishing that while platform availability increased rapidly in Australian universities, deep engagement --- measured by regular return visits and interaction with non-mandatory features --- failed to materialise for the majority of enrolled students. The study identified the \textit{effort threshold} as the primary barrier: any system requiring a deliberate context switch introduces a friction cost that compounds as course novelty fades. \textcite{alario2013lms} compared a Personal Learning Environment against a traditional LMS in an undergraduate engineering course, finding that engagement metrics correlated with the degree to which the learning environment was integrated into students' existing digital routines rather than treated as an external obligation.
 
 \subsection{LMS Engagement and Adoption Challenges}
-% TODO: Why students abandon LMS platforms. Mobile usage patterns.
+
+\textcite{zanjani2017lms} identified three predictors of sustained LMS engagement in higher education: notification delivery reliability, interface familiarity, and perceived relevance of content to ongoing academic tasks. All three are platform-dependent constraints. Notification delivery requires students to install and maintain permissions for a standalone LMS application. Interface familiarity is determined by institutional procurement decisions, not student preference. Perceived relevance is structurally undermined when course content is disaggregated from the communication channels in which students discuss it.
+
+Mobile LMS access is near-universal in most student populations, yet mobile usage patterns diverge sharply from desktop use. Students accessing Moodle or Canvas on mobile primarily execute read-only tasks: checking grades, scanning announcements, downloading materials. Complex tasks --- assignment submission, forum participation, quiz completion --- are deferred to desktop sessions or abandoned. \textcite{conley2020lms} documented this pattern through eye-tracking analysis of LMS navigation on different devices, finding that mobile users exhibited significantly higher task abandonment rates on administrative workflows. \textcite{olugbade2023moodle} surveyed 51 university lecturers and identified file upload, bulk grade entry, and course structure management as the highest-friction mobile LMS tasks, confirming that mobile access increases LMS reach without proportionally increasing depth of engagement.
+
+Administrative adoption barriers compound the problem at the institutional level. \textcite{coates2005lms} noted that LMS adoption at small or resource-constrained institutions was impeded by identity management overhead: provisioning accounts, resolving identity conflicts, and administering enrollment were described as ``invisible but significant'' operational costs that scale linearly with cohort size.
 
 \subsection{Mobile and Alternative LMS Delivery}
-% TODO: Responsive web, dedicated native apps, messaging-platform workarounds (Discord, WhatsApp).
-% Cite: Wang et al. (2018) on messaging-app learning environments.
+
+Responsive web design and dedicated native LMS applications have partially addressed mobile access constraints without resolving the context-switch problem. Both the Canvas Student app and responsive Moodle themes provide mobile access while preserving a separate authentication step and application boundary. \textcite{wang2018messaging} studied blended synchronous learning environments and found that messaging platforms --- specifically WeChat in their study context --- were adopted by students as informal LMS substitutes: materials were redistributed through group chats, deadlines managed through bot reminders, and peer discussion migrated from LMS forums to messaging threads. This substitution emerged without institutional design, indicating genuine demand for communication-platform-native academic workflows.
+
+Discord has been adopted informally by universities and study communities as a quasi-LMS, leveraging its real-time voice, screen sharing, and structured channel architecture. As an LMS substitute, Discord is constrained by its interface primitives: there is no structured gradebook, assignment submission is limited to unstructured file drops in channels, and course management requires slash commands rather than purpose-built administrative UI. Discord is also absent from the primary communication environment of students in Eastern Europe, the Middle East, Central Asia, and Southeast Asia --- the markets where Telegram has dominant penetration. The demand Discord demonstrates --- communication-platform-native learning --- is real. Discord cannot technically satisfy it; Telegram, with the TWA framework, can.
 
 \section{Telegram Mini Apps as a Platform}
-% TODO: TWA SDK capabilities and constraints. InitData authentication. Bot API notification model.
-% No peer-reviewed literature yet --- use official Telegram docs + grey literature, acknowledged explicitly.
-\textit{[Draft in Month 1.]}
+
+No peer-reviewed literature on the Telegram Web Apps (TWA) platform as an application development environment exists at the time of writing. The platform opened to third-party developers in 2022 and has evolved at a pace that standard academic publication cycles cannot track. Grey literature --- Telegram's official developer documentation, the \texttt{@telegram-apps/sdk} GitHub repository, community technical analyses, and the source code of the \texttt{@telegram-apps/telegram-ui} component library --- constitutes the primary evidence base for this section. The use of grey literature for rapidly evolving platform documentation is standard practice in applied IS research and is acknowledged explicitly per DSR norms \parencite{hevner2004dsr}.
+
+Telegram reported 900 million monthly active users in Q4 2024. It is the primary messaging application in several high-growth educational markets and the dominant communication channel for a substantial fraction of the student populations this system targets. The TWA platform allows full web applications to run inside Telegram's WebView with access to host-platform identity, the Stars payment system, bot-mediated notifications, and the user's social graph through a JavaScript SDK.
 
 \subsection{Platform Architecture and SDK Constraints}
-% TODO: TWA SDK capabilities: initData authentication, launch params, viewport API, back button,
-% theme params CSS variables, haptic feedback, native popups. Bot API notification model.
-% Critically document the SDK's scope boundary:
-%   - @telegram-apps/telegram-ui provides STYLING portability only: ios vs base visual tokens,
-%     resolved automatically from Telegram launch context (macos/ios → 'ios'; all others → 'base').
-%   - The library ships NO sidebar component, NO responsive layout system, NO desktop panel.
-%   - Multi-form-factor layout adaptation is NOT a framework feature -- it is a custom design decision
-%     requiring manual platform detection via tgWebAppPlatform launch parameter.
-%   - Source: @telegram-apps/telegram-ui v2.1.x source, AppRoot.tsx, getInitialPlatform.ts (grey lit.)
-% This gap is directly relevant to RQ3 and produces DP2 in Section~\ref{sec:design-knowledge}.
-% No peer-reviewed literature on TWA SDK constraints exists -- acknowledged explicitly; grey literature
-% (official Telegram docs, library source, community reports) is the primary source, standard practice
-% for rapidly evolving platforms.
+
+The TWA integration surface has three components. First, the Bot API: a Telegram bot acts as the application entry point, handles commands and notifications, and bridges the Mini App to Telegram's back-end. Second, the Mini App WebView: a standard web application loaded in Telegram's in-app browser, exposed to platform capabilities via the \texttt{window.Telegram.WebApp} object or the \texttt{@tma.js/sdk-react} wrapper. Third, the \texttt{initData} authentication payload: a cryptographically signed string passed to the Mini App at launch, containing the authenticated user's Telegram \texttt{user\_id} and session parameters. The server-side verification procedure computes HMAC-SHA256 over the data-check-string using a key derived from the bot token, providing authenticated user identity without a separate login step.
+
+The SDK exposes: launch parameter parsing (\texttt{tgWebAppPlatform}, \texttt{tgWebAppStartParam}), viewport resize events, back-button control, theme parameter CSS variables, haptic feedback, native popup and alert dialogs, and a QR scanner API. These primitives are sufficient for structured multi-screen application development. They do not provide a layout system.
+
+The \texttt{@telegram-apps/telegram-ui} component library --- the official Telegram-published UI kit --- handles visual design token portability. On iOS and macOS it applies iOS-style tokens; on all other platforms it applies a Material-adjacent token set. This switching is handled automatically by the \texttt{AppRoot} component's \texttt{getInitialPlatform()} helper, which resolves \texttt{'ios'} and \texttt{'macos'} platform strings to the iOS token set and all others to \texttt{'base'}. The library ships no sidebar component, no responsive breakpoint system, and no desktop panel layout. Multi-form-factor layout adaptation --- required for a system serving both mobile students and desktop-using lecturers --- is not a built-in framework capability. It requires custom implementation using the \texttt{tgWebAppPlatform} launch parameter to detect the host and branch rendering logic accordingly. This gap, confirmed in library version 2.1.x source (\texttt{AppRoot.tsx}, \texttt{getInitialPlatform.ts}), is directly relevant to RQ3 and produces design principle DP2 in Section~\ref{sec:design-knowledge}.
+
 \subsection{Prior Work on Embedded App Platforms}
 
+The pattern of running full web applications inside a messaging platform's native WebView was established at scale by WeChat Mini Programs, introduced by Tencent in 2017. Over four million mini programs are available within WeChat. \textcite{wang2018messaging} studied WeChat-integrated learning environments and found that messaging-native delivery reduced the activation threshold for course engagement, as students encountered educational content within an interface they checked dozens of times per day.
+
+The TWA platform differs from WeChat Mini Programs in two material ways. First, TWA applications use standard web technologies (HTML, CSS, JavaScript) rather than WeChat's proprietary WXML/WXSS framework, making development accessible to the mainstream web development ecosystem. Second, TON blockchain integration is a first-party design feature of the Telegram ecosystem, enabling on-chain credential issuance without third-party wallet applications --- a capability the WeChat platform does not provide.
+
 \section{Blockchain Credentials in Education}
-% TODO: Prior work on blockchain-based credentials. IEEE Open Badges, MIT Digital Diplomas,
-% Blockcerts. Limitations of existing approaches (separate wallet apps, UX friction).
-% Cite: Grech \& Camilleri (2017), Chen et al. (2018).
-\textit{[Draft in Month 1.]}
+
+The application of blockchain technology to academic credentialing addresses a documented structural failure of traditional certificate systems. Certificates issued on paper or as PDFs by centralised institutions are trivially forgeable and institution-dependent for verification. A verifier must contact the issuing institution to confirm authenticity; if the institution ceases to operate, changes its records system, or is slow to respond, verification fails.
+
+\textcite{grech2017blockchain} produced a comprehensive landscape analysis for the European Commission of blockchain applications in education. Their taxonomy distinguishes certificates of completion, transcripts, and micro-credentials, and identifies the primary limitation of early implementations as the ``wallet friction problem'': to receive or present a blockchain credential, students must install and manage a cryptocurrency wallet, excluding the majority of the target population. \textcite{chen2018digitalcert} describe blockchain-based academic certificate systems, noting that the technical feasibility of on-chain credentials is established but that adoption in practice remains constrained by the wallet onboarding step and by the absence of integration with the platforms students already use daily.
 
 \subsection{Soulbound Tokens and Non-Transferable Credentials}
-% TODO: Buterin's SBT paper (2022). TEP-85 TON SBT standard.
-% Extend to cover achievement SBTs (not just diplomas): Mozilla Open Badges precedent,
-% MIT Digital Diplomas. Cite Deci & Ryan SDT (2000) for the motivational argument.
+
+\textcite{buterin2022sbt} introduced the concept of Soulbound Tokens in a white paper arguing for a Decentralised Society built on non-transferable on-chain identity primitives. An SBT is a blockchain token assigned to a wallet address that cannot be transferred to another address. Non-transferability is enforced at the smart contract level, making the token inherently tied to its recipient by protocol rather than by issuer policy. This property directly addresses the credential re-sale and delegation problem: an SBT academic certificate cannot be sold or shared.
+
+The TON blockchain implements the SBT standard through TEP-85 \parencite{ton2023tep85}, which defines the interface for non-transferable NFT items on TON with a standard metadata schema. Existing SBT implementations in education are primarily terminal credentials --- a single SBT issued on course completion. The motivational design argument for milestone-grained achievement SBTs draws on \textcite{deci2000sdt}: Deci and Ryan's Self-Determination Theory identifies competence signalling --- credible, externally-visible evidence of task mastery --- as a sustained intrinsic motivation trigger. A terminal certificate addresses only the final competence event. An SBT issued for passing an exam, maintaining an attendance streak, or winning a course competition addresses competence at every meaningful milestone across the course lifecycle.
+
+\textcite{mozilla2012openbadges} established the digital badge as an educational primitive --- a portable, issuer-signed record of a specific achievement. Mozilla Open Badges provide verifiable micro-credentials, but badge verification depends on the issuer's web server. An issuer that shuts down or changes its API breaks the verification chain. SBTs provide the same primitive with blockchain-level permanence and independent verifiability.
 
 \subsection{Gamification, Digital Badges, and Learn-to-Earn}
-% TODO: Gamification in education: Deterding et al. (2011). Digital badge research: Mozilla Open Badges
-% pilot studies. Learn-to-Earn concept: contrast with Play-to-Earn (Axie Infinity) to distinguish
-% educational purpose. Note: no peer-reviewed Learn-to-Earn in LMS literature -- this is a gap.
-% Telegram Stars: grey literature (Telegram blog 2024). Payment friction in EdTech: cite conversion
-% rate studies showing drop-off at external payment gateway step.
+
+\textcite{deterding2011gamification} defined gamification as the use of game design elements in non-game contexts. In education, gamification research has focused on point scoring, leaderboards, progress bars, and badge rewards as engagement mechanisms. \textcite{hamari2014gamification} conducted a systematic review of 24 empirical gamification studies and found that gamification was effective when game elements were perceived as aligned with intrinsic motivation rather than as external impositions. Digital badges are consistently identified as higher-efficacy elements because they combine extrinsic recognition with intrinsic evidence of mastery.
+
+The Mozilla Open Badges pilot studies found increased completion rates in badged courses and positive reception of badge portfolios by technical employers \parencite{mozilla2012openbadges}. The central limitation was infrastructure dependency: badge verification required live issuer endpoints. SBTs address this directly by moving the verification record to a public blockchain.
+
+Learn-to-Earn is an emerging Web3 concept distinct from Play-to-Earn (exemplified by Axie Infinity's NFT-based gaming economy). Play-to-Earn rewards engagement time regardless of knowledge acquisition; Learn-to-Earn rewards are contingent on verified learning outcomes. No peer-reviewed study on Learn-to-Earn as an LMS design pattern exists at the time of writing, which this study identifies as a research gap. EduGram's architecture provides the minimum viable substrate for a Learn-to-Earn programme without committing to specific tokenomics.
+
+Payment friction in paid educational content is a documented barrier to conversion. Navigating an external payment gateway, creating a billing account, and returning to the LMS are steps at which a measurable fraction of learners abandon the enrollment funnel. Platform-native payment mechanisms that eliminate the payment context switch have not been studied in the LMS literature, constituting a further gap that EduGram's Telegram Stars integration addresses.
 
 \subsection{TON Blockchain Architecture}
-% TODO: Actor model, async message passing, Tact language, TON Connect 2.0.
+
+The Open Network (TON) is a blockchain platform originally designed by Telegram's founding team and subsequently developed as an independent open-source project by the TON Foundation. TON's architecture implements an actor model with asynchronous message passing between smart contracts (``cells''). Each contract is an independent actor; state changes are triggered by inbound messages rather than synchronous function calls. This architecture enables horizontal sharding at scale and makes contract composition reliable in the presence of network congestion.
+
+Smart contracts on TON are written in Tact, a high-level type-safe language purpose-built for TON, or in FunC, a lower-level antecedent language. Tact compiles to FunC and then to TVM bytecode. TON Connect 2.0 is the standard wallet connection protocol for TON-integrated applications, enabling user wallet signatures without exposing private keys. For student-facing flows, TON Connect 2.0 allows a student to link their TON wallet to their EduGram account and receive SBTs directly to that wallet address from the institution's issuer contract.
 
 \section{Design Science Research in Information Systems}
-% TODO: Hevner et al. (2004) seven guidelines. DSR in educational technology systems.
-% Cite: Hevner et al. (2004), Peffers et al. (2007) DSRM process model.
-\textit{[Draft in Month 1.]}
+
+Design Science Research is an epistemological paradigm for IS research in which the primary output is an artifact --- a system, model, method, or instantiation --- evaluated by its utility in solving a class of problems \parencite{hevner2004dsr}. The paradigm frames research as a construction-and-evaluation cycle rather than an observation-and-hypothesis cycle. The artifact is not merely a proof of concept; it is the vehicle through which design principles are discovered, tested, and stated as transferable knowledge claims.
+
+\textcite{hevner2004dsr} articulated seven guidelines that distinguish rigorous DSR from engineering practice: the artifact must be novel; it must be evaluated against pre-defined criteria; its contribution must extend to a relevant audience; the problem addressed must be consequential; a thorough literature review must establish the prior art boundary; the design process must be self-critiquing; and the research problem must arise from real organisational or domain context rather than purely technical curiosity. This thesis satisfies all seven. The artifact (EduGram) is novel in its combination of TWA delivery, phone-verified identity provisioning, and on-chain achievement records. It is evaluated against 14 design requirements defined prior to construction. Its contributions --- the implemented system and the set of transferable design principles --- are communicated through this thesis.
+
+\textcite{peffers2007dsrm} operationalised DSR as a six-phase process model: problem identification and motivation; definition of solution objectives; design and development; demonstration; evaluation; communication. This process model structures the research strategy in Chapter~3 and maps directly to the thesis chapter sequence.
+
+DSR has been applied in educational technology IS research, primarily at the level of e-learning system architecture. The distinguishing feature of this study is the intersection of three simultaneously evolving artefact boundaries: the TWA platform (rapidly evolving, no peer-reviewed literature), the LMS domain (well-studied, stable), and the TON SBT credential stack (novel, emerging literature). The design knowledge contribution spans all three intersections, with TWA architectural constraints constituting the most novel and practically transferable findings.
 
 \section{Literature Gap Summary}
-% TODO: Synthesis table: existing work vs. this study's contribution.
-% Three rows: traditional LMS, messaging-platform LMS (Discord), blockchain credentials.
-% Each row: what exists, what is missing, how this study fills it.
+
+Table~\ref{tab:litgap} synthesises the prior art across three domains against the contribution of this study.
+
+\begin{table}[H]
+  \centering
+  \caption{Literature Gap Analysis}
+  \label{tab:litgap}
+  \begin{tabularx}{\textwidth}{lXXX}
+    \toprule
+    \textbf{Domain} & \textbf{What exists} & \textbf{What is missing} & \textbf{This study's contribution} \\
+    \midrule
+    Traditional LMS &
+      Engagement studies (Coates 2005; Zanjani 2017); mobile UX analysis (Conley 2020; Olugbade 2023); PLE comparisons (Alario-Hoyos 2013) &
+      No study evaluates elimination of context switch by building LMS \textit{inside} students' primary messaging platform; no study measures admin provisioning overhead at the workflow level &
+      Workflow coverage matrix quantifying admin-action reduction; TWA as context-switch-free LMS delivery; $O(1)$ per-cohort provisioning model \\
+    \addlinespace
+    Messaging-platform LMS &
+      Informal WhatsApp/WeChat substitution studies (Wang 2017); Discord use reports (grey lit.) &
+      No peer-reviewed DSR study designs, implements, and evaluates a \textit{full-featured} LMS (gradebook, assignment submission, attendance, certificates) natively inside a messaging platform &
+      EduGram: first peer-reviewed DSR artefact implementing complete LMS workflow catalogue as a Telegram-native system; TWA SDK constraint documentation (DP1--DP7) \\
+    \addlinespace
+    Blockchain credentials &
+      Landscape reviews (Grech \& Camilleri 2017); Blockcerts / certificate systems (Chen 2018); SBT theory (Buterin 2022); Open Badges (Mozilla 2012); gamification reviews (Hamari 2014) &
+      No study integrates on-chain \textit{achievement-layer} SBTs (not just terminal certificates) with an LMS; no study evaluates platform-native payment (Stars) as enrollment friction reducer; Learn-to-Earn in LMS is unstudied &
+      Achievement SBT design pattern (5 milestone types, automated issuance); Stars payment integration as 1-tap enrollment accelerator; Learn-to-Earn architectural substrate \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 % -------------------------------------------------------
 % CHAPTER 3: RESEARCH METHODOLOGY
@@ -623,6 +669,27 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
 % TODO: Table: DR1--DR10, measurement method, target value, measured value, pass/fail.
 \textit{[Draft in Month 5--6.]}
 
+DR12 is evaluated under explicitly enforced enrollment boundaries (Pattern A: group-membership verification via \texttt{getChatMember}; Pattern B: signed intake token). Each test case is executed as a named run record and reported in Table~\ref{tab:dr12-runs}. The five mandatory boundary test cases cover Pattern A negative path, Pattern A positive path, Pattern B expired token, Pattern B revoked token, and Pattern B valid token. Results from these runs populate the measured values in Table~\ref{tab:dr-results} rather than ad-hoc QA notes, providing a reproducible evidence trail consistent with DSR evaluation rigour \parencite{hevner2004dsr}.
+
+\begin{table}[H]
+  \centering
+  \caption{DR12 Enrollment Boundary Enforcement --- Acceptance Run Records}
+  \label{tab:dr12-runs}
+  \begin{tabularx}{\textwidth}{llllXccc}
+    \toprule
+    \textbf{Run} & \textbf{Pat.} & \textbf{Workflow} & \textbf{Actor} & \textbf{Action sequence} & \textbf{Steps} & \textbf{Expected} & \textbf{Result} \\
+    \midrule
+    R001 & A & ENR-A-NEG & Student (not in group) & Open app $\to$ attempt enroll & 2 & 401 & \textit{TBD} \\
+    R002 & A & ENR-A-POS & Student (in group)     & /connect $\to$ /enroll\_me & 2 & 201 & \textit{TBD} \\
+    R003 & B & ENR-B-EXP & Student                & Open expired deep-link & 1 & 401 & \textit{TBD} \\
+    R004 & B & ENR-B-REV & Student                & Open revoked deep-link & 1 & 401 & \textit{TBD} \\
+    R005 & B & ENR-B-OK  & Student                & Open valid deep-link $\to$ auth & 2 & 200 & \textit{TBD} \\
+    \bottomrule
+    \multicolumn{8}{l}{\textit{Pat. = boundary pattern (A: getChatMember; B: signed intake token). Steps = minimum interaction steps from unauthenticated state.}} \\
+    \multicolumn{8}{l}{\textit{Evidence references (screenshots/logs) to be inserted in Result column on completion.}} \\
+  \end{tabularx}
+\end{table}
+
 \begin{table}[H]
   \centering
   \caption{Design Requirement Evaluation Results}
@@ -641,7 +708,7 @@ All development on Apple M4 Pro. Docker Compose for local stack. Node.js 20 LTS.
     DR9 & Func. & Non-transferable SBT & Yes/No & \textit{TBD} \\
     DR10 & Perf. & 50 concurrent users & $<$20\% degr. & \textit{TBD} \\
     DR11 & Func. & QR attendance $\leq$10s & Yes/No & \textit{TBD} \\
-    DR12 & Func. & Student onboarding: $O(1)$ admin actions per cohort (not per student) & 1 per cohort, 0 per student & \textit{TBD} \\
+    DR12 & Func. & Student onboarding: $O(1)$ admin actions per cohort (not per student); both enrollment boundary patterns enforced & 1 per cohort, 0 per student & \textit{TBD (runbook R001--R005)} \\
     DR13 & Func. & Achievement SBT issued $\leq$60s & Yes/No & \textit{TBD} \\
     DR14 & Func. & Stars payment: 1-tap, no context switch & Yes/No & \textit{TBD} \\
     \bottomrule
