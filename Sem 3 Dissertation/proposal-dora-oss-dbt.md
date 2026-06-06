@@ -3,7 +3,7 @@
 **Programme:** MSc in Information Systems and Digital Innovation — Neapolis University Pafos  
 **Candidate:** Aleksandr Petrunin  
 **Proposed Title:** Do Elite Performers Actually Cluster? Empirical Testing of DORA Performance Tiers and AI-Development Signals Across 150 Open-Source Repositories  
-**Date:** June 5, 2026 | **Status:** Proposal v0.2  
+**Date:** June 6, 2026 | **Status:** Proposal v0.3  
 **Research Paradigm:** Post-positivism, Deductive-Quantitative, Archival  
 **Human Participants:** None — entirely public archival data
 
@@ -13,21 +13,45 @@
 
 Forsgren, Humble, and Kim (2018) established the four DORA metrics in *Accelerate* as the empirical foundation for measuring software delivery performance: Deployment Frequency, Lead Time for Changes, Change Failure Rate, and Time to Restore Service. Replicated across six years of the State of DevOps Report and more than 32,000 survey respondents, the findings are the most cited empirical result in software engineering management research. The four-tier cluster model — Elite, High, Medium, Low — is used by thousands of engineering organisations as the benchmark against which they measure themselves.
 
-**The tooling is solved. The empirical validation is not.**
+**Automating DORA measurement from repository data is an active research area — but large-scale, cross-sectional validation of the tier model itself has not been done.**
 
-Platforms that compute DORA metrics are mature and competitive in 2026: Apache DevLake (open-source), LinearB, Swarmia, DX, Datadog, GitLab's Value Streams Dashboard. Any team can instrument these tools in a day. The commercial problem is solved. The academic problem is untouched: every one of these tools measures a single team against itself. No study has taken a large cross-sectional sample of repositories and tested whether the four-tier model — a product of self-reported survey data — actually manifests in objective behavioral records.
+Wilkes, Milani, and Storey (2023) demonstrated that GitHub behavioral event data can be used to compute DORA proxies automatically, and explicitly noted that survey-based collection is *"known to show bias and produce inaccurate results."* Rüegger et al. (2024) extended this with a fully automated measurement framework and confirmed that objective behavioral data is *"less prone to response biases, subjectivity"* than self-report. Critically, Sánchez Ruiz et al. (2023) found that *"the DORA benchmark cannot be applied to OSS projects"* without adaptation — the original tier thresholds assume continuous deployment to production, which most OSS projects do not practice. Their study proposed adapted proxies and demonstrated feasibility on exactly four repositories (Angular, Kubernetes, TensorFlow, VS Code).
 
-Survey-derived performance tiers carry known structural vulnerabilities. Social desirability bias inflates self-assessed tier placement. Sampling bias overrepresents DevOps-conscious teams. Recency effects distort recall of deployment frequency and failure rates. The *Accelerate* model is internally consistent and practically useful, but its cluster structure has never been validated against behavioral evidence. That validation gap is the research opportunity.
+These studies collectively establish three things: surveys are a weak instrument for DORA data; behavioral proxies are preferable; and OSS-specific adaptations are necessary. What none of them do is apply those adapted proxies at scale and test whether the four-tier cluster structure — Elite, High, Medium, Low — actually emerges from behavioral data across a large, stratified sample. Every commercial tool (Apache DevLake, LinearB, Swarmia, GitLab Value Streams) measures a single team against the survey-derived tier thresholds. No published study has validated whether those thresholds describe a real clustering in objective behavioral records, or whether they are a survey artifact. That is the gap this thesis closes.
 
-The second gap is specific to 2026. Google's own DORA team now flags AI adoption rate as an emerging fifth metric, and the practitioner consensus has shifted: *high deployment frequency alone is insufficient — the focus is on the 'why' behind the metrics.* AI-assisted development (GitHub Copilot, AI-generated PR descriptions, automated code review bots) has become detectable in public repository metadata. Whether AI development signals predict delivery performance trajectory — independently of established behavioral predictors — is a question the survey instrument cannot answer. It requires mining commit and PR metadata at scale.
+A second, related gap is specific to 2025–2026. The DORA team's 2025 report — titled *State of AI-Assisted Software Development* and published in early 2026 — is the first DORA publication to fundamentally reorient analysis around AI adoption rather than the traditional four metrics alone. Its central finding is that *"AI's primary role is as an amplifier, magnifying an organization's existing strengths and weaknesses"* (DORA, 2026). The report documents that AI adoption can improve throughput while simultaneously increasing delivery instability — a tension that the survey instrument can identify at an aggregate level but cannot explain mechanistically. What drives that tension in specific team contexts is not captured in a self-report survey. Whether the AI-associated instability signal is detectable in objective repository behavioral data — through commit attribution, bot-assisted review activity, and PR pattern analysis — and whether it correlates with DORA proxy trajectories across repositories, is a question this study is positioned to address alongside the cluster validation analysis. Both gaps draw on the same GH Archive dataset and the same analytical pipeline; no additional data collection is required to pursue them together.
 
-**The empirical questions this thesis answers:**
+**The empirical questions this thesis addresses:**
 
-- Does the four-tier Elite/High/Medium/Low cluster structure appear in behavioral data, or is it a survey artifact with no objective correlate?
+- Does the four-tier Elite/High/Medium/Low cluster structure appear in behavioral data, or does the empirical distribution suggest a different model?
 - Which behavioral signals — PR cycle time, revert rate, CI failure rate, issue response time — independently predict tier membership in multivariate analysis?
-- Do repositories with detectable AI-assisted development signals show different DORA proxy trajectories than comparable repositories without them, controlling for team size and ecosystem?
+- Do repositories with detectable AI-assisted development signals show different DORA proxy trajectories than comparable repositories without them, and does this reflect the amplification effect identified in the 2025 DORA report?
 
-These are not questions any commercial DORA tool answers. They require a cross-sectional archival study at a scale none of those tools are designed for.
+Commercial DORA tools are designed to measure a single team longitudinally. They are not designed for cross-sectional population-level analysis, and they carry no mechanism for testing whether the tier model reflects an empirical clustering or a survey convention.
+
+---
+
+## 1b. Significance Justification
+
+### Magnitude
+
+The *Accelerate* findings reach a large and consequential audience. The State of DevOps Report has surveyed more than 36,000 professionals across its publication history, and *Accelerate* itself has been cited more than 800 times in academic literature (Google Scholar, 2026) — a high citation count for an industry-academic crossover book. Forsgren et al. (2018) established that elite-performing software teams are twice as likely to exceed organisational targets for profitability, market share, and productivity, and show 7× lower change failure rates than low performers. Engineering teams and technology executives in thousands of organisations use these benchmarks to justify investment in DevOps tooling, CI/CD infrastructure, and staffing decisions. If the four-tier model is a survey convention rather than an empirical clustering, the scale of misdirected benchmarking decisions is substantial.
+
+On the AI adoption side: GitHub Copilot reached 1.8 million paying subscribers and more than 50,000 enterprise customers by the start of 2025 (Gaidhane, 2026). GitHub's Octoverse 2024 report documents that 73% of open-source respondents already use AI tools for coding or documentation (GitHub, 2024). Song, Agarwal, and Wen (2024) found that GitHub Copilot adoption is associated with a 5.9% increase in project completion rate in open-source settings — a productivity signal at the individual level. What remains unmeasured is whether that individual-level productivity signal translates to delivery performance improvement at the team/repository level, as captured by DORA proxies.
+
+### Urgency
+
+The 2025 DORA report is the first to document AI's delivery instability effect, published in early 2026. The window for studying pre/post AI adoption transitions from behavioral data is shrinking: as AI-assisted development becomes ubiquitous across ecosystems, the contrast between AI-adopting and non-adopting repositories — which this study requires for its difference-in-differences analysis — will disappear. The GH Archive data from 2022–2024 captures precisely the transitional period when adoption was partial and heterogeneous. This study is time-sensitive in a specific and defensible sense.
+
+### Impact
+
+Three audiences benefit from the findings:
+
+1. **Engineering managers and DevOps practitioners** — empirical evidence on which behavioral signals actually predict DORA tier membership gives them an objective basis for prioritising process improvements, rather than targeting arbitrary tier thresholds from a survey instrument.
+
+2. **DORA tooling vendors and the DORA research program** — a cross-sectional behavioral validation either confirms the tier model (strengthening the framework's scientific standing) or challenges it (providing specific feedback on how the framework should evolve). Either outcome is useful to the field.
+
+3. **IS researchers** — the published behavioral DORA proxy dataset for 150 repositories is a citable, reusable data artifact. Valiulla (2025) notes that DORA framework research currently lacks cross-sectional empirical grounding; this study provides the first dataset suited for such analysis.
 
 ---
 
@@ -332,7 +356,16 @@ The published dataset is an independent contribution: the first publicly availab
 ## 13. Key References (Indicative)
 
 - Forsgren, N., Humble, J., & Kim, G. (2018). *Accelerate: The Science of Lean Software and DevOps*. IT Revolution Press.
+- DORA / Google Cloud. (2026). *State of AI-Assisted Software Development 2025*. Google. https://dora.dev/research/2025/dora-report/
 - Google Cloud / DORA. (2023). *State of DevOps Report 2023*. Google.
+- Wilkes, B., Milani, A. M. P., & Storey, M. A. (2023). A framework for automating the measurement of DevOps research and assessment (DORA) metrics. *IEEE ICSME 2023*. https://ieeexplore.ieee.org/document/10336287
+- Rüegger, J., Kropp, M., Graf, S., & Anslow, C. (2024). Fully automated DORA metrics measurement for continuous improvement. *ACM EASE 2024*. https://dl.acm.org/doi/10.1145/3666015.3666020
+- Sánchez Ruiz, J. M., Domínguez Mayo, F. J., Oriol, X., Crespo, J. F., Benavides, D., & Teniente, E. (2023). A benchmarking proposal for DevOps practices on open source software projects. *arXiv:2304.14790*. https://arxiv.org/abs/2304.14790
+- Valiulla, A. (2025). An empirical study of measurement framework adoption — DORA and SPACE: How organizational context shapes success and failure. *SSRN 5344643*. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5344643
+- Song, F., Agarwal, A., & Wen, W. (2024). The impact of generative AI on collaborative open-source software development: Evidence from GitHub Copilot. *arXiv:2410.02091*. https://arxiv.org/abs/2410.02091
+- Becker, J., Rush, N., Barnes, E., & Rein, D. (2025). Measuring the impact of early-2025 AI on experienced open-source developer productivity. *arXiv:2507.09089*. https://arxiv.org/abs/2507.09089
+- Gaidhane, S. (2026). Introduction of Generative AI on Software Development. *SSRN 6628118*. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6628118
+- GitHub. (2024). *Octoverse 2024: AI leads Python to top language as the number of global developers surges*. https://github.blog/news-insights/octoverse/octoverse-2024/
 - Gousios, G., & Spinellis, D. (2012). GHTorrent: GitHub's data from a firehose. *MSR 2012*.
 - Kalliamvakou, E., et al. (2014). The promises and perils of mining GitHub. *MSR 2014*. [Critical baseline for GitHub proxy validity]
 - Dyer, R., et al. (2013). Boa: A language and infrastructure for analyzing ultra-large-scale software repositories. *ICSE 2013*.
