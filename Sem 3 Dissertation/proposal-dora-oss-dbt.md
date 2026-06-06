@@ -349,7 +349,7 @@ H3 is the highest-stakes hypothesis. If behavioral data shows a continuous distr
 | DORA proxy + AI signal dataset | CSV of per-repository scores for 150 repositories — publishable as a standalone dataset |
 | Reproducible analysis scripts | Python scripts consuming dbt mart tables; parameterised to run on any sampled repository set |
 
-The published dataset is an independent contribution: the first publicly available behavioral DORA proxy dataset with AI development signal annotations, which other researchers can extend or reanalyse.
+The published dataset is an independent contribution: the first publicly available behavioral DORA proxy dataset with AI development signal annotations. A search of Kaggle and Hugging Face Datasets (June 2026) returns zero results for DORA proxy metrics computed over GitHub repositories. The raw GH Archive event logs are public, but the computed, validated, annotated analytical layer — per-repository DORA proxies, normalised scores, and AI signal flags, ready for immediate statistical analysis — does not exist in any open dataset repository. Researchers extending or replicating this work currently face 3–4 weeks of pipeline engineering before analysis can begin; the published dataset collapses that to a single download.
 
 ---
 
