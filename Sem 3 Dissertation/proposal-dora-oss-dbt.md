@@ -162,9 +162,15 @@ This is the most consequential methodological contribution of the thesis. Each p
 
 ### 5.1 Source
 
-**GH Archive** (gharchive.org): complete event stream for all public GitHub repositories from 2011 to present, available as hourly NDJSON files. BigQuery public dataset provides free SQL access (1 TB/month free tier). Estimated data volume for the 2022–2024 window across 300 repositories: 10–20 million events — well within DuckDB's local processing capacity on an M-series MacBook Pro.
+The study uses a three-source hybrid, each source chosen for the specific data it can deliver reliably.
 
-**GitHub REST API**: supplementary metadata — repository language, star count, contributor count, creation date, default branch name — for the sampled repositories.
+**GitHub GraphQL API** (primary — PRs, releases, issues, reviews): For 300 specific repositories, direct API access is more accurate than filtering a global event stream. The GraphQL API returns complete PR records — cycle times, review events, labels, commit messages, bot reviewer logins — with 100% capture fidelity. Estimated volume: 300 repos × ~300 PRs average = ~900 paginated requests, completable in under 2 hours at the authenticated rate limit of 5,000 points/hour. This is the source for all four DORA proxies except push-event-based metrics.
+
+**GH Archive** (gharchive.org) (secondary — push events and daily activity): GH Archive records the complete public GitHub event stream as hourly NDJSON files, available for download at `data.gharchive.org`. Used here exclusively for `PushEvent` data (commit volume per day per repository) required for the Deployment Frequency secondary proxy and the contributor churn model. **Observation window: January 2022 – December 2024 only.** This window is selected deliberately: a known crawler degradation beginning May 23, 2025 (GH Archive issue #310) caused an ~80% reduction in captured events following a page-limit change in the crawler; the 2022–2024 window predates this degradation and shows clean, consistent data volumes of 2.0–3.2 GB/day throughout. The widely-cited BigQuery `githubarchive` public dataset is *not* used — it ceased active updates around 2022–2023 (GH Archive issue #306) and is therefore stale for this study's purposes.
+
+**GitHub REST API** (supplementary — repository metadata): Repository language, star count, contributor count, creation date, default branch name, fork status. Used for the sampling step and for `stg_repositories` staging model. Rate limit: 5,000 requests/hour authenticated; the full 300-repo metadata pull completes in under 10 minutes.
+
+Estimated total data volume for the 2022–2024 window across 300 repositories: 10–20 million events — well within DuckDB's local processing capacity on an M-series MacBook Pro. No cloud account is required after the initial API pulls; all data is stored locally as Parquet/NDJSON and processed entirely offline by the dbt pipeline.
 
 ### 5.2 Repository sampling
 
@@ -204,9 +210,12 @@ The analysis requires transforming raw GitHub NDJSON event logs into clean, test
 
 | Component | Technology |
 |---|---|
-| Raw data store | DuckDB (local) |
+| Ingestion — PRs / issues / releases | Python `gql` client → GitHub GraphQL API → Parquet files |
+| Ingestion — push events | Python `requests` → GH Archive NDJSON (2022–2024) → Parquet files |
+| Ingestion — repo metadata | Python `PyGithub` → GitHub REST API → Parquet files |
+| Raw data store | DuckDB (local, reads Parquet directly) |
 | Transformation layer | dbt Core |
-| Analysis layer | Python (pandas, scipy, sklearn) consuming dbt mart tables |
+| Analysis layer | Python (pandas, scipy, sklearn, statsmodels) consuming dbt mart tables |
 | Visualisation | matplotlib / seaborn |
 
 ### 6.2 Model layer structure
@@ -448,7 +457,7 @@ The published dataset is an independent contribution: the first publicly availab
 - Vasilescu, B., et al. (2015). Quality and productivity outcomes relating to continuous integration in GitHub. *FSE 2015*. [Direct precedent for behavioral delivery metrics]
 - Guzman, E., et al. (2014). Sentiment analysis of commit comments in GitHub. *MSR 2014*.
 - Zimmermann, T., & Nagappan, N. (2008). Predicting defects using network analysis on dependency graphs. *ICSE 2008*. [Methodology precedent for graph-based behavioral predictors]
-- GH Archive. (2026). GitHub event data archive. https://www.gharchive.org
+- GH Archive. (2026). GitHub event data archive (hourly NDJSON files, 2022–2024 observation window). https://www.gharchive.org. Note: BigQuery `githubarchive` public dataset is not used — ceased active updates ~2022 (issue #306); crawler degradation post-May 2025 documented in issue #310.
 - dbt Labs. (2026). dbt Core documentation. https://docs.getdbt.com
 - Bernal, J. L., Cummins, S., & Gasparrini, A. (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. *International Journal of Epidemiology*, 46(1), 348–355. https://doi.org/10.1093/ije/dyw098
 - Kinsman, T., Wessel, M., Gerosa, M. A., & Treude, C. (2021). How do software developers use GitHub Actions to automate their workflows? *IEEE MSR 2021*. https://ieeexplore.ieee.org/document/9463074
