@@ -314,7 +314,7 @@ All models pass `dbt build` at 100% before any analysis runs. The published repo
 - Contributor churn rate (% new contributors per quarter)
 - PR size (median lines changed)
 
-**Method:** Ordinal logistic regression with stepwise variable selection. Report odds ratios, 95% confidence intervals, and variance inflation factors (multicollinearity check). Secondary: random forest feature importance as a non-parametric cross-check.
+**Method:** LASSO-penalised ordinal logistic regression (Harrell, 2015; Tibshirani, 1996), with the regularisation parameter $\lambda$ selected by 10-fold cross-validation minimising the proportional odds deviance. LASSO is used in preference to stepwise selection: stepwise procedures inflate Type I error, produce unstable variable sets across bootstrap resamples, and invalidate confidence interval coverage — defects documented by Harrell (2015) in the same reference that anchors the EPP sample-size calculation in Section 5.2. LASSO assigns coefficients to all 12 predictors simultaneously, shrinking irrelevant predictors toward zero without binary inclusion/exclusion decisions. Report: odds ratios with 95% bootstrap confidence intervals (1,000 resamples), variance inflation factors (multicollinearity check), and the LASSO regularisation path to show coefficient stability. Secondary: random forest feature importance as a non-parametric cross-check on predictor ranking.
 
 ### 7.3 RQ4 — AI signal analysis
 
@@ -498,6 +498,7 @@ The published dataset is an independent contribution: the first publicly availab
 - Kumar, A., Nadeem, M., & Shameem, M. (2023). Machine learning based predictive modeling to effectively implement DevOps practices in software organizations. *Automated Software Engineering*, 30. https://doi.org/10.1007/s10515-023-00388-8
 - Ramaswamy, Y. (2020). DevOps metrics that matter: A data-driven approach to performance measurement and team productivity. *International Journal of Communication Networks and Information Security*.
 - Blinde, R. (2022). DevOps unravelled: A study on the effects of practices and technologies on organisational performance. MSc thesis, Leiden University.
-- Harrell, F. E. (2015). *Regression Modeling Strategies* (2nd ed.). Springer. [EPP rule for logistic regression]
+- Harrell, F. E. (2015). *Regression Modeling Strategies* (2nd ed.). Springer. [EPP rule and case against stepwise selection]
+- Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. *Journal of the Royal Statistical Society: Series B*, 58(1), 267–288. https://doi.org/10.1111/j.2517-6161.1996.tb02080.x
 - Peduzzi, P., Concato, J., Kemper, E., Holford, T. R., & Feinstein, A. R. (1996). A simulation study of the number of events per variable in logistic regression analysis. *Journal of Clinical Epidemiology*, 49(12), 1373–1379. https://doi.org/10.1016/S0895-4356(96)00236-3
 - Vittinghoff, E., & McCulloch, C. E. (2007). Relaxing the rule of ten events per variable in logistic and Cox regression. *American Journal of Epidemiology*, 165(6), 710–718. https://doi.org/10.1093/aje/kwk052
