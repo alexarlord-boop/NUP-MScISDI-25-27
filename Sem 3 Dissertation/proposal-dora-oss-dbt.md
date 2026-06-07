@@ -473,33 +473,33 @@ The published dataset is an independent contribution: the first publicly availab
 
 ## 14. Key References (Indicative)
 
-- Forsgren, N., Humble, J., & Kim, G. (2018). *Accelerate: The Science of Lean Software and DevOps*. IT Revolution Press.
-- DORA / Google Cloud. (2026). *State of AI-Assisted Software Development 2025*. Google. https://dora.dev/research/2025/dora-report/
-- Google Cloud / DORA. (2023). *State of DevOps Report 2023*. Google.
-- Wilkes, B., Milani, A. M. P., & Storey, M. A. (2023). A framework for automating the measurement of DevOps research and assessment (DORA) metrics. *IEEE ICSME 2023*. https://ieeexplore.ieee.org/document/10336287
-- Rüegger, J., Kropp, M., Graf, S., & Anslow, C. (2024). Fully automated DORA metrics measurement for continuous improvement. *ACM EASE 2024*. https://dl.acm.org/doi/10.1145/3666015.3666020
-- Sánchez Ruiz, J. M., Domínguez Mayo, F. J., Oriol, X., Crespo, J. F., Benavides, D., & Teniente, E. (2023). A benchmarking proposal for DevOps practices on open source software projects. *arXiv:2304.14790*. https://arxiv.org/abs/2304.14790
-- Valiulla, A. (2025). An empirical study of measurement framework adoption — DORA and SPACE: How organizational context shapes success and failure. *SSRN 5344643*. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5344643
-- Song, F., Agarwal, A., & Wen, W. (2024). The impact of generative AI on collaborative open-source software development: Evidence from GitHub Copilot. *arXiv:2410.02091*. https://arxiv.org/abs/2410.02091
-- Becker, J., Rush, N., Barnes, E., & Rein, D. (2025). Measuring the impact of early-2025 AI on experienced open-source developer productivity. *arXiv:2507.09089*. https://arxiv.org/abs/2507.09089
-- Gaidhane, S. (2026). Introduction of Generative AI on Software Development. *SSRN 6628118*. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6628118
-- GitHub. (2024). *Octoverse 2024: AI leads Python to top language as the number of global developers surges*. https://github.blog/news-insights/octoverse/octoverse-2024/
-- Gousios, G., & Spinellis, D. (2012). GHTorrent: GitHub's data from a firehose. *MSR 2012*.
-- Kalliamvakou, E., et al. (2014). The promises and perils of mining GitHub. *MSR 2014*. [Critical baseline for GitHub proxy validity]
-- Dyer, R., et al. (2013). Boa: A language and infrastructure for analyzing ultra-large-scale software repositories. *ICSE 2013*.
-- Vasilescu, B., et al. (2015). Quality and productivity outcomes relating to continuous integration in GitHub. *FSE 2015*. [Direct precedent for behavioral delivery metrics]
-- Guzman, E., et al. (2014). Sentiment analysis of commit comments in GitHub. *MSR 2014*.
-- Zimmermann, T., & Nagappan, N. (2008). Predicting defects using network analysis on dependency graphs. *ICSE 2008*. [Methodology precedent for graph-based behavioral predictors]
-- GH Archive. (2026). GitHub event data archive (hourly NDJSON files, 2022–2024 observation window). https://www.gharchive.org. Note: BigQuery `githubarchive` public dataset is not used — ceased active updates ~2022 (issue #306); crawler degradation post-May 2025 documented in issue #310.
-- dbt Labs. (2026). dbt Core documentation. https://docs.getdbt.com
-- Bernal, J. L., Cummins, S., & Gasparrini, A. (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. *International Journal of Epidemiology*, 46(1), 348–355. https://doi.org/10.1093/ije/dyw098
-- Kinsman, T., Wessel, M., Gerosa, M. A., & Treude, C. (2021). How do software developers use GitHub Actions to automate their workflows? *IEEE MSR 2021*. https://ieeexplore.ieee.org/document/9463074
-- Fischer, F., Höbenreich, J., & Grossklags, J. (2023). The effectiveness of security interventions on GitHub. *ACM CCS 2023*. https://dl.acm.org/doi/10.1145/3576915.3623174
-- Kumar, A., Nadeem, M., & Shameem, M. (2023). Machine learning based predictive modeling to effectively implement DevOps practices in software organizations. *Automated Software Engineering*, 30. https://doi.org/10.1007/s10515-023-00388-8
-- Ramaswamy, Y. (2020). DevOps metrics that matter: A data-driven approach to performance measurement and team productivity. *International Journal of Communication Networks and Information Security*.
-- Blinde, R. (2022). DevOps unravelled: A study on the effects of practices and technologies on organisational performance. MSc thesis, Leiden University.
-- Harrell, F. E. (2015). *Regression Modeling Strategies* (2nd ed.). Springer. [EPP rule and case against stepwise selection]
-- Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. *Journal of the Royal Statistical Society: Series B*, 58(1), 267–288. https://doi.org/10.1111/j.2517-6161.1996.tb02080.x
-- Peduzzi, P., Concato, J., Kemper, E., Holford, T. R., & Feinstein, A. R. (1996). A simulation study of the number of events per variable in logistic regression analysis. *Journal of Clinical Epidemiology*, 49(12), 1373–1379. https://doi.org/10.1016/S0895-4356(96)00236-3
-- Vittinghoff, E., & McCulloch, C. E. (2007). Relaxing the rule of ten events per variable in logistic and Cox regression. *American Journal of Epidemiology*, 165(6), 710–718. https://doi.org/10.1093/aje/kwk052
-- Saunders, M. N. K., Lewis, P., & Thornhill, A. (2019). Research methods for business students (8th ed.). Pearson.
+1. Forsgren, N., Humble, J., & Kim, G. (2018). *Accelerate: The Science of Lean Software and DevOps*. IT Revolution Press.
+1. DORA / Google Cloud. (2026). *State of AI-Assisted Software Development 2025*. Google. https://dora.dev/research/2025/dora-report/
+1. Google Cloud / DORA. (2023). *State of DevOps Report 2023*. Google.
+1. Wilkes, B., Milani, A. M. P., & Storey, M. A. (2023). A framework for automating the measurement of DevOps research and assessment (DORA) metrics. *IEEE ICSME 2023*. https://ieeexplore.ieee.org/document/10336287
+1. Rüegger, J., Kropp, M., Graf, S., & Anslow, C. (2024). Fully automated DORA metrics measurement for continuous improvement. *ACM EASE 2024*. https://dl.acm.org/doi/10.1145/3666015.3666020
+1. Sánchez Ruiz, J. M., Domínguez Mayo, F. J., Oriol, X., Crespo, J. F., Benavides, D., & Teniente, E. (2023). A benchmarking proposal for DevOps practices on open source software projects. *arXiv:2304.14790*. https://arxiv.org/abs/2304.14790
+1. Valiulla, A. (2025). An empirical study of measurement framework adoption — DORA and SPACE: How organizational context shapes success and failure. *SSRN 5344643*. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5344643
+1. Song, F., Agarwal, A., & Wen, W. (2024). The impact of generative AI on collaborative open-source software development: Evidence from GitHub Copilot. *arXiv:2410.02091*. https://arxiv.org/abs/2410.02091
+1. Becker, J., Rush, N., Barnes, E., & Rein, D. (2025). Measuring the impact of early-2025 AI on experienced open-source developer productivity. *arXiv:2507.09089*. https://arxiv.org/abs/2507.09089
+1. Gaidhane, S. (2026). Introduction of Generative AI on Software Development. *SSRN 6628118*. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6628118
+1. GitHub. (2024). *Octoverse 2024: AI leads Python to top language as the number of global developers surges*. https://github.blog/news-insights/octoverse/octoverse-2024/
+1. Gousios, G., & Spinellis, D. (2012). GHTorrent: GitHub's data from a firehose. *MSR 2012*.
+1. Kalliamvakou, E., et al. (2014). The promises and perils of mining GitHub. *MSR 2014*. [Critical baseline for GitHub proxy validity]
+1. Dyer, R., et al. (2013). Boa: A language and infrastructure for analyzing ultra-large-scale software repositories. *ICSE 2013*.
+1. Vasilescu, B., et al. (2015). Quality and productivity outcomes relating to continuous integration in GitHub. *FSE 2015*. [Direct precedent for behavioral delivery metrics]
+1. Guzman, E., et al. (2014). Sentiment analysis of commit comments in GitHub. *MSR 2014*.
+1. Zimmermann, T., & Nagappan, N. (2008). Predicting defects using network analysis on dependency graphs. *ICSE 2008*. [Methodology precedent for graph-based behavioral predictors]
+1. GH Archive. (2026). GitHub event data archive (hourly NDJSON files, 2022–2024 observation window). https://www.gharchive.org. Note: BigQuery `githubarchive` public dataset is not used — ceased active updates ~2022 (issue #306); crawler degradation post-May 2025 documented in issue #310.
+1. dbt Labs. (2026). dbt Core documentation. https://docs.getdbt.com
+1. Bernal, J. L., Cummins, S., & Gasparrini, A. (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. *International Journal of Epidemiology*, 46(1), 348–355. https://doi.org/10.1093/ije/dyw098
+1. Kinsman, T., Wessel, M., Gerosa, M. A., & Treude, C. (2021). How do software developers use GitHub Actions to automate their workflows? *IEEE MSR 2021*. https://ieeexplore.ieee.org/document/9463074
+1. Fischer, F., Höbenreich, J., & Grossklags, J. (2023). The effectiveness of security interventions on GitHub. *ACM CCS 2023*. https://dl.acm.org/doi/10.1145/3576915.3623174
+1. Kumar, A., Nadeem, M., & Shameem, M. (2023). Machine learning based predictive modeling to effectively implement DevOps practices in software organizations. *Automated Software Engineering*, 30. https://doi.org/10.1007/s10515-023-00388-8
+1. Ramaswamy, Y. (2020). DevOps metrics that matter: A data-driven approach to performance measurement and team productivity. *International Journal of Communication Networks and Information Security*.
+1. Blinde, R. (2022). DevOps unravelled: A study on the effects of practices and technologies on organisational performance. MSc thesis, Leiden University.
+1. Harrell, F. E. (2015). *Regression Modeling Strategies* (2nd ed.). Springer. [EPP rule and case against stepwise selection]
+1. Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. *Journal of the Royal Statistical Society: Series B*, 58(1), 267–288. https://doi.org/10.1111/j.2517-6161.1996.tb02080.x
+1. Peduzzi, P., Concato, J., Kemper, E., Holford, T. R., & Feinstein, A. R. (1996). A simulation study of the number of events per variable in logistic regression analysis. *Journal of Clinical Epidemiology*, 49(12), 1373–1379. https://doi.org/10.1016/S0895-4356(96)00236-3
+1. Vittinghoff, E., & McCulloch, C. E. (2007). Relaxing the rule of ten events per variable in logistic and Cox regression. *American Journal of Epidemiology*, 165(6), 710–718. https://doi.org/10.1093/aje/kwk052
+1. Saunders, M. N. K., Lewis, P., & Thornhill, A. (2019). Research methods for business students (8th ed.). Pearson.
