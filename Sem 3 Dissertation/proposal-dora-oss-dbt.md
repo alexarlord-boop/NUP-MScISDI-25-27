@@ -2,7 +2,7 @@
 
 **Programme:** MSc in Information Systems and Digital Innovation — Neapolis University Pafos  
 **Candidate:** Aleksandr Petrunin  
-**Proposed Title:** Do Elite Performers Actually Cluster? Empirical Testing of DORA Performance Tiers and AI-Development Signals Across 150 Open-Source Repositories  
+**Proposed Title:** Do Elite Performers Actually Cluster? Empirical Testing of DORA Performance Tiers and AI-Development Signals Across 300 Open-Source Repositories  
 **Date:** June 6, 2026 | **Status:** Proposal v0.3  
 **Research Paradigm:** Post-positivism, Deductive-Quantitative, Archival  
 **Human Participants:** None — entirely public archival data
@@ -21,15 +21,15 @@ These studies collectively establish three things: surveys are a weak instrument
 
 A second, related gap is specific to 2025–2026. The DORA team's 2025 report — titled *State of AI-Assisted Software Development* and published in early 2026 — is the first DORA publication to fundamentally reorient analysis around AI adoption rather than the traditional four metrics alone. Its central finding is that *"AI's primary role is as an amplifier, magnifying an organization's existing strengths and weaknesses"* (DORA, 2026). The report documents that AI adoption can improve throughput while simultaneously increasing delivery instability — a tension that the survey instrument can identify at an aggregate level but cannot explain mechanistically. What drives that tension in specific team contexts is not captured in a self-report survey. Whether the AI-associated instability signal is detectable in objective repository behavioral data — through commit attribution, bot-assisted review activity, and PR pattern analysis — and whether it correlates with DORA proxy trajectories across repositories, is a question this study is positioned to address alongside the cluster validation analysis. Both gaps draw on the same GH Archive dataset and the same analytical pipeline; no additional data collection is required to pursue them together.
 
-## 1c. Problem Statement
+## 1.1 Problem Statement
 
 Engineering organisations attempting to improve software delivery performance face a predictor gap: DORA benchmarks identify what elite performance looks like but do not explain which observable team practices produce it. Existing predictor research (Kumar et al., 2023; Ramaswamy, 2020; Blinde, 2022) addresses this question from self-reported survey data — an instrument that Wilkes et al. (2023) and Rüegger et al. (2024) have demonstrated is biased and insufficiently granular for causal analysis. GitHub behavioral event data provides an objective, fine-grained alternative, but no study has applied it at scale to identify which repository-level behavioral signals predict DORA performance tier membership. The 2025 DORA report introduces a further dimension: AI-assisted development is now documented to amplify existing performance patterns, yet no behavioral study has established whether this amplification is detectable in repository signals or which teams it affects most.
 
-This thesis addresses the predictor gap directly, using behavioral data from 150 open-source repositories. The methodological choice — GitHub event proxies over surveys — is both a pragmatic necessity and an epistemological contribution: it tests whether predictor claims derived from self-report survive contact with objective behavioral records.
+This thesis addresses the predictor gap directly, using behavioral data from 300 open-source repositories. The methodological choice — GitHub event proxies over surveys — is both a pragmatic necessity and an epistemological contribution: it tests whether predictor claims derived from self-report survive contact with objective behavioral records.
 
 ---
 
-## 1b. Significance Justification
+## 1.2 Significance Justification
 
 ### Magnitude
 
@@ -49,7 +49,7 @@ Three audiences benefit from the findings:
 
 2. **DORA tooling vendors and the DORA research program** — a cross-sectional behavioral validation either confirms the tier model (strengthening the framework's scientific standing) or challenges it (providing specific feedback on how the framework should evolve). Either outcome is useful to the field.
 
-3. **IS researchers** — the published behavioral DORA proxy dataset for 150 repositories is a citable, reusable data artifact. Valiulla (2025) notes that DORA framework research currently lacks cross-sectional empirical grounding; this study provides the first dataset suited for such analysis.
+3. **IS researchers** — the published behavioral DORA proxy dataset for 300 repositories is a citable, reusable data artifact. Valiulla (2025) notes that DORA framework research currently lacks cross-sectional empirical grounding; this study provides the first dataset suited for such analysis.
 
 ---
 
@@ -67,7 +67,7 @@ Three audiences benefit from the findings:
 
 **RQ1 (Operationalisation) — Foundation:** How can the four DORA metrics be operationalised as reproducible, computable proxies from public GitHub event data, and what are the explicit validity boundaries of each proxy?
 
-**RQ2 (Cluster Validation) — Descriptive:** Does the four-tier Elite/High/Medium/Low performance cluster structure identified in *Accelerate* survey research manifest in objective behavioral data across 150 active open-source repositories — or does the empirical distribution contradict the tier model?
+**RQ2 (Cluster Validation) — Descriptive:** Does the four-tier Elite/High/Medium/Low performance cluster structure identified in *Accelerate* survey research manifest in objective behavioral data across 300 active open-source repositories — or does the empirical distribution contradict the tier model?
 
 **RQ4 (AI Signal) — Extension:** Do repositories with detectable AI-assisted development signals — Copilot commit attribution, AI-generated PR body patterns, automated review bot activity — show statistically different DORA proxy trajectories than matched repositories without such signals, controlling for team size, repository age, and ecosystem?
 
@@ -135,7 +135,7 @@ This is the most consequential methodological contribution of the thesis. Each p
 
 ### 5.1 Source
 
-**GH Archive** (gharchive.org): complete event stream for all public GitHub repositories from 2011 to present, available as hourly NDJSON files. BigQuery public dataset provides free SQL access (1 TB/month free tier). Estimated data volume for the 2022–2024 window across 150 repositories: 5–10 million events.
+**GH Archive** (gharchive.org): complete event stream for all public GitHub repositories from 2011 to present, available as hourly NDJSON files. BigQuery public dataset provides free SQL access (1 TB/month free tier). Estimated data volume for the 2022–2024 window across 300 repositories: 10–20 million events — well within DuckDB's local processing capacity on an M-series MacBook Pro.
 
 **GitHub REST API**: supplementary metadata — repository language, star count, contributor count, creation date, default branch name — for the sampled repositories.
 
@@ -155,13 +155,15 @@ This is the most consequential methodological contribution of the thesis. Each p
 
 | Ecosystem | Repositories | Rationale |
 |---|---|---|
-| Python (data/ML libraries) | 30 | High volume, diverse team sizes |
-| TypeScript (frontend frameworks) | 30 | Fast-moving ecosystem, CI-heavy |
-| Rust (systems/infra) | 25 | Known for rigorous review culture |
-| Go (cloud/backend) | 25 | Enterprise-adjacent, DORA-relevant context |
-| Java (enterprise) | 20 | Traditional delivery model, slower cadence |
-| Mixed/Other | 20 | Buffer for coverage |
-| **Total** | **150** | |
+| Python (data/ML libraries) | 60 | High volume, diverse team sizes |
+| TypeScript (frontend frameworks) | 60 | Fast-moving ecosystem, CI-heavy |
+| Rust (systems/infra) | 50 | Known for rigorous review culture |
+| Go (cloud/backend) | 50 | Enterprise-adjacent, DORA-relevant context |
+| Java (enterprise) | 40 | Traditional delivery model, slower cadence |
+| Mixed/Other | 40 | Buffer for coverage |
+| **Total** | **300** | |
+
+**Rationale for 300 repositories:** Doubling from 150 to 300 serves two purposes. For RQ3 (predictors), larger N improves statistical power for the ordinal logistic regression — particularly for subgroup comparisons by ecosystem. For RQ4 (ITS), a larger pool increases the expected count of AI-signal-positive repositories with sufficient pre-adoption history; at estimated 40–55% AI-signal prevalence across active repos, 300 repositories yields approximately 120–165 signal-positive candidates, of which ≥60 are expected to have the minimum 12 pre-adoption monthly observations required for ITS.
 
 **Ethical considerations:** All repositories are public under open-source licences. No personal data is collected — contributor identities are pseudonymised at ingestion (SHA-256 hash of login); only aggregated per-repository metrics enter the analysis layer. No GDPR implications.
 
@@ -215,7 +217,7 @@ All models pass `dbt build` at 100% before any analysis runs. The published repo
 
 ### 7.1 RQ2 — Distribution analysis
 
-1. Compute DORA proxy scores for all 150 repositories across the 36-month observation window
+1. Compute DORA proxy scores for all 300 repositories across the 36-month observation window
 2. Aggregate to per-repository medians for each of the four proxies
 3. Normalise each proxy to a [0, 1] scale (log-transform Deployment Frequency and Lead Time, which are right-skewed)
 4. Apply Gaussian Mixture Model (k=2,3,4) to the four-dimensional proxy space; select k by BIC
@@ -256,9 +258,23 @@ All models pass `dbt build` at 100% before any analysis runs. The published repo
 | Automated review bot activity | PR review events | Reviewer login matches known bot patterns: `copilot-review[bot]`, `coderabbitai[bot]`, `sourcery-ai[bot]`, `codeclimate[bot]` |
 | AI-labelled commits | Commit message | Presence of `[ai]`, `[copilot]`, `[gpt]` tags — a minority but detectable subset |
 
-**AI adoption timeline:** For each repository, the earliest detectable AI signal defines `ai_adoption_month`. The analysis compares DORA proxy trajectories in the 6-month window before and after `ai_adoption_month`, using a difference-in-differences approach where repositories without AI signals serve as the control group.
+**AI adoption timeline:** For each repository, the earliest detectable AI signal defines `ai_adoption_month`. This event is used as the intervention point for Interrupted Time Series (ITS) analysis.
 
-**Validity caveat stated explicitly:** Copilot commit attribution is opt-in and inconsistently applied. The signal is a lower bound on AI adoption — absence of signal does not mean absence of AI use. This limitation is reported in the thesis and the effect size estimates are interpreted conservatively.
+**Why ITS over Difference-in-Differences:**
+
+Difference-in-differences (DiD) requires the *parallel trends assumption* — that treatment and control groups had statistically similar trajectories before the intervention. In an observational setting where AI adoption is not randomly assigned, verifying this assumption is problematic: repositories that adopt AI tools early may differ systematically from those that do not. ITS avoids this assumption entirely. Each AI-signal-positive repository serves as its own control: its pre-adoption DORA proxy trajectory is compared to its post-adoption trajectory using segmented regression. The design follows Bernal et al. (2017), the canonical ITS methodology reference (4,126 citations), and has direct precedent in software engineering research: Kinsman et al. (2021) used an identical intervention-aligned time series design to study GitHub Actions adoption across repositories, and Fischer et al. (2023) applied ITS to security interventions across 50,000+ GitHub repositories.
+
+**ITS model specification:**
+
+For each AI-signal-positive repository with ≥12 pre-adoption monthly observations, a segmented regression is fitted:
+
+$$Y_t = \beta_0 + \beta_1 T + \beta_2 D_t + \beta_3 (T - T_{adoption}) \cdot D_t + \epsilon_t$$
+
+where $Y_t$ is the DORA proxy score at month $t$, $T$ is the time index, $D_t$ is an indicator for post-adoption periods, and $\beta_3$ captures the change in trend following AI adoption. Autocorrelation in the residuals is tested using the Durbin-Watson statistic and corrected with Newey-West standard errors where necessary.
+
+**Fallback decision rule (pre-registered):** If fewer than 30 repositories meet the ≥12 pre-adoption monthly observation threshold, RQ4 is demoted from inferential to exploratory. In that case, the analysis reports the distribution of DORA proxy trajectories by AI signal status descriptively — comparing median pre/post scores without inferential claims — and labels findings explicitly as hypothesis-generating for future controlled study. This threshold is stated in advance, not decided post-hoc.
+
+**Validity caveat stated explicitly:** Copilot commit attribution is opt-in and inconsistently applied. The signal is a lower bound on AI adoption — absence of signal does not mean absence of AI use. Effect sizes from ITS are interpreted conservatively and cannot be attributed causally; repositories self-select into AI adoption.
 
 ### 7.4 RQ5 — Validity boundary analysis
 
@@ -272,7 +288,7 @@ For each proxy, identify the minimum data density (events per month) at which th
 
 - GH Archive data is well-documented, well-structured JSON — the staging models are mechanical
 - PR cycle time and release frequency computation are solved problems — dbt intermediate models are standard SQL window functions
-- 150 repositories fit in DuckDB on a laptop with room to spare
+- 300 repositories fit in DuckDB on an M-series MacBook Pro with room to spare — estimated peak memory usage ~4–6 GB during mart materialisation
 - The analysis layer (clustering + regression) is undergraduate-level statistics — no novel algorithms
 
 ### What requires care
@@ -286,11 +302,38 @@ For each proxy, identify the minimum data density (events per month) at which th
 
 ### Timeline risk
 
-The highest-risk phase is data collection (Weeks 3–4) — GH Archive data volume can surprise. Mitigation: start with 30 repositories for piloting, scale to 150 only after pipeline is validated. If 150 proves too slow on DuckDB, reduce to 100 — still statistically sufficient.
+The highest-risk phase is data collection (Weeks 3–4) — GH Archive data volume scales with repo count. Mitigation: pilot on 30 repositories first, validate the full pipeline, then scale to 300. If DuckDB performance degrades beyond acceptable limits, fall back to BigQuery for mart materialisation (free tier covers the volume). 300 repositories is the target; 200 is the minimum floor for adequate statistical power in RQ3.
 
 ---
 
-## 9. Expected Findings (Falsifiable Hypotheses)
+## 9. Scope and Limitations
+
+### Deliberate scope boundaries
+
+The following exclusions are design decisions, not discovered gaps:
+
+| Exclusion | Rationale |
+|---|---|
+| Private repositories | GitHub behavioral data is only available for public repositories. Enterprise delivery practices may differ structurally — this is a stated generalisability boundary, not a failure of the design |
+| Non-GitHub-native CI/CD | Proxies assume GitHub-native workflows (GitHub Actions `check_run` events, GitHub Releases). Teams using Jenkins, TeamCity, or internal pipelines have deployment signals that are invisible to GH Archive |
+| Monorepos | Repositories where one commit covers multiple deployable units (e.g., Google-style monorepos) violate the Deployment Frequency proxy's assumption. Excluded via a heuristic: repos where median PR size exceeds 1,000 lines changed are flagged and excluded from the Deployment Frequency analysis |
+| Non-English repositories | Commit message parsing (revert detection, bug label classification) assumes English. Repositories where >30% of commit messages contain non-ASCII characters are excluded |
+| Forked repositories | Forks inherit activity from upstream, inflating contribution counts. Excluded via the `fork: false` attribute in the GitHub API metadata |
+| Post-merge deployment time | The Lead Time proxy ends at PR merge. Post-merge CI/CD pipeline duration is not observable from GH Archive for most repositories. This is a stated validity boundary in RQ1, not hidden |
+
+### Generalisability
+
+This study is scoped to GitHub-hosted, publicly active open-source repositories. Findings are directly applicable to teams operating in similar GitHub-native contexts — a population that, per GitHub's Octoverse 2024 data, now includes development teams from more than 90% of Fortune 100 companies. The generalisability of specific benchmark thresholds to teams using proprietary CI/CD infrastructure, regulated-industry deployment practices (healthcare, finance), or non-public repositories is explicitly out of scope and constitutes a direction for future work.
+
+Findings about *which behavioral signals predict tier membership* are likely to transfer beyond the OSS context, since the signals themselves (PR cycle time, revert rate, review depth) are structurally identical in enterprise GitHub usage. The tier threshold values are not expected to transfer directly — OSS projects release differently from enterprise products — which is precisely why this study adapts proxies following Sánchez Ruiz et al. (2023) rather than applying the original *Accelerate* benchmarks.
+
+### RQ4 scope contingency
+
+If fewer than 30 AI-signal-positive repositories have ≥12 pre-adoption monthly observations, RQ4 is demoted from ITS-inferential to exploratory-descriptive. This decision rule is pre-registered in the proposal and will be reported transparently in Chapter 3 (Research Design) regardless of outcome.
+
+---
+
+## 10. Expected Findings (Falsifiable Hypotheses)
 
 Stated in advance as falsifiable predictions — a post-positivist requirement. The thesis reports whether the data confirms or refutes them.
 
@@ -302,64 +345,64 @@ Stated in advance as falsifiable predictions — a post-positivist requirement. 
 
 **H4:** Team size (contributor count) will have weaker predictive power than behavioral metrics, controlling for repository age (expected: practice drives performance, not headcount).
 
-**H5:** Repositories with detectable AI-assisted development signals will show a statistically significant improvement in Lead Time for Changes in the 6 months following AI adoption, compared to matched control repositories — but no significant change in Change Failure Rate (expected: AI accelerates throughput, does not reduce defect rate).
+**H5:** Repositories with detectable AI-assisted development signals will show a statistically significant improvement in Lead Time for Changes in the months following AI adoption, as estimated by the ITS slope-change parameter $\beta_3$ — but no significant change in Change Failure Rate (expected: AI accelerates throughput, does not reduce defect rate). Repositories below the ITS minimum observation threshold are excluded from this test.
 
 H3 is the highest-stakes hypothesis. If behavioral data shows a continuous distribution with no natural tier breaks, that is a significant finding in its own right: it suggests the four-tier model is a survey artifact rather than an objective property of software teams. The thesis is designed to detect and report that outcome, not to avoid it.
 
 ---
 
-## 10. Chapter Structure
+## 11. Chapter Structure
 
 | Chapter | Title | Content |
 |---|---|---|
-| 1 | Introduction | DORA metrics, the tooling saturation problem, the survey validation gap, AI signal opportunity, contribution overview |
-| 2 | Literature Review | *Accelerate* and DORA (Forsgren et al.); State of DevOps 2023–2026; mining software repositories (MSR) field; prior GitHub analytics studies; AI-assisted development research; software delivery performance predictors |
-| 3 | Research Design | Post-positivist archival strategy; DORA proxy operationalisation (core methodological contribution); AI signal detection methodology; sampling strategy; ethical considerations |
-| 4 | Data Pipeline | GH Archive ingestion; dbt model layer design; AI signal models; test strategy; `dbt build` reproducibility guarantee |
+| 1 | Introduction | Problem statement (predictor gap + survey validity + AI signal); DORA background; significance (magnitude, urgency, impact); thesis contribution overview |
+| 2 | Literature Review | *Accelerate* and DORA (Forsgren et al.); State of DevOps 2023–2026; MSR field and GitHub analytics; DevOps predictor literature (Kumar et al., Ramaswamy, Blinde); AI-assisted development and DORA; ITS in SE research (Kinsman, Fischer) |
+| 3 | Research Design | Post-positivist archival strategy; DORA proxy operationalisation (RQ1); AI signal detection methodology; ITS design and fallback rule; sampling strategy; scope and generalisability; ethical considerations |
+| 4 | Data Pipeline | GH Archive ingestion; dbt model layer design (staging → intermediate → marts); AI signal models; `dbt build` reproducibility guarantee; data quality checks |
 | 5 | Descriptive Results | DORA proxy score distributions (RQ2); GMM clustering results; comparison to *Accelerate* four-tier model; H3 adjudication |
-| 6 | Predictor Analysis | RQ3 regression results; feature importance ranking; H1, H2, H4 adjudication |
-| 7 | AI Signal Analysis | RQ4 difference-in-differences results; H5 adjudication; AI signal prevalence across ecosystems |
-| 8 | Discussion | All hypotheses adjudicated; proxy validity boundaries (RQ5); implications for teams self-measuring DORA; limitations |
-| 9 | Conclusion | Empirical contributions, recommendations, future work |
+| 6 | Predictor Analysis | RQ3 regression results; feature importance ranking (ordinal logistic + random forest); H1, H2, H4 adjudication |
+| 7 | AI Signal Analysis | RQ4 ITS results; $\beta_3$ estimates per DORA proxy; H5 adjudication; AI signal prevalence and distribution across ecosystems; ITS assumptions verification (Durbin-Watson, Newey-West corrections) |
+| 8 | Discussion | All hypotheses adjudicated; proxy validity boundaries (RQ5); scope limitations; implications for practitioners; future work directions |
+| 9 | Conclusion | Empirical contributions summary; dataset and pipeline deliverables; recommendations |
 
 ---
 
-## 11. Timeline (June – August 2026)
+## 12. Timeline (June – August 2026)
 
 | Week | Milestone |
 |---|---|
 | 1–2 | Literature review: *Accelerate*, MSR field, prior GitHub analytics studies, AI-assisted development literature; finalise proxy operationalisation and AI signal detection approach |
-| 3 | Repository sampling: apply inclusion criteria via GitHub API; identify AI-signal-positive subset; produce final list of 150 repos |
+| 3 | Repository sampling: apply inclusion criteria via GitHub API; identify AI-signal-positive subset; produce final list of 300 repos |
 | 4 | Data collection: GH Archive download/BigQuery export for sampled repos; load into DuckDB |
 | 5 | Staging layer: `stg_*` models; validate event counts against expected ranges |
-| 6 | Intermediate layer: PR lifecycle, release cadence, revert commits, bug resolution models |
-| 7 | Marts layer: `mart_dora_proxies`, `mart_repo_profile`, `mart_performance_index` |
-| 8 | Validity boundary analysis (RQ4); spot-check proxy accuracy on 10 repos manually |
-| 9 | RQ2 analysis: distribution plots, GMM clustering, comparison to *Accelerate* tiers |
-| 10 | RQ3 analysis: predictor feature engineering, logistic regression, random forest cross-check |
-| 11 | Write Chapters 1–3 |
-| 12 | Write Chapters 4–5 |
-| 13 | Write Chapters 6–7 |
-| 14 | Write Chapter 8; revisions |
-| 15 | Internal review with supervisor |
-| 16 | Final submission |
+| 6 | Intermediate layer: PR lifecycle, release cadence, revert commits, bug resolution, AI signal models |
+| 7 | Marts layer: `mart_dora_proxies`, `mart_repo_profile`, `mart_performance_index`, `mart_ai_adoption` |
+| 8 | ITS preparation: identify `ai_adoption_month` per repo; verify ≥12 pre-adoption observations; apply fallback rule if threshold not met |
+| 9 | RQ2 analysis: distribution plots, GMM clustering, comparison to *Accelerate* tiers; H3 adjudication |
+| 10 | RQ3 analysis: predictor feature engineering, ordinal logistic regression, random forest cross-check; H1, H2, H4 adjudication |
+| 11 | RQ4 analysis: ITS segmented regression per qualifying repo; Durbin-Watson test; Newey-West corrections; H5 adjudication |
+| 12 | Write Chapters 1–3 |
+| 13 | Write Chapters 4–5 |
+| 14 | Write Chapters 6–7 |
+| 15 | Write Chapters 8–9; internal review with supervisor |
+| 16 | Revisions; final submission |
 
 ---
 
-## 12. Deliverables
+## 13. Deliverables
 
 | Deliverable | Description |
 |---|---|
 | Thesis document | ~15,000–18,000 words across 9 chapters |
 | `dora-oss-dbt` GitHub repository | Full dbt project; documented, tested, reproducible from `dbt build` |
-| DORA proxy + AI signal dataset | CSV of per-repository scores for 150 repositories — publishable as a standalone dataset |
+| DORA proxy + AI signal dataset | CSV/Parquet of per-repository scores for 300 repositories with ITS-derived AI adoption metrics — publishable as a standalone dataset |
 | Reproducible analysis scripts | Python scripts consuming dbt mart tables; parameterised to run on any sampled repository set |
 
-The published dataset is an independent contribution: the first publicly available behavioral DORA proxy dataset with AI development signal annotations. A search of Kaggle and Hugging Face Datasets (June 2026) returns zero results for DORA proxy metrics computed over GitHub repositories. The raw GH Archive event logs are public, but the computed, validated, annotated analytical layer — per-repository DORA proxies, normalised scores, and AI signal flags, ready for immediate statistical analysis — does not exist in any open dataset repository. Researchers extending or replicating this work currently face 3–4 weeks of pipeline engineering before analysis can begin; the published dataset collapses that to a single download.
+The published dataset is an independent contribution: the first publicly available behavioral DORA proxy dataset with AI development signal annotations and ITS-derived adoption metrics. A search of Kaggle and Hugging Face Datasets (June 2026) returns zero results for DORA proxy metrics computed over GitHub repositories. The raw GH Archive event logs are public, but the computed, validated, annotated analytical layer — per-repository DORA proxies, normalised scores, AI signal flags, and ITS segment parameters — does not exist in any open dataset repository. Researchers extending or replicating this work currently face 3–4 weeks of pipeline engineering before analysis can begin; the published dataset collapses that to a single download.
 
 ---
 
-## 13. Key References (Indicative)
+## 14. Key References (Indicative)
 
 - Forsgren, N., Humble, J., & Kim, G. (2018). *Accelerate: The Science of Lean Software and DevOps*. IT Revolution Press.
 - DORA / Google Cloud. (2026). *State of AI-Assisted Software Development 2025*. Google. https://dora.dev/research/2025/dora-report/
@@ -380,3 +423,9 @@ The published dataset is an independent contribution: the first publicly availab
 - Zimmermann, T., & Nagappan, N. (2008). Predicting defects using network analysis on dependency graphs. *ICSE 2008*. [Methodology precedent for graph-based behavioral predictors]
 - GH Archive. (2026). GitHub event data archive. https://www.gharchive.org
 - dbt Labs. (2026). dbt Core documentation. https://docs.getdbt.com
+- Bernal, J. L., Cummins, S., & Gasparrini, A. (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. *International Journal of Epidemiology*, 46(1), 348–355. https://doi.org/10.1093/ije/dyw098
+- Kinsman, T., Wessel, M., Gerosa, M. A., & Treude, C. (2021). How do software developers use GitHub Actions to automate their workflows? *IEEE MSR 2021*. https://ieeexplore.ieee.org/document/9463074
+- Fischer, F., Höbenreich, J., & Grossklags, J. (2023). The effectiveness of security interventions on GitHub. *ACM CCS 2023*. https://dl.acm.org/doi/10.1145/3576915.3623174
+- Kumar, A., Nadeem, M., & Shameem, M. (2023). Machine learning based predictive modeling to effectively implement DevOps practices in software organizations. *Automated Software Engineering*, 30. https://doi.org/10.1007/s10515-023-00388-8
+- Ramaswamy, Y. (2020). DevOps metrics that matter: A data-driven approach to performance measurement and team productivity. *International Journal of Communication Networks and Information Security*.
+- Blinde, R. (2022). DevOps unravelled: A study on the effects of practices and technologies on organisational performance. MSc thesis, Leiden University.
