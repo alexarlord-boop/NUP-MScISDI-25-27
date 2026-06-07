@@ -21,13 +21,11 @@ These studies collectively establish three things: surveys are a weak instrument
 
 A second, related gap is specific to 2025–2026. The DORA team's 2025 report — titled *State of AI-Assisted Software Development* and published in early 2026 — is the first DORA publication to fundamentally reorient analysis around AI adoption rather than the traditional four metrics alone. Its central finding is that *"AI's primary role is as an amplifier, magnifying an organization's existing strengths and weaknesses"* (DORA, 2026). The report documents that AI adoption can improve throughput while simultaneously increasing delivery instability — a tension that the survey instrument can identify at an aggregate level but cannot explain mechanistically. What drives that tension in specific team contexts is not captured in a self-report survey. Whether the AI-associated instability signal is detectable in objective repository behavioral data — through commit attribution, bot-assisted review activity, and PR pattern analysis — and whether it correlates with DORA proxy trajectories across repositories, is a question this study is positioned to address alongside the cluster validation analysis. Both gaps draw on the same GH Archive dataset and the same analytical pipeline; no additional data collection is required to pursue them together.
 
-**The empirical questions this thesis addresses:**
+## 1c. Problem Statement
 
-- Does the four-tier Elite/High/Medium/Low cluster structure appear in behavioral data, or does the empirical distribution suggest a different model?
-- Which behavioral signals — PR cycle time, revert rate, CI failure rate, issue response time — independently predict tier membership in multivariate analysis?
-- Do repositories with detectable AI-assisted development signals show different DORA proxy trajectories than comparable repositories without them, and does this reflect the amplification effect identified in the 2025 DORA report?
+Engineering organisations attempting to improve software delivery performance face a predictor gap: DORA benchmarks identify what elite performance looks like but do not explain which observable team practices produce it. Existing predictor research (Kumar et al., 2023; Ramaswamy, 2020; Blinde, 2022) addresses this question from self-reported survey data — an instrument that Wilkes et al. (2023) and Rüegger et al. (2024) have demonstrated is biased and insufficiently granular for causal analysis. GitHub behavioral event data provides an objective, fine-grained alternative, but no study has applied it at scale to identify which repository-level behavioral signals predict DORA performance tier membership. The 2025 DORA report introduces a further dimension: AI-assisted development is now documented to amplify existing performance patterns, yet no behavioral study has established whether this amplification is detectable in repository signals or which teams it affects most.
 
-Commercial DORA tools are designed to measure a single team longitudinally. They are not designed for cross-sectional population-level analysis, and they carry no mechanism for testing whether the tier model reflects an empirical clustering or a survey convention.
+This thesis addresses the predictor gap directly, using behavioral data from 150 open-source repositories. The methodological choice — GitHub event proxies over surveys — is both a pragmatic necessity and an epistemological contribution: it tests whether predictor claims derived from self-report survive contact with objective behavioral records.
 
 ---
 
@@ -57,15 +55,23 @@ Three audiences benefit from the findings:
 
 ## 2. Research Questions
 
-**RQ1 (Operationalisation):** How can the four DORA metrics be operationalised as reproducible, computable proxies from public GitHub event data, and what are the explicit validity boundaries of each proxy?
+| Priority | RQ | Type |
+|---|---|---|
+| **Primary** | RQ3 — Predictors | Explanatory |
+| **Foundation** | RQ1 — Operationalisation | Methodological |
+| **Descriptive** | RQ2 — Cluster Validation | Descriptive / validating |
+| **Extension** | RQ4 — AI Signal | Exploratory |
+| **Boundary** | RQ5 — Proxy Validity | Methodological |
 
-**RQ2 (Cluster Validation):** Does the four-tier Elite/High/Medium/Low performance cluster structure identified in *Accelerate* survey research manifest in objective behavioral data across 150 active open-source repositories — or does the empirical distribution contradict the tier model?
+**RQ3 (Predictors) — Primary:** Which repository structural properties — size, age, contributor count, language ecosystem — and behavioral signals — PR cycle time, review depth, revert rate, CI failure rate, issue response time — independently predict DORA performance tier in multivariate analysis?
 
-**RQ3 (Predictors):** Which repository structural properties — size, age, contributor count, language ecosystem — and behavioral signals — PR cycle time, review depth, revert rate, CI failure rate, issue response time — independently predict DORA performance tier in multivariate analysis?
+**RQ1 (Operationalisation) — Foundation:** How can the four DORA metrics be operationalised as reproducible, computable proxies from public GitHub event data, and what are the explicit validity boundaries of each proxy?
 
-**RQ4 (AI Signal):** Do repositories with detectable AI-assisted development signals — Copilot commit attribution, AI-generated PR body patterns, automated review bot activity — show statistically different DORA proxy trajectories than matched repositories without such signals, controlling for team size, repository age, and ecosystem?
+**RQ2 (Cluster Validation) — Descriptive:** Does the four-tier Elite/High/Medium/Low performance cluster structure identified in *Accelerate* survey research manifest in objective behavioral data across 150 active open-source repositories — or does the empirical distribution contradict the tier model?
 
-**RQ5 (Boundary):** Under what data-density conditions do GitHub-based DORA proxies produce unreliable estimates, and what minimum event volume per repository is required for each proxy to stabilise?
+**RQ4 (AI Signal) — Extension:** Do repositories with detectable AI-assisted development signals — Copilot commit attribution, AI-generated PR body patterns, automated review bot activity — show statistically different DORA proxy trajectories than matched repositories without such signals, controlling for team size, repository age, and ecosystem?
+
+**RQ5 (Boundary) — Methodological:** Under what data-density conditions do GitHub-based DORA proxies produce unreliable estimates, and what minimum event volume per repository is required for each proxy to stabilise?
 
 ---
 
@@ -76,7 +82,7 @@ Three audiences benefit from the findings:
 | **Ontology** | Critical Realism | Software delivery performance exists as a real property of a development team's practice; GitHub events are observable traces of that practice |
 | **Epistemology** | Post-positivism | The study hypothesizes relationships between measurable behavioral signals and performance tiers; statistical tests adjudicate the claims |
 | **Methodology** | Archival quantitative study | No human participants; all data is public behavioral records from GitHub |
-| **Strategy** | Descriptive + explanatory | RQ2 is descriptive (what is the distribution?); RQ3 is explanatory (what predicts it?) |
+| **Strategy** | Explanatory (primary) + Descriptive + Exploratory | RQ3 is primary — which behavioral signals predict tier membership; RQ2 describes the distribution; RQ4 explores AI signals |
 | **Analysis** | Clustering + multivariate regression | K-means / Gaussian mixture model for tier detection; logistic regression for predictor identification |
 
 **No Design Science framing.** The thesis makes empirical claims about observable phenomena — it does not construct an artifact as the primary contribution. The dbt project is infrastructure, not the subject of study. This is a cleaner epistemological position than DSR for an archival quantitative study.
