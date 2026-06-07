@@ -60,7 +60,7 @@ On the AI adoption side: GitHub Copilot reached 1.8 million paying subscribers a
 
 ### Urgency
 
-The 2025 DORA report is the first to document AI's delivery instability effect, published in early 2026. The window for studying pre/post AI adoption transitions from behavioral data is shrinking: as AI-assisted development becomes ubiquitous across ecosystems, the contrast between AI-adopting and non-adopting repositories — which this study requires for its difference-in-differences analysis — will disappear. The GH Archive data from 2022–2024 captures precisely the transitional period when adoption was partial and heterogeneous. This study is time-sensitive in a specific and defensible sense.
+The 2025 DORA report is the first to document AI's delivery instability effect, published in early 2026. The window for studying pre/post AI adoption transitions from behavioral data is shrinking: as AI-assisted development becomes ubiquitous across ecosystems, the contrast between pre- and post-adoption trajectories within repositories — which this study requires for its Interrupted Time Series analysis — will disappear. The GH Archive data from 2022–2024 captures precisely the transitional period when adoption was partial and heterogeneous. This study is time-sensitive in a specific and defensible sense.
 
 ### Impact
 
@@ -193,7 +193,7 @@ Estimated total data volume for the 2022–2024 window across 300 repositories: 
 | Rust (systems/infra) | 50 | Known for rigorous review culture |
 | Go (cloud/backend) | 50 | Enterprise-adjacent, DORA-relevant context |
 | Java (enterprise) | 40 | Traditional delivery model, slower cadence |
-| Mixed/Other | 40 | Buffer for coverage |
+| Mixed/Other | 40 | Repositories with multiple primary languages or ecosystems not in the five strata above (e.g., C/C++, Ruby, Kotlin); selection criteria identical to main strata; included to test whether findings are ecosystem-specific or general |
 | **Total** | **300** | |
 
 **Rationale for N = 300 repositories**
@@ -343,7 +343,7 @@ where $Y_t$ is the DORA proxy score at month $t$, $T$ is the time index, $D_t$ i
 
 **Fallback decision rule (pre-registered):** If fewer than 30 repositories meet the ≥12 pre-adoption monthly observation threshold, RQ4 is demoted from inferential to exploratory. In that case, the analysis reports the distribution of DORA proxy trajectories by AI signal status descriptively — comparing median pre/post scores without inferential claims — and labels findings explicitly as hypothesis-generating for future controlled study. This threshold is stated in advance, not decided post-hoc.
 
-**Validity caveat stated explicitly:** Copilot commit attribution is opt-in and inconsistently applied. The signal is a lower bound on AI adoption — absence of signal does not mean absence of AI use. Effect sizes from ITS are interpreted conservatively and cannot be attributed causally; repositories self-select into AI adoption.
+**Validity caveat stated explicitly:** Copilot commit attribution is opt-in and inconsistently applied. The signal is a lower bound on AI adoption — absence of signal does not mean absence of AI use. This creates classical measurement error in the treatment variable, which attenuates $\beta_3$ estimates toward zero (downward bias). The inferential consequence is conservative: any statistically significant effect detected despite this attenuation is more likely to represent a real signal, not a false positive. Effect sizes from ITS are nonetheless interpreted conservatively and cannot be attributed causally; repositories self-select into AI adoption.
 
 ### 7.4 RQ5 — Validity boundary analysis
 
@@ -442,7 +442,7 @@ H3 is the highest-stakes hypothesis. If behavioral data shows a continuous distr
 |---|---|
 | 1–2 | Literature review: *Accelerate*, MSR field, prior GitHub analytics studies, AI-assisted development literature; finalise proxy operationalisation and AI signal detection approach |
 | 3 | Repository sampling: apply inclusion criteria via GitHub API; identify AI-signal-positive subset; produce final list of 300 repos |
-| 4 | Data collection: GH Archive download/BigQuery export for sampled repos; load into DuckDB |
+| 4 | Data collection: GitHub GraphQL API pull (PRs, issues, releases); GH Archive NDJSON download (push events, 2022–2024); load into DuckDB via Parquet |
 | 5 | Staging layer: `stg_*` models; validate event counts against expected ranges |
 | 6 | Intermediate layer: PR lifecycle, release cadence, revert commits, bug resolution, AI signal models |
 | 7 | Marts layer: `mart_dora_proxies`, `mart_repo_profile`, `mart_performance_index`, `mart_ai_adoption` |
