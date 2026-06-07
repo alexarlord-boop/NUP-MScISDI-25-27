@@ -9,6 +9,27 @@
 
 ---
 
+## Table of Contents
+
+1. [Background and Motivation](#1-background-and-motivation)  
+   1.1 [Problem Statement](#11-problem-statement)  
+   1.2 [Significance Justification](#12-significance-justification)  
+2. [Research Questions](#2-research-questions)  
+3. [Research Philosophy and Design](#3-research-philosophy-and-design)  
+4. [DORA Proxy Operationalisation](#4-dora-proxy-operationalisation)  
+5. [Data Collection](#5-data-collection)  
+6. [Analytical Infrastructure](#6-analytical-infrastructure)  
+7. [Analysis Plan](#7-analysis-plan)  
+8. [Honest Feasibility Assessment](#8-honest-feasibility-assessment)  
+9. [Scope and Limitations](#9-scope-and-limitations)  
+10. [Expected Findings (Falsifiable Hypotheses)](#10-expected-findings-falsifiable-hypotheses)  
+11. [Chapter Structure](#11-chapter-structure)  
+12. [Timeline](#12-timeline-june--august-2026)  
+13. [Deliverables](#13-deliverables)  
+14. [Key References](#14-key-references-indicative)  
+
+---
+
 ## 1. Background and Motivation
 
 Forsgren, Humble, and Kim (2018) established the four DORA metrics in *Accelerate* as the empirical foundation for measuring software delivery performance: Deployment Frequency, Lead Time for Changes, Change Failure Rate, and Time to Restore Service. Replicated across six years of the State of DevOps Report and more than 32,000 survey respondents, the findings are the most cited empirical result in software engineering management research. The four-tier cluster model — Elite, High, Medium, Low — is used by thousands of engineering organisations as the benchmark against which they measure themselves.
@@ -76,6 +97,12 @@ Three audiences benefit from the findings:
 ---
 
 ## 3. Research Philosophy and Design
+
+This study follows the Saunders et al. (2019) Research Onion as its methodological framework. Each layer is stated below as a chain, then justified in the table that follows.
+
+**Philosophy → Approach → Strategy → Method → Technique**
+
+Critical Realism holds that software delivery performance is a real causal structure — not a social construction, not an observer-dependent perception — that exists independently of whether any team measures it. That ontological commitment mandates Post-positivism as the epistemological stance: we cannot observe performance directly, only through fallible proxies, so we test hypotheses statistically and accept falsification as the standard of evidence. The epistemology in turn rules out inductive or interpretivist approaches; the study is **deductive** — hypotheses are derived from the *Accelerate* four-tier model and tested against empirical data. The research strategy is **archival**: all data is pre-existing public behavioral records from GitHub, with no human participants, no surveys, and no intervention. The time horizon is **longitudinal** — three years of monthly observations per repository (2022–2024) — because the core claims are about stable performance patterns, not point-in-time snapshots. The methods are **quantitative**: clustering to detect tiers (RQ2), multivariate regression to identify predictors (RQ3), and Interrupted Time Series to evaluate AI adoption effects (RQ4). Each technique maps directly to the RQ it serves, as detailed in Section 7.
 
 | Dimension | Choice | Justification |
 |---|---|---|
