@@ -371,7 +371,7 @@ For each proxy, identify the minimum data density (events per month) at which th
 
 ### Timeline risk
 
-The highest-risk phase is data collection (Weeks 3–4) — GH Archive data volume scales with repo count. Mitigation: pilot on 30 repositories first, validate the full pipeline, then scale to 300. If DuckDB performance degrades beyond acceptable limits, fall back to BigQuery for mart materialisation (free tier covers the volume). 300 repositories is the target; 200 is the minimum floor for adequate statistical power in RQ3.
+The highest-risk phase is data collection (Weeks 3–4) — GitHub GraphQL API pagination and GH Archive NDJSON volume both scale with repository count. Mitigation: pilot on 30 repositories first, validate the full pipeline end-to-end, then scale to 300. If DuckDB performance degrades beyond acceptable limits during mart materialisation, the fallback is to partition the 300-repository dataset into batches of 100 and materialise sequentially — DuckDB handles each batch in under 2 GB peak memory, well within local machine capacity. BigQuery is not a fallback option: the `githubarchive` public dataset is stale (Section 5.1) and re-ingesting raw data into a cloud warehouse would contradict the offline reproducibility guarantee. 300 repositories is the target; 200 is the minimum floor for adequate statistical power in RQ3 (EPP drops to 3.0 at N=200, which is the absolute boundary per Vittinghoff & McCulloch, 2007).
 
 ---
 
