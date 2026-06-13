@@ -422,6 +422,8 @@ Stated in advance as falsifiable predictions — a post-positivist requirement. 
 **H4:** Team size (contributor count) will have weaker predictive power than behavioral metrics, controlling for repository age (expected: practice drives performance, not headcount).
 *H4₀: Contributor count ranks equal to or higher than behavioral metrics in predictor importance.*
 
+**H4 Theoretical grounding:** The hypothesis that behavioral metrics hold stronger predictive value than team size is grounded in empirical repository mining. Prior research utilizing objective trace data demonstrates that behavioral and process adaptations—such as the adoption of Continuous Integration—significantly drive productivity and code quality improvements independent of contributor headcount (Vasilescu et al., 2015). Because objective process metrics capture the efficacy of how a team works rather than simply how many people are working, we expect these behaviors to be stronger indicators of success, avoiding the biases inherent in self-reported practitioner experience.
+
 **H5:** Repositories with detectable AI-assisted development signals will show a statistically significant improvement in Lead Time for Changes in the months following AI adoption, as estimated by the ITS slope-change parameter $\beta_3$ — but no significant change in Change Failure Rate (expected: AI accelerates throughput, does not reduce defect rate). Repositories below the ITS minimum observation threshold are excluded from this test.
 *H5₀ (Lead Time): β₃ ≤ 0 for Lead Time — no improvement following AI adoption. H5₀ (CFR): β₃ ≠ 0 for Change Failure Rate — a change in failure rate is detectable post-adoption.*
 
