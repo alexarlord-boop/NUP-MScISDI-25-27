@@ -56,7 +56,7 @@ This thesis addresses the predictor gap directly, using behavioral data from 300
 
 The *Accelerate* findings reach a large and consequential audience. The State of DevOps Report has surveyed more than 36,000 professionals across its publication history, and *Accelerate* itself has been cited more than 800 times in academic literature (Google Scholar, 2026) — a high citation count for an industry-academic crossover book. Forsgren et al. (2018) established that elite-performing software teams are twice as likely to exceed organisational targets for profitability, market share, and productivity, and show 7× lower change failure rates than low performers. Engineering teams and technology executives in thousands of organisations use these benchmarks to justify investment in DevOps tooling, CI/CD infrastructure, and staffing decisions. If the four-tier model is a survey convention rather than an empirical clustering, the scale of misdirected benchmarking decisions is substantial.
 
-On the AI adoption side: GitHub Copilot reached 1.8 million paying subscribers and more than 50,000 enterprise customers by the start of 2025 (Gaidhane, 2026). GitHub's Octoverse 2024 report documents that 73% of open-source respondents already use AI tools for coding or documentation (GitHub, 2024). Song, Agarwal, and Wen (2024) found that GitHub Copilot adoption is associated with a 5.9% increase in project completion rate in open-source settings — a productivity signal at the individual level. What remains unmeasured is whether that individual-level productivity signal translates to delivery performance improvement at the team/repository level, as captured by DORA proxies.
+On the AI adoption side: GitHub Copilot reached 1.8 million paying subscribers and more than 50,000 enterprise customers by the start of 2025 (Gaidhane, 2026 [SSRN preprint — replace with primary GitHub/Microsoft official source before thesis submission]). GitHub's Octoverse 2024 report documents that 73% of open-source respondents already use AI tools for coding or documentation (GitHub, 2024). Song, Agarwal, and Wen (2024) found that GitHub Copilot adoption is associated with a 5.9% increase in project completion rate in open-source settings — a productivity signal at the individual level. What remains unmeasured is whether that individual-level productivity signal translates to delivery performance improvement at the team/repository level, as captured by DORA proxies.
 
 ### Urgency
 
@@ -84,7 +84,7 @@ Three audiences benefit from the findings:
 | **Extension** | RQ4 — AI Signal | Exploratory |
 | **Boundary** | RQ5 — Proxy Validity | Methodological |
 
-**RQ3 (Predictors) — Primary:** Which repository structural properties — size, age, contributor count, language ecosystem — and behavioral signals — PR cycle time, review depth, revert rate, CI failure rate, issue response time — independently predict DORA performance tier in multivariate analysis?
+**RQ3 (Predictors) — Primary:** Which repository structural properties — size, age, contributor count, language ecosystem — and behavioral signals — PR cycle time, review depth, revert rate, CI failure rate, issue response time — each independently predict DORA performance tier while controlling for the other predictors in a multivariate model?
 
 **RQ1 (Operationalisation) — Foundation:** How can the four DORA metrics be operationalised as reproducible, computable proxies from public GitHub event data, and what are the explicit validity boundaries of each proxy?
 
@@ -109,8 +109,9 @@ Critical Realism holds that software delivery performance is a real causal struc
 | **Ontology** | Critical Realism | Software delivery performance exists as a real property of a development team's practice; GitHub events are observable traces of that practice |
 | **Epistemology** | Post-positivism | The study hypothesizes relationships between measurable behavioral signals and performance tiers; statistical tests adjudicate the claims |
 | **Methodology** | Archival quantitative study | No human participants; all data is public behavioral records from GitHub |
-| **Strategy** | Explanatory (primary) + Descriptive + Exploratory | RQ3 is primary — which behavioral signals predict tier membership; RQ2 describes the distribution; RQ4 explores AI signals |
-| **Analysis** | Clustering + multivariate regression | K-means / Gaussian mixture model for tier detection; logistic regression for predictor identification |
+| **Strategy** | Archival | Pre-existing public GitHub event records; no intervention, no human participants |
+| **Research Purpose** | Explanatory (primary) + Descriptive + Exploratory | RQ3 is primary — which behavioral signals predict tier membership; RQ2 describes the distribution; RQ4 explores AI signals |
+| **Analysis** | Clustering + multivariate regression | Gaussian mixture model for tier detection; ordinal logistic regression for predictor identification |
 
 **No Design Science framing.** The thesis makes empirical claims about observable phenomena — it does not construct an artifact as the primary contribution. The dbt project is infrastructure, not the subject of study. This is a cleaner epistemological position than DSR for an archival quantitative study.
 
@@ -289,7 +290,7 @@ All models pass `dbt build` at 100% before any analysis runs. The published repo
 1. Compute DORA proxy scores for all 300 repositories across the 36-month observation window
 2. Aggregate to per-repository medians for each of the four proxies
 3. Normalise each proxy to a [0, 1] scale (log-transform Deployment Frequency and Lead Time, which are right-skewed)
-4. Apply Gaussian Mixture Model (k=2,3,4) to the four-dimensional proxy space; select k by BIC
+4. Apply Gaussian Mixture Model (k=2,3,4) to the four-dimensional proxy space; select k by BIC; report Silhouette coefficient as a second cluster quality metric (BIC alone can favour overfit solutions when data is sparse in the tails)
 5. Compare cluster structure to the Elite/High/Medium/Low four-tier model from *Accelerate*
 6. Report: does a four-tier structure emerge from behavioral data, or does the data suggest a different clustering?
 
@@ -332,6 +333,8 @@ All models pass `dbt build` at 100% before any analysis runs. The published repo
 **Why ITS over Difference-in-Differences:**
 
 Difference-in-differences (DiD) requires the *parallel trends assumption* — that treatment and control groups had statistically similar trajectories before the intervention. In an observational setting where AI adoption is not randomly assigned, verifying this assumption is problematic: repositories that adopt AI tools early may differ systematically from those that do not. ITS avoids this assumption entirely. Each AI-signal-positive repository serves as its own control: its pre-adoption DORA proxy trajectory is compared to its post-adoption trajectory using segmented regression. The design follows Bernal et al. (2017), the canonical ITS methodology reference (4,126 citations), and has direct precedent in software engineering research: Kinsman et al. (2021) used an identical intervention-aligned time series design to study GitHub Actions adoption across repositories, and Fischer et al. (2023) applied ITS to security interventions across 50,000+ GitHub repositories.
+
+**Secular trend threat and control cohort:** Within-repository ITS cannot on its own rule out ecosystem-wide temporal trends — for example, if PR cycle times fell across all OSS repositories during 2023–2024 due to GitHub Copilot becoming ubiquitous, a within-unit slope change β₃ would be inflated regardless of any individual repository's AI adoption. To address this, the ITS is run in parallel on a matched cohort of AI-signal-negative repositories (matched on ecosystem, age, and team size via propensity scoring). If β₃ estimates are significantly different between the treatment and matched control arms, the effect can be distinguished from a secular trend. Kinsman et al. (2021) used this exact two-arm ITS design to separate GitHub Actions adoption effects from field-wide CI adoption trends. The matched control cohort requires no additional data collection — it is drawn from the same 300-repository sample.
 
 **ITS model specification:**
 
@@ -389,6 +392,7 @@ The following exclusions are design decisions, not discovered gaps:
 | Non-English repositories | Commit message parsing (revert detection, bug label classification) assumes English. Repositories where >30% of commit messages contain non-ASCII characters are excluded |
 | Forked repositories | Forks inherit activity from upstream, inflating contribution counts. Excluded via the `fork: false` attribute in the GitHub API metadata |
 | Post-merge deployment time | The Lead Time proxy ends at PR merge. Post-merge CI/CD pipeline duration is not observable from GH Archive for most repositories. This is a stated validity boundary in RQ1, not hidden |
+| Active-governance sampling bias | The inclusion criteria (≥500 stars, ≥200 merged PRs, ≥5 releases) systematically select repositories with structured delivery workflows. The sample represents *active, well-maintained* OSS projects — not the full distribution of all public GitHub repositories. Tier prevalence estimates from RQ2 are not generalisable to dormant, hobby, or low-activity repositories |
 
 ### Generalisability
 
@@ -404,17 +408,22 @@ If fewer than 30 AI-signal-positive repositories have ≥12 pre-adoption monthly
 
 ## 10. Expected Findings (Falsifiable Hypotheses)
 
-Stated in advance as falsifiable predictions — a post-positivist requirement. The thesis reports whether the data confirms or refutes them.
+Stated in advance as falsifiable predictions — a post-positivist requirement. Each hypothesis is stated with its null form; the thesis reports whether the data confirms or refutes them.
 
 **H1:** Repositories in the Rust and Go ecosystems will show statistically higher Deployment Frequency scores than Java repositories (expected from community practice norms).
+*H1₀: No significant difference in Deployment Frequency between Rust/Go and Java repositories.*
 
-**H2:** PR review cycle time will be the single strongest behavioral predictor of overall performance tier (expected from practitioner experience and Forsgren et al.'s qualitative findings).
+**H2:** PR review cycle time will be the single strongest behavioral predictor of overall performance tier (expected from Forsgren et al.'s qualitative findings and practitioner literature).
+*H2₀: PR review cycle time does not rank as the highest-magnitude predictor in the LASSO-penalised ordinal model.*
 
 **H3:** A four-tier cluster structure will emerge from behavioral data, consistent with the *Accelerate* survey model.
+*H3₀: BIC model selection favours k ≠ 4, or the four-cluster solution does not map onto the Elite/High/Medium/Low tier labels.*
 
 **H4:** Team size (contributor count) will have weaker predictive power than behavioral metrics, controlling for repository age (expected: practice drives performance, not headcount).
+*H4₀: Contributor count ranks equal to or higher than behavioral metrics in predictor importance.*
 
 **H5:** Repositories with detectable AI-assisted development signals will show a statistically significant improvement in Lead Time for Changes in the months following AI adoption, as estimated by the ITS slope-change parameter $\beta_3$ — but no significant change in Change Failure Rate (expected: AI accelerates throughput, does not reduce defect rate). Repositories below the ITS minimum observation threshold are excluded from this test.
+*H5₀ (Lead Time): β₃ ≤ 0 for Lead Time — no improvement following AI adoption. H5₀ (CFR): β₃ ≠ 0 for Change Failure Rate — a change in failure rate is detectable post-adoption.*
 
 H3 is the highest-stakes hypothesis. If behavioral data shows a continuous distribution with no natural tier breaks, that is a significant finding in its own right: it suggests the four-tier model is a survey artifact rather than an objective property of software teams. The thesis is designed to detect and report that outcome, not to avoid it.
 
@@ -474,32 +483,32 @@ The published dataset is an independent contribution: the first publicly availab
 ## 14. Key References (Indicative)
 
 1. Forsgren, N., Humble, J., & Kim, G. (2018). *Accelerate: The Science of Lean Software and DevOps*. IT Revolution Press.
-1. DORA / Google Cloud. (2026). *State of AI-Assisted Software Development 2025*. Google. https://dora.dev/research/2025/dora-report/
-1. Google Cloud / DORA. (2023). *State of DevOps Report 2023*. Google.
-1. Wilkes, B., Milani, A. M. P., & Storey, M. A. (2023). A framework for automating the measurement of DevOps research and assessment (DORA) metrics. *IEEE ICSME 2023*. https://ieeexplore.ieee.org/document/10336287
-1. Rüegger, J., Kropp, M., Graf, S., & Anslow, C. (2024). Fully automated DORA metrics measurement for continuous improvement. *ACM EASE 2024*. https://dl.acm.org/doi/10.1145/3666015.3666020
-1. Sánchez Ruiz, J. M., Domínguez Mayo, F. J., Oriol, X., Crespo, J. F., Benavides, D., & Teniente, E. (2023). A benchmarking proposal for DevOps practices on open source software projects. *arXiv:2304.14790*. https://arxiv.org/abs/2304.14790
-1. Valiulla, A. (2025). An empirical study of measurement framework adoption — DORA and SPACE: How organizational context shapes success and failure. *SSRN 5344643*. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5344643
-1. Song, F., Agarwal, A., & Wen, W. (2024). The impact of generative AI on collaborative open-source software development: Evidence from GitHub Copilot. *arXiv:2410.02091*. https://arxiv.org/abs/2410.02091
-1. Becker, J., Rush, N., Barnes, E., & Rein, D. (2025). Measuring the impact of early-2025 AI on experienced open-source developer productivity. *arXiv:2507.09089*. https://arxiv.org/abs/2507.09089
-1. Gaidhane, S. (2026). Introduction of Generative AI on Software Development. *SSRN 6628118*. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6628118
-1. GitHub. (2024). *Octoverse 2024: AI leads Python to top language as the number of global developers surges*. https://github.blog/news-insights/octoverse/octoverse-2024/
-1. Gousios, G., & Spinellis, D. (2012). GHTorrent: GitHub's data from a firehose. *MSR 2012*.
-1. Kalliamvakou, E., et al. (2014). The promises and perils of mining GitHub. *MSR 2014*. [Critical baseline for GitHub proxy validity]
-1. Dyer, R., et al. (2013). Boa: A language and infrastructure for analyzing ultra-large-scale software repositories. *ICSE 2013*.
-1. Vasilescu, B., et al. (2015). Quality and productivity outcomes relating to continuous integration in GitHub. *FSE 2015*. [Direct precedent for behavioral delivery metrics]
-1. Guzman, E., et al. (2014). Sentiment analysis of commit comments in GitHub. *MSR 2014*.
-1. Zimmermann, T., & Nagappan, N. (2008). Predicting defects using network analysis on dependency graphs. *ICSE 2008*. [Methodology precedent for graph-based behavioral predictors]
-1. GH Archive. (2026). GitHub event data archive (hourly NDJSON files, 2022–2024 observation window). https://www.gharchive.org. Note: BigQuery `githubarchive` public dataset is not used — ceased active updates ~2022 (issue #306); crawler degradation post-May 2025 documented in issue #310.
-1. dbt Labs. (2026). dbt Core documentation. https://docs.getdbt.com
-1. Bernal, J. L., Cummins, S., & Gasparrini, A. (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. *International Journal of Epidemiology*, 46(1), 348–355. https://doi.org/10.1093/ije/dyw098
-1. Kinsman, T., Wessel, M., Gerosa, M. A., & Treude, C. (2021). How do software developers use GitHub Actions to automate their workflows? *IEEE MSR 2021*. https://ieeexplore.ieee.org/document/9463074
-1. Fischer, F., Höbenreich, J., & Grossklags, J. (2023). The effectiveness of security interventions on GitHub. *ACM CCS 2023*. https://dl.acm.org/doi/10.1145/3576915.3623174
-1. Kumar, A., Nadeem, M., & Shameem, M. (2023). Machine learning based predictive modeling to effectively implement DevOps practices in software organizations. *Automated Software Engineering*, 30. https://doi.org/10.1007/s10515-023-00388-8
-1. Ramaswamy, Y. (2020). DevOps metrics that matter: A data-driven approach to performance measurement and team productivity. *International Journal of Communication Networks and Information Security*.
-1. Blinde, R. (2022). DevOps unravelled: A study on the effects of practices and technologies on organisational performance. MSc thesis, Leiden University.
-1. Harrell, F. E. (2015). *Regression Modeling Strategies* (2nd ed.). Springer. [EPP rule and case against stepwise selection]
-1. Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. *Journal of the Royal Statistical Society: Series B*, 58(1), 267–288. https://doi.org/10.1111/j.2517-6161.1996.tb02080.x
-1. Peduzzi, P., Concato, J., Kemper, E., Holford, T. R., & Feinstein, A. R. (1996). A simulation study of the number of events per variable in logistic regression analysis. *Journal of Clinical Epidemiology*, 49(12), 1373–1379. https://doi.org/10.1016/S0895-4356(96)00236-3
-1. Vittinghoff, E., & McCulloch, C. E. (2007). Relaxing the rule of ten events per variable in logistic and Cox regression. *American Journal of Epidemiology*, 165(6), 710–718. https://doi.org/10.1093/aje/kwk052
-1. Saunders, M. N. K., Lewis, P., & Thornhill, A. (2019). Research methods for business students (8th ed.). Pearson.
+2. DORA / Google Cloud. (2026). *State of AI-Assisted Software Development 2025*. Google. https://dora.dev/research/2025/dora-report/
+3. Google Cloud / DORA. (2023). *State of DevOps Report 2023*. Google.
+4. Wilkes, B., Milani, A. M. P., & Storey, M. A. (2023). A framework for automating the measurement of DevOps research and assessment (DORA) metrics. *IEEE ICSME 2023*. https://ieeexplore.ieee.org/document/10336287
+5. Rüegger, J., Kropp, M., Graf, S., & Anslow, C. (2024). Fully automated DORA metrics measurement for continuous improvement. *ACM EASE 2024*. https://dl.acm.org/doi/10.1145/3666015.3666020
+6. Sánchez Ruiz, J. M., Domínguez Mayo, F. J., Oriol, X., Crespo, J. F., Benavides, D., & Teniente, E. (2023). A benchmarking proposal for DevOps practices on open source software projects. *arXiv:2304.14790*. https://arxiv.org/abs/2304.14790
+7. Valiulla, A. (2025). An empirical study of measurement framework adoption — DORA and SPACE: How organizational context shapes success and failure. *SSRN 5344643* [preprint]. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5344643
+8. Song, F., Agarwal, A., & Wen, W. (2024). The impact of generative AI on collaborative open-source software development: Evidence from GitHub Copilot. *arXiv:2410.02091* [preprint]. https://arxiv.org/abs/2410.02091
+9. Becker, J., Rush, N., Barnes, E., & Rein, D. (2025). Measuring the impact of early-2025 AI on experienced open-source developer productivity. *arXiv:2507.09089* [preprint — verify peer-review status before thesis submission]. https://arxiv.org/abs/2507.09089
+10. Gaidhane, S. (2026). Introduction of Generative AI on Software Development. *SSRN 6628118* [preprint — replace with official GitHub/Microsoft primary source for subscriber-count claim]. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6628118
+11. GitHub. (2024). *Octoverse 2024: AI leads Python to top language as the number of global developers surges*. https://github.blog/news-insights/octoverse/octoverse-2024/
+12. Gousios, G., & Spinellis, D. (2012). GHTorrent: GitHub's data from a firehose. *MSR 2012*.
+13. Kalliamvakou, E., et al. (2014). The promises and perils of mining GitHub. *MSR 2014*. [Critical baseline for GitHub proxy validity]
+14. Dyer, R., et al. (2013). Boa: A language and infrastructure for analyzing ultra-large-scale software repositories. *ICSE 2013*.
+15. Vasilescu, B., et al. (2015). Quality and productivity outcomes relating to continuous integration in GitHub. *FSE 2015*. [Direct precedent for behavioral delivery metrics]
+16. Guzman, E., et al. (2014). Sentiment analysis of commit comments in GitHub. *MSR 2014*.
+17. Zimmermann, T., & Nagappan, N. (2008). Predicting defects using network analysis on dependency graphs. *ICSE 2008*. [Methodology precedent for graph-based behavioral predictors]
+18. GH Archive. (2026). GitHub event data archive (hourly NDJSON files, 2022–2024 observation window). https://www.gharchive.org. Note: BigQuery `githubarchive` public dataset is not used — ceased active updates ~2022 (issue #306); crawler degradation post-May 2025 documented in issue #310.
+19. dbt Labs. (2026). dbt Core documentation. https://docs.getdbt.com
+20. Bernal, J. L., Cummins, S., & Gasparrini, A. (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. *International Journal of Epidemiology*, 46(1), 348–355. https://doi.org/10.1093/ije/dyw098
+21. Kinsman, T., Wessel, M., Gerosa, M. A., & Treude, C. (2021). How do software developers use GitHub Actions to automate their workflows? *IEEE MSR 2021*. https://ieeexplore.ieee.org/document/9463074
+22. Fischer, F., Höbenreich, J., & Grossklags, J. (2023). The effectiveness of security interventions on GitHub. *ACM CCS 2023*. https://dl.acm.org/doi/10.1145/3576915.3623174
+23. Kumar, A., Nadeem, M., & Shameem, M. (2023). Machine learning based predictive modeling to effectively implement DevOps practices in software organizations. *Automated Software Engineering*, 30. https://doi.org/10.1007/s10515-023-00388-8
+24. Ramaswamy, Y. (2020). DevOps metrics that matter: A data-driven approach to performance measurement and team productivity. *International Journal of Communication Networks and Information Security*.
+25. Blinde, R. (2022). DevOps unravelled: A study on the effects of practices and technologies on organisational performance. MSc thesis, Leiden University.
+26. Harrell, F. E. (2015). *Regression Modeling Strategies* (2nd ed.). Springer. [EPP rule and case against stepwise selection]
+27. Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. *Journal of the Royal Statistical Society: Series B*, 58(1), 267–288. https://doi.org/10.1111/j.2517-6161.1996.tb02080.x
+28. Peduzzi, P., Concato, J., Kemper, E., Holford, T. R., & Feinstein, A. R. (1996). A simulation study of the number of events per variable in logistic regression analysis. *Journal of Clinical Epidemiology*, 49(12), 1373–1379. https://doi.org/10.1016/S0895-4356(96)00236-3
+29. Vittinghoff, E., & McCulloch, C. E. (2007). Relaxing the rule of ten events per variable in logistic and Cox regression. *American Journal of Epidemiology*, 165(6), 710–718. https://doi.org/10.1093/aje/kwk052
+30. Saunders, M. N. K., Lewis, P., & Thornhill, A. (2019). Research methods for business students (8th ed.). Pearson.
