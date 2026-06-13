@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: pull_requests
+        description: "Merged PRs in 2022-2024 window, fetched via GitHub REST API"
+        columns:
+          - name: repo_slug
+          - name: number
+          - name: created_at
+          - name: merged_at
+          - name: labels
+
+      - name: releases
+        description: "Published non-prerelease releases in 2022-2024 window"
+        columns:
+          - name: repo_slug
+          - name: tag_name
+          - name: published_at
+
+      - name: bug_issues
+        description: "Closed bug-labelled issues in 2022-2024 window"
+        columns:
+          - name: repo_slug
+          - name: number
+          - name: created_at
+          - name: closed_at
