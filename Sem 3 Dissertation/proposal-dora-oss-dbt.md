@@ -239,24 +239,24 @@ The sample size is derived from two independent statistical constraints. The bin
 
 **Constraint 1 — RQ3: Events Per Predictor (EPP) for ordinal logistic regression**
 
-The EPP rule (Harrell, 2015; Peduzzi et al., 1996) requires a minimum of 10–20 observations in the *smallest outcome class* per predictor variable. The candidate predictor set in Section 7.2 contains $p = 12$ variables. DORA's own State of DevOps 2023 data places the Elite tier at approximately $\pi_{elite} = 0.18$ of the distribution. The minimum sample size $N$ satisfying EPP $\geq 5$ (the simulation-validated lower threshold for logistic regression) is therefore:
+The EPP rule (Harrell, 2015; Peduzzi et al., 1996) requires a minimum of 10–20 observations in the *smallest outcome class* per predictor variable. The candidate predictor set in Section 7.2 contains $p = 10$ numeric variables (ecosystem is treated as a stratification variable, not a regression predictor — see Section 7.2 for the reasoning). DORA's own State of DevOps 2023 data places the Elite tier at approximately $\pi_{elite} = 0.18$ of the distribution. The minimum sample size $N$ satisfying EPP $\geq 5$ (the simulation-validated lower threshold for logistic regression) is therefore:
 
-$$N \geq \frac{EPP_{\min} \times p}{\pi_{elite}} = \frac{5 \times 12}{0.18} = \frac{60}{0.18} \approx 334$$
+$$N \geq \frac{EPP_{\min} \times p}{\pi_{elite}} = \frac{5 \times 10}{0.18} = \frac{50}{0.18} \approx 278$$
 
 With $N = 300$, the expected Elite-tier count is $300 \times 0.18 = 54$ repositories, yielding:
 
-$$EPP = \frac{54}{12} = 4.5$$
+$$EPP = \frac{54}{10} = 5.4$$
 
-This falls below the ideal threshold of 5 but above the absolute minimum of 3 established by simulation studies (Vittinghoff & McCulloch, 2007). Logistic regression remains valid at this level when accompanied by bootstrap confidence intervals and regularisation — both included in the analysis plan. The sensitivity of results to the 18% Elite prevalence assumption is tested in a robustness check (Section 7.2).
+This clears the ideal threshold of 5. The sensitivity of results to the 18% Elite prevalence assumption is tested in a robustness check (Section 7.2).
 
-| $N$ | Elite count ($\times 0.18$) | EPP ($\div 12$) | Verdict |
+| $N$ | Elite count ($\times 0.18$) | EPP ($\div 10$) | Verdict |
 |---|---|---|---|
-| 100 | 18 | 1.5 | Inadmissible |
-| 150 | 27 | 2.3 | Inadmissible |
-| 200 | 36 | 3.0 | Minimum borderline |
-| 250 | 45 | 3.75 | Marginal |
-| **300** | **54** | **4.5** | **Defensible (this study)** |
-| 400 | 72 | 6.0 | Ideal; pipeline cost outweighs marginal gain |
+| 100 | 18 | 1.8 | Inadmissible |
+| 150 | 27 | 2.7 | Inadmissible |
+| 200 | 36 | 3.6 | Minimum borderline |
+| 250 | 45 | 4.5 | Marginal |
+| **300** | **54** | **5.4** | **Meets ideal threshold (this study)** |
+| 400 | 72 | 7.2 | Excess; cost not justified |
 
 **Constraint 2 — RQ4: ITS minimum qualifying repository count**
 
@@ -266,7 +266,7 @@ $$N_{ITS} = N \times \hat{q} \times p_{qualify} \approx 300 \times 0.475 \times 
 
 This comfortably clears the 30-repo minimum. From $N = 150$, the equivalent estimate is $\approx 39$ — marginal, with no buffer against sampling variance. 300 provides a 2.5× safety margin for RQ4.
 
-**Why not more than 300?** The EPP gain from $N = 300 \to 400$ (4.5 → 6.0) is statistically modest and does not change the inference regime. The marginal cost — 33% more API requests, storage, and `dbt build` time — is not justified. The literature precedent supports this: Sánchez Ruiz et al. (2023) used 117 OSS repositories and explicitly noted cluster instability at that N; Wilkes et al. (2023) restricted to 4 predictors with 60 repositories precisely because EPP constraints precluded a full predictor set. 300 is the minimum N at which RQ3 is answerable as a primary finding.
+**Why not more than 300?** The EPP gain from $N = 300 \to 400$ (5.4 → 7.2) is statistically modest and does not change the inference regime. The marginal cost — 33% more API requests, storage, and `dbt build` time — is not justified. The literature precedent supports this: Sánchez Ruiz et al. (2023) used 117 OSS repositories and explicitly noted cluster instability at that N; Wilkes et al. (2023) restricted to 4 predictors with 60 repositories precisely because EPP constraints precluded a full predictor set. 300 is the minimum N at which RQ3 is answerable as a primary finding.
 
 **Ethical considerations:** All repositories are public under open-source licences. No personal data is collected — contributor identities are pseudonymised at ingestion (SHA-256 hash of login); only aggregated per-repository metrics enter the analysis layer. No GDPR implications.
 
@@ -340,7 +340,6 @@ All models pass `dbt build` at 100% before any analysis runs. The published repo
 - Repository age (months)
 - Total contributor count in observation window
 - Median team size (active contributors per month)
-- Primary language ecosystem
 
 *Behavioral (from `mart_predictor_features`):*
 - Median PR review cycle time (hours)
@@ -351,7 +350,9 @@ All models pass `dbt build` at 100% before any analysis runs. The published repo
 - Contributor churn rate (% new contributors per quarter)
 - PR size (median lines changed)
 
-**Method:** LASSO-penalised ordinal logistic regression (Harrell, 2015; Tibshirani, 1996), with the regularisation parameter $\lambda$ selected by 10-fold cross-validation minimising the proportional odds deviance. LASSO is used in preference to stepwise selection: stepwise procedures inflate Type I error, produce unstable variable sets across bootstrap resamples, and invalidate confidence interval coverage — defects documented by Harrell (2015) in the same reference that anchors the EPP sample-size calculation in Section 5.2. LASSO assigns coefficients to all 12 predictors simultaneously, shrinking irrelevant predictors toward zero without binary inclusion/exclusion decisions. Report: odds ratios with 95% bootstrap confidence intervals (1,000 resamples), variance inflation factors (multicollinearity check), and the LASSO regularisation path to show coefficient stability. Secondary: random forest feature importance as a non-parametric cross-check on predictor ranking.
+**Note on ecosystem:** Primary language ecosystem is a 6-level categorical variable. Encoding it as dummy variables adds 5 regression coefficients — raising the effective p to 15 and dropping EPP below the absolute minimum (54/15 = 3.6). Ecosystem is therefore treated as a **stratification variable**, not a regression predictor: it already controls the sampling design and double-counting it in the regression is not justified. Ecosystem effects are tested separately in Chapter 5 via a one-way Kruskal-Wallis test across tier distributions per stratum. The LASSO regression uses $p = 10$ numeric predictors, yielding EPP = 54/10 = **5.4** — above the ideal threshold.
+
+**Method:** LASSO-penalised ordinal logistic regression (Harrell, 2015; Tibshirani, 1996), with the regularisation parameter $\lambda$ selected by 10-fold cross-validation minimising the proportional odds deviance. LASSO is used in preference to stepwise selection: stepwise procedures inflate Type I error, produce unstable variable sets across bootstrap resamples, and invalidate confidence interval coverage — defects documented by Harrell (2015) in the same reference that anchors the EPP sample-size calculation in Section 5.2. LASSO assigns coefficients to all 10 predictors simultaneously, shrinking irrelevant predictors toward zero without binary inclusion/exclusion decisions. Report: odds ratios with 95% bootstrap confidence intervals (1,000 resamples), variance inflation factors (multicollinearity check), and the LASSO regularisation path to show coefficient stability. Secondary: random forest feature importance as a non-parametric cross-check on predictor ranking.
 
 ### 7.3 RQ4 — AI signal analysis
 
@@ -470,10 +471,8 @@ Stated in advance as falsifiable predictions — a post-positivist requirement. 
 **H3:** A four-tier cluster structure will emerge from behavioral data, consistent with the *Accelerate* survey model.
 *H3₀: BIC model selection favours k ≠ 4, or the four-cluster solution does not map onto the Elite/High/Medium/Low tier labels.*
 
-**H4:** Team size (contributor count) will have weaker predictive power than behavioral metrics, controlling for repository age (expected: practice drives performance, not headcount).
+**H4:** Team size (contributor count) will have weaker predictive power than behavioral metrics, controlling for repository age. Vasilescu et al. (2015) demonstrated using objective GitHub trace data that CI adoption — a behavioral process change — drives productivity and code quality improvements independently of contributor headcount; the mechanism is *how* a team works, not how many people are working.
 *H4₀: Contributor count ranks equal to or higher than behavioral metrics in predictor importance.*
-
-**H4 Theoretical grounding:** The hypothesis that behavioral metrics hold stronger predictive value than team size is grounded in empirical repository mining. Prior research utilizing objective trace data demonstrates that behavioral and process adaptations—such as the adoption of Continuous Integration—significantly drive productivity and code quality improvements independent of contributor headcount (Vasilescu et al., 2015). Because objective process metrics capture the efficacy of how a team works rather than simply how many people are working, we expect these behaviors to be stronger indicators of success, avoiding the biases inherent in self-reported practitioner experience.
 
 **H5:** Repositories with detectable AI-assisted development signals will show a statistically significant improvement in Lead Time for Changes in the months following AI adoption, as estimated by the ITS slope-change parameter $\beta_3$ — but no significant change in Change Failure Rate (expected: AI accelerates throughput, does not reduce defect rate). Repositories below the ITS minimum observation threshold are excluded from this test.
 *H5₀ (Lead Time): β₃ ≤ 0 for Lead Time — no improvement following AI adoption. H5₀ (CFR): β₃ ≠ 0 for Change Failure Rate — a change in failure rate is detectable post-adoption.*
