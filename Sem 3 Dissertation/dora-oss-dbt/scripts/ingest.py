@@ -30,7 +30,6 @@ if not TOKEN:
     sys.exit("GITHUB_TOKEN not set — copy .env.example to .env and add your token.")
 
 BASE_URL     = "https://api.github.com"
-GRAPHQL_URL  = "https://api.github.com/graphql"
 WINDOW_START = "2022-01-01T00:00:00Z"
 WINDOW_END   = "2024-12-31T23:59:59Z"
 MAX_PAGES    = 15   # cap for REST endpoints (releases, issues)
@@ -43,45 +42,18 @@ session.headers.update({
     "X-GitHub-Api-Version": "2022-11-28",
 })
 
-# GraphQL query: merged PRs ordered by CREATED_AT DESC.
-# MERGED_AT is not a valid PullRequestOrderField in GitHub's schema.
-# We stop when createdAt drops below a 6-month buffer before WINDOW_START,
-# then filter on mergedAt in-memory.
-_PR_QUERY = """
-query($owner: String!, $name: String!, $cursor: String) {
-  repository(owner: $owner, name: $name) {
-    pullRequests(
-      first: 100,
-      after: $cursor,
-      states: [MERGED],
-      orderBy: {field: CREATED_AT, direction: DESC}
-    ) {
-      pageInfo { hasNextPage endCursor }
-      nodes {
-        number
-        createdAt
-        mergedAt
-        labels(first: 20) { nodes { name } }
-      }
-    }
-  }
-}
-"""
-# Stop paginating when createdAt falls below this — 6-month buffer before WINDOW_START
-# to catch slow-moving PRs opened in mid-2021 but merged in early 2022.
-_STOP_BEFORE = "2021-07-01T00:00:00Z"
-
 
 def _respect_rate_limit(resp: requests.Response):
     remaining = int(resp.headers.get("X-RateLimit-Remaining", 999))
-    if remaining < 20:
+    if remaining < 10:
         reset_at = int(resp.headers.get("X-RateLimit-Reset", time.time() + 60))
         wait = max(1, reset_at - time.time()) + 2
-        print(f"    [rate limit] {remaining} requests left — sleeping {wait:.0f}s")
+        print(f"    [rate limit] {remaining} left — sleeping {wait:.0f}s")
         time.sleep(wait)
 
 
 def get_pages(url: str, params: dict = None) -> list:
+    """Generic paginator for REST endpoints. Hard cap at MAX_PAGES."""
     params = {**(params or {}), "per_page": 100}
     results = []
     for page in range(1, MAX_PAGES + 1):
@@ -96,53 +68,56 @@ def get_pages(url: str, params: dict = None) -> list:
             break
         results.extend(data)
         if len(data) < 100:
-            break  # final page
+            break
     return results
 
 
-def _graphql(query: str, variables: dict) -> dict:
-    resp = session.post(GRAPHQL_URL, json={"query": query, "variables": variables})
-    resp.raise_for_status()
-    _respect_rate_limit(resp)
-    data = resp.json()
-    if "errors" in data:
-        raise RuntimeError(f"GraphQL errors: {data['errors']}")
-    return data["data"]
-
-
 def fetch_prs(owner: str, repo: str) -> list:
-    """Fetch merged PRs via GraphQL ordered by CREATED_AT DESC.
-    Stops when createdAt drops below _STOP_BEFORE (6 months before window),
-    then filters by mergedAt in-memory to get only 2022-2024 PRs.
+    """Fetch merged PRs via the Search API with an explicit merged: date filter.
+
+    The Search API accepts merged:YYYY-MM-DD..YYYY-MM-DD, returning up to 1000
+    results per query. We split by year to triple the effective cap (3000 PRs
+    across 2022-2024). That is more than enough for stable median lead-time
+    estimation. The Search API rate limit is 30 req/min; we sleep 2s between
+    pages to stay well under it.
     """
-    rows, cursor = [], None
-    while True:
-        data = _graphql(_PR_QUERY, {"owner": owner, "name": repo, "cursor": cursor})
-        pr_conn = data["repository"]["pullRequests"]
-
-        done = False
-        for pr in pr_conn["nodes"]:
-            if pr["createdAt"] < _STOP_BEFORE:
-                done = True   # ordered DESC by createdAt: everything older is irrelevant
+    all_rows = []
+    for year in (2022, 2023, 2024):
+        q = (
+            f"repo:{owner}/{repo} "
+            f"type:pr is:merged "
+            f"merged:{year}-01-01..{year}-12-31"
+        )
+        year_rows = []
+        for page in range(1, 11):   # 10 pages × 100 = 1 000 (Search API hard cap)
+            resp = session.get(
+                f"{BASE_URL}/search/issues",
+                params={"q": q, "per_page": 100, "page": page, "sort": "updated"},
+            )
+            if resp.status_code in (422, 404):
                 break
-            merged_at = pr.get("mergedAt")
-            if not merged_at:
-                continue
-            if merged_at < WINDOW_START or merged_at > WINDOW_END:
-                continue
-            rows.append({
-                "repo_slug": f"{owner}/{repo}",
-                "number":     pr["number"],
-                "created_at": pr["createdAt"],
-                "merged_at":  merged_at,
-                "labels":     [lbl["name"] for lbl in pr["labels"]["nodes"]],
-            })
+            resp.raise_for_status()
+            _respect_rate_limit(resp)
+            items = resp.json().get("items", [])
+            for item in items:
+                merged_at = (item.get("pull_request") or {}).get("merged_at")
+                if not merged_at:
+                    continue
+                year_rows.append({
+                    "repo_slug": f"{owner}/{repo}",
+                    "number":     item["number"],
+                    "created_at": item["created_at"],
+                    "merged_at":  merged_at,
+                    "labels":     [lbl["name"] for lbl in item.get("labels", [])],
+                })
+            if len(items) < 100:
+                break
+            time.sleep(2)   # stay under Search API secondary rate limit
 
-        if done or not pr_conn["pageInfo"]["hasNextPage"]:
-            break
-        cursor = pr_conn["pageInfo"]["endCursor"]
+        print(f"    {year}: {len(year_rows)} PRs")
+        all_rows.extend(year_rows)
 
-    return rows
+    return all_rows
 
 
 def fetch_releases(owner: str, repo: str) -> list:
@@ -155,32 +130,79 @@ def fetch_releases(owner: str, repo: str) -> list:
         if r.get("prerelease") or r.get("draft"):
             continue
         rows.append({
-            "repo_slug":  f"{owner}/{repo}",
-            "tag_name":   r["tag_name"],
+            "repo_slug":    f"{owner}/{repo}",
+            "tag_name":     r["tag_name"],
             "published_at": pub,
         })
     return rows
 
 
+# Curated per-repo bug labels (discovered via discover_labels.py).
+# Only actual defect-tracking labels — debug tooling, workflow statuses, and
+# feature-area labels that matched the keyword scan are excluded.
+REPO_BUG_LABELS: dict[str, list[str]] = {
+    "microsoft/vscode":          ["bug", "regression", "recent-regression", "freeze-slow-crash-leak"],
+    "angular/angular":           ["bug", "regression", "type: bug/fix"],
+    "kubernetes/kubernetes":     ["kind/bug", "kind/regression"],
+    "tensorflow/tensorflow":     ["type:bug", "regression issue", "prtype:bugfix"],
+    "astral-sh/ruff":            ["bug"],
+    "etcd-io/etcd":              ["type/bug"],
+    "denoland/deno":             ["bug", "regression"],
+    "rust-lang/cargo":           ["C-bug", "regression-from-stable-to-beta",
+                                  "regression-from-stable-to-nightly",
+                                  "regression-from-stable-to-stable"],
+    "tiangolo/fastapi":          ["bug"],
+    "tokio-rs/tokio":            ["C-bug", "I-crash"],
+    "grpc/grpc-go":              ["Type: Bug"],
+    "vercel/next.js":            ["bug"],
+    "pallets/flask":             ["bug"],
+    "gin-gonic/gin":             ["type/bug"],
+    "spring-projects/spring-boot": ["type: bug", "type: regression"],
+    "actix/actix-web":           ["C-bug"],
+    "django/django":             ["bug"],
+    "psf/requests":              ["Bug"],
+    "celery/celery":             ["Issue Type: Bug Report", "Issue Type: Regression",
+                                  "Worker Crashes"],
+    "scrapy/scrapy":             ["bug"],
+    "apache/kafka":              [],   # no bug label on GitHub; MTTR will be null
+    "hashicorp/terraform":       ["bug", "crash", "regression"],
+    "neovim/neovim":             ["bug-crash", "bug-regression", "bug-vim"],
+    "moby/moby":                 ["kind/bug", "kind/bugfix", "kind/regression"],
+    "helm/helm":                 ["bug"],
+}
+
+
 def fetch_bug_issues(owner: str, repo: str) -> list:
-    raw = get_pages(
-        f"{BASE_URL}/repos/{owner}/{repo}/issues",
-        {"state": "closed", "labels": "bug"},
-    )
-    rows = []
-    for issue in raw:
-        if "pull_request" in issue:   # issues endpoint mixes in PRs
-            continue
-        created = issue.get("created_at", "")
-        closed  = issue.get("closed_at")
-        if not closed or created < WINDOW_START or created > WINDOW_END:
-            continue
-        rows.append({
-            "repo_slug":  f"{owner}/{repo}",
-            "number":     issue["number"],
-            "created_at": created,
-            "closed_at":  closed,
-        })
+    """Try each repo-specific bug label and union results by issue number."""
+    slug = f"{owner}/{repo}"
+    labels = REPO_BUG_LABELS.get(slug, ["bug"])   # fallback for any unlisted repo
+
+    seen: set[int] = set()
+    rows: list = []
+
+    for label in labels:
+        raw = get_pages(
+            f"{BASE_URL}/repos/{owner}/{repo}/issues",
+            {"state": "closed", "labels": label, "since": WINDOW_START},
+        )
+        for issue in raw:
+            if "pull_request" in issue:
+                continue
+            num = issue["number"]
+            if num in seen:
+                continue
+            created = issue.get("created_at", "")
+            closed  = issue.get("closed_at")
+            if not closed or created < WINDOW_START or created > WINDOW_END:
+                continue
+            seen.add(num)
+            rows.append({
+                "repo_slug":  f"{owner}/{repo}",
+                "number":     num,
+                "created_at": created,
+                "closed_at":  closed,
+            })
+
     return rows
 
 
@@ -191,8 +213,7 @@ def load_to_duckdb(all_prs: list, all_releases: list, all_issues: list):
 
     def write(table: str, rows: list):
         if not rows:
-            print(f"  Warning: no rows for raw.{table} — table created empty")
-            conn.execute(f"DROP TABLE IF EXISTS raw.{table}")
+            print(f"  Warning: no rows for raw.{table}")
             return
         df = pd.DataFrame(rows)
         conn.execute(f"CREATE OR REPLACE TABLE raw.{table} AS SELECT * FROM df")
@@ -214,7 +235,7 @@ def main():
 
         prs    = fetch_prs(owner, repo)
         rels   = fetch_releases(owner, repo)
-        issues = fetch_bug_issues(owner, repo)
+        issues = fetch_bug_issues(owner, repo)   # uses REPO_BUG_LABELS[slug]
 
         print(f"       PRs={len(prs)}  Releases={len(rels)}  Bug issues={len(issues)}")
         all_prs.extend(prs)

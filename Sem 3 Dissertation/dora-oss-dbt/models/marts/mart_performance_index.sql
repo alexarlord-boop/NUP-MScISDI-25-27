@@ -29,7 +29,7 @@ scored as (
         round(
             (
                 df_rank
-                + lt_rank
+                + coalesce(lt_rank,   0.5)   -- null when repo has no PRs; treat as neutral
                 + coalesce(cfr_rank,  0.5)
                 + coalesce(mttr_rank, 0.5)
             ) / 4.0,
