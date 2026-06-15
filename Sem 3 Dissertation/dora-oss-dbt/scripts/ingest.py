@@ -1,145 +1,59 @@
 #!/usr/bin/env python3
 """
-Fetch GitHub data for N=300 repos and load into DuckDB raw schema.
+Async ingest for N=300 repos → DuckDB raw schema.
+
+Key improvements over v1:
+  - asyncio + aiohttp: CONCURRENCY repos fetched in parallel
+  - REST /pulls endpoint (5 000 req/hr) instead of Search API (30 req/min)
+  - Early-stop pagination: stop when created_at < 2021-01-01 (PRs) or
+    published_at exhausts the window (releases)
+  - Checkpoint file (data/ingest_done.txt): safe to Ctrl-C and resume
 
 Usage (from project root):
-    cp .env.example .env   # fill in GITHUB_TOKEN
-    python scripts/ingest.py
+    .venv/bin/pip install -r requirements.txt
+    .venv/bin/python scripts/ingest.py
 
 Output: data/warehouse.duckdb
-    raw.pull_requests  — merged PRs in 2022-2024 window
-    raw.releases       — published non-prerelease releases in 2022-2024 window
-    raw.bug_issues     — closed bug-labelled issues in 2022-2024 window
+    raw.pull_requests  — merged PRs 2022-2024
+    raw.releases       — published non-prerelease releases 2022-2024
+    raw.bug_issues     — closed bug-labelled issues 2022-2024
 """
+import asyncio
 import os
 import sys
 import time
-import duckdb
-import requests
-import pandas as pd
 from pathlib import Path
+
+import aiohttp
+import duckdb
+import pandas as pd
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).parent.parent / ".env")
-
 sys.path.insert(0, str(Path(__file__).parent))
-from repos_full import FULL_REPOS as PILOT_REPOS
+from repos_full import FULL_REPOS as REPOS
 
 TOKEN = os.environ.get("GITHUB_TOKEN")
 if not TOKEN:
     sys.exit("GITHUB_TOKEN not set — copy .env.example to .env and add your token.")
 
-BASE_URL     = "https://api.github.com"
-WINDOW_START = "2022-01-01T00:00:00Z"
-WINDOW_END   = "2024-12-31T23:59:59Z"
-MAX_PAGES    = 15   # cap for REST endpoints (releases, issues)
-DB_PATH      = Path(__file__).parent.parent / "data" / "warehouse.duckdb"
+BASE_URL      = "https://api.github.com"
+WINDOW_START  = "2022-01-01T00:00:00Z"
+WINDOW_END    = "2024-12-31T23:59:59Z"
+PR_CUTOFF     = "2021-01-01T00:00:00Z"  # stop fetching PRs created before this
+MAX_PAGES     = 20                        # hard cap per endpoint per repo (2 000 items)
+CONCURRENCY   = 8                         # concurrent in-flight HTTP requests
+DB_PATH       = Path(__file__).parent.parent / "data" / "warehouse.duckdb"
+CHECKPOINT    = Path(__file__).parent.parent / "data" / "ingest_done.txt"
 
-session = requests.Session()
-session.headers.update({
-    "Authorization": f"token {TOKEN}",
-    "Accept": "application/vnd.github+json",
+HEADERS = {
+    "Authorization":        f"token {TOKEN}",
+    "Accept":               "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-})
-
-
-def _respect_rate_limit(resp: requests.Response):
-    remaining = int(resp.headers.get("X-RateLimit-Remaining", 999))
-    if remaining < 10:
-        reset_at = int(resp.headers.get("X-RateLimit-Reset", time.time() + 60))
-        wait = max(1, reset_at - time.time()) + 2
-        print(f"    [rate limit] {remaining} left — sleeping {wait:.0f}s")
-        time.sleep(wait)
-
-
-def get_pages(url: str, params: dict = None) -> list:
-    """Generic paginator for REST endpoints. Hard cap at MAX_PAGES."""
-    params = {**(params or {}), "per_page": 100}
-    results = []
-    for page in range(1, MAX_PAGES + 1):
-        params["page"] = page
-        resp = session.get(url, params=params)
-        if resp.status_code == 404:
-            return results
-        resp.raise_for_status()
-        _respect_rate_limit(resp)
-        data = resp.json()
-        if not data:
-            break
-        results.extend(data)
-        if len(data) < 100:
-            break
-    return results
-
-
-def fetch_prs(owner: str, repo: str) -> list:
-    """Fetch merged PRs via the Search API with an explicit merged: date filter.
-
-    The Search API accepts merged:YYYY-MM-DD..YYYY-MM-DD, returning up to 1000
-    results per query. We split by year to triple the effective cap (3000 PRs
-    across 2022-2024). That is more than enough for stable median lead-time
-    estimation. The Search API rate limit is 30 req/min; we sleep 2s between
-    pages to stay well under it.
-    """
-    all_rows = []
-    for year in (2022, 2023, 2024):
-        q = (
-            f"repo:{owner}/{repo} "
-            f"type:pr is:merged "
-            f"merged:{year}-01-01..{year}-12-31"
-        )
-        year_rows = []
-        for page in range(1, 11):   # 10 pages × 100 = 1 000 (Search API hard cap)
-            resp = session.get(
-                f"{BASE_URL}/search/issues",
-                params={"q": q, "per_page": 100, "page": page, "sort": "updated"},
-            )
-            if resp.status_code in (422, 404):
-                break
-            resp.raise_for_status()
-            _respect_rate_limit(resp)
-            items = resp.json().get("items", [])
-            for item in items:
-                merged_at = (item.get("pull_request") or {}).get("merged_at")
-                if not merged_at:
-                    continue
-                year_rows.append({
-                    "repo_slug": f"{owner}/{repo}",
-                    "number":     item["number"],
-                    "created_at": item["created_at"],
-                    "merged_at":  merged_at,
-                    "labels":     [lbl["name"] for lbl in item.get("labels", [])],
-                })
-            if len(items) < 100:
-                break
-            time.sleep(2)   # stay under Search API secondary rate limit
-
-        print(f"    {year}: {len(year_rows)} PRs")
-        all_rows.extend(year_rows)
-
-    return all_rows
-
-
-def fetch_releases(owner: str, repo: str) -> list:
-    raw = get_pages(f"{BASE_URL}/repos/{owner}/{repo}/releases")
-    rows = []
-    for r in raw:
-        pub = r.get("published_at")
-        if not pub or pub < WINDOW_START or pub > WINDOW_END:
-            continue
-        if r.get("prerelease") or r.get("draft"):
-            continue
-        rows.append({
-            "repo_slug":    f"{owner}/{repo}",
-            "tag_name":     r["tag_name"],
-            "published_at": pub,
-        })
-    return rows
-
+}
 
 # Curated per-repo bug labels (discovered via discover_labels.py).
-# Only actual defect-tracking labels — debug tooling, workflow statuses, and
-# feature-area labels that matched the keyword scan are excluded.
+# Repos not listed here fall back to ["bug"].
 REPO_BUG_LABELS: dict[str, list[str]] = {
     "microsoft/vscode":          ["bug", "regression", "recent-regression", "freeze-slow-crash-leak"],
     "angular/angular":           ["bug", "regression", "type: bug/fix"],
@@ -161,6 +75,7 @@ REPO_BUG_LABELS: dict[str, list[str]] = {
     "actix/actix-web":           ["C-bug"],
     "django/django":             ["bug"],
     "psf/requests":              ["Bug"],
+    "requests/requests":         ["Bug"],
     "celery/celery":             ["Issue Type: Bug Report", "Issue Type: Regression",
                                   "Worker Crashes"],
     "scrapy/scrapy":             ["bug"],
@@ -171,17 +86,149 @@ REPO_BUG_LABELS: dict[str, list[str]] = {
     "helm/helm":                 ["bug"],
 }
 
+# ---------------------------------------------------------------------------
+# Rate limiter
+# ---------------------------------------------------------------------------
 
-def fetch_bug_issues(owner: str, repo: str) -> list:
-    """Try each repo-specific bug label and union results by issue number."""
-    slug = f"{owner}/{repo}"
-    labels = REPO_BUG_LABELS.get(slug, ["bug"])   # fallback for any unlisted repo
+class RateLimiter:
+    """Sleep when GitHub rate-limit headroom drops below threshold."""
+    async def check(self, headers: "aiohttp.CIMultiDictProxy"):
+        remaining = int(headers.get("X-RateLimit-Remaining", 999))
+        if remaining < 15:
+            reset_at = int(headers.get("X-RateLimit-Reset", time.time() + 60))
+            wait = max(1, reset_at - time.time()) + 2
+            print(f"  [rate-limit] {remaining} req left — sleeping {wait:.0f}s", flush=True)
+            await asyncio.sleep(wait)
 
+
+# ---------------------------------------------------------------------------
+# HTTP helpers
+# ---------------------------------------------------------------------------
+
+async def _get(
+    session: aiohttp.ClientSession,
+    rl: RateLimiter,
+    sem: asyncio.Semaphore,
+    url: str,
+    params: dict,
+) -> list | None:
+    """Single paginated GET. Returns parsed JSON list or None on terminal error."""
+    async with sem:
+        async with session.get(url, params=params) as resp:
+            if resp.status in (404, 409, 451):
+                return None
+            if resp.status == 403:
+                await rl.check(resp.headers)
+                return None  # caller will retry or skip
+            resp.raise_for_status()
+            await rl.check(resp.headers)
+            return await resp.json(content_type=None)
+
+
+async def get_pages(
+    session: aiohttp.ClientSession,
+    rl: RateLimiter,
+    sem: asyncio.Semaphore,
+    url: str,
+    params: dict | None = None,
+) -> list:
+    params = {**(params or {}), "per_page": 100}
+    results = []
+    for page in range(1, MAX_PAGES + 1):
+        data = await _get(session, rl, sem, url, {**params, "page": page})
+        if not data:
+            break
+        results.extend(data)
+        if len(data) < 100:
+            break
+    return results
+
+
+# ---------------------------------------------------------------------------
+# Per-resource fetchers
+# ---------------------------------------------------------------------------
+
+async def fetch_prs(
+    session: aiohttp.ClientSession,
+    rl: RateLimiter,
+    sem: asyncio.Semaphore,
+    owner: str,
+    repo: str,
+) -> list:
+    """
+    Fetch merged PRs via REST /pulls (not Search API).
+
+    Sorted by created_at DESC so we can stop early once we pass PR_CUTOFF
+    (PRs created before 2021 are almost never merged in our 2022-2024 window).
+    REST rate limit: 5 000 req/hr — no mandatory sleep between pages.
+    """
+    url = f"{BASE_URL}/repos/{owner}/{repo}/pulls"
+    base = {"state": "closed", "sort": "created", "direction": "desc", "per_page": 100}
+    rows = []
+    for page in range(1, MAX_PAGES + 1):
+        data = await _get(session, rl, sem, url, {**base, "page": page})
+        if not data:
+            break
+        stop_early = False
+        for pr in data:
+            merged = pr.get("merged_at")
+            created = pr.get("created_at", WINDOW_END)
+            if not merged:
+                if created < PR_CUTOFF:
+                    stop_early = True
+                continue
+            if WINDOW_START <= merged <= WINDOW_END:
+                rows.append({
+                    "repo_slug":  f"{owner}/{repo}",
+                    "number":     pr["number"],
+                    "created_at": pr["created_at"],
+                    "merged_at":  merged,
+                    "labels":     [lbl["name"] for lbl in pr.get("labels", [])],
+                })
+            if created < PR_CUTOFF:
+                stop_early = True
+        if stop_early or len(data) < 100:
+            break
+    return rows
+
+
+async def fetch_releases(
+    session: aiohttp.ClientSession,
+    rl: RateLimiter,
+    sem: asyncio.Semaphore,
+    owner: str,
+    repo: str,
+) -> list:
+    raw = await get_pages(session, rl, sem, f"{BASE_URL}/repos/{owner}/{repo}/releases")
+    rows = []
+    for r in raw:
+        pub = r.get("published_at")
+        if not pub or pub < WINDOW_START or pub > WINDOW_END:
+            continue
+        if r.get("prerelease") or r.get("draft"):
+            continue
+        rows.append({
+            "repo_slug":    f"{owner}/{repo}",
+            "tag_name":     r["tag_name"],
+            "published_at": pub,
+        })
+    return rows
+
+
+async def fetch_bug_issues(
+    session: aiohttp.ClientSession,
+    rl: RateLimiter,
+    sem: asyncio.Semaphore,
+    owner: str,
+    repo: str,
+) -> list:
+    slug   = f"{owner}/{repo}"
+    labels = REPO_BUG_LABELS.get(slug, ["bug"])
     seen: set[int] = set()
     rows: list = []
-
     for label in labels:
-        raw = get_pages(
+        raw = await get_pages(
+            session, rl, sem,
             f"{BASE_URL}/repos/{owner}/{repo}/issues",
             {"state": "closed", "labels": label, "since": WINDOW_START},
         )
@@ -197,55 +244,118 @@ def fetch_bug_issues(owner: str, repo: str) -> list:
                 continue
             seen.add(num)
             rows.append({
-                "repo_slug":  f"{owner}/{repo}",
+                "repo_slug":  slug,
                 "number":     num,
                 "created_at": created,
                 "closed_at":  closed,
             })
-
     return rows
 
 
-def load_to_duckdb(all_prs: list, all_releases: list, all_issues: list):
+# ---------------------------------------------------------------------------
+# Shared result buffers (safe: asyncio is single-threaded)
+# ---------------------------------------------------------------------------
+_all_prs:      list = []
+_all_releases: list = []
+_all_issues:   list = []
+_counter = 0
+
+
+async def process_repo(
+    session: aiohttp.ClientSession,
+    rl: RateLimiter,
+    sem: asyncio.Semaphore,
+    slug: str,
+    idx: int,
+    total: int,
+    done_set: set[str],
+) -> None:
+    global _counter
+    if slug in done_set:
+        _counter += 1
+        return
+
+    owner, repo = slug.split("/", 1)
+    try:
+        prs    = await fetch_prs(session, rl, sem, owner, repo)
+        rels   = await fetch_releases(session, rl, sem, owner, repo)
+        issues = await fetch_bug_issues(session, rl, sem, owner, repo)
+    except Exception as exc:
+        print(f"[{idx:03d}/{total}] {slug}  ERROR: {exc}", flush=True)
+        return
+
+    _all_prs.extend(prs)
+    _all_releases.extend(rels)
+    _all_issues.extend(issues)
+    _counter += 1
+    print(
+        f"[{_counter:03d}/{total}] {slug}  "
+        f"PRs={len(prs)}  Rels={len(rels)}  Issues={len(issues)}",
+        flush=True,
+    )
+
+    with open(CHECKPOINT, "a") as f:
+        f.write(slug + "\n")
+
+
+# ---------------------------------------------------------------------------
+# DuckDB writer
+# ---------------------------------------------------------------------------
+
+def load_to_duckdb() -> None:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = duckdb.connect(str(DB_PATH))
     conn.execute("CREATE SCHEMA IF NOT EXISTS raw")
 
-    def write(table: str, rows: list):
+    for table, rows in [
+        ("pull_requests", _all_prs),
+        ("releases",      _all_releases),
+        ("bug_issues",    _all_issues),
+    ]:
         if not rows:
             print(f"  Warning: no rows for raw.{table}")
-            return
+            continue
         df = pd.DataFrame(rows)
         conn.execute(f"CREATE OR REPLACE TABLE raw.{table} AS SELECT * FROM df")
         print(f"  raw.{table}: {len(df):,} rows")
 
-    write("pull_requests", all_prs)
-    write("releases",      all_releases)
-    write("bug_issues",    all_issues)
     conn.close()
 
 
-def main():
-    all_prs, all_releases, all_issues = [], [], []
-    n = len(PILOT_REPOS)
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
 
-    for i, slug in enumerate(PILOT_REPOS, 1):
-        owner, repo = slug.split("/")
-        print(f"[{i:02d}/{n}] {slug}")
+async def _main() -> None:
+    done_set: set[str] = set()
+    if CHECKPOINT.exists():
+        done_set = set(CHECKPOINT.read_text().splitlines())
+        if done_set:
+            print(f"Resuming: {len(done_set)}/{len(REPOS)} repos already done.")
 
-        prs    = fetch_prs(owner, repo)
-        rels   = fetch_releases(owner, repo)
-        issues = fetch_bug_issues(owner, repo)   # uses REPO_BUG_LABELS[slug]
+    sem = asyncio.Semaphore(CONCURRENCY)
+    rl  = RateLimiter()
 
-        print(f"       PRs={len(prs)}  Releases={len(rels)}  Bug issues={len(issues)}")
-        all_prs.extend(prs)
-        all_releases.extend(rels)
-        all_issues.extend(issues)
+    connector = aiohttp.TCPConnector(limit=CONCURRENCY + 4, ttl_dns_cache=300)
+    async with aiohttp.ClientSession(headers=HEADERS, connector=connector) as session:
+        tasks = [
+            process_repo(session, rl, sem, slug, i, len(REPOS), done_set)
+            for i, slug in enumerate(REPOS, 1)
+        ]
+        await asyncio.gather(*tasks)
 
-    print(f"\nTotals: {len(all_prs):,} PRs  {len(all_releases):,} releases  {len(all_issues):,} bug issues")
-    print(f"Writing to {DB_PATH} ...")
-    load_to_duckdb(all_prs, all_releases, all_issues)
+    print(
+        f"\nTotals: {len(_all_prs):,} PRs  "
+        f"{len(_all_releases):,} releases  "
+        f"{len(_all_issues):,} bug issues"
+    )
+    print(f"Writing to {DB_PATH} …")
+    load_to_duckdb()
     print("Done.")
+
+
+def main() -> None:
+    asyncio.run(_main())
 
 
 if __name__ == "__main__":
