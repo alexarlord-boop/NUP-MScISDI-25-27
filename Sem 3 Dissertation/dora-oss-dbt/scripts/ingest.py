@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fetch GitHub data for pilot repos and load into DuckDB raw schema.
+Fetch GitHub data for N=300 repos and load into DuckDB raw schema.
 
 Usage (from project root):
     cp .env.example .env   # fill in GITHUB_TOKEN
@@ -23,7 +23,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).parent.parent / ".env")
 
 sys.path.insert(0, str(Path(__file__).parent))
-from repos import PILOT_REPOS
+from repos_full import FULL_REPOS as PILOT_REPOS
 
 TOKEN = os.environ.get("GITHUB_TOKEN")
 if not TOKEN:
