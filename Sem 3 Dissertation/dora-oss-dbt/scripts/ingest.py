@@ -303,6 +303,7 @@ async def process_repo(
 # ---------------------------------------------------------------------------
 
 def load_to_duckdb() -> None:
+    import json
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = duckdb.connect(str(DB_PATH))
     conn.execute("CREATE SCHEMA IF NOT EXISTS raw")
@@ -318,6 +319,26 @@ def load_to_duckdb() -> None:
         df = pd.DataFrame(rows)
         conn.execute(f"CREATE OR REPLACE TABLE raw.{table} AS SELECT * FROM df")
         print(f"  raw.{table}: {len(df):,} rows")
+
+    # repo_metadata: ecosystem labels, stars, language breakdown
+    meta_path = DB_PATH.parent / "repo_metadata.json"
+    if meta_path.exists():
+        meta = json.loads(meta_path.read_text())
+        rows = []
+        for r in meta:
+            rows.append({
+                "repo_slug":    r["slug"],
+                "ecosystem":    r["ecosystem"],
+                "stars":        r.get("stars"),
+                "forks":        r.get("forks"),
+                "primary_lang": r.get("primary_lang"),
+                "lang_pct_json": json.dumps(r.get("lang_pct", {})),
+            })
+        df = pd.DataFrame(rows)
+        conn.execute("CREATE OR REPLACE TABLE raw.repo_metadata AS SELECT * FROM df")
+        print(f"  raw.repo_metadata: {len(df):,} rows")
+    else:
+        print("  Warning: data/repo_metadata.json not found — skipping")
 
     conn.close()
 
