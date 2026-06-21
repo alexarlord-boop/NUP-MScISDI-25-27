@@ -1,5 +1,6 @@
 """
 Final N=300 repository list for the DORA-OSS study.
+(requests/requests was a duplicate of psf/requests; replaced with scikit-learn/scikit-learn.)
 
 Composition:
   - 205 clean repos from automated stratified sample (scripts/sample_repos.py, SEED=42)
@@ -257,7 +258,7 @@ FULL_REPOS = [
     "go-kit/kit",
     "spf13/cobra",
     "go-chi/chi",
-    "go-redis/redis",
+    "redis/go-redis",
     "go-gorm/gorm",
     "spf13/viper",
     "uber-go/zap",
@@ -275,14 +276,14 @@ FULL_REPOS = [
     "hyperium/hyper",
     "seanmonstar/reqwest",
     "rust-num/num",
-    "rustwasm/wasm-bindgen",
+    "wasm-bindgen/wasm-bindgen",
     "RustPython/RustPython",
     "orlp/slotmap",
     "BurntSushi/ripgrep",
     "alacritty/alacritty",
     # Java (40)
     "spring-projects/spring-framework",
-    "junit-team/junit5",
+    "junit-team/junit-framework",
     "mockito/mockito",
     "hibernate/hibernate-orm",
     "elastic/elasticsearch",
@@ -293,14 +294,14 @@ FULL_REPOS = [
     "quarkusio/quarkus",
     "micronaut-projects/micronaut-core",
     "eclipse-vertx/vert.x",
-    "assertj/assertj-core",
+    "assertj/assertj",
     "OpenAPITools/openapi-generator",
     "resilience4j/resilience4j",
     "testcontainers/testcontainers-java",
     "liquibase/liquibase",
     "redis/jedis",
     "grpc/grpc-java",
-    "seata/seata",
+    "apache/incubator-seata",
     "spring-projects/spring-security",
     "redisson/redisson",
     "apache/skywalking",
@@ -323,11 +324,11 @@ FULL_REPOS = [
     "apache/maven",
 
     # ── Canonical top-5 additions to reach N=300 ─────────────────────────────
-    "pallets/flask",             # Python — most-starred Flask web framework
-    "django/django",             # Python — battle-tested full-stack framework
-    "requests/requests",         # Python — de-facto HTTP library
-    "microsoft/TypeScript",      # TypeScript — the compiler itself
-    "tokio-rs/tokio",            # Rust — async runtime (most-starred Rust lib)
+    "pallets/flask",                 # Python — most-starred Flask web framework
+    "django/django",                 # Python — battle-tested full-stack framework
+    "scikit-learn/scikit-learn",     # Python — ML library (replaces requests/requests duplicate)
+    "microsoft/TypeScript",          # TypeScript — the compiler itself
+    "tokio-rs/tokio",                # Rust — async runtime (most-starred Rust lib)
 ]
 
 # ---------------------------------------------------------------------------
@@ -364,7 +365,7 @@ REPO_ECOSYSTEM: dict[str, str] = {
     "gammons/ultralist": "Go",
     "go-chi/chi": "Go",
     "go-kit/kit": "Go",
-    "go-redis/redis": "Go",
+    "redis/go-redis": "Go",
     "gohugoio/hugo": "Go",
     "google/go-cloud": "Go",
     "google/mtail": "Go",
@@ -431,7 +432,7 @@ REPO_ECOSYSTEM: dict[str, str] = {
     "apache/shiro": "Java",
     "apache/skywalking": "Java",
     "arduino/Arduino": "Java",
-    "assertj/assertj-core": "Java",
+    "assertj/assertj": "Java",
     "aws/aws-sdk-java-v2": "Java",
     "bazelbuild/bazel": "Java",
     "cabaletta/baritone": "Java",
@@ -449,7 +450,7 @@ REPO_ECOSYSTEM: dict[str, str] = {
     "itwanger/toBeBetterJavaer": "Java",
     "java-decompiler/jd-gui": "Java",
     "jetty/jetty.project": "Java",
-    "junit-team/junit5": "Java",
+    "junit-team/junit-framework": "Java",
     "kekingcn/kkFileView": "Java",
     "keycloak/keycloak": "Java",
     "ktor/ktor": "Java",
@@ -467,7 +468,7 @@ REPO_ECOSYSTEM: dict[str, str] = {
     "redisson/redisson": "Java",
     "resilience4j/resilience4j": "Java",
     "robolectric/robolectric": "Java",
-    "seata/seata": "Java",
+    "apache/incubator-seata": "Java",
     "spring-projects/spring-framework": "Java",
     "spring-projects/spring-security": "Java",
     "square/okhttp": "Java",
@@ -551,7 +552,7 @@ REPO_ECOSYSTEM: dict[str, str] = {
     "pydantic/pydantic": "Python",
     "pyqtgraph/pyqtgraph": "Python",
     "pytorch/executorch": "Python",
-    "requests/requests": "Python",
+    "scikit-learn/scikit-learn": "Python",
     "samuelcolvin/dirty-equals": "Python",
     "satwikkansal/wtfpython": "Python",
     "shinnytech/tqsdk-python": "Python",
@@ -612,7 +613,7 @@ REPO_ECOSYSTEM: dict[str, str] = {
     "rust-lang/rustfmt": "Rust",
     "rust-num/num": "Rust",
     "rust-windowing/winit": "Rust",
-    "rustwasm/wasm-bindgen": "Rust",
+    "wasm-bindgen/wasm-bindgen": "Rust",
     "salvo-rs/salvo": "Rust",
     "seanmonstar/reqwest": "Rust",
     "serde-rs/serde": "Rust",

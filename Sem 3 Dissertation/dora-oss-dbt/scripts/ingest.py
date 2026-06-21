@@ -4,9 +4,14 @@ Async ingest for N=300 repos → DuckDB raw schema.
 
 Key improvements over v1:
   - asyncio + aiohttp: CONCURRENCY repos fetched in parallel
-  - REST /pulls endpoint (5 000 req/hr) instead of Search API (30 req/min)
-  - Early-stop pagination: stop when created_at < 2021-01-01 (PRs) or
-    published_at exhausts the window (releases)
+  - PRs and bug-issues use the Search API with a merged:/created: date
+    qualifier, splitting the range in half whenever total_count > 1000.
+    This is immune to repo velocity — the old REST /pulls approach paged
+    backward from "now", so for fast-moving repos the backlog between
+    window-end and now exceeded the page cap before ever reaching the
+    2022-2024 window (silently producing 0 or undercounted PRs for ~24%
+    of repos). Search queries the window directly, so there is no backlog.
+  - Releases still use plain REST pagination (low volume, no backlog risk).
   - Checkpoint file (data/ingest_done.txt): safe to Ctrl-C and resume
 
 Usage (from project root):
@@ -19,9 +24,11 @@ Output: data/warehouse.duckdb
     raw.bug_issues     — closed bug-labelled issues 2022-2024
 """
 import asyncio
+import math
 import os
 import sys
 import time
+from datetime import date, timedelta
 from pathlib import Path
 
 import aiohttp
@@ -37,12 +44,15 @@ TOKEN = os.environ.get("GITHUB_TOKEN")
 if not TOKEN:
     sys.exit("GITHUB_TOKEN not set — copy .env.example to .env and add your token.")
 
-BASE_URL      = "https://api.github.com"
-WINDOW_START  = "2022-01-01T00:00:00Z"
-WINDOW_END    = "2024-12-31T23:59:59Z"
-PR_CUTOFF     = "2021-01-01T00:00:00Z"  # stop fetching PRs created before this
-MAX_PAGES     = 20                        # hard cap per endpoint per repo (2 000 items)
-CONCURRENCY   = 8                         # concurrent in-flight HTTP requests
+BASE_URL        = "https://api.github.com"
+SEARCH_URL      = "https://api.github.com/search/issues"
+WINDOW_START    = "2022-01-01T00:00:00Z"
+WINDOW_END      = "2024-12-31T23:59:59Z"
+WINDOW_START_D  = "2022-01-01"            # date-only, for search qualifiers
+WINDOW_END_D    = "2024-12-31"
+MAX_PAGES       = 20                        # hard cap per endpoint per repo (2 000 items)
+CONCURRENCY     = 8                         # concurrent in-flight core-API requests
+SEARCH_MIN_INTERVAL = 2.2                   # seconds between Search API calls (30 req/min cap)
 DB_PATH       = Path(__file__).parent.parent / "data" / "warehouse.duckdb"
 CHECKPOINT    = Path(__file__).parent.parent / "data" / "ingest_done.txt"
 
@@ -145,50 +155,94 @@ async def get_pages(
 
 
 # ---------------------------------------------------------------------------
+# Search API helpers — date-bounded, immune to repo velocity.
+#
+# GitHub's merged:/created: qualifiers filter server-side by date, so unlike
+# REST /pulls or /issues (which page backward from "now" with no date bound
+# until they happen to cross the window), the result set returned here is
+# exactly the window — no backlog to page through. The only constraint is
+# the 1 000-result cap per query, handled by recursively bisecting the date
+# range whenever total_count exceeds it.
+# ---------------------------------------------------------------------------
+
+_last_search_call = [0.0]
+
+
+async def _search_get(session: aiohttp.ClientSession, sem: asyncio.Semaphore, params: dict) -> dict:
+    async with sem:
+        wait = SEARCH_MIN_INTERVAL - (time.time() - _last_search_call[0])
+        if wait > 0:
+            await asyncio.sleep(wait)
+        timeout = aiohttp.ClientTimeout(total=60, connect=10, sock_read=45)
+        async with session.get(SEARCH_URL, params=params, timeout=timeout) as resp:
+            _last_search_call[0] = time.time()
+            if resp.status == 403:
+                retry_after = int(resp.headers.get("Retry-After", 30))
+                await asyncio.sleep(retry_after)
+                return await _search_get(session, sem, params)
+            resp.raise_for_status()
+            return await resp.json(content_type=None)
+
+
+def _midpoint(start: str, end: str) -> str:
+    d0, d1 = date.fromisoformat(start), date.fromisoformat(end)
+    return (d0 + (d1 - d0) // 2).isoformat()
+
+
+async def search_window(
+    session: aiohttp.ClientSession,
+    sem: asyncio.Semaphore,
+    base_query: str,
+    qualifier: str,
+    start: str,
+    end: str,
+) -> list:
+    query = f"{base_query} {qualifier}:{start}..{end}"
+    data = await _search_get(session, sem, {"q": query, "per_page": 100, "page": 1})
+    total = data["total_count"]
+    items = list(data["items"])
+
+    if total > 1000:
+        mid = _midpoint(start, end)
+        if mid == start:
+            return items  # single-day bucket already over cap — best effort
+        next_day = (date.fromisoformat(mid) + timedelta(days=1)).isoformat()
+        left  = await search_window(session, sem, base_query, qualifier, start, mid)
+        right = await search_window(session, sem, base_query, qualifier, next_day, end)
+        return left + right
+
+    pages_needed = min(10, math.ceil(total / 100))
+    for page in range(2, pages_needed + 1):
+        data = await _search_get(session, sem, {"q": query, "per_page": 100, "page": page})
+        items.extend(data["items"])
+    return items
+
+
+# ---------------------------------------------------------------------------
 # Per-resource fetchers
 # ---------------------------------------------------------------------------
 
 async def fetch_prs(
     session: aiohttp.ClientSession,
-    rl: RateLimiter,
-    sem: asyncio.Semaphore,
+    search_sem: asyncio.Semaphore,
     owner: str,
     repo: str,
 ) -> list:
-    """
-    Fetch merged PRs via REST /pulls (not Search API).
-
-    Sorted by created_at DESC so we can stop early once we pass PR_CUTOFF
-    (PRs created before 2021 are almost never merged in our 2022-2024 window).
-    REST rate limit: 5 000 req/hr — no mandatory sleep between pages.
-    """
-    url = f"{BASE_URL}/repos/{owner}/{repo}/pulls"
-    base = {"state": "closed", "sort": "created", "direction": "desc", "per_page": 100}
+    """Fetch merged PRs via Search API, bounded directly by merged: date range."""
+    base_query = f"repo:{owner}/{repo} type:pr is:merged"
+    items = await search_window(session, search_sem, base_query, "merged", WINDOW_START_D, WINDOW_END_D)
     rows = []
-    for page in range(1, MAX_PAGES + 1):
-        data = await _get(session, rl, sem, url, {**base, "page": page})
-        if not data:
-            break
-        stop_early = False
-        for pr in data:
-            merged = pr.get("merged_at")
-            created = pr.get("created_at", WINDOW_END)
-            if not merged:
-                if created < PR_CUTOFF:
-                    stop_early = True
-                continue
-            if WINDOW_START <= merged <= WINDOW_END:
-                rows.append({
-                    "repo_slug":  f"{owner}/{repo}",
-                    "number":     pr["number"],
-                    "created_at": pr["created_at"],
-                    "merged_at":  merged,
-                    "labels":     [lbl["name"] for lbl in pr.get("labels", [])],
-                })
-            if created < PR_CUTOFF:
-                stop_early = True
-        if stop_early or len(data) < 100:
-            break
+    for pr in items:
+        merged = (pr.get("pull_request") or {}).get("merged_at")
+        if not merged:
+            continue
+        rows.append({
+            "repo_slug":  f"{owner}/{repo}",
+            "number":     pr["number"],
+            "created_at": pr["created_at"],
+            "merged_at":  merged,
+            "labels":     [lbl["name"] for lbl in pr.get("labels", [])],
+        })
     return rows
 
 
@@ -217,36 +271,34 @@ async def fetch_releases(
 
 async def fetch_bug_issues(
     session: aiohttp.ClientSession,
-    rl: RateLimiter,
-    sem: asyncio.Semaphore,
+    search_sem: asyncio.Semaphore,
     owner: str,
     repo: str,
 ) -> list:
+    """Fetch closed bug-labelled issues via Search API, bounded by created: date range."""
     slug   = f"{owner}/{repo}"
     labels = REPO_BUG_LABELS.get(slug, ["bug"])
     seen: set[int] = set()
     rows: list = []
     for label in labels:
-        raw = await get_pages(
-            session, rl, sem,
-            f"{BASE_URL}/repos/{owner}/{repo}/issues",
-            {"state": "closed", "labels": label, "since": WINDOW_START},
-        )
-        for issue in raw:
+        if not label:
+            continue
+        base_query = f'repo:{owner}/{repo} type:issue state:closed label:"{label}"'
+        items = await search_window(session, search_sem, base_query, "created", WINDOW_START_D, WINDOW_END_D)
+        for issue in items:
             if "pull_request" in issue:
                 continue
             num = issue["number"]
             if num in seen:
                 continue
-            created = issue.get("created_at", "")
-            closed  = issue.get("closed_at")
-            if not closed or created < WINDOW_START or created > WINDOW_END:
+            closed = issue.get("closed_at")
+            if not closed:
                 continue
             seen.add(num)
             rows.append({
                 "repo_slug":  slug,
                 "number":     num,
-                "created_at": created,
+                "created_at": issue.get("created_at", ""),
                 "closed_at":  closed,
             })
     return rows
@@ -265,6 +317,7 @@ async def process_repo(
     session: aiohttp.ClientSession,
     rl: RateLimiter,
     sem: asyncio.Semaphore,
+    search_sem: asyncio.Semaphore,
     slug: str,
     idx: int,
     total: int,
@@ -277,9 +330,9 @@ async def process_repo(
 
     owner, repo = slug.split("/", 1)
     try:
-        prs    = await fetch_prs(session, rl, sem, owner, repo)
+        prs    = await fetch_prs(session, search_sem, owner, repo)
         rels   = await fetch_releases(session, rl, sem, owner, repo)
-        issues = await fetch_bug_issues(session, rl, sem, owner, repo)
+        issues = await fetch_bug_issues(session, search_sem, owner, repo)
     except Exception as exc:
         print(f"[{idx:03d}/{total}] {slug}  ERROR: {exc}", flush=True)
         return
@@ -354,13 +407,14 @@ async def _main() -> None:
         if done_set:
             print(f"Resuming: {len(done_set)}/{len(REPOS)} repos already done.")
 
-    sem = asyncio.Semaphore(CONCURRENCY)
+    sem        = asyncio.Semaphore(CONCURRENCY)
+    search_sem = asyncio.Semaphore(1)   # Search API: 30 req/min, serialize + pace
     rl  = RateLimiter()
 
     connector = aiohttp.TCPConnector(limit=CONCURRENCY + 4, ttl_dns_cache=300)
     async with aiohttp.ClientSession(headers=HEADERS, connector=connector) as session:
         tasks = [
-            process_repo(session, rl, sem, slug, i, len(REPOS), done_set)
+            process_repo(session, rl, sem, search_sem, slug, i, len(REPOS), done_set)
             for i, slug in enumerate(REPOS, 1)
         ]
         await asyncio.gather(*tasks)
