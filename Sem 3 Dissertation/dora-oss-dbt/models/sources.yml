@@ -27,3 +27,13 @@ sources:
           - name: number
           - name: created_at
           - name: closed_at
+
+      - name: repo_metadata
+        description: "Repo-level covariates: ecosystem, stars, forks, language breakdown"
+        columns:
+          - name: repo_slug
+          - name: ecosystem
+          - name: stars
+          - name: forks
+          - name: primary_lang
+          - name: lang_pct_json
