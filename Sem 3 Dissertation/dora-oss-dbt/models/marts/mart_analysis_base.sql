@@ -1,6 +1,6 @@
 -- Analysis-ready table: DORA proxies joined with repo metadata.
 -- Used as the input for GMM clustering and LASSO regression in the Jupyter notebooks.
--- 298 active repos (2 excluded: zero activity in 2022-2024 window).
+-- N=300 repos; external_tracker flags repos using JIRA (CAMEL/FLINK/HBASE/HHH) or Trac (django/cyberduck) — null MTTR by construction.
 select
     p.repo_slug,
 
@@ -28,7 +28,9 @@ select
     m.forks,
     m.log_stars,
     m.log_forks,
-    m.primary_lang
+    m.primary_lang,
+    m.external_tracker,
+    m.tracker_key
 
 from {{ ref('mart_dora_proxies') }}      p
 join {{ ref('mart_performance_index') }} pi using (repo_slug)

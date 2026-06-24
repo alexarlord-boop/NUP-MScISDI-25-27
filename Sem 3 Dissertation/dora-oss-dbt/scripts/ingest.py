@@ -132,6 +132,7 @@ REPO_BUG_LABELS: dict[str, list[str]] = {
     "micronaut-projects/micronaut-core": ["type: bug", "type: regression"],
     "netty/netty":                   ["defect", "regression"],
     "quarkusio/quarkus":             ["kind/bug", "triage/regression"],
+    "JabRef/jabref":                 ["[outdated] type: bug"],
     "robolectric/robolectric":       ["defect"],
     "spring-projects/spring-framework": ["type: bug", "type: regression"],
     "spring-projects/spring-security": ["type: bug", "type: regression"],
@@ -144,6 +145,7 @@ REPO_BUG_LABELS: dict[str, list[str]] = {
     "moment/moment":                 ["Bug"],
     "prisma/prisma":                 ["bug/1-unconfirmed", "bug/2-confirmed", "kind/bug"],
     "supabase/supabase":             ["bug"],
+    "gofiber/fiber":                 ["☢️ Bug"],
     "vuejs/core":                    [":lady_beetle:  bug", "regression"],
     # Python
     "conda/conda":                   ["type::bug"],
@@ -168,6 +170,23 @@ REPO_BUG_LABELS: dict[str, list[str]] = {
     "rust-windowing/winit":          ["B - bug", "B - crash", "B - regression"],
     "seanmonstar/reqwest":           ["C-bug"],
     "tokio-rs/tracing":              ["kind/bug"],
+    # ── Tier-1/2/3 replacement repos (tutorial/tiny swaps, 2026-06-22) ───────
+    "tokio-rs/axum":                 ["C-bug"],
+    "trpc/trpc":                     ["type: bug", "bug"],
+    "sequelize/sequelize":           ["type: bug"],
+    "cheeriojs/cheerio":             ["Type: Bug"],
+    "dagster-io/dagster":            ["type: bug"],
+    "google/error-prone":            ["type: bug", "bug"],
+    "langchain-ai/langchain":        ["bug"],
+    # ── emoji / non-obvious labels found in label discovery ──────────────────
+    "Unitech/pm2":                   ["T: Bug"],
+    "ReFirmLabs/binwalk":            ["🐜 Bug"],
+    "alphagov/accessible-autocomplete": ["🐛 bug"],
+    "stenciljs/core":                ["Bug: Validated"],
+    "unclecode/crawl4ai":            ["🐞 Bug"],
+    "go-gorm/gorm":                  ["type:bug"],
+    "carthage-software/mago":        ["t-bug"],
+    "cheeriojs/cheerio":             ["bug", "Type: Bug", "type: bug"],
 }
 
 # ---------------------------------------------------------------------------
