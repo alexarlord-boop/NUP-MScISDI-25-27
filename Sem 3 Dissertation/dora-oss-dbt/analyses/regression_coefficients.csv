@@ -1,0 +1,9 @@
+label,feature,coef,OR,CI_low,CI_high,p_value,sig
+Java vs Go,eco_Java,0.5514,1.7356,0.939,3.208,0.0785,.
+JavaScript vs Go,eco_JavaScript,0.286,1.3312,0.5742,3.0857,0.5049,
+Python vs Go,eco_Python,0.5222,1.6857,0.8867,3.205,0.1112,
+Rust vs Go,eco_Rust,0.8165,2.2626,1.1788,4.3429,0.0141,*
+TypeScript vs Go,eco_TypeScript,0.1003,1.1055,0.4768,2.5632,0.8152,
+log(Stars),log_stars,-0.4668,0.627,0.3986,0.9864,0.0435,*
+log(Forks),log_forks,0.0541,1.0556,0.4739,2.3513,0.8946,
+External tracker,external_tracker,-0.1425,0.8672,0.2117,3.5517,0.843,

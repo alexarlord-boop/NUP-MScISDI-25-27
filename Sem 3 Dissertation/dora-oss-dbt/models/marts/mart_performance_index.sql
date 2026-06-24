@@ -1,8 +1,9 @@
 -- Rank each repo across 4 DORA proxy dimensions, then compute a composite score.
 -- Higher deployment_frequency = better; lower lead_time/cfr/mttr = better (inverted).
 -- Null proxies (e.g. no bug issues → null mttr) are treated as neutral (0.5).
--- Tier boundaries: percentile-based, mirroring DORA's Elite/High/Medium/Low split.
--- This is an MVP ranking model only — not the final GMM clustering used in the thesis.
+-- Tiers use data-adaptive ntile(4) quartiles so each tier always contains exactly N/4 repos.
+-- Fixed enterprise DORA thresholds (0.25/0.50/0.75) are inappropriate for OSS:
+-- no OSS repo reaches the Elite boundary, collapsing 0 repos into Elite and 64% into Medium.
 with ranked as (
     select
         repo_slug,
@@ -41,11 +42,11 @@ scored as (
 select
     repo_slug,
     composite_score,
-    case
-        when composite_score >= 0.75 then 'Elite'
-        when composite_score >= 0.50 then 'High'
-        when composite_score >= 0.25 then 'Medium'
-        else                              'Low'
+    case ntile(4) over (order by composite_score)
+        when 4 then 'Elite'
+        when 3 then 'High'
+        when 2 then 'Medium'
+        else        'Low'
     end                        as performance_tier,
     deployment_frequency,
     round(lead_time_p50_hours, 1)           as lead_time_p50_hours,

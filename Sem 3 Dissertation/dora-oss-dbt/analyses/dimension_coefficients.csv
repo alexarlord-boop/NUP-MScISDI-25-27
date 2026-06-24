@@ -1,0 +1,33 @@
+dimension,feature,coef,p_value,sig
+Deploy Freq ↑,Java vs Go,-0.0154,0.7821,
+Deploy Freq ↑,JavaScript vs Go,0.0408,0.554,
+Deploy Freq ↑,Python vs Go,0.0003,0.996,
+Deploy Freq ↑,Rust vs Go,0.1191,0.0387,*
+Deploy Freq ↑,TypeScript vs Go,0.103,0.1835,
+Deploy Freq ↑,log(Stars),-0.0387,0.3251,
+Deploy Freq ↑,log(Forks),0.1106,0.1139,
+Deploy Freq ↑,External tracker,-0.259,0.0535,.
+Lead Time ↓,Java vs Go,0.0438,0.365,
+Lead Time ↓,JavaScript vs Go,-0.1077,0.0725,.
+Lead Time ↓,Python vs Go,0.0502,0.3124,
+Lead Time ↓,Rust vs Go,0.095,0.0574,.
+Lead Time ↓,TypeScript vs Go,-0.0291,0.6646,
+Lead Time ↓,log(Stars),-0.0609,0.0754,.
+Lead Time ↓,log(Forks),-0.0274,0.6517,
+Lead Time ↓,External tracker,-0.0602,0.6038,
+Change Failure ↓,Java vs Go,0.0085,0.4727,
+Change Failure ↓,JavaScript vs Go,-0.0014,0.9223,
+Change Failure ↓,Python vs Go,0.0015,0.9021,
+Change Failure ↓,Rust vs Go,0.0001,0.9905,
+Change Failure ↓,TypeScript vs Go,-0.0028,0.8633,
+Change Failure ↓,log(Stars),0.0019,0.8155,
+Change Failure ↓,log(Forks),-0.0268,0.0717,.
+Change Failure ↓,External tracker,0.0205,0.4709,
+Time to Restore ↓,Java vs Go,0.0955,0.0378,*
+Time to Restore ↓,JavaScript vs Go,-0.0063,0.9113,
+Time to Restore ↓,Python vs Go,0.0403,0.3919,
+Time to Restore ↓,Rust vs Go,0.0444,0.3476,
+Time to Restore ↓,TypeScript vs Go,-0.0683,0.2836,
+Time to Restore ↓,log(Stars),-0.056,0.0848,.
+Time to Restore ↓,log(Forks),-0.0026,0.9637,
+Time to Restore ↓,External tracker,0.2766,0.0125,*
