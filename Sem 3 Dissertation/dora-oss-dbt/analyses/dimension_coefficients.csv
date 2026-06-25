@@ -1,33 +1,65 @@
 dimension,feature,coef,p_value,sig
-Deploy Freq ↑,Java vs Go,-0.0154,0.7821,
-Deploy Freq ↑,JavaScript vs Go,0.0408,0.554,
-Deploy Freq ↑,Python vs Go,0.0003,0.996,
-Deploy Freq ↑,Rust vs Go,0.1191,0.0387,*
-Deploy Freq ↑,TypeScript vs Go,0.103,0.1835,
-Deploy Freq ↑,log(Stars),-0.0387,0.3251,
-Deploy Freq ↑,log(Forks),0.1106,0.1139,
-Deploy Freq ↑,External tracker,-0.259,0.0535,.
-Lead Time ↓,Java vs Go,0.0438,0.365,
-Lead Time ↓,JavaScript vs Go,-0.1077,0.0725,.
-Lead Time ↓,Python vs Go,0.0502,0.3124,
-Lead Time ↓,Rust vs Go,0.095,0.0574,.
-Lead Time ↓,TypeScript vs Go,-0.0291,0.6646,
-Lead Time ↓,log(Stars),-0.0609,0.0754,.
-Lead Time ↓,log(Forks),-0.0274,0.6517,
-Lead Time ↓,External tracker,-0.0602,0.6038,
-Change Failure ↓,Java vs Go,0.0085,0.4727,
-Change Failure ↓,JavaScript vs Go,-0.0014,0.9223,
-Change Failure ↓,Python vs Go,0.0015,0.9021,
-Change Failure ↓,Rust vs Go,0.0001,0.9905,
-Change Failure ↓,TypeScript vs Go,-0.0028,0.8633,
-Change Failure ↓,log(Stars),0.0019,0.8155,
-Change Failure ↓,log(Forks),-0.0268,0.0717,.
-Change Failure ↓,External tracker,0.0205,0.4709,
-Time to Restore ↓,Java vs Go,0.0955,0.0378,*
-Time to Restore ↓,JavaScript vs Go,-0.0063,0.9113,
-Time to Restore ↓,Python vs Go,0.0403,0.3919,
-Time to Restore ↓,Rust vs Go,0.0444,0.3476,
-Time to Restore ↓,TypeScript vs Go,-0.0683,0.2836,
-Time to Restore ↓,log(Stars),-0.056,0.0848,.
-Time to Restore ↓,log(Forks),-0.0026,0.9637,
-Time to Restore ↓,External tracker,0.2766,0.0125,*
+Deploy Freq ↑,Java vs Go,0.0254,0.4845,
+Deploy Freq ↑,JavaScript vs Go,0.0287,0.5094,
+Deploy Freq ↑,Python vs Go,-0.0036,0.9191,
+Deploy Freq ↑,Rust vs Go,0.0338,0.351,
+Deploy Freq ↑,TypeScript vs Go,0.0314,0.5028,
+Deploy Freq ↑,log_contributors,0.0741,0.0138,*
+Deploy Freq ↑,repo_age_months,-0.001,0.0009,***
+Deploy Freq ↑,log(Stars),-0.0364,0.2172,
+Deploy Freq ↑,log(Forks),-0.0316,0.4634,
+Deploy Freq ↑,lang_purity,-0.0013,0.0587,.
+Deploy Freq ↑,pr_velocity,0.0005,0.0007,***
+Deploy Freq ↑,lead_time_cv,-0.001,0.8708,
+Deploy Freq ↑,release_regularity,-0.7651,0.0,***
+Deploy Freq ↑,bug_rate,0.0006,0.2054,
+Deploy Freq ↑,has_releases,0.5036,0.0,***
+Deploy Freq ↑,External tracker,-0.015,0.8608,
+Lead Time ↓,Java vs Go,0.028,0.5227,
+Lead Time ↓,JavaScript vs Go,-0.0901,0.0856,.
+Lead Time ↓,Python vs Go,0.0337,0.4243,
+Lead Time ↓,Rust vs Go,0.0459,0.2928,
+Lead Time ↓,TypeScript vs Go,-0.0638,0.2589,
+Lead Time ↓,log_contributors,-0.109,0.0027,**
+Lead Time ↓,repo_age_months,-0.0007,0.045,*
+Lead Time ↓,log(Stars),0.0011,0.9762,
+Lead Time ↓,log(Forks),-0.0505,0.33,
+Lead Time ↓,lang_purity,-0.0018,0.0257,*
+Lead Time ↓,pr_velocity,0.0001,0.4291,
+Lead Time ↓,lead_time_cv,0.0786,0.0,***
+Lead Time ↓,release_regularity,-0.1165,0.1112,
+Lead Time ↓,bug_rate,0.0007,0.2355,
+Lead Time ↓,has_releases,-0.0308,0.4393,
+Lead Time ↓,External tracker,-0.0848,0.4093,
+Change Failure ↓,Java vs Go,0.0171,0.1843,
+Change Failure ↓,JavaScript vs Go,-0.0015,0.9224,
+Change Failure ↓,Python vs Go,0.003,0.808,
+Change Failure ↓,Rust vs Go,0.0035,0.7847,
+Change Failure ↓,TypeScript vs Go,-0.005,0.7635,
+Change Failure ↓,log_contributors,-0.0189,0.0746,.
+Change Failure ↓,repo_age_months,-0.0,0.8182,
+Change Failure ↓,log(Stars),0.0171,0.1018,
+Change Failure ↓,log(Forks),-0.0251,0.0998,.
+Change Failure ↓,lang_purity,-0.0004,0.1393,
+Change Failure ↓,pr_velocity,0.0,0.7809,
+Change Failure ↓,lead_time_cv,-0.0,0.9824,
+Change Failure ↓,release_regularity,-0.0104,0.6287,
+Change Failure ↓,bug_rate,-0.0,0.8659,
+Change Failure ↓,has_releases,-0.0047,0.6902,
+Change Failure ↓,External tracker,0.0272,0.3685,
+Time to Restore ↓,Java vs Go,0.1222,0.0147,*
+Time to Restore ↓,JavaScript vs Go,-0.0109,0.8547,
+Time to Restore ↓,Python vs Go,0.0333,0.4871,
+Time to Restore ↓,Rust vs Go,0.0281,0.5709,
+Time to Restore ↓,TypeScript vs Go,-0.083,0.1967,
+Time to Restore ↓,log_contributors,-0.0203,0.62,
+Time to Restore ↓,repo_age_months,-0.0006,0.1484,
+Time to Restore ↓,log(Stars),-0.0191,0.6354,
+Time to Restore ↓,log(Forks),0.0146,0.8045,
+Time to Restore ↓,lang_purity,-0.0003,0.7393,
+Time to Restore ↓,pr_velocity,-0.0003,0.1056,
+Time to Restore ↓,lead_time_cv,0.0075,0.368,
+Time to Restore ↓,release_regularity,-0.1104,0.1843,
+Time to Restore ↓,bug_rate,0.0004,0.5025,
+Time to Restore ↓,has_releases,-0.0429,0.3435,
+Time to Restore ↓,External tracker,0.2999,0.0107,*
