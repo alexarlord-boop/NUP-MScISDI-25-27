@@ -1,0 +1,8 @@
+repo_slug,ecosystem,ai_tier,ai_adoption_month,performance_tier,composite_score,df_rank,lt_rank,cfr_rank,mttr_rank,coderabbit_review_n,coderabbit_body_n,copilot_body_n,copilot_review_n,months_pre
+salvo-rs/salvo,Rust,1,2024-06,Elite,0.673,0.89,0.809,0.191,0.803,2,2,0,0,29
+shinnytech/tqsdk-python,Python,1,2024-03,Elite,0.652,0.712,0.903,0.191,0.803,13,14,0,0,26
+react-component/tooltip,TypeScript,1,2024-11,High,0.428,0.552,0.565,0.191,0.405,3,4,0,0,34
+gofiber/fiber,Go,1,2022-07,High,0.419,0.482,0.435,0.191,0.569,137,140,0,0,6
+wailsapp/wails,Go,1,2023-03,Medium,0.401,0.445,0.482,0.191,0.485,117,160,0,0,14
+scikit-learn/scikit-learn,Python,2,2022-03,Medium,0.309,0.308,0.191,0.191,0.548,0,0,1,0,2
+webpack/webpack,JavaScript,2,2023-05,Low,0.306,0.662,0.234,0.174,0.154,0,0,2,0,16
