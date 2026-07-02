@@ -40,7 +40,7 @@ if not TOKEN:
 
 DB_PATH      = Path(__file__).parent.parent / "data" / "warehouse.duckdb"
 WINDOW_START = ingest.WINDOW_START_D   # "2022-01-01"
-WINDOW_END   = ingest.WINDOW_END_D     # "2024-12-31"
+WINDOW_END   = "2025-06-30"            # extended beyond DORA window to capture recent AI adoption
 
 # (signal_key, tier, query_fragment)
 # GitHub search: two quoted strings = AND; use OR keyword for either/or.
