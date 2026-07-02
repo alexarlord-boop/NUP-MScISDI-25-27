@@ -1,0 +1,634 @@
+% ============================================================
+% Supervisor Briefing Package
+% MSc ISDI Dissertation — Aleksandr Petrunin
+% Neapolis University Pafos, 2025-2027
+% ============================================================
+\documentclass[12pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=3cm]{geometry}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,citecolor=MidnightBlue]{hyperref}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{tcolorbox}
+\usepackage{fontawesome5}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{microtype}
+\usepackage{parskip}
+
+\tcbuselibrary{skins,breakable}
+
+\onehalfspacing
+
+% ---- colour palette ----
+\definecolor{nupblue}{RGB}{0,83,150}
+\definecolor{nuplightblue}{RGB}{214,234,248}
+\definecolor{accentgold}{RGB}{196,160,0}
+\definecolor{lightgray}{RGB}{245,245,245}
+\definecolor{darkgray}{RGB}{80,80,80}
+
+% ---- section formatting ----
+\titleformat{\section}{\large\bfseries\color{nupblue}}{}{0em}{\thesection\quad}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{darkgray}}{}{0em}{\thesubsection\quad}
+\titlespacing{\section}{0pt}{18pt}{6pt}
+\titlespacing{\subsection}{0pt}{10pt}{4pt}
+
+% ---- header / footer ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{darkgray} DORA Metrics in OSS — Supervisor Brief}
+\fancyhead[R]{\small\color{darkgray} Petrunin, A. (2026)}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{nupblue}\leaders\hrule height \headrulewidth\hfill}}
+
+% ---- custom boxes ----
+\newtcolorbox{formbox}{
+  colback=nuplightblue!40,colframe=nupblue,
+  title style={color=white},
+  fonttitle=\bfseries\small,
+  breakable, enhanced,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\newtcolorbox{findingbox}[1][]{
+  colback=lightgray,colframe=accentgold,
+  title=#1, fonttitle=\bfseries\small\color{darkgray},
+  breakable, enhanced,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\newtcolorbox{statusbox}{
+  colback=green!5,colframe=green!50!black,
+  breakable, enhanced,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+
+% ============================================================
+\begin{document}
+
+% ============================================================
+% TITLE PAGE
+% ============================================================
+\begin{titlepage}
+\begin{center}
+  \includegraphics[width=5cm]{nup_logo.png}\\[0.8cm]
+  {\Large\bfseries Neapolis University Pafos}\\[0.2cm]
+  {\normalsize School of Information Sciences}\\[0.2cm]
+  {\normalsize MSc in Information Systems and Digital Innovation}\\[2.5cm]
+
+  {\color{nupblue}\rule{\textwidth}{2pt}}\\[0.4cm]
+  {\LARGE\bfseries Supervisor Briefing Package}\\[0.4cm]
+  {\color{nupblue}\rule{\textwidth}{2pt}}\\[0.8cm]
+
+  {\Large\bfseries Do Elite Performers Actually Cluster?}\\[0.3cm]
+  {\large Empirical Testing of DORA Performance Tiers and\\
+  AI-Development Signals Across 300 Open-Source Repositories}\\[2cm]
+
+  \begin{tabular}{rl}
+    \textbf{Candidate:}    & Aleksandr Petrunin \\[4pt]
+    \textbf{Student ID:}   & 1251114137 \\[4pt]
+    \textbf{Email:}        & petrunina602@gmail.com \\[4pt]
+    \textbf{Programme:}    & MScISDI, Cohort 2025--2027 \\[4pt]
+    \textbf{Document:}     & Supervisor Brief, v1.0 \\[4pt]
+    \textbf{Date:}         & June 2026 \\
+  \end{tabular}\\[2.5cm]
+
+  {\small\color{darkgray}
+    This document contains: filled proposal form, full research proposal,\\
+    preliminary analysis results, and outstanding work plan.
+  }
+\end{center}
+\end{titlepage}
+
+% ============================================================
+% TABLE OF CONTENTS
+% ============================================================
+\tableofcontents
+\newpage
+
+% ============================================================
+% SECTION 1 — EXECUTIVE ABSTRACT
+% ============================================================
+\section{Executive Abstract}
+
+Software engineering organisations worldwide use the four DORA metrics --- Deployment Frequency, Lead Time for Changes, Change Failure Rate, and Mean Time to Restore --- as the primary benchmark for delivery performance, originally derived from more than 36,000 survey respondents in the annual State of DevOps Report. The four-tier cluster model (Elite / High / Medium / Low) is used to position teams against industry benchmarks. However, no published study has tested whether this four-tier structure actually emerges from objective, behavioural repository data at scale --- or whether it is a survey-instrument artifact.
+
+This dissertation addresses that gap by computing DORA behavioral proxies from public GitHub event data across \textbf{N = 300 active open-source repositories}, stratified across six language ecosystems (Python, TypeScript, Rust, Go, Java, and mixed), covering a three-year observation window (2022--2024). A reproducible data pipeline built with \texttt{dbt Core} and \texttt{DuckDB} transforms raw GitHub API event logs into validated per-repository metric tables.
+
+The study pursues five research questions:
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{RQ1} --- operationalising DORA metrics as reproducible GitHub event proxies
+  \item \textbf{RQ2} --- testing whether the four-tier cluster structure is present in behavioral data
+  \item \textbf{RQ3} --- which structural and behavioral repository signals predict performance tier membership (LASSO-penalised ordinal logistic regression)
+  \item \textbf{RQ4} --- detecting AI-assisted development signals (CodeRabbit, GitHub Copilot) and testing for associated DORA trajectory changes via Interrupted Time Series analysis
+  \item \textbf{RQ5} --- minimum data-density requirements for proxy reliability
+\end{itemize}
+
+The pipeline is already operational for all 300 repositories. Preliminary analysis (detailed in Section~\ref{sec:results}) shows: (a)~the four-tier cluster is \emph{not} supported by behavioral data --- a continuous performance spectrum is observed (Silhouette 0.237); (b)~16 behavioral and structural predictors explain 17\% of tier variance (McFadden $R^2 = 0.170$); (c)~lead-time consistency and release regularity are the strongest behavioral predictors. AI signal detection (RQ4) is currently running and will complete within days.
+
+\newpage
+
+% ============================================================
+% SECTION 2 — PROPOSAL FORM (FILLED)
+% ============================================================
+\section{Official Proposal Submission Form}
+\label{sec:form}
+
+\begin{tcolorbox}[colback=nupblue!5,colframe=nupblue,title=\bfseries Student Details,fonttitle=\color{white}]
+\begin{tabular}{@{}ll@{}}
+\textbf{Programme of Study:}      & MSc in Information Systems and Digital Innovation (MScISDI)\\[4pt]
+\textbf{Surname:}                 & Petrunin \\[4pt]
+\textbf{Name:}                    & Aleksandr \\[4pt]
+\textbf{Registration ID:}         & 1251114137 \\[4pt]
+\textbf{Mobile Phone:}            & \textit{(to be added by student)} \\[4pt]
+\textbf{University Email:}        & petrunina602@gmail.com \\[4pt]
+\multicolumn{2}{l}{\textbf{Initial Title:} Do Elite Performers Actually Cluster? Empirical Testing of DORA} \\
+\multicolumn{2}{l}{\quad Performance Tiers and AI-Development Signals Across 300 Open-Source Repositories} \\
+\end{tabular}
+\end{tcolorbox}
+
+\bigskip
+
+\begin{formbox}
+\textbf{Purpose and Objectives} \hfill \textit{(approx.\ 280 words)}
+\end{formbox}
+
+The four DORA metrics --- Deployment Frequency, Lead Time for Changes, Change Failure Rate, and Mean Time to Restore --- are the most widely cited empirical framework for measuring software delivery performance, originally established by Forsgren, Humble, and Kim (2018) through survey data from more than 36,000 professionals. Their four-tier model (Elite, High, Medium, Low) is used by thousands of engineering organisations worldwide as a performance benchmark. However, a critical validation gap exists: no study has tested whether this tier structure actually emerges from objective, behavioural repository data --- or whether it is an artifact of the survey instrument through which it was derived.
+
+This dissertation has three interconnected objectives:
+
+\textbf{Objective 1: Operationalise DORA as reproducible GitHub-event proxies.} Develop, implement, and validate computable approximations of each DORA metric from public GitHub repository data (release events, pull request cycle times, revert commit rates, bug issue resolution times), with explicit validity boundaries for each proxy.
+
+\textbf{Objective 2: Test the DORA tier model at scale.} Apply Gaussian Mixture Model clustering to behavioral proxy data from N = 300 active open-source repositories across six language ecosystems to determine whether a four-cluster structure is empirically present or whether the data contradicts the tier model.
+
+\textbf{Objective 3: Identify behavioral predictors of tier membership and detect AI adoption effects.} Use LASSO-penalised ordinal logistic regression to identify which structural properties (team size, repository age, ecosystem) and behavioral signals (PR cycle time consistency, release regularity, bug rate) independently predict performance tier. Separately, detect AI-assisted development signals (GitHub Copilot commit attribution, CodeRabbit PR review activity) and test whether AI adoption is associated with measurable changes in DORA proxy trajectories using Interrupted Time Series analysis.
+
+The entire analytical pipeline is built reproducibly using \texttt{dbt Core} with \texttt{DuckDB} and published as an open-source repository. The published dataset --- per-repository DORA proxies with AI signal annotations --- is itself a standalone research contribution.
+
+\medskip
+
+\begin{formbox}
+\textbf{Research Questions} \hfill \textit{(approx.\ 270 words)}
+\end{formbox}
+
+Five research questions are pursued, ordered by analytical dependency:
+
+\textbf{RQ1 (Operationalisation):} How can the four DORA metrics be operationalised as reproducible, computable proxies from public GitHub event data, and what are the explicit validity boundaries of each proxy? This is a methodological prerequisite for all subsequent questions. Each proxy is specified with a validity argument: what it captures, what it misses, and under what data-density conditions it degrades.
+
+\textbf{RQ2 (Cluster Validation):} Does the Elite/High/Medium/Low four-tier performance cluster structure identified in \textit{Accelerate} survey research manifest in objective behavioral data across 300 active open-source repositories --- or does the empirical distribution contradict the tier model? This is tested using Gaussian Mixture Model clustering (k = 2, 3, 4) with BIC model selection and Silhouette scoring.
+
+\textbf{RQ3 (Predictors) --- Primary:} Which repository structural properties and behavioral signals each independently predict DORA performance tier, controlling for other predictors in a multivariate model? Structural predictors include contributor count, repository age, and ecosystem. Behavioral predictors include PR cycle-time consistency (coefficient of variation), release regularity, revert rate, bug closure rate, and PR throughput velocity.
+
+\textbf{RQ4 (AI Signal):} Do repositories with detectable AI-assisted development signals --- Copilot commit attribution, automated AI review bot activity, AI-generated PR body boilerplate --- show statistically different DORA proxy trajectories before versus after adoption, controlling for team size, age, and ecosystem?
+
+\textbf{RQ5 (Boundary Conditions):} Under what data-density conditions do GitHub-based DORA proxies produce unreliable estimates, and what minimum event volume per repository is required for each proxy to stabilise?
+
+\medskip
+
+\begin{formbox}
+\textbf{Impact of the Study} \hfill \textit{(approx.\ 320 words)}
+\end{formbox}
+
+\textbf{Scientific impact.} The DORA tier model is used by thousands of engineering teams worldwide as an objective benchmark, yet it has never been validated against objective behavioral data at scale. If behavioral data confirms the four-cluster structure (H3 is retained), the scientific standing of the framework is substantially strengthened. If the data shows a continuous spectrum (H3 is rejected), that is an equally important finding: it implies that the four tiers are a survey-instrument convention, and that practitioner benchmarking decisions based on tier thresholds may be misdirected. Either outcome is a publishable contribution to the Mining Software Repositories and DevOps research communities. The published behavioral DORA proxy dataset for 300 repositories --- the first publicly available dataset of its kind annotated with AI development signals --- constitutes a standalone data contribution for future replication and extension.
+
+\textbf{Practitioner impact.} Engineering managers and DevOps leads currently benchmark their teams against DORA tier thresholds without knowing which behavioral practices drive tier membership. RQ3 directly addresses this: empirical evidence from 300 repositories identifies which observable workflow signals predict tier --- giving practitioners an objective basis for process improvement decisions rather than targeting arbitrary thresholds from a survey instrument.
+
+\textbf{Urgency.} The DORA team's 2026 \textit{State of AI-Assisted Software Development} report is the first DORA publication to document that AI adoption amplifies existing performance patterns while simultaneously introducing delivery instability. The 2022--2024 observation window captures precisely the transitional period when AI adoption was partial and heterogeneous across OSS teams. As AI-assisted development becomes universal, the pre/post contrast within repositories that ITS requires will disappear. This study is positioned at a narrow empirical window.
+
+\textbf{Methodological contribution.} The dissertation demonstrates that behavioral GitHub proxy data can replace survey instruments for DORA measurement --- replicating and extending Wilkes et al.\ (2023) and Rüegger et al.\ (2024) with the largest behavioral DORA dataset published to date. The reproducible dbt pipeline operationalises the measurement framework so that any team can apply it to their own repository without manual data collection.
+
+\medskip
+
+\begin{formbox}
+\textbf{Methodology} \hfill \textit{(approx.\ 340 words)}
+\end{formbox}
+
+The study follows the Saunders et al.\ (2019) Research Onion. Ontologically, it adopts \textbf{Critical Realism}: software delivery performance is treated as a real causal structure, observable only through fallible proxies. The epistemological stance is \textbf{Post-positivism}: hypotheses are derived from the \textit{Accelerate} four-tier model and tested statistically. The strategy is \textbf{Archival}: all data consists of pre-existing public behavioral records from GitHub --- no human participants, no surveys, no intervention. The time horizon is \textbf{Longitudinal}: three years of monthly observations per repository (2022--2024).
+
+\textbf{Data.} GitHub REST and GraphQL APIs provide pull request records, release events, issue timelines, and repository metadata for all 300 repositories. Rate limit: 5,000 authenticated requests/hour, sufficient to complete the pull in under two hours. The GH Archive (gharchive.org) provides supplementary push-event data; the 2022--2024 window is used to avoid a documented crawler degradation beginning May 2025.
+
+\textbf{Sample.} N = 300 repositories, stratified by ecosystem: Python (60), TypeScript (60), Rust (50), Go (50), Java (40), mixed (40). Inclusion criteria: $\geq$500 stars, $\geq$3 years old, $\geq$200 merged PRs, $\geq$5 GitHub releases in the observation window. The sample size is derived from the events-per-predictor (EPP) rule for ordinal logistic regression: with 10 numeric predictors and an expected Elite-tier prevalence of 18\%, N = 300 yields EPP = 5.4, clearing the validated minimum threshold.
+
+\textbf{Analytics.} RQ2 uses Gaussian Mixture Model clustering (scikit-learn) with BIC model selection. RQ3 uses LASSO-penalised ordinal logistic regression (statsmodels \texttt{OrderedModel} + sklearn \texttt{LassoCV}) with 10-fold cross-validation, supplemented by permutation-based Random Forest feature importance. RQ4 uses Interrupted Time Series segmented regression per qualifying repository, with Newey-West autocorrelation correction. If fewer than 30 repositories have $\geq$12 pre-adoption monthly observations, RQ4 is demoted to exploratory-descriptive (pre-registered fallback rule).
+
+\textbf{Infrastructure.} dbt Core with DuckDB handles all transformations. Every model is a version-controlled SQL file with declared dependencies and data contract tests. Running \texttt{dbt build} from a fresh clone reproduces all tables identically on any machine. The repository is published to GitHub as the reproducibility artifact.
+
+\medskip
+
+\begin{formbox}
+\textbf{Summarised Related Literature Review} \hfill \textit{(approx.\ 450 words)}
+\end{formbox}
+
+The literature spans three intersecting streams: DORA framework development and replication; behavioral GitHub proxy measurement; and AI-assisted development effects on software delivery.
+
+\textbf{DORA framework.} Forsgren, Humble, and Kim (2018) established the four-metric DORA framework in \textit{Accelerate}, drawing on six years of the State of DevOps Report and more than 32,000 survey respondents. Their central empirical claim --- that elite-performing teams exhibit 200$\times$ more frequent deployments, 2,555$\times$ faster lead times, and 7$\times$ lower change failure rates than low performers --- has been replicated across multiple years and is the most cited result in software engineering management. The four-tier model (Elite, High, Medium, Low) has been operationalised as commercial tooling benchmarks by Apache DevLake, LinearB, GitLab Value Streams, and Swarmia. Critically, no published study has tested whether the four-cluster structure itself is present in objective behavioral data, or whether it is a survey-instrument artifact. Valiulla (2025) explicitly notes that cross-sectional empirical grounding for the DORA framework is absent from the literature.
+
+\textbf{Behavioral proxy measurement.} Wilkes, Milani, and Storey (2023) demonstrated at IEEE ICSME that GitHub behavioral event data can be used to compute DORA proxies automatically, noting that survey-based collection ``is known to show bias and produce inaccurate results.'' Rüegger et al.\ (2024) extended this with a fully automated measurement framework validated at ACM EASE, confirming that behavioral data is ``less prone to response biases'' than self-report. Sánchez Ruiz et al.\ (2023) showed that the original DORA tier thresholds cannot be applied to OSS projects without adaptation and proposed adapted proxies, but demonstrated feasibility on only four repositories. Gousios and Spinellis (2012) and Kalliamvakou et al.\ (2014) established the foundational GHTorrent dataset and documented the validity boundaries of mining GitHub data --- the latter's ``promises and perils'' taxonomy directly informs the proxy validity analysis in RQ5. Vasilescu et al.\ (2015) demonstrated that CI adoption, a behavioral process metric derived from GitHub trace data, independently predicts productivity and code quality, providing direct precedent for behavioral predictor analysis.
+
+\textbf{AI-assisted development.} The DORA team's 2026 \textit{State of AI-Assisted Software Development} report documents that AI adoption amplifies existing performance patterns while introducing delivery instability --- a tension that survey data identifies at aggregate level but cannot explain mechanistically. Song, Agarwal, and Wen (2024) found that GitHub Copilot adoption in OSS is associated with a 5.9\% increase in project completion rate at individual level. Kinsman et al.\ (2021) used an identical Interrupted Time Series design to study GitHub Actions adoption effects on repository workflows, providing direct methodological precedent for RQ4. Fischer et al.\ (2023) applied ITS to security interventions across 50,000+ repositories. Bernal et al.\ (2017) remains the canonical ITS methodology reference (4,100+ citations) for public health intervention evaluation, and its segmented regression specification is adopted verbatim in this study.
+
+\medskip
+
+\begin{formbox}
+\textbf{Subject Field}
+\end{formbox}
+
+Information Systems / Software Engineering --- specifically: Mining Software Repositories (MSR), DevOps performance measurement, empirical software engineering, and AI-assisted development effects. The study applies quantitative behavioral data analysis methods from the MSR research tradition to validate and extend the DORA framework for open-source software contexts.
+
+\bigskip
+\textbf{Date:} \underline{\hspace{6cm}} \hfill \textbf{Subject field:} IS / Software Engineering / DevOps
+
+\newpage
+
+% ============================================================
+% SECTION 3 — FULL RESEARCH PROPOSAL
+% ============================================================
+\section{Full Research Proposal}
+\label{sec:proposal}
+
+{\small\color{darkgray}\textit{This section reproduces the complete research proposal document. The proposal is in active development; version is indicated on the cover page.}}
+
+\subsection{Background and Motivation}
+
+Forsgren, Humble, and Kim (2018) established the four DORA metrics in \textit{Accelerate} as the empirical foundation for measuring software delivery performance: Deployment Frequency, Lead Time for Changes, Change Failure Rate, and Time to Restore Service. Replicated across six years of the State of DevOps Report and more than 32,000 survey respondents, the findings are the most cited empirical result in software engineering management research. The four-tier cluster model --- Elite, High, Medium, Low --- is used by thousands of engineering organisations as the benchmark against which they measure themselves.
+
+\textbf{Automating DORA measurement from repository data is an active research area --- but large-scale, cross-sectional validation of the tier model itself has not been done.}
+
+Wilkes, Milani, and Storey (2023) demonstrated that GitHub behavioral event data can be used to compute DORA proxies automatically, and explicitly noted that survey-based collection is ``known to show bias and produce inaccurate results.'' Rüegger et al.\ (2024) extended this with a fully automated measurement framework and confirmed that objective behavioral data is ``less prone to response biases, subjectivity'' than self-report. Critically, Sánchez Ruiz et al.\ (2023) found that the DORA benchmark cannot be applied to OSS projects without adaptation --- their study proposed adapted proxies and demonstrated feasibility on exactly four repositories.
+
+These studies collectively establish three things: surveys are a weak instrument for DORA data; behavioral proxies are preferable; and OSS-specific adaptations are necessary. What none of them do is apply those adapted proxies at scale and test whether the four-tier cluster structure actually emerges from behavioral data across a large, stratified sample.
+
+The DORA team's 2026 \textit{State of AI-Assisted Software Development} report is the first DORA publication to reorient analysis around AI adoption. Its central finding is that ``AI's primary role is as an amplifier, magnifying an organization's existing strengths and weaknesses.'' Whether the AI-associated instability signal is detectable in objective repository behavioral data --- through commit attribution, bot-assisted review, and PR pattern analysis --- is a question this study is positioned to address alongside the cluster validation analysis.
+
+\subsection{Research Questions}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}p{1.8cm}p{3cm}p{7.5cm}p{2cm}@{}}
+\toprule
+\textbf{Priority} & \textbf{RQ} & \textbf{Question} & \textbf{Type} \\
+\midrule
+Primary     & RQ3 Predictors         & Which structural and behavioral signals predict DORA tier? & Explanatory \\
+Foundation  & RQ1 Operationalisation & How to compute DORA proxies from GitHub events? & Methodological \\
+Descriptive & RQ2 Cluster Validation & Does the four-tier model manifest in behavioral data? & Descriptive \\
+Extension   & RQ4 AI Signal          & Do AI-adoption repos show different DORA trajectories? & Exploratory \\
+Boundary    & RQ5 Proxy Validity     & Minimum data density for reliable proxy estimates? & Methodological \\
+\bottomrule
+\end{tabular}
+\caption{Research questions, priorities, and types}
+\end{table}
+
+\subsection{Research Philosophy and Design}
+
+The study follows the Saunders et al.\ (2019) Research Onion. The philosophical chain is: \textbf{Critical Realism} $\to$ \textbf{Post-positivism} $\to$ \textbf{Deductive} $\to$ \textbf{Archival} $\to$ \textbf{Longitudinal} $\to$ \textbf{Quantitative}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Layer} & \textbf{Choice} & \textbf{Justification} \\
+\midrule
+Ontology     & Critical Realism  & Performance exists as a real property; GitHub events are observable traces \\
+Epistemology & Post-positivism   & Statistical hypothesis testing against falsifiable predictions \\
+Methodology  & Archival quant.   & No human participants; all data is public GitHub behavioral records \\
+Time horizon & Longitudinal      & 36 monthly observations per repository (2022--2024) \\
+Analysis     & Clustering + MLR  & GMM for tier detection; LASSO ordinal logistic for predictor identification \\
+\bottomrule
+\end{tabularx}
+\caption{Research philosophy decisions}
+\end{table}
+
+\subsection{DORA Proxy Operationalisation (RQ1)}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Metric} & \textbf{GitHub Proxy} & \textbf{Validity Boundary} \\
+\midrule
+Deployment Frequency & GitHub Release event rate per month & Repos using CI-deploy without tags are undercounted; flagged as subgroup \\
+Lead Time & PR cycle time: first commit $\to$ merge (median hours) & Measures human-controlled portion; post-merge CI time not observable \\
+Change Failure Rate & Revert commit rate per 100 commits & Not all reverts are production failures; proxy is ordinal lower bound \\
+MTTR & Bug issue open $\to$ close time (median hours) & Weakest proxy; repos using external trackers excluded (N = 6 in sample) \\
+\bottomrule
+\end{tabularx}
+\caption{DORA metric proxies and validity boundaries}
+\end{table}
+
+\subsection{Data Collection and Sample}
+
+\begin{statusbox}
+\faCheckCircle\quad \textbf{Status: COMPLETE.} All 300 repositories are ingested. The dbt pipeline runs \texttt{dbt build} at 100\% pass (10/10 models). Data covers January 2022 -- December 2024.
+\end{statusbox}
+
+\textbf{Sources:} GitHub GraphQL API (PRs, releases, issues, reviews), GitHub REST API (repository metadata, contributor counts), GitHub Search API (AI signal detection currently running).
+
+\textbf{Repository Stratification:}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcl@{}}
+\toprule
+\textbf{Ecosystem} & \textbf{N} & \textbf{Rationale} \\
+\midrule
+Python (data/ML)     & 60 & High volume, diverse team sizes \\
+TypeScript (frontend)& 60 & Fast-moving, CI-heavy \\
+Rust (systems/infra) & 50 & Rigorous review culture \\
+Go (cloud/backend)   & 50 & Enterprise-adjacent, DORA-relevant \\
+Java (enterprise)    & 40 & Traditional delivery model \\
+Mixed/Other          & 40 & Tests ecosystem-generality of findings \\
+\midrule
+\textbf{Total}       & \textbf{300} & \\
+\bottomrule
+\end{tabular}
+\caption{Sample stratification by ecosystem}
+\end{table}
+
+\textbf{Sample size justification:} EPP rule (Harrell, 2015) with p = 10 numeric predictors and 18\% Elite-tier prevalence requires N $\geq$ 278. At N = 300, EPP = 5.4 (above the validated minimum of 5). For RQ4 ITS, at 40--55\% AI signal prevalence with 50--60\% qualifying for pre-adoption observations, expected qualifying count $\approx$ 78, well above the 30-repo ITS minimum.
+
+\subsection{Analytical Infrastructure}
+
+\begin{statusbox}
+\faCheckCircle\quad \textbf{Pipeline status: COMPLETE.} All 10 dbt models materialise successfully. Staging (5 models) $\to$ Marts (5 models). All data tests pass.
+\end{statusbox}
+
+The pipeline stack: GitHub APIs $\to$ Python ingestion scripts $\to$ DuckDB (local, reads Parquet) $\to$ dbt Core (SQL transformations) $\to$ Python analysis (pandas / sklearn / statsmodels) $\to$ matplotlib / seaborn outputs.
+
+\textbf{dbt model inventory (all passing):}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llp{7cm}@{}}
+\toprule
+\textbf{Layer} & \textbf{Model} & \textbf{Contents} \\
+\midrule
+Staging & \texttt{stg\_repo\_metadata}   & Repository profile, ecosystem, external tracker flag \\
+Staging & \texttt{stg\_pull\_requests}   & PR open, review, merge times; cycle hours \\
+Staging & \texttt{stg\_releases}          & Published release dates; pre-release filtered \\
+Staging & \texttt{stg\_bug\_issues}       & Bug-labelled issue open/close events \\
+Staging & \texttt{stg\_push\_events}      & Commit events to default branch \\
+\midrule
+Mart    & \texttt{mart\_dora\_proxies}       & 4 DORA proxy scores per repo \\
+Mart    & \texttt{mart\_analysis\_base}      & Combined DORA + metadata, 300 repos \\
+Mart    & \texttt{mart\_performance\_index}  & Composite score, ntile(4) tier assignment \\
+Mart    & \texttt{mart\_predictor\_features} & 16-feature wide table for RQ3 regression \\
+Mart    & \texttt{mart\_ai\_adoption}        & AI signal tier, adoption month (RQ4) \\
+\bottomrule
+\end{tabular}
+\caption{dbt model inventory (10/10 passing)}
+\end{table}
+
+\subsection{Analysis Plan Summary}
+
+\textbf{RQ2 --- Cluster validation:} GMM (k = 2, 3, 4) on normalised DORA proxy space; BIC model selection; Silhouette coefficient as secondary metric.
+
+\textbf{RQ3 --- Predictor analysis:} LASSO-penalised ordinal logistic regression on 16 features (5 ecosystem dummies, 5 structural, 5 behavioral, 1 tracker flag); 10-fold CV for $\lambda$ selection; permutation-based RF feature importance as non-parametric cross-check.
+
+\textbf{RQ4 --- AI signal:} Detect Tier-1 (bot reviewers: \texttt{coderabbitai[bot]}, \texttt{copilot-review[bot]}) and Tier-2 (PR body boilerplate: ``Summary by CodeRabbit'', ``Generated by GitHub Copilot'') signals. For repos with $\geq$12 pre-adoption months: ITS segmented regression $Y_t = \beta_0 + \beta_1 T + \beta_2 D_t + \beta_3(T - T_{adopt}) \cdot D_t + \epsilon_t$. Fallback to descriptive if $<$30 repos qualify.
+
+\textbf{RQ5 --- Boundary:} Minimum event-volume per proxy for $<$5\% score change under window extension.
+
+\subsection{Falsifiable Hypotheses}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cp{5cm}p{5cm}l@{}}
+\toprule
+\textbf{H} & \textbf{Prediction} & \textbf{Null} & \textbf{Status} \\
+\midrule
+H1 & Rust/Go show higher DF than Java & No difference & Pending RQ2 \\
+H2 & PR cycle time is strongest predictor & Cycle time not top predictor & \textbf{Refuted} \\
+H3 & Four-tier cluster structure present & k $\neq$ 4 or no tier mapping & \textbf{H3$_0$ confirmed} \\
+H4 & Contributor count weaker than behavior & Count $\geq$ behavioral rank & Pending RQ3 \\
+H5 & AI adoption improves Lead Time, not CFR & $\beta_3 \leq 0$ (LT) & Pending RQ4 \\
+\bottomrule
+\end{tabular}
+\caption{Falsifiable hypotheses and current status}
+\end{table}
+
+\newpage
+
+% ============================================================
+% SECTION 4 — PRELIMINARY ANALYSIS RESULTS
+% ============================================================
+\section{Preliminary Analysis Results}
+\label{sec:results}
+
+\begin{statusbox}
+\faCheckCircle\quad \textbf{Analysis complete for RQ2 and RQ3.} RQ4 AI signal detection is currently running (ETA: within 48 hours). RQ5 boundary analysis is next.
+\end{statusbox}
+
+\subsection{Dataset Overview}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Metric} & \textbf{Count} & \textbf{Notes} \\
+\midrule
+Total repositories          & 300   & 6 ecosystems \\
+Pull requests (merged)      & $\sim$90,000 & 300 PRs avg per repo \\
+Releases (published)        & $\sim$6,000  & 20 avg per repo \\
+Bug issues                  & $\sim$18,000 & \\
+Repos with MTTR data        & 294   & 6 use external trackers (JIRA/Trac) \\
+Repos with lead time data   & 298   & \\
+Repos with release DF data  & 297   & \\
+dbt models passing          & 10/10 & \texttt{dbt build} clean \\
+\bottomrule
+\end{tabular}
+\caption{Dataset summary statistics}
+\end{table}
+
+\subsection{Performance Tier Distribution}
+
+Performance tiers are assigned by quartile (\texttt{ntile(4)}) on a composite score (average of four normalised DORA proxy percentile ranks). This data-adaptive approach is necessary because the original \textit{Accelerate} enterprise thresholds do not transfer to OSS repositories that release on different cadences.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{tier_distribution.png}
+\caption{Performance tier distribution across N = 300 repositories. ntile(4) assigns exactly 75 repos per tier by construction.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{eda_dora_by_ecosystem.png}
+\caption{DORA proxy metrics by ecosystem. Each box shows the distribution of normalised proxy scores across the stratum. Rust and Go show higher Deployment Frequency; Java shows longer Lead Time.}
+\end{figure}
+
+\subsection{RQ2 --- Cluster Validation (H3 Adjudication)}
+
+GMM clustering was applied to the 294 repositories with complete DORA proxy data (240 with non-null MTTR). BIC favoured k = 2; Silhouette at k = 2 = 0.237 --- well below the 0.5 threshold that would indicate clear cluster separation.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+  \includegraphics[width=\textwidth]{gmm_model_selection.png}
+  \caption{BIC and Silhouette by k}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \includegraphics[width=\textwidth]{gmm_cluster_profiles.png}
+  \caption{Cluster profiles (k = 2)}
+\end{subfigure}
+\caption{GMM cluster validation results. The low Silhouette coefficient confirms a continuous performance spectrum rather than discrete tiers.}
+\end{figure}
+
+\begin{findingbox}[H3 Finding]
+\textbf{H3$_0$ is confirmed: the four-tier cluster structure is not present in behavioral data.} The empirical distribution is a continuous spectrum. BIC favours k = 2 at best, and even at k = 2 the Silhouette score (0.237) indicates weak separation. This is a meaningful contribution: the Elite/High/Medium/Low model appears to be a survey-instrument convention, not an objective property of software teams' delivery behaviour.
+\end{findingbox}
+
+\subsection{RQ3 --- Predictor Analysis}
+
+\textbf{LASSO-penalised ordinal logistic regression on 16 features:}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.55\textwidth}
+  \includegraphics[width=\textwidth]{regression_forest_plot.png}
+  \caption{LASSO odds ratios (95\% CI)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.42\textwidth}
+  \includegraphics[width=\textwidth]{rf_feature_importance.png}
+  \caption{RF permutation importance}
+\end{subfigure}
+\caption{RQ3 predictor analysis. Left: LASSO ordinal logistic regression odds ratios. Right: Random Forest permutation-based feature importance (50 repeats). Both methods agree on the top behavioral predictors.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{dimension_coef_heatmap.png}
+\caption{Per-dimension OLS regression coefficients showing which features drive each DORA component independently.}
+\end{figure}
+
+\begin{findingbox}[RQ3 Key Findings]
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{16-feature model:} McFadden $R^2 = 0.170$, AIC = 728.0 (vs.\ 8-feature baseline $R^2 = 0.016$)
+  \item \textbf{Strongest behavioral predictors:}
+    \begin{itemize}
+      \item \texttt{release\_regularity}: OR = 0.027 ($p < 0.001$) --- irregular cadence repositories score higher (high-velocity repos release in bursts, appearing ``irregular'' by CoV measure)
+      \item \texttt{has\_releases}: OR = 5.96 ($p < 0.001$) --- using GitHub releases is the strongest positive predictor
+      \item \texttt{lead\_time\_cv}: OR = 1.53 ($p < 0.001$) --- higher variability in PR cycle time predicts higher tier
+      \item \texttt{repo\_age\_months}: OR = 0.99 ($p < 0.01$) --- older repos tend toward lower tier
+    \end{itemize}
+  \item \textbf{H2 refuted:} Lead time is \emph{not} the strongest individual predictor --- release discipline and cadence consistency dominate
+  \item \textbf{RF cross-check:} Top features match: \texttt{lead\_time\_cv} (0.112), \texttt{release\_regularity} (0.070), \texttt{bug\_rate} (0.060). Test accuracy 46.7\% vs 25\% baseline
+  \item \textbf{Per-dimension OLS:} DF explained by ecosystem and activity ($R^2 = 0.667$); LT by behavioral signals ($R^2 = 0.379$); CFR and MTTR weakly explained ($R^2 = 0.049$, $0.108$)
+\end{itemize}
+\end{findingbox}
+
+\newpage
+
+% ============================================================
+% SECTION 5 — WORK REMAINING
+% ============================================================
+\section{Work Remaining and Timeline}
+\label{sec:remaining}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{4.5cm}p{3cm}p{6cm}l@{}}
+\toprule
+\textbf{Task} & \textbf{RQ} & \textbf{Description} & \textbf{Status} \\
+\midrule
+Pipeline \& ingestion         & RQ1    & dbt build, all 300 repos, 10/10 models & \textcolor{green!60!black}{\faCheckCircle\ Done} \\
+EDA and descriptive stats     & RQ2    & Ecosystem distributions, coverage plots & \textcolor{green!60!black}{\faCheckCircle\ Done} \\
+GMM cluster validation        & RQ2    & k = 2,3,4; BIC; Silhouette & \textcolor{green!60!black}{\faCheckCircle\ Done} \\
+16-feature regression (LASSO) & RQ3    & McFadden $R^2$ = 0.170 & \textcolor{green!60!black}{\faCheckCircle\ Done} \\
+Random Forest importance      & RQ3    & 46.7\% accuracy, permutation importance & \textcolor{green!60!black}{\faCheckCircle\ Done} \\
+Per-dimension OLS             & RQ3    & 4 individual DORA dimensions & \textcolor{green!60!black}{\faCheckCircle\ Done} \\
+\midrule
+AI signal detection           & RQ4    & Search 4 signal types $\times$ 300 repos & \textcolor{orange}{\faHourglass\ Running (48h)} \\
+ITS analysis or exploratory   & RQ4    & Segmented regression if $\geq$30 qualify & \textcolor{gray}{\faCircle\ Pending signals} \\
+Kruskal-Wallis by ecosystem   & RQ1/H1 & H1 test: Rust/Go vs Java DF               & \textcolor{gray}{\faCircle\ Pending} \\
+Proxy validity boundaries     & RQ5    & Min event volume per proxy & \textcolor{gray}{\faCircle\ Pending} \\
+Interpret \texttt{release\_regularity} & RQ3 & Counterintuitive OR = 0.027 direction & \textcolor{gray}{\faCircle\ Pending} \\
+\midrule
+Thesis writing                & ---    & 9 chapters, $\sim$15,000--18,000 words & \textcolor{gray}{\faCircle\ July--Aug 2026} \\
+\bottomrule
+\end{tabular}
+\caption{Work status and timeline}
+\end{table}
+
+\subsection{Outstanding Work: RQ4 AI Signal Detection}
+
+This is the single biggest outstanding analysis. The detection script is built and running. It searches GitHub's API for four signals across all 300 repositories:
+
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{Tier 1:} \texttt{reviewed-by:coderabbitai[bot]} --- CodeRabbit code review activity
+  \item \textbf{Tier 1:} \texttt{reviewed-by:copilot-review[bot]} --- GitHub Copilot PR reviews
+  \item \textbf{Tier 2:} ``Summary by CodeRabbit'' in PR body
+  \item \textbf{Tier 2:} ``Generated by GitHub Copilot'' / ``Copilot suggested changes'' in PR body
+\end{itemize}
+
+Depending on prevalence and adoption timeline distribution, RQ4 proceeds as:
+
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{If $\geq$30 repos have $\geq$12 pre-adoption months:} Full ITS segmented regression with matched control cohort
+  \item \textbf{If fewer qualify:} Exploratory descriptive --- DORA comparison by AI tier, adoption timeline distribution, ecosystem prevalence (pre-registered fallback from Section 7.3 of proposal)
+\end{itemize}
+
+\subsection{Proposed Thesis Chapter Timeline}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lp{4cm}l@{}}
+\toprule
+\textbf{Period} & \textbf{Milestone} & \textbf{Deliverable} \\
+\midrule
+Now -- Jul 1  & Finalise AI signals, Kruskal-Wallis, RQ5 & All analysis complete \\
+Jul 1--15     & Write Chapters 1--3 (Intro, Lit, Design) & Draft Chs 1--3 \\
+Jul 15--Aug 1 & Write Chapters 4--6 (Pipeline, Results, Predictors) & Draft Chs 4--6 \\
+Aug 1--15     & Write Chapters 7--9 (AI, Discussion, Conclusion) & Draft Chs 7--9 \\
+Aug 15--31    & Supervisor review, revisions, formatting & Final submission \\
+\bottomrule
+\end{tabular}
+\caption{Proposed writing schedule, June--August 2026}
+\end{table}
+
+\subsection{Open Questions for Supervisor Discussion}
+
+\begin{enumerate}[itemsep=6pt]
+  \item \textbf{Tier design justification}: The ntile(4) quartile approach is data-adaptive but departs from the original \textit{Accelerate} thresholds. Is this adequately justified in the methodology chapter, or does it need additional validation steps?
+
+  \item \textbf{H3$_0$ confirmed --- framing}: The continuous spectrum finding challenges the four-tier model. Is this framed correctly as a significant finding, or should the thesis be more cautious about the implications?
+
+  \item \textbf{RQ4 scope}: If AI signal prevalence is lower than the 40--55\% assumed in the proposal, the ITS path may not be feasible. Is the exploratory fallback sufficient for a primary dissertation contribution, or should RQ4 be reweighted relative to RQ3?
+
+  \item \textbf{McFadden $R^2 = 0.170$}: For social science contexts this is adequate; for engineering performance prediction it may seem low. How should this be framed in the Discussion chapter?
+
+  \item \textbf{Counter-intuitive release\_regularity direction}: High-release-velocity repos appear more ``irregular'' by CoV measure, producing OR = 0.027. This needs careful interpretation. Does it suggest the CoV measure is mis-specified, or is it a genuine finding about OSS release culture?
+\end{enumerate}
+
+\bigskip
+
+\hrule
+\bigskip
+
+{\small\color{darkgray}
+\textbf{Repository:} \texttt{github.com/alexarlord-boop/dora-oss-dbt} (private during analysis; will be published at submission)\\
+\textbf{Contact:} petrunina602@gmail.com\\
+\textbf{Document prepared:} June 2026
+}
+
+\end{document}
