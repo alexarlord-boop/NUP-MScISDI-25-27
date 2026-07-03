@@ -132,6 +132,8 @@ async def check_file_signal(
 ) -> dict:
     """Check file existence via Contents API, then fetch earliest commit date."""
     url = CONTENTS_URL.format(owner=owner, repo=repo, path=path)
+    file_exists = False
+    # Release sem before calling _get_file_first_commit_month to avoid re-entrancy deadlock.
     async with contents_sem:
         wait = CONTENTS_INTERVAL - (time.time() - _last_contents[0])
         if wait > 0:
@@ -142,14 +144,19 @@ async def check_file_signal(
                 if resp.status == 404:
                     return {"signal_key": signal_key, "count": 0, "adoption_month": None}
                 if resp.status == 200:
-                    # File exists — fetch earliest commit to this path
-                    adoption_month = await _get_file_first_commit_month(
-                        session, contents_sem, owner, repo, path
-                    )
-                    return {"signal_key": signal_key, "count": 1, "adoption_month": adoption_month}
-                return {"signal_key": signal_key, "count": 0, "adoption_month": None}
+                    file_exists = True
+                # any other status → treat as not found
         except Exception:
             return {"signal_key": signal_key, "count": 0, "adoption_month": None}
+
+    if not file_exists:
+        return {"signal_key": signal_key, "count": 0, "adoption_month": None}
+
+    # sem is released here — safe to call _get_file_first_commit_month
+    adoption_month = await _get_file_first_commit_month(
+        session, contents_sem, owner, repo, path
+    )
+    return {"signal_key": signal_key, "count": 1, "adoption_month": adoption_month}
 
 
 async def _get_file_first_commit_month(
@@ -164,6 +171,8 @@ async def _get_file_first_commit_month(
     """
     url = COMMITS_URL.format(owner=owner, repo=repo)
     params = {"path": path, "per_page": 1}
+    last_page = None
+    first_date = None
     async with contents_sem:
         wait = CONTENTS_INTERVAL - (time.time() - _last_contents[0])
         if wait > 0:
@@ -176,17 +185,20 @@ async def _get_file_first_commit_month(
                 data = await resp.json(content_type=None)
                 if not data:
                     return None
-                # If there's a "last" link, paginate to it
                 link = resp.headers.get("Link", "")
                 last_page = _parse_last_page(link)
-                if last_page and last_page > 1:
-                    return await _fetch_page_commit_month(
-                        session, contents_sem, url, path, last_page
-                    )
-                # Only one page — this IS the first commit
-                return data[0].get("commit", {}).get("committer", {}).get("date", "")[:7] or None
+                if not last_page:
+                    # Only one page — this IS the first commit
+                    first_date = data[0].get("commit", {}).get("committer", {}).get("date", "")[:7] or None
         except Exception:
             return None
+
+    if first_date:
+        return first_date
+    if last_page and last_page > 1:
+        # sem is released — safe to call recursively
+        return await _fetch_page_commit_month(session, contents_sem, url, path, last_page)
+    return None
 
 
 async def _fetch_page_commit_month(
