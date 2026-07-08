@@ -1,6 +1,6 @@
 Outcome,AI median,Non-AI median,U,p,r_rb,sig
-Composite score,0.41,0.408,10909.0,0.9436,0.005,ns
-Deploy Freq rank,0.575,0.445,13156.0,0.003,-0.2,**
-Lead Time rank,0.435,0.525,9662.0,0.0793,0.119,ns
-Change Failure rank,0.191,0.191,9216.0,0.0006,0.159,**
-MTTR rank,0.454,0.557,9824.0,0.1235,0.104,ns
+Composite score,0.408,0.417,10908.0,0.6537,0.03,ns
+Deploy Freq rank,0.535,0.462,12803.0,0.0376,-0.138,*
+Lead Time rank,0.478,0.545,10448.0,0.2885,0.071,ns
+Change Failure rank,0.191,0.191,9110.0,0.0,0.19,**
+MTTR rank,0.441,0.602,9844.0,0.0611,0.125,ns
