@@ -1,0 +1,251 @@
+"""
+Ground-truth manual protocol for 25 sampled repos.
+Checks 5 evidence channels per repo via GitHub REST API.
+"""
+import asyncio, base64, json, os, re, time
+from pathlib import Path
+import aiohttp
+from dotenv import load_dotenv
+
+load_dotenv(Path("/Users/alex.petrunin/Desktop/MS NUP/NUP-MScISDI-25-27/Sem 3 Dissertation/dora-oss-dbt/.env"))
+TOKEN = os.environ["GITHUB_TOKEN"]
+HEADERS = {"Authorization": f"token {TOKEN}", "Accept": "application/vnd.github+json"}
+BASE = "https://api.github.com"
+TIMEOUT = aiohttp.ClientTimeout(total=30)
+
+AI_WORKFLOW_KEYS = [
+    "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "CLAUDE_API_KEY",
+    "GEMINI_API_KEY", "GOOGLE_API_KEY", "COPILOT",
+    "openai", "anthropic", "claude", "gemini", "cursor",
+]
+AI_README_TERMS = [
+    "claude", "copilot", "cursor", "chatgpt", "openai", "anthropic",
+    "ai-assisted", "ai assisted", "llm", "coderabbit", "gemini",
+    "aider", "devin", "cline", "windsurf",
+]
+CLAUDE_REAL = re.compile(
+    r"co-authored-by:.*claude.*@.*anthropic|"
+    r"co-authored-by:.*claude code|"
+    r"generated with claude|"
+    r"co-authored-by: claude <noreply",
+    re.I,
+)
+COPILOT_REAL = re.compile(
+    r"co-authored-by: copilot <|"
+    r"co-authored-by: github copilot",
+    re.I,
+)
+AI_COAUTH_GENERIC = re.compile(
+    r"co-authored-by:.*(?:claude|copilot|gemini|cursor|amazon q|devin|aider)",
+    re.I,
+)
+
+REPOS = {
+    "A": [
+        "supabase/supabase", "wailsapp/wails", "dagster-io/dagster",
+        "formatjs/formatjs", "OpenHands/OpenHands",
+    ],
+    "B": [
+        "elastic/elasticsearch", "ktorio/ktor", "gofiber/fiber",
+        "apache/camel", "liquibase/liquibase",
+    ],
+    "C": [
+        "Leaflet/Leaflet", "expressjs/express", "helix-editor/helix",
+        "restic/restic", "certbot/certbot",
+        "aws/aws-sdk-java-v2", "django/django",
+    ],
+    "D": [
+        "modelscope/DiffSynth-Studio", "LibreTranslate/LibreTranslate",
+        "traefik/traefik", "google/comprehensive-rust",
+    ],
+    "E": [
+        "chatchat-space/Langchain-Chatchat", "pallets/flask",
+        "socketio/socket.io", "BurntSushi/ripgrep",
+    ],
+}
+
+sem = asyncio.Semaphore(3)
+_last = [0.0]
+
+async def get(session, url, params=None):
+    async with sem:
+        wait = 0.4 - (time.time() - _last[0])
+        if wait > 0:
+            await asyncio.sleep(wait)
+        try:
+            async with session.get(url, headers=HEADERS, params=params, timeout=TIMEOUT) as r:
+                _last[0] = time.time()
+                if r.status == 200:
+                    return await r.json(content_type=None)
+                if r.status == 403:
+                    retry = int(r.headers.get("Retry-After", 60))
+                    print(f"    rate-limit → sleeping {retry}s")
+                    await asyncio.sleep(retry)
+                return None
+        except Exception as e:
+            return None
+
+
+async def check_commits(session, owner, repo):
+    """Step 1: scan last 100 commits for Co-Authored-By trailers."""
+    data = await get(session, f"{BASE}/repos/{owner}/{repo}/commits",
+                     params={"per_page": 100})
+    if not data:
+        return {"found": False, "detail": "API error"}
+    hits = []
+    for c in data:
+        msg = (c.get("commit", {}).get("message", "") or "").lower()
+        if "co-authored-by" in msg:
+            # extract trailers
+            trailers = re.findall(r"co-authored-by:[^\n]+", msg, re.I)
+            for t in trailers:
+                hits.append(t.strip())
+    if not hits:
+        return {"found": False, "detail": "no Co-Authored-By in last 100 commits"}
+    # classify
+    claude_real = [h for h in hits if re.search(r"claude.*@.*anthropic|claude code|noreply@anthropic", h, re.I)]
+    copilot_real = [h for h in hits if re.search(r"co-authored-by: copilot <|github copilot", h, re.I)]
+    claude_ambig = [h for h in hits if re.search(r"co-authored-by:.*claude", h, re.I)
+                    and not claude_real]
+    other_ai = [h for h in hits if re.search(r"gemini|cursor|amazon q|devin|aider|sourcery", h, re.I)]
+    return {
+        "found": bool(claude_real or copilot_real or other_ai),
+        "claude_confirmed": claude_real[:3],
+        "claude_ambiguous": claude_ambig[:3],
+        "copilot_confirmed": copilot_real[:3],
+        "other_ai": other_ai[:3],
+        "detail": f"{len(hits)} total Co-Authored-By in last 100 commits",
+    }
+
+
+async def check_pr_bots(session, owner, repo):
+    """Step 2: check last 30 closed PRs for AI bot reviewers."""
+    data = await get(session, f"{BASE}/repos/{owner}/{repo}/pulls",
+                     params={"state": "closed", "per_page": 30, "sort": "updated"})
+    if not data:
+        return {"found": False, "detail": "API error"}
+    bot_hits = []
+    body_hits = []
+    AI_BOTS = ["coderabbitai", "copilot-review", "gemini-code-assist", "amazon-q",
+               "sweep-ai", "sourcery-ai", "codiumai-agent"]
+    AI_BODY = ["summary by coderabbit", "generated by github copilot",
+               "copilot suggested changes", "devin has finished"]
+    for pr in data:
+        # check requested_reviewers / user logins
+        reviewers = [r.get("login", "").lower()
+                     for r in (pr.get("requested_reviewers") or [])]
+        assignees = [a.get("login", "").lower()
+                     for a in (pr.get("assignees") or [])]
+        body = (pr.get("body") or "").lower()
+        for bot in AI_BOTS:
+            if any(bot in r for r in reviewers + assignees):
+                bot_hits.append(bot)
+        for phrase in AI_BODY:
+            if phrase in body:
+                body_hits.append(phrase)
+    return {
+        "found": bool(bot_hits or body_hits),
+        "bot_reviewers": list(set(bot_hits)),
+        "body_phrases": list(set(body_hits)),
+        "detail": f"checked {len(data)} recent closed PRs",
+    }
+
+
+async def check_root_files(session, owner, repo):
+    """Step 3: check repo root for AI config files."""
+    AI_FILES = [
+        "CLAUDE.md", "AGENTS.md", "GEMINI.md", ".cursorrules",
+        ".windsurfrules", ".clinerules",
+        ".github/copilot-instructions.md",
+        ".coderabbit.yaml", ".coderabbit.yml",
+        ".devin/README.md", ".aider.conf.yml",
+        ".claude/settings.json", ".gemini/settings.json",
+    ]
+    found = []
+    tasks = [get(session, f"{BASE}/repos/{owner}/{repo}/contents/{f}") for f in AI_FILES]
+    results = await asyncio.gather(*tasks)
+    for f, r in zip(AI_FILES, results):
+        if r and isinstance(r, dict) and r.get("type") == "file":
+            found.append(f)
+    return {
+        "found": bool(found),
+        "files": found,
+        "detail": f"checked {len(AI_FILES)} known AI config paths",
+    }
+
+
+async def check_workflows(session, owner, repo):
+    """Step 4: check .github/workflows for AI API key env vars."""
+    listing = await get(session, f"{BASE}/repos/{owner}/{repo}/contents/.github/workflows")
+    if not listing or not isinstance(listing, list):
+        return {"found": False, "detail": "no .github/workflows directory"}
+    yml_files = [f for f in listing if f.get("name", "").endswith((".yml", ".yaml"))][:10]
+    hits = []
+    for wf in yml_files:
+        content_data = await get(session, wf["url"])
+        if not content_data:
+            continue
+        try:
+            text = base64.b64decode(content_data.get("content", "")).decode("utf-8", errors="ignore").lower()
+        except Exception:
+            continue
+        found_keys = [k for k in AI_WORKFLOW_KEYS if k.lower() in text]
+        if found_keys:
+            hits.append({"file": wf["name"], "keys": found_keys})
+    return {
+        "found": bool(hits),
+        "workflow_hits": hits,
+        "detail": f"scanned {len(yml_files)} workflow files",
+    }
+
+
+async def check_readme(session, owner, repo):
+    """Step 5: check README for AI tool mentions."""
+    data = await get(session, f"{BASE}/repos/{owner}/{repo}/readme")
+    if not data:
+        return {"found": False, "detail": "no README"}
+    try:
+        text = base64.b64decode(data.get("content", "")).decode("utf-8", errors="ignore").lower()
+    except Exception:
+        return {"found": False, "detail": "decode error"}
+    found_terms = [t for t in AI_README_TERMS if t in text]
+    return {
+        "found": bool(found_terms),
+        "terms": found_terms,
+        "detail": f"README {len(text)//1000}KB",
+    }
+
+
+async def validate_repo(session, slug, category):
+    owner, repo = slug.split("/", 1)
+    print(f"  [{category}] {slug} ...", flush=True)
+    commits, prs, files, wf, readme = await asyncio.gather(
+        check_commits(session, owner, repo),
+        check_pr_bots(session, owner, repo),
+        check_root_files(session, owner, repo),
+        check_workflows(session, owner, repo),
+        check_readme(session, owner, repo),
+    )
+    return {
+        "slug": slug, "category": category,
+        "commits": commits, "prs": prs,
+        "root_files": files, "workflows": wf, "readme": readme,
+    }
+
+
+async def main():
+    results = []
+    async with aiohttp.ClientSession() as session:
+        for cat, slugs in REPOS.items():
+            print(f"\n=== Category {cat} ===")
+            tasks = [validate_repo(session, s, cat) for s in slugs]
+            cat_results = await asyncio.gather(*tasks)
+            results.extend(cat_results)
+
+    out = Path("/private/tmp/claude-501/-Users-alex-petrunin-Desktop-MS-NUP-NUP-MScISDI-25-27/429327bc-3cbd-4a67-a6c2-27fa6105a7ce/scratchpad/gt_results.json")
+    out.write_text(json.dumps(results, indent=2))
+    print(f"\nSaved → {out}")
+    return results
+
+if __name__ == "__main__":
+    asyncio.run(main())

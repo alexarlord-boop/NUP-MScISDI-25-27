@@ -1,0 +1,977 @@
+[
+  {
+    "slug": "supabase/supabase",
+    "category": "A",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude opus 4.8 <noreply@anthropic.com>",
+        "co-authored-by: claude sonnet 4.6 <noreply@anthropic.com>",
+        "co-authored-by: claude opus 4.8 <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "43 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        ".github/copilot-instructions.md",
+        ".coderabbit.yaml",
+        ".claude/settings.json"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": true,
+      "workflow_hits": [
+        {
+          "file": "ai-tests.yml",
+          "keys": [
+            "OPENAI_API_KEY",
+            "openai"
+          ]
+        },
+        {
+          "file": "braintrust-evals.yml",
+          "keys": [
+            "OPENAI_API_KEY",
+            "openai"
+          ]
+        }
+      ],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 16KB"
+    }
+  },
+  {
+    "slug": "wailsapp/wails",
+    "category": "A",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude opus 4.8 (1m context) <noreply@anthropic.com>",
+        "co-authored-by: claude opus 4.8 (1m context) <noreply@anthropic.com>",
+        "co-authored-by: claude fable 5 <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "77 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        "AGENTS.md",
+        ".coderabbit.yaml"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": true,
+      "workflow_hits": [
+        {
+          "file": "claude.yml",
+          "keys": [
+            "anthropic",
+            "claude"
+          ]
+        }
+      ],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 7KB"
+    }
+  },
+  {
+    "slug": "dagster-io/dagster",
+    "category": "A",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude fable 5 <noreply@anthropic.com>",
+        "co-authored-by: claude fable 5 <noreply@anthropic.com>",
+        "co-authored-by: claude fable 5 <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "43 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        "CLAUDE.md",
+        ".claude/settings.json"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 5 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 6KB"
+    }
+  },
+  {
+    "slug": "formatjs/formatjs",
+    "category": "A",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude opus 4.8 (1m context) <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "74 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        "CLAUDE.md",
+        "AGENTS.md"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": true,
+      "workflow_hits": [
+        {
+          "file": "claude.yml",
+          "keys": [
+            "ANTHROPIC_API_KEY",
+            "anthropic",
+            "claude"
+          ]
+        }
+      ],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 8KB"
+    }
+  },
+  {
+    "slug": "OpenHands/OpenHands",
+    "category": "A",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude opus 4.8 (1m context) <noreply@anthropic.com>",
+        "co-authored-by: claude opus 4.8 (1m context) <noreply@anthropic.com>",
+        "co-authored-by: claude opus 4.8 (1m context) <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "101 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        "AGENTS.md"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": true,
+      "terms": [
+        "claude",
+        "llm",
+        "gemini"
+      ],
+      "detail": "README 8KB"
+    }
+  },
+  {
+    "slug": "elastic/elasticsearch",
+    "category": "B",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [
+        "co-authored-by: cursor <cursoragent@cursor.com>",
+        "co-authored-by: cursor <cursoragent@cursor.com>",
+        "co-authored-by: cursor <cursoragent@cursor.com>"
+      ],
+      "detail": "9 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        "CLAUDE.md",
+        "AGENTS.md"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 6 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 10KB"
+    }
+  },
+  {
+    "slug": "ktorio/ktor",
+    "category": "B",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude fable 5 <noreply@anthropic.com>",
+        "co-authored-by: claude fable 5 <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "9 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        "CLAUDE.md",
+        "AGENTS.md",
+        ".coderabbit.yaml"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 5 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 5KB"
+    }
+  },
+  {
+    "slug": "gofiber/fiber",
+    "category": "B",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude fable 5 <noreply@anthropic.com>",
+        "co-authored-by: claude fable 5 <noreply@anthropic.com>",
+        "co-authored-by: claude fable 5 <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "41 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        "AGENTS.md",
+        ".github/copilot-instructions.md"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": true,
+      "terms": [
+        "cursor",
+        "coderabbit"
+      ],
+      "detail": "README 35KB"
+    }
+  },
+  {
+    "slug": "apache/camel",
+    "category": "B",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude opus 4.6 <noreply@anthropic.com>",
+        "co-authored-by: claude opus 4.6 <noreply@anthropic.com>",
+        "co-authored-by: claude opus 4.6 <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "73 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        "CLAUDE.md",
+        "AGENTS.md"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": true,
+      "terms": [
+        "claude",
+        "copilot",
+        "cursor",
+        "openai",
+        "gemini"
+      ],
+      "detail": "README 5KB"
+    }
+  },
+  {
+    "slug": "liquibase/liquibase",
+    "category": "B",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude opus 4.6 <noreply@anthropic.com>",
+        "co-authored-by: claude opus 4.6 <noreply@anthropic.com>",
+        "co-authored-by: claude opus 4.6 <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "99 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": true,
+      "workflow_hits": [
+        {
+          "file": "claude-code-review.yml",
+          "keys": [
+            "claude"
+          ]
+        },
+        {
+          "file": "claude.yml",
+          "keys": [
+            "claude"
+          ]
+        }
+      ],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 8KB"
+    }
+  },
+  {
+    "slug": "Leaflet/Leaflet",
+    "category": "C",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude sonnet 4.6 <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "63 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 1 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 3KB"
+    }
+  },
+  {
+    "slug": "expressjs/express",
+    "category": "C",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude opus 4.6 <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "62 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 4 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 10KB"
+    }
+  },
+  {
+    "slug": "helix-editor/helix",
+    "category": "C",
+    "commits": {
+      "found": false,
+      "claude_confirmed": [],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "29 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 4 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 2KB"
+    }
+  },
+  {
+    "slug": "restic/restic",
+    "category": "C",
+    "commits": {
+      "found": false,
+      "claude_confirmed": [],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "4 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 3 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 5KB"
+    }
+  },
+  {
+    "slug": "certbot/certbot",
+    "category": "C",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [
+        "co-authored-by: claude sonnet 4.6 <noreply@anthropic.com>"
+      ],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "25 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 4KB"
+    }
+  },
+  {
+    "slug": "aws/aws-sdk-java-v2",
+    "category": "C",
+    "commits": {
+      "found": false,
+      "claude_confirmed": [],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "2 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 52KB"
+    }
+  },
+  {
+    "slug": "django/django",
+    "category": "C",
+    "commits": {
+      "found": false,
+      "claude_confirmed": [],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "4 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        ".github/copilot-instructions.md"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 2KB"
+    }
+  },
+  {
+    "slug": "modelscope/DiffSynth-Studio",
+    "category": "D",
+    "commits": {
+      "found": true,
+      "claude_confirmed": [],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [
+        "co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>",
+        "co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>",
+        "co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>"
+      ],
+      "detail": "16 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 1 workflow files"
+    },
+    "readme": {
+      "found": true,
+      "terms": [
+        "openai",
+        "llm"
+      ],
+      "detail": "README 178KB"
+    }
+  },
+  {
+    "slug": "LibreTranslate/LibreTranslate",
+    "category": "D",
+    "commits": {
+      "found": false,
+      "claude_confirmed": [],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "6 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        "AGENTS.md"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": true,
+      "workflow_hits": [
+        {
+          "file": "issue-triage.yml",
+          "keys": [
+            "gemini"
+          ]
+        }
+      ],
+      "detail": "scanned 4 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 2KB"
+    }
+  },
+  {
+    "slug": "traefik/traefik",
+    "category": "D",
+    "commits": {
+      "found": false,
+      "claude_confirmed": [],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "5 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        "CLAUDE.md",
+        "AGENTS.md"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 7KB"
+    }
+  },
+  {
+    "slug": "google/comprehensive-rust",
+    "category": "D",
+    "commits": {
+      "found": false,
+      "claude_confirmed": [],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "70 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": true,
+      "files": [
+        "GEMINI.md"
+      ],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 6 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 8KB"
+    }
+  },
+  {
+    "slug": "chatchat-space/Langchain-Chatchat",
+    "category": "E",
+    "commits": {
+      "found": false,
+      "claude_confirmed": [],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "4 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 7 workflow files"
+    },
+    "readme": {
+      "found": true,
+      "terms": [
+        "claude",
+        "chatgpt",
+        "openai",
+        "anthropic",
+        "llm"
+      ],
+      "detail": "README 16KB"
+    }
+  },
+  {
+    "slug": "pallets/flask",
+    "category": "E",
+    "commits": {
+      "found": false,
+      "claude_confirmed": [],
+      "claude_ambiguous": [],
+      "copilot_confirmed": [],
+      "other_ai": [],
+      "detail": "1 total Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 5 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 1KB"
+    }
+  },
+  {
+    "slug": "socketio/socket.io",
+    "category": "E",
+    "commits": {
+      "found": false,
+      "detail": "no Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 10 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 1KB"
+    }
+  },
+  {
+    "slug": "BurntSushi/ripgrep",
+    "category": "E",
+    "commits": {
+      "found": false,
+      "detail": "no Co-Authored-By in last 100 commits"
+    },
+    "prs": {
+      "found": false,
+      "bot_reviewers": [],
+      "body_phrases": [],
+      "detail": "checked 30 recent closed PRs"
+    },
+    "root_files": {
+      "found": false,
+      "files": [],
+      "detail": "checked 13 known AI config paths"
+    },
+    "workflows": {
+      "found": false,
+      "workflow_hits": [],
+      "detail": "scanned 2 workflow files"
+    },
+    "readme": {
+      "found": false,
+      "terms": [],
+      "detail": "README 21KB"
+    }
+  }
+]
