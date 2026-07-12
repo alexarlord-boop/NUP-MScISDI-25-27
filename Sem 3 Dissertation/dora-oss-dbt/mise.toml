@@ -1,0 +1,89 @@
+[tools]
+python = "3.13"
+
+# ── ingestion ─────────────────────────────────────────────────────────────────
+
+[tasks.ingest]
+description = "Idempotent GitHub ingest for all 300 repos (resumes from DB state)"
+run = ".venv/bin/python scripts/ingest.py"
+
+[tasks.ingest-repo]
+description = "Re-ingest one or more repos: mise run ingest-repo -- owner/repo [owner/repo2]"
+run = ".venv/bin/python scripts/ingest.py --force --repos"
+
+[tasks.ingest-window]
+description = "Ingest with custom window: mise run ingest-window -- 2021-01-01 2025-06-30"
+run = ".venv/bin/python scripts/ingest.py --window"
+
+# ── dbt ───────────────────────────────────────────────────────────────────────
+
+[tasks.dbt]
+description = "Rebuild all dbt marts"
+run = ".venv/bin/dbt run"
+
+[tasks.dbt-mart]
+description = "Rebuild one mart: mise run dbt-mart -- mart_predictor_features"
+run = ".venv/bin/dbt run -s"
+
+[tasks.dbt-full]
+description = "Full dbt run with freshness check"
+run = ".venv/bin/dbt build"
+
+# ── analysis ──────────────────────────────────────────────────────────────────
+
+[tasks.detect]
+description = "Run AI signal detection (v4, 33 signals)"
+run = ".venv/bin/python scripts/detect_ai_signals.py"
+
+[tasks.validate]
+description = "Ground-truth validation of AI detection (25-repo sample)"
+run = ".venv/bin/python scripts/validate_gt.py"
+
+[tasks.classify]
+description = "Classify repos by external bug tracker (JIRA/Trac pattern)"
+run = ".venv/bin/python scripts/classify_tracker.py"
+
+# ── notebook ──────────────────────────────────────────────────────────────────
+
+[tasks.notebook]
+description = "Launch Jupyter with the DORA explorer notebook"
+run = ".venv/bin/jupyter lab analyses/dora_explorer.ipynb"
+
+[tasks.nb-clean]
+description = "Strip all cell outputs from notebook (before committing)"
+run = ".venv/bin/jupyter nbconvert --ClearOutputPreprocessor.enabled=True --inplace analyses/dora_explorer.ipynb"
+
+# ── DB helpers ────────────────────────────────────────────────────────────────
+
+[tasks.lock]
+description = "Show which process holds the DuckDB write lock"
+run = "lsof data/warehouse.duckdb || echo 'No lock held'"
+
+[tasks.db-counts]
+description = "Quick row-count summary of all raw tables"
+run = """
+.venv/bin/python3 -c "
+import duckdb
+conn = duckdb.connect('data/warehouse.duckdb', read_only=True)
+for t in ['raw.pull_requests','raw.releases','raw.bug_issues','raw.repo_metadata']:
+    n = conn.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]
+    repos = conn.execute(f'SELECT COUNT(DISTINCT repo_slug) FROM {t}').fetchone()[0]
+    print(f'{t:<30} rows={n:>7,}  repos={repos}')
+"
+"""
+
+# ── full pipeline ─────────────────────────────────────────────────────────────
+
+[tasks.pipeline]
+description = "Full rebuild: ingest → classify → dbt → detect"
+depends = ["ingest", "classify", "dbt", "detect"]
+
+# ── setup ─────────────────────────────────────────────────────────────────────
+
+[tasks.setup]
+description = "Create venv and install all dependencies"
+run = """
+python3 -m venv .venv
+.venv/bin/pip install --upgrade pip
+.venv/bin/pip install -r requirements.txt
+"""
