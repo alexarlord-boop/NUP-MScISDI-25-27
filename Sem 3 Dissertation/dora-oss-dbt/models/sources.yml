@@ -5,23 +5,30 @@ sources:
     schema: raw
     tables:
       - name: pull_requests
-        description: "Merged PRs in 2022-2024 window, fetched via GitHub REST API"
+        description: >
+          Merged PRs within observation window, fetched via GitHub Search API.
+          Window: 2022-2024 by default; extend to 2021-2026-06 for ITS analysis
+          (mise run ingest-window -- 2021-01-01 2026-06-30).
         columns:
           - name: repo_slug
           - name: number
           - name: created_at
           - name: merged_at
           - name: labels
+          - name: author
+            description: "PR author GitHub login — enables contributor churn and H2 behavioral analysis"
 
       - name: releases
-        description: "Published non-prerelease releases in 2022-2024 window"
+        description: "Published non-prerelease releases within observation window"
         columns:
           - name: repo_slug
           - name: tag_name
           - name: published_at
 
       - name: bug_issues
-        description: "Closed bug-labelled issues in 2022-2024 window"
+        description: >
+          Closed bug-labelled issues fetched with the `closed:` qualifier,
+          capturing pre-window bugs resolved during the observation window.
         columns:
           - name: repo_slug
           - name: number
@@ -29,7 +36,7 @@ sources:
           - name: closed_at
 
       - name: repo_metadata
-        description: "Repo-level covariates: ecosystem, stars, forks, language breakdown"
+        description: "Repo-level covariates: ecosystem, stars, forks, language, contributor count"
         columns:
           - name: repo_slug
           - name: ecosystem
@@ -37,3 +44,52 @@ sources:
           - name: forks
           - name: primary_lang
           - name: lang_pct_json
+          - name: created_at_repo
+            description: "Repository creation date (YYYY-MM-DD)"
+          - name: contributor_count
+            description: "Total unique contributors (Link-header estimate)"
+          - name: external_tracker
+            description: "True if repo uses JIRA/Trac; MTTR will be null for these repos"
+          - name: tracker_key
+            description: "JIRA project key prefix if external_tracker is true"
+
+models:
+  - name: int_monthly_dora
+    description: >
+      Monthly DORA time series per repo — all four proxy dimensions at monthly granularity.
+      Foundation for ITS analysis. Each row = one repo × one calendar month.
+    columns:
+      - name: repo_slug
+      - name: month
+      - name: df_monthly
+        description: "Releases published that month"
+      - name: lt_p50_hours
+        description: "Median PR cycle time (hours) that month; null if no PRs"
+      - name: cfr_monthly
+        description: "Hotfix PRs / total PRs that month; null if no PRs"
+      - name: mttr_p50_hours
+        description: "Median bug issue resolution time (hours); null if no closed issues"
+      - name: pr_count
+      - name: issue_count
+
+  - name: mart_its_dataset
+    description: >
+      ITS analysis dataset: monthly DORA time series joined with AI adoption timing.
+      Includes treatment indicators (treated, time_after) and eligibility flags.
+      Requires extended-window ingestion (2021-2026-06) to be useful;
+      with the default 2022-2024 window, only ~15 repos have post-adoption months.
+    columns:
+      - name: repo_slug
+      - name: month
+      - name: treated
+        description: "1 if month >= AI adoption month, 0 otherwise"
+      - name: time_after
+        description: "Months since adoption (0 if pre-treatment)"
+      - name: time_repo
+        description: "Month index from this repo's first observation (for within-repo trend)"
+      - name: month_abs
+        description: "Calendar month index from 2021-01-01 (for panel regressions)"
+      - name: its_eligible
+        description: "True if repo has >= 12 months pre+post adoption — inferential ITS sample"
+      - name: its_exploratory
+        description: "True if repo has >= 3 months pre+post — broader exploratory sample"

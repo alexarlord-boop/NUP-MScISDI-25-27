@@ -332,6 +332,7 @@ async def fetch_prs(
             "created_at": pr["created_at"],
             "merged_at":  merged,
             "labels":     [lbl["name"] for lbl in pr.get("labels", [])],
+            "author":     (pr.get("user") or {}).get("login"),
         })
     return rows
 
@@ -479,7 +480,8 @@ def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
             number     INTEGER,
             created_at VARCHAR,
             merged_at  VARCHAR,
-            labels     VARCHAR[]
+            labels     VARCHAR[],
+            author     VARCHAR       -- PR author login (enables contributor churn, H2 analysis)
         )
     """)
     conn.execute("""
