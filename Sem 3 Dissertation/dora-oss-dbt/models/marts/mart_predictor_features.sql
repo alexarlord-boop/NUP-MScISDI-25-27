@@ -5,11 +5,13 @@
 --   repo_age_months, contributor_count, log_stars, log_forks, lang_purity
 --
 -- Behavioral (computable from raw event tables):
---   pr_velocity     — PRs merged per month (activity level)
---   lead_time_cv    — CoV of PR cycle times (consistency of delivery)
+--   pr_velocity        — PRs merged per month (activity level)
+--   lead_time_cv       — CoV of PR cycle times (consistency of delivery)
 --   release_regularity — 1 - CoV of inter-release gaps (cadence regularity; higher = more regular)
---   bug_rate        — closed bug issues per month
---   has_releases    — repo uses GitHub releases (binary)
+--   bug_rate           — closed bug issues per month
+--   has_releases       — repo uses GitHub releases (binary)
+--   pr_volume_cv       — CoV of monthly PR merge counts (cadence stability; proxy for revert/churn)
+--   release_to_pr_ratio — releases / total PRs (continuous vs batch delivery model)
 
 with lt_stats as (
     select
@@ -108,9 +110,32 @@ proxies as (
         repo_slug,
         total_prs,
         total_releases,
-        -- PRs merged per month
-        round(total_prs / 24.0, 4) as pr_velocity
+        round(total_prs / 24.0, 4)                                            as pr_velocity,
+        round(total_releases::double / nullif(total_prs, 0), 4)               as release_to_pr_ratio
     from {{ ref('mart_dora_proxies') }}
+),
+
+-- CoV of monthly PR merge counts — measures cadence stability
+-- High CV = bursty delivery; low CV = consistent delivery rhythm
+monthly_pr as (
+    select
+        repo_slug,
+        date_trunc('month', merged_at::timestamp) as month,
+        count(*)                                   as n_prs
+    from {{ source('raw', 'pull_requests') }}
+    where merged_at is not null
+    group by 1, 2
+),
+pr_vol_cv as (
+    select
+        repo_slug,
+        case
+            when avg(n_prs) > 0 and count(*) >= 3
+                then round(stddev(n_prs) / avg(n_prs), 4)
+            else null
+        end as pr_volume_cv
+    from monthly_pr
+    group by 1
 )
 
 select
@@ -132,14 +157,17 @@ select
     rr.release_regularity,
     coalesce(b.bug_rate, 0)                     as bug_rate,
     (p.total_releases > 0)                      as has_releases,
+    pvc.pr_volume_cv,
+    p.release_to_pr_ratio,
 
     -- Raw counts for reference
     p.total_prs,
     p.total_releases
 
 from metadata              m
-left join proxies          p  using (repo_slug)
-left join lt_cv            lc using (repo_slug)
+left join proxies          p   using (repo_slug)
+left join lt_cv            lc  using (repo_slug)
 left join release_regularity rr using (repo_slug)
-left join bug_stats        b  using (repo_slug)
+left join bug_stats        b   using (repo_slug)
+left join pr_vol_cv        pvc using (repo_slug)
 order by m.repo_slug
