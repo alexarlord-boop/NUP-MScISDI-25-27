@@ -73,7 +73,6 @@ echo ""
   redisson/redisson \
   clidey/whodb \
   typstyle-rs/typstyle \
-  anthropics/anthropic-sdk-python \
   tadata-org/fastapi_mcp \
   apify/crawlee-python \
   unionai-oss/pandera \

@@ -484,6 +484,10 @@ def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
             author     VARCHAR       -- PR author login (enables contributor churn, H2 analysis)
         )
     """)
+    # Migration: add author column if table pre-dates this field
+    existing_cols = {r[1] for r in conn.execute("PRAGMA table_info('raw.pull_requests')").fetchall()}
+    if "author" not in existing_cols:
+        conn.execute("ALTER TABLE raw.pull_requests ADD COLUMN author VARCHAR")
     conn.execute("""
         CREATE TABLE IF NOT EXISTS raw.releases (
             repo_slug    VARCHAR,
@@ -515,6 +519,18 @@ def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
     """)
 
 
+def _table_cols(conn: duckdb.DuckDBPyConnection, table: str) -> list[str]:
+    return [r[1] for r in conn.execute(f"PRAGMA table_info('{table}')").fetchall()]
+
+
+def _insert_df(conn: duckdb.DuckDBPyConnection, table: str, df: "pd.DataFrame") -> None:
+    """INSERT only the columns that exist in both the table and the DataFrame."""
+    tbl_cols = _table_cols(conn, table)
+    common   = [c for c in tbl_cols if c in df.columns]
+    col_list = ", ".join(common)
+    conn.execute(f"INSERT INTO {table} ({col_list}) SELECT {col_list} FROM df")
+
+
 def write_repo(
     conn: duckdb.DuckDBPyConnection,
     slug: str,
@@ -529,29 +545,29 @@ def write_repo(
 
     if prs:
         df = pd.DataFrame(prs)
-        conn.execute("INSERT INTO raw.pull_requests SELECT * FROM df")
+        _insert_df(conn, "raw.pull_requests", df)
     if releases:
         df = pd.DataFrame(releases)
-        conn.execute("INSERT INTO raw.releases SELECT * FROM df")
+        _insert_df(conn, "raw.releases", df)
     if issues:
         df = pd.DataFrame(issues)
-        conn.execute("INSERT INTO raw.bug_issues SELECT * FROM df")
+        _insert_df(conn, "raw.bug_issues", df)
 
-    # Metadata: preserve external_tracker/tracker_key if already classified
-    existing = conn.execute(
-        "SELECT external_tracker, tracker_key FROM raw.repo_metadata WHERE repo_slug = ?",
-        [slug],
+    # Metadata: preserve any columns not produced by fetch_repo_meta (e.g. ai_tier, external_tracker)
+    existing_row = conn.execute(
+        "SELECT * FROM raw.repo_metadata WHERE repo_slug = ?", [slug]
     ).fetchone()
+    existing_cols = _table_cols(conn, "raw.repo_metadata")
+    existing = dict(zip(existing_cols, existing_row)) if existing_row else {}
+
     conn.execute("DELETE FROM raw.repo_metadata WHERE repo_slug = ?", [slug])
     row = {**meta}
-    if existing:
-        row["external_tracker"] = existing[0]
-        row["tracker_key"]      = existing[1]
-    else:
-        row.setdefault("external_tracker", None)
-        row.setdefault("tracker_key", None)
+    # Carry forward any extra columns the ingest pipeline doesn't set
+    for col in existing_cols:
+        if col not in row:
+            row[col] = existing.get(col)
     df = pd.DataFrame([row])
-    conn.execute("INSERT INTO raw.repo_metadata SELECT * FROM df")
+    _insert_df(conn, "raw.repo_metadata", df)
 
 
 def get_done_set(conn: duckdb.DuckDBPyConnection) -> set[str]:
