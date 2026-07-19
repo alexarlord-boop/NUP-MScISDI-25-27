@@ -218,7 +218,8 @@ async def _get(
     params: dict,
 ) -> list | dict | None:
     async with sem:
-        async with session.get(url, params=params) as resp:
+        _get_timeout = aiohttp.ClientTimeout(total=120, connect=10, sock_read=90)
+        async with session.get(url, params=params, timeout=_get_timeout) as resp:
             if resp.status in (404, 409, 451):
                 return None
             if resp.status == 403:
@@ -263,15 +264,22 @@ async def _search_get(
         wait = SEARCH_MIN_INTERVAL - (time.time() - _last_search_call[0])
         if wait > 0:
             await asyncio.sleep(wait)
-        timeout = aiohttp.ClientTimeout(total=60, connect=10, sock_read=45)
-        async with session.get(SEARCH_URL, params=params, timeout=timeout) as resp:
-            _last_search_call[0] = time.time()
-            if resp.status == 403:
-                retry_after = int(resp.headers.get("Retry-After", 30))
-                await asyncio.sleep(retry_after)
-                return await _search_get(session, sem, params)
-            resp.raise_for_status()
-            return await resp.json(content_type=None)
+        timeout = aiohttp.ClientTimeout(total=360, connect=10, sock_read=300)
+        for attempt in range(3):
+            try:
+                async with session.get(SEARCH_URL, params=params, timeout=timeout) as resp:
+                    _last_search_call[0] = time.time()
+                    if resp.status == 403:
+                        retry_after = int(resp.headers.get("Retry-After", 30))
+                        await asyncio.sleep(retry_after)
+                        continue
+                    resp.raise_for_status()
+                    return await resp.json(content_type=None)
+            except asyncio.TimeoutError:
+                backoff = 10 * (2 ** attempt)
+                print(f"  [search-timeout] attempt {attempt+1}/3, retrying in {backoff}s", flush=True)
+                await asyncio.sleep(backoff)
+        raise asyncio.TimeoutError(f"Search API timed out after 3 attempts: {params.get('q','')[:80]}")
 
 
 def _midpoint(start: str, end: str) -> str:
@@ -538,10 +546,34 @@ def write_repo(
     releases: list[dict],
     issues: list[dict],
     meta: dict,
+    window_start: str | None = None,
+    window_end: str | None = None,
 ) -> None:
-    """Upsert all data for one repo. Safe to call multiple times."""
-    for table in ("raw.pull_requests", "raw.releases", "raw.bug_issues"):
-        conn.execute(f"DELETE FROM {table} WHERE repo_slug = ?", [slug])
+    """Upsert all data for one repo. Safe to call multiple times.
+
+    If window_start/window_end are given, only DELETE rows within that date range
+    (append mode) — preserving existing data outside the window. This lets a narrow
+    re-fetch extend post-adoption coverage without wiping pre-adoption records.
+    """
+    if window_start and window_end:
+        conn.execute(
+            "DELETE FROM raw.pull_requests WHERE repo_slug = ?"
+            " AND merged_at >= ? AND merged_at <= ?",
+            [slug, window_start, window_end],
+        )
+        conn.execute(
+            "DELETE FROM raw.releases WHERE repo_slug = ?"
+            " AND published_at >= ? AND published_at <= ?",
+            [slug, window_start, window_end],
+        )
+        conn.execute(
+            "DELETE FROM raw.bug_issues WHERE repo_slug = ?"
+            " AND closed_at >= ? AND closed_at <= ?",
+            [slug, window_start, window_end],
+        )
+    else:
+        for table in ("raw.pull_requests", "raw.releases", "raw.bug_issues"):
+            conn.execute(f"DELETE FROM {table} WHERE repo_slug = ?", [slug])
 
     if prs:
         df = pd.DataFrame(prs)
@@ -710,8 +742,13 @@ async def _main() -> None:
 
     print(f"\nWriting {len(_results)} repos to {DB_PATH} …")
     conn = duckdb.connect(str(DB_PATH))
+    append_mode = bool(args.repos)  # narrow re-fetches: keep data outside the window
     for slug, prs, releases, issues, meta in _results:
-        write_repo(conn, slug, prs, releases, issues, meta)
+        write_repo(
+            conn, slug, prs, releases, issues, meta,
+            window_start=start if append_mode else None,
+            window_end=end   if append_mode else None,
+        )
     conn.close()
 
     total_prs = sum(len(r[1]) for r in _results)
