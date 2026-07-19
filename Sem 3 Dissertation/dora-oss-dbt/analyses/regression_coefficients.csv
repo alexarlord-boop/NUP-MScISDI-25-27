@@ -1,17 +1,17 @@
 label,feature,coef,OR,CI_low,CI_high,p_value,sig
-lead_time_cv,lead_time_cv,0.4257,1.5307,1.3162,1.7801,0.0,***
-has_releases,has_releases,1.7854,5.9619,2.8871,12.3115,0.0,***
-Java vs Go,eco_Java,0.9219,2.5141,1.2182,5.1883,0.0126,*
-bug_rate,bug_rate,0.0088,1.0089,0.9973,1.0206,0.1346,
-Rust vs Go,eco_Rust,0.3823,1.4656,0.713,3.0127,0.2984,
-pr_velocity,pr_velocity,0.0018,1.0018,0.9991,1.0044,0.1943,
-External tracker,external_tracker,0.796,2.2166,0.4246,11.5706,0.3451,
-Python vs Go,eco_Python,0.5294,1.698,0.8406,3.4299,0.14,
-log(Stars),log_stars,-0.1712,0.8427,0.4641,1.5301,0.5739,
-JavaScript vs Go,eco_JavaScript,0.4231,1.5267,0.6015,3.8749,0.3733,
-log(Forks),log_forks,-0.5452,0.5797,0.236,1.424,0.2344,
-TypeScript vs Go,eco_TypeScript,-0.3389,0.7126,0.295,1.7214,0.4514,
-log_contributors,log_contributors,-0.2972,0.7429,0.401,1.3762,0.3448,
-lang_purity,lang_purity,-0.0145,0.9856,0.9724,0.999,0.0348,*
-repo_age_months,repo_age_months,-0.0101,0.9899,0.9835,0.9964,0.0022,**
-release_regularity,release_regularity,-3.6077,0.0271,0.0075,0.0983,0.0,***
+lead_time_cv,lead_time_cv,0.4607,1.5851,1.3692,1.8352,0.0,***
+has_releases,has_releases,1.6599,5.2588,2.5148,10.9971,0.0,***
+release_to_pr_ratio,release_to_pr_ratio,0.0859,1.0897,0.9896,1.2,0.0807,.
+Java vs Go,eco_Java,0.82,2.2704,1.2033,4.2839,0.0114,*
+bug_rate,bug_rate,0.0032,1.0032,0.9947,1.0118,0.4629,
+External tracker,external_tracker,-0.1547,0.8567,0.1522,4.8229,0.8607,
+pr_velocity,pr_velocity,0.0008,1.0008,0.9988,1.0028,0.4455,
+log(Stars),log_stars,-0.1135,0.8927,0.4985,1.5985,0.7026,
+log_contributors,log_contributors,-0.2263,0.7975,0.4469,1.4232,0.4438,
+log(Forks),log_forks,-0.5299,0.5887,0.2944,1.1769,0.1338,
+JavaScript vs Go,eco_JavaScript,-0.1718,0.8422,0.3685,1.9247,0.6838,
+lang_purity,lang_purity,-0.0164,0.9837,0.9708,0.9968,0.0152,*
+pr_volume_cv,pr_volume_cv,-0.8108,0.4445,0.1871,1.056,0.0663,.
+TypeScript vs Go,eco_TypeScript,-0.652,0.521,0.2256,1.203,0.1267,
+repo_age_months,repo_age_months,-0.014,0.9861,0.9803,0.9919,0.0,***
+release_regularity,release_regularity,-4.4989,0.0111,0.0034,0.0369,0.0,***
