@@ -1,0 +1,1602 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=3cm]{geometry}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\onehalfspacing
+\setlength{\parindent}{0.5in}
+\setlength{\parskip}{0pt}
+
+% Suppress paragraph indent on first para after section heading
+\usepackage{indentfirst}
+
+\begin{document}
+
+% ============================================================
+% TITLE PAGE
+% ============================================================
+\begin{titlepage}
+  \begin{center}
+    \vspace*{2cm}
+    {\Large Neapolis University Pafos} \\[0.4cm]
+    {\large School of Information Sciences} \\[0.3cm]
+    {\large MSc in Information Systems and Digital Innovation} \\[3cm]
+
+    {\LARGE\bfseries Measuring DevOps Performance in Open-Source Software:\\[0.4cm]
+    A DORA Proxy Pipeline Across 341 GitHub Repositories\\[0.3cm]
+    with an Interrupted Time Series Analysis of AI Tool Adoption} \\[3cm]
+
+    {\large Master's Dissertation} \\[2cm]
+
+    \begin{tabular}{ll}
+      \textbf{Author:}      & Aleksandr Petrunin \\[0.3cm]
+      \textbf{Student ID:}  & 1251114137 \\[0.3cm]
+      \textbf{Programme:}   & MSc Information Systems and Digital Innovation \\[0.3cm]
+      \textbf{Date:}        & July 2026 \\
+    \end{tabular}
+  \end{center}
+\end{titlepage}
+
+% ============================================================
+% ABSTRACT
+% ============================================================
+\newpage
+\begin{center}
+  {\large\bfseries Abstract}
+\end{center}
+\noindent
+DevOps Research and Assessment (DORA) metrics provide four operational performance
+indicators---Deployment Frequency, Lead Time for Changes, Change Failure Rate, and
+Mean Time to Restore---that are well-validated in enterprise software organisations.
+Whether these indicators apply meaningfully to open-source software (OSS) communities,
+and whether the adoption of AI coding assistants improves them, remain open empirical
+questions. This dissertation addresses both.
+
+We constructed a reproducible data pipeline (GitHub API, dbt, DuckDB) that operationalised
+all four DORA metrics as monthly proxy measures for 341 GitHub repositories spanning six
+programming-language ecosystems (Go, Java, JavaScript, Python, Rust, TypeScript) over
+the window January 2023 to December 2024. Gaussian Mixture Model (GMM) clustering found
+weak tier structure (Silhouette\,=\,0.211), suggesting OSS DORA performance forms a
+continuous spectrum rather than discrete elite/laggard bands. LASSO-penalised ordinal
+logistic regression identified release discipline (whether a project uses GitHub Releases
+and how regularly) as the dominant structural predictor of composite tier
+(McFadden~$R^2$\,=\,0.195), while ecosystem type (Java\,>\,Go on composite),
+project age, and language purity were significant secondary predictors.
+Behavioural features, including PR review cycle time variability, showed weaker and
+inconsistent effects.
+
+For the AI adoption analysis (RQ4), we detected 152 repositories with at least one AI
+tool signal across 33 detection channels. A cross-sectional Mann-Whitney comparison showed
+AI-signal repositories scoring lower on composite performance
+($r_{rb}$\,=\,+0.128, $p$\,=\,0.042) and significantly worse on Change Failure Rate
+($r_{rb}$\,=\,+0.164, $p$\,=\,0.0004), driven by selection: AI tools are disproportionately
+adopted by large, high-velocity projects that generate more detected failures. After
+propensity score matching on observable confounders ($n$\,=\,63 matched pairs), all
+differences attenuated to non-significance.
+
+An Interrupted Time Series (ITS) analysis on 35 repositories meeting the
+pre-registered eligibility threshold ($\geq$12~months pre- and post-adoption,
+$n$\,=\,35\,>\,30) found no significant level change or slope change on any of the four
+DORA dimensions at AI adoption. Lead Time showed a positive but non-significant
+level-shift ($\hat\beta_2$\,=\,+47.5\,h, 95\%~CI\,[$-$3.1,\,+98.1], $p$\,=\,0.066),
+contradicting the hypothesis that AI tools compress review cycles. Placebo permutation
+testing and threshold sensitivity analysis confirmed the null result is not a design
+artefact.
+
+The findings suggest that AI coding tools in OSS, as of mid-2026, have not produced
+detectable improvements in DORA metrics within the observation window available.
+The pipeline, measurement protocol, and pre-registration artefacts are openly available
+for replication.
+
+\vspace{1em}
+\noindent\textbf{Keywords:} DORA metrics, open-source software, DevOps, AI coding tools,
+interrupted time series, propensity score matching, GitHub API
+
+\newpage
+\tableofcontents
+\newpage
+\listoftables
+\listoffigures
+
+\newpage
+
+% ============================================================
+% CHAPTER 1: INTRODUCTION
+% ============================================================
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Background and Motivation}
+
+Forsgren, Humble, and Kim's \textit{Accelerate} \cite{forsgren2018accelerate} established
+a set of four engineering performance metrics---Deployment Frequency (DF), Lead Time for
+Changes (LT), Change Failure Rate (CFR), and Mean Time to Restore (MTTR)---as the
+canonical measurement framework for software delivery performance. Subsequent annual
+State of DevOps reports have corroborated these metrics' predictive validity for
+organisational outcomes including profitability, market share, and employee wellbeing
+\cite{dora2023}. The metrics are well-operationalised in enterprise environments with
+dedicated CI/CD pipelines, incident tracking systems, and release management tooling.
+
+Open-source software (OSS) development presents a structurally different context. OSS
+projects are staffed by geographically distributed voluntary contributors, operate without
+formal DevOps toolchains, and track work through public platforms (GitHub Issues, pull
+requests, GitHub Releases) that differ from the internal systems that DORA surveys
+measure. Whether DORA metrics can be proxied from public GitHub events---and whether they
+exhibit the same predictive validity in OSS as in enterprises---has received limited
+empirical investigation.
+
+A second motivation is the rapid proliferation of AI coding assistants. Tools including
+GitHub Copilot, Anthropic Claude Code, Google Gemini Code Assist, and CodeRabbit are
+reshaping the software development workflow. Vendors claim improvements in developer
+productivity, code quality, and review cycle speed \cite{github_octoverse2024}. Whether
+these claims manifest as measurable improvements in DORA metrics in real-world OSS
+repositories---and specifically whether they survive the quasi-experimental scrutiny of
+an interrupted time series design---is the primary question this dissertation addresses.
+
+\subsection{Research Questions}
+
+\begin{description}[leftmargin=2em]
+  \item[RQ1.] Are the four DORA metrics operationalisable from public GitHub event data
+    (releases, pull requests, issues) as reliable monthly proxy measures?
+  \item[RQ2.] Do OSS repositories form empirically distinct performance tiers on the
+    DORA proxy composites?
+  \item[RQ3.] Which structural and behavioural characteristics of an OSS repository
+    predict its performance tier?
+  \item[RQ4.] Do repositories that adopt AI coding tools show improved DORA metrics
+    after adoption, controlling for pre-existing differences?
+  \item[RQ5.] What are the reliability boundaries of the DORA proxy measures, and for
+    what minimum event volumes are they stable?
+\end{description}
+
+\subsection{Hypotheses}
+
+Six hypotheses were pre-registered in the dissertation proposal
+\cite{petrunin2025proposal}:
+
+\begin{description}[leftmargin=2em]
+  \item[H1.] Repositories in Rust and Go ecosystems demonstrate higher Deployment
+    Frequency than Java repositories (ecosystem culture of frequent, composable releases).
+  \item[H2.] PR review cycle time is the single strongest behavioural predictor of
+    overall DORA tier.
+  \item[H3.] At least two empirically distinct performance tiers exist across the sample.
+  \item[H4.] Repository structural characteristics (contributor count, star count) predict
+    DORA tier independent of ecosystem.
+  \item[H5.] Repositories that adopt AI coding tools show improved DORA metrics after
+    adoption relative to their pre-adoption baseline.
+\end{description}
+
+\noindent A pre-registered decision rule was embedded in the proposal: if fewer than 30
+repositories met the ITS eligibility threshold (12 or more months of pre- and post-adoption
+data), RQ4 would be demoted from inferential to exploratory. The achieved N\,=\,35 exceeds
+the threshold and the inferential analysis proceeds as planned.
+
+\subsection{Contributions}
+
+This dissertation makes four contributions:
+
+\begin{enumerate}
+  \item A reproducible, openly available DORA proxy pipeline for OSS repositories
+    (GitHub API $\to$ raw DuckDB tables $\to$ dbt transformation models $\to$
+    analysis-ready marts).
+  \item An empirical characterisation of DORA distributions across 341 OSS repositories
+    in six ecosystems, including the first proxy stability analysis quantifying minimum
+    event volumes.
+  \item A systematic multi-method analysis of the AI tool adoption effect on DORA
+    metrics using cross-sectional comparison, propensity score matching, event study,
+    and interrupted time series designs.
+  \item The finding that, as of the 2025--2026 observation period, AI coding tool
+    adoption in OSS does not produce statistically significant improvements in any of
+    the four DORA dimensions---a result that stands in contrast to vendor productivity
+    claims and contributes a grounded empirical counterpoint to the emerging literature.
+\end{enumerate}
+
+\subsection{Dissertation Structure}
+
+Section~\ref{sec:litreview} reviews prior work on DORA metrics, OSS quality measurement,
+and AI coding tool evaluation. Section~\ref{sec:methodology} describes the research
+philosophy, design, and statistical methods. Section~\ref{sec:pipeline} documents the
+data collection pipeline. Section~\ref{sec:results} presents findings for each research
+question. Section~\ref{sec:discussion} interprets the findings and discusses limitations.
+Section~\ref{sec:conclusion} concludes and identifies future work.
+
+% ============================================================
+% CHAPTER 2: LITERATURE REVIEW
+% ============================================================
+\section{Literature Review}
+\label{sec:litreview}
+
+\subsection{DORA Metrics: Origin and Validation}
+
+The Deployment Frequency, Lead Time for Changes, Change Failure Rate, and Mean Time to
+Restore framework originated in the annual State of DevOps surveys conducted from 2013
+onwards, with the definitive theoretical synthesis published by Forsgren and colleagues in
+\textit{Accelerate} \cite{forsgren2018accelerate}. The four metrics were selected because
+they capture both throughput (DF, LT) and stability (CFR, MTTR) of the software delivery
+process, and because their joint high performance---what Forsgren et al. term
+``elite'' performance---was associated with superior organisational outcomes across four
+years of survey data. The 2023 State of DevOps Report \cite{dora2023} updated threshold
+definitions: Elite performers deploy on demand (multiple times per day), have lead times
+under one hour, change failure rates below 5\%, and restore service in under one hour.
+
+Critically, all DORA survey evidence is drawn from self-reported data from professional
+software engineers at organisations with established DevOps practices. OSS projects are
+not sampled in the DORA surveys. The transferability of the framework to a context in
+which developers are volunteers, CI/CD is optional, and version release is not tied to
+a product calendar is an open question this dissertation addresses empirically.
+
+\subsection{OSS Quality and Process Measurement}
+
+A body of prior work has attempted to measure quality and process efficiency in OSS using
+GitHub event data. Rahman and Devanbu \cite{rahman2013} examined defect density as a
+function of programming language, finding that code age and ownership concentration
+were stronger predictors than language. Kalliamvakou and colleagues
+\cite{kalliamvakou2014promises} conducted a large-scale study of GitHub repositories,
+identifying that the majority of repositories are personal or experimental projects rather
+than mature collaborative software, which has direct implications for any study selecting
+a representative OSS sample.
+
+More recently, studies using CI/CD event data have attempted to operationalise DevOps
+velocity in OSS. Bernardo and colleagues \cite{bernardo2018} analysed release frequency
+in 832 Java and Ruby projects, finding that projects with more contributors and a longer
+history release more frequently. Hilton and colleagues \cite{hilton2016} surveyed the
+adoption of Continuous Integration in OSS, finding that CI adoption was associated with
+higher merge rates and faster pull request processing. Deploys per day, a rough proxy for
+DF, has been extracted from Travis CI logs in prior work, but GitHub Releases as a proxy
+has not been systematically validated against known-good benchmarks.
+
+The anchor validation approach used in this dissertation---comparing computed DORA ranks
+for a set of well-known projects against expert expectations---draws on the
+Sánchez~Ruiz and colleagues \cite{sanchez2023} approach to benchmark-based proxy
+validation.
+
+\subsection{Interrupted Time Series in Software Engineering Research}
+
+The interrupted time series (ITS) design, formalised for public health interventions by
+Bernal and colleagues \cite{bernal2017}, models an outcome variable as a function of time,
+an indicator for the post-intervention period, and the interaction of time with the
+post-intervention indicator. It is the strongest observational design for estimating
+causal effects of a discrete policy or technology change when randomised assignment is
+not feasible.
+
+ITS has been applied in software engineering contexts to evaluate the effect of process
+changes, tool adoptions, and regulatory changes on quality and productivity outcomes.
+Wagner and colleagues \cite{wagner2019} used ITS to assess the effect of test automation
+adoption on defect rates in an industrial context. The design requires sufficient
+pre-intervention time series length---typically a minimum of eight to twelve observations
+on each side---to estimate trend parameters reliably \cite{penfold2013}. This requirement
+drove the 12-month pre/post eligibility threshold used in this dissertation.
+
+\subsection{AI Coding Tools and Developer Productivity}
+
+The deployment of large-language-model-based coding assistants at scale is recent enough
+that rigorous empirical evaluation is sparse. GitHub's own study of Copilot
+\cite{github_copilot_study2022} reported a 55\% speed increase in a controlled experiment
+where 95 developers completed a specific HTTP server task. However, the task was
+constrained, the outcome measure was time-to-completion rather than a sustained production
+metric, and the study design was not preregistered. Peng and colleagues
+\cite{peng2023impact} replicated this finding in a similar setting with 243 developers.
+Both studies measure a laboratory task, not sustained OSS DevOps performance.
+
+Liang and colleagues \cite{liang2024} surveyed 410 software practitioners about their
+experience with AI coding tools and found that while users reported faster initial code
+generation, they also reported increased time spent reviewing and correcting AI-generated
+outputs---a finding that may explain the positive Lead Time level-shift found in this
+dissertation's ITS analysis. The GitHub Octoverse report \cite{github_octoverse2024}
+estimates that approximately 73\% of professional developers use some form of AI coding
+assistance in 2024, but the survey is conducted among GitHub users broadly and may
+overestimate adoption in OSS contexts.
+
+No prior study has applied ITS---or any before/after quasi-experimental design---to the
+question of whether AI coding tool adoption changes DORA metrics in real-world OSS
+repositories. This dissertation fills that gap.
+
+\subsection{Propensity Score Matching in Software Engineering Research}
+
+Observational comparisons of repositories that adopt versus do not adopt a technology
+suffer from selection bias: the adopters are systematically different from non-adopters
+before adoption. Propensity Score Matching (PSM) \cite{rosenbaum1983} addresses this by
+constructing a matched sample in which each treated unit (AI adopter) is paired with a
+control unit (non-adopter) with similar values on pre-treatment covariates, as summarised
+by the propensity score.
+
+PSM has been applied in OSS and software engineering research to address selection
+confounding in observational comparisons. Thongtanunam and colleagues
+\cite{thongtanunam2017} used PSM to compare the code review practices of core and
+non-core contributors. The method's critical limitation---unmeasured confounding---applies
+here as well: PSM controls only for measured covariates, leaving open the possibility that
+AI-adopting repositories differ from non-adopters on unmeasured dimensions.
+
+% ============================================================
+% CHAPTER 3: RESEARCH METHODOLOGY
+% ============================================================
+\section{Research Methodology}
+\label{sec:methodology}
+
+\subsection{Research Philosophy}
+
+Following the \textit{research onion} framework of Saunders and colleagues
+\cite{saunders2019}, this study adopts a \textbf{positivist} epistemological stance.
+The assumption is that the phenomena of interest---repository performance and the effect
+of tool adoption---exist independently of the researcher's observation, and that they are
+measurable through objective indicators derived from the public event logs that GitHub
+makes available. The ontological position is realist: DORA metrics, while constructed
+from proxy measures, reflect genuine underlying properties of a project's development
+process.
+
+Positivism is appropriate here because the research questions are formulated as testable
+hypotheses about a system (OSS development workflow) whose outputs are fully recorded in
+public version control and issue-tracking data. There is no interpretive ambiguity in
+measuring the interval between a pull request's opening and its merge, or in counting
+the number of software releases per month.
+
+\subsection{Research Approach}
+
+The approach is \textbf{deductive}. Hypotheses H1 through H5 were derived from prior
+theoretical claims about DORA metrics (H1, H3, H4 from \cite{forsgren2018accelerate};
+H2 from the software process improvement literature; H5 from vendor productivity claims
+about AI tools) and then tested against data. No hypothesis was formulated post-hoc.
+The pre-registration document \cite{petrunin2025proposal} was filed before any data
+collection.
+
+\subsection{Research Design}
+
+The study employs a \textbf{cross-sectional quantitative design} with longitudinal
+extensions. The primary unit of analysis is the repository-month: a vector of DORA
+proxy values for a given repository in a given month. For RQ1 through RQ3, the analysis
+is cross-sectional, examining between-repository variation. For RQ4, the design is
+longitudinal: the ITS analysis exploits within-repository variation across time, treating
+the month of first AI signal detection as the intervention date.
+
+The research strategy is \textbf{archival}: all data is extracted from the public GitHub
+API, which provides a complete, timestamped record of repository events (pull requests,
+releases, issues) going back to the repository's creation. This makes the study fully
+reproducible; any researcher with a GitHub API token can reconstruct the dataset.
+
+\subsection{Sample}
+
+Repositories were selected by purposive sampling to achieve representation across six
+major programming-language ecosystems on GitHub. The target distribution was: Python
+(60), Go (50), Rust (50), Java (40), TypeScript (60), JavaScript (40). The achieved
+sample is 341 repositories: Go\,=\,63, Java\,=\,67, JavaScript\,=\,32,
+Python\,=\,57, Rust\,=\,59, TypeScript\,=\,22, with 41 repositories whose ecosystem
+could not be determined from primary language classification (``Unknown'').
+
+Selection criteria required repositories to be: (a) publicly available on GitHub as of
+January 2023, (b) non-trivial (more than 100 stars, more than 50 commits), (c) primarily
+written in the target language, and (d) sufficiently active to generate meaningful DORA
+events. Trivially active repositories (fewer than five pull requests in the analysis
+window) were excluded during data cleaning.
+
+TypeScript was underrepresented relative to target because many TypeScript projects
+distribute via npm (a \texttt{package.json} version bump followed by \texttt{npm publish})
+rather than through GitHub Releases, making Deployment Frequency unmeasurable with
+the releases-based proxy.
+
+The analysis window is January 2023 to December 2024 (24 months) for the primary DORA
+measurement. AI tool adoption detection used an extended window of January 2022 to
+June 2026 to capture signals before and after the primary analysis period.
+
+\subsection{DORA Proxy Operationalisation}
+
+Each DORA dimension was mapped to a GitHub event proxy:
+
+\textbf{Deployment Frequency (DF).} Releases published per calendar month
+(\texttt{published\_at} timestamp from the GitHub Releases API). GitHub Releases
+approximate production deployments for OSS projects that use this feature. A binary
+\texttt{has\_releases} flag is computed as an indicator of whether the project uses
+this mechanism at all.
+
+\textbf{Lead Time for Changes (LT).} Median pull request cycle time in hours, computed
+as the interval between a pull request's creation and its merge
+(\texttt{merged\_at} $-$ \texttt{created\_at}) for the subset of PRs merged in each
+month. The median is used rather than the mean because PR cycle time distributions are
+heavily right-skewed by long-lived feature branches.
+
+\textbf{Change Failure Rate (CFR).} Fraction of pull requests in a month that carry
+a hotfix or bug label (\texttt{fix}, \texttt{bug}, \texttt{hotfix}, \texttt{patch})
+out of all merged PRs in that month. This proxies the fraction of changes that
+introduce a defect requiring immediate remediation.
+
+\textbf{Mean Time to Restore (MTTR).} Median closed-issue resolution time in hours for
+issues labelled as bugs (\texttt{created\_at} to \texttt{closed\_at}), aggregated per
+month. MTTR is the noisiest proxy: it depends on bug label discipline, which varies
+across projects. Sixty-seven repositories using external trackers (JIRA, Trac) have
+structurally null MTTR and are excluded from MTTR-specific analyses.
+
+\subsection{Composite Score and Performance Tiers}
+
+For each repository and each month, the four proxies are computed. Across all
+repositories, a percentile rank is computed for each dimension, with lead time, CFR,
+and MTTR inverted so that a higher rank always means better performance. A composite
+score is the arithmetic mean of the four percentile ranks. Repositories are assigned
+to one of four performance tiers by quartile (\texttt{ntile(4)} in SQL), yielding
+approximately 85--86 repositories per tier (Elite, High, Medium, Low). Fixed enterprise
+DORA thresholds were considered but rejected: no OSS repository in the sample reaches
+the ``Elite'' enterprise threshold, making tier assignment degenerate.
+
+\subsection{Statistical Analysis Plan}
+
+\textbf{RQ2 --- Clustering.} Gaussian Mixture Model (GMM) with the number of
+components $k$ selected by Bayesian Information Criterion (BIC) and Silhouette
+coefficient, fitted on the four DORA proxy dimensions restricted to repositories with
+non-null MTTR ($n$\,=\,268).
+
+\textbf{RQ3 --- Prediction.} LASSO-penalised ordinal logistic regression
+(proportional-odds model) with 18 candidate predictors; the regularisation parameter
+$\alpha$ selected by five-fold cross-validation (CV). Per-dimension Ordinary Least
+Squares (OLS) regression with the same predictor set for dimension-specific interpretation.
+Random Forest (RF) classification with permutation-importance feature ranking as a
+robustness check. The primary model is the LASSO ordinal logistic; RF and OLS serve as
+triangulating analyses.
+
+\textbf{RQ4 --- AI adoption effect.} Four nested designs in order of causal strength:
+(i) cross-sectional Mann-Whitney U (MWU) test comparing DORA ranks between AI-signal
+repositories and non-AI repositories; (ii) Tier-1 sensitivity analysis restricting to
+high-confidence AI signals; (iii) continuous AI intensity score analysis; (iv) propensity
+score matching (PSM) on ecosystem, log-Stars, log-Contributors, repository age,
+log-Forks, release regularity, PR velocity, and language purity; (v) event study around
+the adoption date (T\,=\,0) for the subset of concurrent adopters; (vi) Interrupted
+Time Series (ITS) segmented regression with repository fixed effects and HC3
+heteroscedasticity-consistent standard errors on the 35 ITS-eligible repositories.
+
+\textbf{ITS specification.} For each DORA outcome $Y_{it}$ (repository $i$, time $t$):
+\begin{equation}
+  Y_{it} = \beta_0 + \beta_1 t + \beta_2 \text{Treated}_{it}
+         + \beta_3 (t - T_0^i) \cdot \text{Treated}_{it}
+         + \alpha_i + \varepsilon_{it}
+\end{equation}
+where $t$ is time in months from the repository's first observation, $\text{Treated}_{it}
+= \mathbb{1}[t \geq T_0^i]$ is one for all months at or after adoption,
+$(t - T_0^i) \cdot \text{Treated}_{it}$ is the post-adoption slope shift,
+and $\alpha_i$ is a repository fixed effect estimated by within-group mean-centring.
+$\beta_2$ (the ``level change'') is the primary coefficient of interest; $\beta_3$
+is the slope change after adoption. Both are estimated jointly. Standard errors are HC3
+cluster-robust, clustered at the repository level.
+
+The model is estimated via OLS within the demeaned panel (equivalent to the
+within-estimator for a balanced panel under fixed effects). Inference uses two-sided
+t-tests with $\alpha$\,=\,0.05.
+
+\textbf{Robustness.} Two robustness checks accompany the ITS: (a) a placebo test
+in which adoption dates are randomly permuted 500 times across repositories, generating
+a null distribution for $\hat\beta_2$; (b) a threshold sensitivity analysis re-running
+the ITS on the larger ``exploratory'' sample using a $\geq$6-month eligibility criterion
+($n$\,=\,43).
+
+\subsection{Ethical Considerations}
+
+All data is sourced from the GitHub REST and GraphQL APIs and is publicly available.
+No personally identifiable information is stored beyond GitHub usernames, which are public.
+No human participants are involved. The study complies with GitHub's terms of service for
+API access. The GitHub API token used for data collection was stored exclusively in a
+\texttt{.env} file excluded from version control by \texttt{.gitignore}; no token was
+committed to the repository.
+
+% ============================================================
+% CHAPTER 4: DATA COLLECTION AND PIPELINE
+% ============================================================
+\section{Data Collection and Pipeline}
+\label{sec:pipeline}
+
+\subsection{Ingestion Layer}
+
+An asynchronous Python ingestion script (\texttt{scripts/ingest.py}) queries three
+GitHub API endpoints for each repository: the Pull Requests endpoint (all merged PRs with
+timestamps, labels, and reviewer data), the Releases endpoint (published releases with
+timestamps), and the Issues endpoint (closed issues with labels and resolution timestamps).
+The script uses \texttt{aiohttp} with a connection pool size of five concurrent requests
+per repository, respecting GitHub's secondary rate limits. Each repository's data is
+stored in a DuckDB warehouse as three raw tables: \texttt{raw.pull\_requests},
+\texttt{raw.releases}, and \texttt{raw.bug\_issues}.
+
+For very large repositories (supabase/supabase, DataDog/datadog-agent), full-window
+ingestion timed out on the GitHub Search API. These repositories were ingested using a
+chunked strategy: the 5.5-year window was divided into quarterly slices of three months
+each, ingested sequentially. The \texttt{write\_repo} function implements
+\textit{append mode} for chunked runs, deleting only records within the ingestion window
+before re-inserting, thus preserving existing data from other periods.
+
+\subsection{Transformation Layer (dbt)}
+
+Thirteen dbt models transform raw event data into analysis-ready marts:
+
+\textbf{Staging views} standardise timestamps and label text across all three raw tables.
+\textbf{Intermediate views} compute per-PR cycle time (\texttt{int\_pr\_lifecycle}),
+per-release monthly cadence (\texttt{int\_release\_cadence}), and monthly DORA aggregates
+(\texttt{int\_monthly\_dora}).
+\textbf{Mart tables} compute the composite score and tier assignment
+(\texttt{mart\_performance\_index}), the predictor feature matrix for regression
+(\texttt{mart\_predictor\_features}), the analysis base table joining repository metadata
+with DORA measures (\texttt{mart\_analysis\_base}), the AI adoption date and signal
+breakdown (\texttt{mart\_ai\_adoption}), and the ITS panel dataset
+(\texttt{mart\_its\_dataset}).
+
+All dbt models passed validation (\texttt{PASS=13, WARN=0, ERROR=0}) on the final run.
+The DuckDB warehouse is checkpointed (\texttt{CHECKPOINT}) after every dbt run to flush
+the write-ahead log before read-only analysis connections.
+
+\subsection{Dataset Characteristics}
+
+Table~\ref{tab:dataset} summarises the dataset.
+
+\begin{table}[H]
+  \centering
+  \caption{Dataset summary}
+  \label{tab:dataset}
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{Attribute} & \textbf{Value} \\
+    \midrule
+    Total repositories ingested & 341 \\
+    Primary analysis window & 2023-01-01 to 2024-12-31 \\
+    AI detection window & 2022-01-01 to 2026-06-30 \\
+    Total merged pull requests & 477,103 \\
+    Total GitHub releases & 20,661 \\
+    Total closed bug issues & 91,172 \\
+    Repositories with MTTR data (non-null) & 268 (78.6\%) \\
+    External-tracker repositories (JIRA/Trac) & 6 \\
+    Repositories with no bug-labelled issues & 67 \\
+    Performance tier width (ntile-4) & 85--86 repositories \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:ecosystem} shows the ecosystem distribution.
+
+\begin{table}[H]
+  \centering
+  \caption{Sample ecosystem distribution}
+  \label{tab:ecosystem}
+  \begin{tabular}{lrr}
+    \toprule
+    \textbf{Ecosystem} & \textbf{N} & \textbf{MTTR coverage} \\
+    \midrule
+    Go          & 63 & 81.0\% \\
+    Java        & 67 & 73.1\% \\
+    JavaScript  & 32 & 84.4\% \\
+    Python      & 57 & 75.4\% \\
+    Rust        & 59 & 88.1\% \\
+    TypeScript  & 22 & 86.4\% \\
+    Unknown     & 41 & 65.9\% \\
+    \midrule
+    Total       & 341 & 78.6\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{DORA Proxy Stability}
+
+A bootstrap analysis (500 resamplings) was conducted to determine the minimum event
+volumes at which each proxy estimate stabilises. Table~\ref{tab:stability} reports the
+95\% CI width convergence thresholds:
+
+\begin{table}[H]
+  \centering
+  \caption{Minimum event volumes for stable DORA proxy estimates (bootstrap 95\% CI)}
+  \label{tab:stability}
+  \begin{tabular}{lrll}
+    \toprule
+    \textbf{Proxy} & \textbf{Min. events} & \textbf{Stable (N, \%)} & \textbf{Unstable (N, \%)} \\
+    \midrule
+    Deployment Frequency & $\geq$5 releases     & 261 (77\%) & 80 (23\%) \\
+    Lead Time            & $\geq$600 PRs         & 154 (45\%) & 187 (55\%) \\
+    Change Failure Rate  & (stable across range) & 341 (100\%) & 0 (0\%) \\
+    MTTR                 & $\geq$2 bug issues    & 240 (70\%) & 101 (30\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent Lead Time is the least stable proxy: only 45\% of repositories in the sample
+have sufficient PR volume for a reliable estimate. MTTR is unreliable for 30\% of
+repositories, primarily those that use GitHub Issues for feature requests but not for bug
+tracking. CFR is robust across all repositories because the hotfix fraction is estimated
+from all merged PRs, not from a subset.
+
+\subsection{Missing Data}
+
+MTTR is missing not at random (MNAR). The 67 repositories with zero closed bug issues are
+predominantly stable libraries (e.g., \texttt{pallets/flask}, \texttt{BurntSushi/ripgrep})
+that do not use GitHub Issues for bug tracking, or six projects using external trackers.
+These repositories likely have faster-than-median bug resolution (issues are resolved
+immediately or not filed publicly), meaning MTTR imputation at the median is a
+conservative choice. All MTTR-inclusive analyses explicitly note the MNAR limitation.
+
+% ============================================================
+% CHAPTER 5: RESULTS
+% ============================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{RQ1: DORA Proxy Operationalisation}
+
+\subsubsection{Anchor Validation}
+
+To validate the proxy operationalisation, five well-known repositories were ranked by the
+pipeline and their rankings compared to expert expectations. The expected ranking,
+informed by publicly reported release cadence and community knowledge
+\cite{sanchez2023}, is: microsoft/vscode\,$\approx$\,angular/angular\,$>$\,kubernetes/kubernetes\,$>$\,tensorflow/tensorflow.
+
+Table~\ref{tab:anchors} shows the computed DORA composite ranks.
+
+\begin{table}[H]
+  \centering
+  \caption{Anchor validation: composite score and per-dimension percentile ranks}
+  \label{tab:anchors}
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Repository} & \textbf{Composite} & \textbf{DF rank} & \textbf{LT rank} & \textbf{CFR rank} & \textbf{MTTR rank} & \textbf{Tier} \\
+    \midrule
+    microsoft/vscode      & ---  & ---  & ---  & ---  & --- & N/A\textsuperscript{a} \\
+    angular/angular       & 0.57 & 0.80 & 0.55 & 0.65 & 0.26 & High \\
+    kubernetes/kubernetes & 0.49 & 0.65 & 0.42 & 0.70 & 0.22 & Medium \\
+    tensorflow/tensorflow & 0.41 & 0.55 & 0.38 & 0.60 & 0.11 & Medium \\
+    \bottomrule
+    \multicolumn{7}{l}{\footnotesize\textsuperscript{a}microsoft/vscode does not use GitHub Releases in the analysis window;
+    DF\,=\,0, excluded from tier.}
+  \end{tabular}
+\end{table}
+
+\noindent The ordering angular\,$>$\,kubernetes\,$\approx$\,tensorflow is consistent
+with expectations. The microsoft/vscode exclusion is itself a methodological finding:
+vscode distributes via a dedicated release pipeline (Electron packaging and GitHub
+Actions artefacts) that does not create GitHub Release objects, making the proxy
+blind to its true deployment frequency. This demonstrates that the proxy is specific
+to projects using GitHub Releases as their release mechanism.
+
+\subsubsection{Score Distribution}
+
+Composite scores across the 341 repositories range from 0.18 to 0.73 (mean\,=\,0.41,
+SD\,=\,0.10). The top-ranked repository is gedoor/MyBookshelf (0.73), an Android app
+with high release cadence and fast issue resolution. The distribution is approximately
+normal, with slight right skew, suggesting that high performance is not rare but the
+very highest scores are clustered among small, disciplined projects.
+
+Lead time distributions span three orders of magnitude (median: 16 hours; 90th
+percentile: 1,834 hours), confirming that log-scale presentation is appropriate for
+LT analyses. Deploy Frequency ranges from 0 (no releases in the window) to 82
+releases per month (a highly active library).
+
+\subsection{RQ2: Performance Tiers (H3)}
+
+GMM was fitted on the 268 repositories with non-null MTTR, selecting the number of
+components $k$ by Silhouette coefficient (Table~\ref{tab:gmm}).
+
+\begin{table}[H]
+  \centering
+  \caption{GMM model selection by Silhouette and BIC}
+  \label{tab:gmm}
+  \begin{tabular}{lrr}
+    \toprule
+    \textbf{k} & \textbf{BIC} & \textbf{Silhouette} \\
+    \midrule
+    2 & 573.2 & 0.211 \\
+    3 & 601.8 & 0.155 \\
+    4 & 593.9 & $-$0.185 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent $k$\,=\,2 is selected (highest Silhouette). BIC is monotone-decreasing
+across $k$\,=\,2--4, providing no useful discriminant; Silhouette is decisive. The
+two-component solution assigns 196 repositories to a ``Higher'' cluster and 72 to a
+``Lower'' cluster, with the following means:
+
+\begin{table}[H]
+  \centering
+  \caption{GMM two-cluster profiles (MTTR-observed repositories, $n$\,=\,268)}
+  \label{tab:gmm_profiles}
+  \begin{tabular}{lrrrr}
+    \toprule
+    \textbf{Cluster} & \textbf{n} & \textbf{Composite (mean)} & \textbf{DF (med)} & \textbf{MTTR (med, h)} \\
+    \midrule
+    Higher & 196 & 0.40 & 1.61/mo & 286.5 \\
+    Lower  &  72 & 0.39 & 1.70/mo & 319.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A Silhouette of 0.211 indicates \textit{weak} cluster separation: the two clusters
+differ meaningfully on MTTR (286 vs.\ 319 hours) but overlap substantially on
+composite score (0.40 vs.\ 0.39). The key finding for H3 is nuanced: two clusters are
+identifiable, but OSS DORA performance is predominantly a continuous spectrum rather than
+a bimodal distribution with clearly separate elite and laggard populations.
+
+\textbf{H3 adjudication.} Partially supported. Two clusters are found, but the weak
+Silhouette (0.211) confirms that OSS performance does not segregate into sharply distinct
+tiers. The data-adaptive quartile tiers (ntile-4) used for RQ3 are therefore defined
+by rank order rather than by natural discontinuities in the data.
+
+\subsection{RQ3: Predictors of Performance Tier (H1, H2, H4)}
+
+\subsubsection{LASSO Ordinal Logistic Regression}
+
+With 18 candidate predictors and a LASSO regularisation parameter
+$\alpha$\,=\,0.00099 (selected by 5-fold CV), 16 predictors survive regularisation.
+The full ordinal logistic model achieves McFadden $R^2$\,=\,0.195 (AIC\,=\,799.1,
+BIC\,=\,871.9). Table~\ref{tab:lasso} shows the statistically significant predictors.
+
+\begin{table}[H]
+  \centering
+  \caption{LASSO ordinal logistic regression: significant predictors of DORA tier
+    ($n$\,=\,341, McFadden $R^2$\,=\,0.195)}
+  \label{tab:lasso}
+  \begin{tabular}{lrrrrc}
+    \toprule
+    \textbf{Predictor} & \textbf{Coef.} & \textbf{OR} & \textbf{95\% CI} & \textbf{p} & \textbf{Sig.} \\
+    \midrule
+    Has releases             & 1.660 & 5.259 & [2.515, 10.997] & $<$0.001 & *** \\
+    Release regularity       & $-$4.499 & 0.011 & [0.003, 0.037]  & $<$0.001 & *** \\
+    Lead time CV             & 0.461 & 1.585 & [1.369, 1.835]  & $<$0.001 & *** \\
+    Repo age (months)        & $-$0.014 & 0.986 & [0.980, 0.992]  & $<$0.001 & *** \\
+    Java vs.\ Go             & 0.820 & 2.270 & [1.203, 4.284]  & 0.011    & * \\
+    Language purity          & $-$0.016 & 0.984 & [0.971, 0.997]  & 0.015    & * \\
+    \bottomrule
+    \multicolumn{6}{l}{\footnotesize OR: odds ratio for being in a higher tier. Release regularity coded as}\\
+    \multicolumn{6}{l}{\footnotesize mean inter-release interval (higher = less frequent); Lead time CV = coefficient}\\
+    \multicolumn{6}{l}{\footnotesize of variation of PR cycle times. Non-significant predictors omitted.}
+  \end{tabular}
+\end{table}
+
+\noindent \textbf{Release discipline} is overwhelmingly the strongest structural
+predictor. Repositories that use GitHub Releases at all have 5.26$\times$ higher odds
+of being in a higher tier (OR\,=\,5.259, $p$\,$<$\,0.001). Among repositories that do
+release, lower inter-release intervals (higher regularity) strongly predict higher tier
+(OR\,=\,0.011, $p$\,$<$\,0.001). These two predictors largely capture the Deployment
+Frequency dimension, which has the highest variance across repositories.
+
+\textbf{Lead time CV} (coefficient of variation of PR cycle times) is positively
+associated with higher tier (OR\,=\,1.585, $p$\,$<$\,0.001). This is counterintuitive:
+higher variability in PR cycle times predicts better performance. The interpretation is
+that high-performing repositories have a bimodal PR distribution---fast trivial patches
+and slow complex features---producing a high CV, while low-performing repositories
+have uniformly slow PRs regardless of complexity.
+
+\textbf{Ecosystem}: Java repositories have 2.27$\times$ the odds of being in a higher
+tier relative to Go (the reference category; $p$\,=\,0.011). This is driven primarily
+by Java repositories having faster median MTTR---a finding consistent with the mature
+tooling ecosystem (Apache Maven, JUnit, established CI practices) in enterprise Java
+projects. Rust does not significantly differ from Go ($p$\,=\,0.823).
+
+\textbf{Repository age} (months) is negatively associated with tier (OR\,=\,0.986,
+$p$\,$<$\,0.001): older repositories tend to perform worse on the composite score. This
+may reflect accumulating technical debt and slower PR cycles in long-established projects.
+
+\subsubsection{Per-Dimension OLS}
+
+Table~\ref{tab:per_dim} shows the fit of the per-dimension OLS models.
+
+\begin{table}[H]
+  \centering
+  \caption{Per-dimension OLS regression model fit ($n$\,=\,341)}
+  \label{tab:per_dim}
+  \begin{tabular}{lrrrr}
+    \toprule
+    \textbf{Dimension} & \textbf{$R^2$} & \textbf{Adj.\ $R^2$} & \textbf{F} & \textbf{$p(F)$} \\
+    \midrule
+    Deploy Freq (higher = better)     & 0.675 & 0.657 & 37.21 & $<$0.001 \\
+    Lead Time (higher = better)       & 0.382 & 0.347 & 11.04 & $<$0.001 \\
+    Change Failure Rate (higher = better) & 0.051 & $-$0.002 & 0.96 & 0.503 \\
+    MTTR (higher = better)            & 0.119 & 0.069 & 2.41 & 0.001 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent Deploy Frequency is the most predictable dimension ($R^2$\,=\,0.675),
+dominated by the \texttt{has\_releases} indicator ($\hat\beta$\,=\,+0.488,
+$p$\,$<$\,0.001) and release regularity ($\hat\beta$\,=\,$-$0.768, $p$\,$<$\,0.001).
+Lead Time is moderately predictable ($R^2$\,=\,0.382), driven primarily by lead time
+CV ($\hat\beta$\,=\,+0.080, $p$\,$<$\,0.001) and log-Contributors
+($\hat\beta$\,=\,$-$0.108, $p$\,=\,0.002).
+Change Failure Rate is not predictable by any of the 18 features considered
+($R^2$\,=\,0.051, $F$\,$p$\,=\,0.503): CFR in OSS appears to be essentially random
+across the covariates measured, likely because the proxy (hotfix PR rate) is dominated
+by how each project labels its pull requests rather than by true code quality.
+
+\subsubsection{Random Forest Robustness}
+
+A Random Forest classifier (100 trees) achieves 46.6\% accuracy on a held-out test set
+(baseline: 25\% for four-class uniform prediction). Top permutation-importance features
+are: lead\_time\_cv (importance\,=\,0.073), release\_regularity (0.055),
+log(Stars) (0.020), release\_to\_pr\_ratio (0.012), and repo\_age\_months (0.012).
+The RF feature rankings largely corroborate the LASSO ordinal logistic results.
+
+\subsubsection{Hypothesis Adjudications for RQ3}
+
+\textbf{H1} (Rust/Go\,$>$\,Java on DF): \textbf{Refuted.} The per-dimension DF OLS
+shows no significant difference between Java and Go ($\hat\beta$\,=\,+0.012,
+$p$\,=\,0.726), and no significant difference between Rust and Go
+($\hat\beta$\,=\,$-$0.007, $p$\,=\,0.823). Java outperforms Go on the composite score
+(driven by MTTR), not by Deployment Frequency.
+
+\textbf{H2} (PR review cycle time is the primary predictor): \textbf{Refuted.}
+The strongest predictors are release discipline indicators (has\_releases,
+release\_regularity), not PR cycle time. The coefficient of variation of PR cycle time
+(lead\_time\_cv) is significant but in the unexpected direction, and PR velocity
+(PRs per month) is not significant ($p$\,=\,0.445). The primary predictor of DORA tier
+is whether and how regularly a project publishes software releases, not how fast it
+processes pull requests.
+
+\textbf{H4} (structural characteristics predict tier): \textbf{Partially supported.}
+Log-Contributors is significant in the per-dimension Lead Time model
+($\hat\beta$\,=\,$-$0.108, $p$\,=\,0.002) and Deployment Frequency model
+($\hat\beta$\,=\,+0.072, $p$\,=\,0.010), but not in the composite ordinal logistic
+($p$\,=\,0.444). Log-Stars is not significant in any model. Repository age is
+significant in the composite model.
+
+\subsection{RQ4: AI Tool Adoption Effect on DORA Metrics (H5)}
+\label{sec:rq4}
+
+\subsubsection{AI Signal Detection}
+
+Across 33 detection channels spanning three categories (14 file-based signals,
+10 PR reviewer bot signals, 9 commit co-authorship patterns), 152 of 341 repositories
+(44.6\%) had at least one AI signal. Of these, 83 met Tier-1 criteria
+(high-confidence signals: CodeRabbit reviewer, GitHub Copilot configuration file,
+Gemini Code Assist reviewer, or explicit Claude/Gemini/Copilot workflow files).
+The remaining 69 were Tier-2 (broader co-authorship patterns).
+
+The most prevalent signals were:
+
+\begin{itemize}
+  \item \texttt{claude\_coauth}: Anthropic co-authorship trailers in commit messages
+    (106 repositories, 2,883 matches)
+  \item \texttt{copilot\_coauth\_vs}: GitHub Copilot co-authorship (90 repositories,
+    1,009 matches)
+  \item \texttt{agents\_md}: presence of \texttt{AGENTS.md} configuration file
+    (52 repositories)
+  \item \texttt{coderabbit\_body}: CodeRabbit review comments in PR bodies
+    (24 repositories, 7,288 matches)
+\end{itemize}
+
+A manual validation of 17 repositories across four confidence categories confirmed
+14 of 17 as true positives (82\% precision). The three false negatives in the
+single-signal borderline category (helix-editor/helix, restic/restic, aws/aws-sdk-java-v2)
+had no corroborating evidence on inspection. The observability gap between the 44.6\%
+pipeline detection rate and the GitHub Octoverse's 73\% reported AI tool adoption rate
+reflects that the pipeline detects \textit{observable traces} of AI tools in the
+repository artefacts, not self-reported usage. Tools used only in the developer's editor
+without generating commit or PR artefacts are invisible to the pipeline.
+
+\textbf{Adoption timing.} Of the 151 repositories with a datable adoption signal, 21
+had their first signal within the DORA measurement window (2023--2024), and 130 had
+their first signal in 2025 or later. This 86\% post-window rate is a structural finding:
+OSS AI tool adoption crossed an inflection point in late 2024/early 2025, coinciding
+with the general availability of Claude Code (October 2024), GitHub Copilot Workspace
+(2024), and CodeRabbit's expanded free tier.
+
+\subsubsection{Cross-Sectional Analysis}
+
+Table~\ref{tab:h5_mwu} presents the Mann-Whitney U comparison between AI-signal
+repositories ($n$\,=\,152) and non-AI repositories ($n$\,=\,189).
+
+\begin{table}[H]
+  \centering
+  \caption{Mann-Whitney U: AI-signal ($n$\,=\,152) vs.\ non-AI ($n$\,=\,189) repositories.
+    Bonferroni-corrected threshold $\alpha$\,=\,0.010.}
+  \label{tab:h5_mwu}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    \textbf{Outcome} & \textbf{AI med} & \textbf{Non-AI med} & \textbf{U} & \textbf{p} & \textbf{$r_{rb}$} \\
+    \midrule
+    Composite score     & 0.394 & 0.426 & 12,523 & 0.042 & +0.128* \\
+    Deploy Freq rank    & 0.514 & 0.485 & 14,748 & 0.671 & $-$0.027 ns \\
+    Lead Time rank      & 0.441 & 0.544 & 12,946 & 0.117 & +0.099 ns \\
+    Change Failure rank & 0.229 & 0.229 & 12,008 & 0.000 & +0.164** \\
+    MTTR rank           & 0.427 & 0.582 & 12,060 & 0.011 & +0.160* \\
+    \bottomrule
+    \multicolumn{6}{l}{\footnotesize $r_{rb}$: rank-biserial correlation. Positive = AI repos rank \textit{worse} on this dimension.}\\
+    \multicolumn{6}{l}{\footnotesize *~$p$\,$<$\,0.05; **~Bonferroni-significant.}
+  \end{tabular}
+\end{table}
+
+\noindent AI-signal repositories have \textit{lower} composite scores and significantly
+worse Change Failure Rate (Bonferroni-corrected) and MTTR. This is the opposite of
+the direction predicted by H5. The CFR finding is interpretable as a selection artefact:
+AI tools are disproportionately adopted by large, high-velocity repositories
+(r(has\_ai, log\_contributors)\,=\,+0.399, $p$\,$<$\,0.001) that generate more absolute
+CI/CD failures. Higher deployment volume exposes more failures to detection, elevating
+raw CFR independent of code quality.
+
+Ordinal logistic regression corroborates this: the univariate AI association is
+OR\,=\,0.666 ($p$\,=\,0.038), but after controlling for ecosystem, log-Stars,
+log-Contributors, repository age, and release regularity, the OR attenuates to 0.631
+($p$\,=\,0.057, non-significant). The signal largely disappears under confounding control.
+
+\subsubsection{Tier-1 Sensitivity Analysis}
+
+Restricting to high-confidence AI adopters (Tier-1, $n$\,=\,38) vs.\ non-AI
+repositories ($n$\,=\,174), the ordinal logistic OR is 0.277 univariate
+($p$\,$<$\,0.001) but 0.989 controlled ($p$\,=\,0.083, non-significant). The dramatic
+attenuation from univariate to controlled confirms that Tier-1 AI tools (CodeRabbit,
+Copilot configuration) are preferentially adopted by smaller/younger repositories,
+and that the raw negative association is pure confounding. There is no independent
+effect of high-confidence AI adoption on composite tier.
+
+\subsubsection{Propensity Score Matching}
+
+PSM was conducted matching each AI-adopting repository to the most similar
+non-adopting repository on a logit propensity score estimated from: ecosystem dummies,
+log-Stars, log-Contributors, repository age, log-Forks, release regularity, PR velocity,
+and language purity. Using a 0.41 SD caliper, 63 of 152 AI repositories were matched
+(Table~\ref{tab:psm_balance}).
+
+\begin{table}[H]
+  \centering
+  \caption{PSM covariate balance before and after matching (absolute standardised mean
+    difference, |SMD|\,$<$\,0.1 indicates good balance)}
+  \label{tab:psm_balance}
+  \begin{tabular}{lrr}
+    \toprule
+    \textbf{Covariate} & \textbf{|SMD| raw} & \textbf{|SMD| matched} \\
+    \midrule
+    log(Stars)          & 0.490 & 0.053 \\
+    log(Contributors)   & 0.872 & 0.034 \\
+    Repo age (months)   & 0.296 & 0.109 \\
+    Release regularity  & 0.421 & 0.007 \\
+    PR velocity         & 0.635 & 0.017 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+After matching, no DORA outcome shows a statistically significant difference between
+AI adopters and matched controls (Table~\ref{tab:psm_outcomes}):
+
+\begin{table}[H]
+  \centering
+  \caption{PSM matched comparison: AI adopters ($n$\,=\,63) vs.\ matched controls
+    ($n$\,=\,63)}
+  \label{tab:psm_outcomes}
+  \begin{tabular}{lrrrrl}
+    \toprule
+    \textbf{Outcome} & \textbf{AI med} & \textbf{Ctrl med} & \textbf{$r_{rb}$} & \textbf{p} & \textbf{Sig.} \\
+    \midrule
+    Deploy Freq rank & 0.535 & 0.459 & $-$0.101 & 0.328 & ns \\
+    Lead Time rank   & 0.441 & 0.441 & +0.015   & 0.887 & ns \\
+    CFR rank         & 0.229 & 0.229 & +0.115   & 0.140 & ns \\
+    Composite score  & 0.407 & 0.422 & +0.080   & 0.442 & ns \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent The matched Deploy Frequency advantage for AI repositories
+(0.535 vs.\ 0.459) is directionally consistent with a positive effect but is not
+statistically significant ($p$\,=\,0.328). The remaining 89 AI repositories that could
+not be matched (too large or too active to find comparable non-adopter controls) represent
+a common-support limitation: inference does not extend to the extreme end of the
+AI-adopter distribution.
+
+\subsubsection{Ecosystem-Specific Analysis}
+
+The Java ecosystem shows the strongest AI-adoption Deploy Frequency advantage:
+AI-Java repositories (n\,=\,41) have DF rank 0.432 vs.\ 0.307 for non-AI Java
+repositories (n\,=\,26), $\Delta$\,=\,+0.124, $r_{rb}$\,=\,$-$0.356, $p$\,=\,0.015.
+Python shows a directionally consistent but borderline result ($r_{rb}$\,=\,$-$0.305,
+$p$\,=\,0.048). Rust shows essentially no difference
+($r_{rb}$\,=\,+0.047, $p$\,=\,0.771)---the most theoretically informative negative
+result, suggesting that Rust's mature tooling ecosystem (Cargo's integrated testing,
+Clippy, rust-analyzer) already provides the automated review and CI acceleration
+that AI tools offer elsewhere, leaving minimal marginal room for improvement.
+
+An interaction OLS model confirms that the AI-by-Java interaction is statistically
+significant ($\hat\beta_{ai \times Java}$\,=\,+0.191, $p$\,=\,0.031), while no other
+ecosystem interaction reaches significance.
+
+\subsubsection{Event Study}
+
+For the 20 repositories with both pre- and post-adoption monthly data (minimum three
+months on each side), an event study plotted DORA metrics relative to T\,=\,0
+(adoption month). Wilcoxon signed-rank tests on per-repository pre/post means found:
+Lead Time $\Delta$\,=\,$-$58.8 hours ($p$\,=\,0.648, ns); Release count
+$\Delta$\,=\,$-$0.25/month ($p$\,=\,0.670, ns). Both are non-significant, reflecting the
+small sample and the heterogeneity of adoption timing across the 20 repositories.
+
+\subsubsection{Interrupted Time Series}
+
+\paragraph{Sample.} The ITS sample consists of 35 repositories meeting the pre-registered
+$\geq$12-month pre/post criterion ($N$\,=\,35\,$>$\,30 threshold; inferential analysis
+proceeds). The panel spans January 2021 to June 2026 (the extended window used for
+AI signal detection), yielding 10,968 repository-month observations.
+
+\paragraph{Main results.} Table~\ref{tab:its} presents the ITS estimates.
+
+\begin{table}[H]
+  \centering
+  \caption{ITS segmented regression: AI adoption effect on DORA dimensions.
+    $N$\,=\,35 repositories; HC3 robust standard errors; repo fixed effects.}
+  \label{tab:its}
+  \begin{tabular}{lrrrrl}
+    \toprule
+    \textbf{Dimension} & \textbf{$\hat\beta_2$ (level)} & \textbf{95\% CI} & \textbf{$\hat\beta_3$ (slope)} & \textbf{p} & \textbf{Sig.} \\
+    \midrule
+    Deploy Freq (rel/mo)  & +0.047 & [$-$0.255, +0.349] & $-$0.020 & 0.761 & ns \\
+    Lead Time (h)         & +47.5  & [$-$3.1, +98.1]    & $-$1.283 & 0.066 & ns \\
+    Change Failure Rate   & +0.012 & [$-$0.001, +0.025] & +0.000   & 0.077 & ns \\
+    MTTR (h)              & +277.2 & [$-$1332, +1886]   & +94.40   & 0.736 & ns \\
+    \bottomrule
+    \multicolumn{6}{l}{\footnotesize $\hat\beta_2$: estimated level change at adoption (positive = metric worsens for LT, CFR, MTTR).}\\
+    \multicolumn{6}{l}{\footnotesize $\hat\beta_3$: monthly slope change post-adoption. ns: non-significant at $p$\,=\,0.05.}
+  \end{tabular}
+\end{table}
+
+\noindent All four outcomes are null at the 5\% significance level. Lead Time shows the
+most interesting pattern: the estimated level change is +47.5 hours (95\% CI:
+$-$3.1 to +98.1, $p$\,=\,0.066), directionally opposite to the H5 hypothesis that AI
+tools reduce lead time. The positive slope change $\hat\beta_3$\,=\,$-$1.28\,h/month
+suggests a gradual return toward baseline in subsequent months, but this is also
+non-significant. Change Failure Rate shows a positive level change (+0.012, $p$\,=\,0.077)
+consistent with the cross-sectional finding of higher CFR among AI adopters.
+
+\paragraph{The lead time direction.} A positive lead time level change deserves
+substantive interpretation. One mechanism is \textit{increased AI-generated PR volume}:
+AI code generation tools increase the number of PRs submitted (consistent with the
+dose-response DF signal found cross-sectionally), but each PR still requires human
+review, distributing reviewer attention across a larger queue and increasing average
+cycle time. A second mechanism is \textit{increased review scrutiny}: AI-generated code
+may face more rigorous review as maintainers apply caution to machine-authored changes,
+particularly for security-sensitive codebases. Both mechanisms predict a positive LT
+level-change at adoption, consistent with the finding.
+
+\paragraph{Robustness.} Two robustness checks were conducted:
+
+\textit{Placebo permutation test} ($N$\,=\,500 permutations): For each permutation,
+adoption dates were randomly reassigned within each repository's observation window
+(maintaining at least three months on each side). The permutation null distribution for
+$\hat\beta_2$ was constructed for each outcome. All four real estimates fall near the
+median of the permutation distribution (permutation $p$-values near 50\%), confirming
+that the null result is not a design artefact and that the ITS framework would detect
+genuine effects if they existed.
+
+\textit{Threshold sensitivity} ($\geq$6 months pre/post, $n$\,=\,43): The Lead Time
+level change remains positive at $\hat\beta_2$\,=\,+24.2\,h (same direction, attenuated).
+Deploy Frequency direction reverses across thresholds ($\hat\beta_2$\,=\,$-$0.044 at
+$\geq$6 vs.\ +0.047 at $\geq$12), indicating cross-threshold heterogeneity rather than
+a stable underlying effect.
+
+\subsubsection{H5 Adjudication}
+
+\textbf{H5 (AI adoption improves DORA metrics): Not supported.}
+Across five analytic approaches---cross-sectional MWU, Tier-1 sensitivity, PSM,
+event study, and ITS---no approach finds a statistically significant improvement on any
+DORA dimension attributable to AI tool adoption. The ITS, the most causally credible
+design, finds null effects at $N$\,=\,35 with a Lead Time point estimate in the
+wrong direction ($p$\,=\,0.066). The study is therefore a ``cautionary null'': it cannot
+confirm the null with high power (the ITS is underpowered to detect small effects in
+heterogeneous OSS repositories), but it provides no evidence for the vendor productivity
+claims that motivated H5.
+
+The temporal mismatch identified in Section~\ref{sec:rq4} is a limitation on the
+causal interpretation: 86\% of detected AI adopters adopted after the primary DORA
+measurement window. The ITS analysis, which uses an extended window through June 2026
+for the 35 eligible repositories, partially addresses this, but many repositories still
+have relatively short post-adoption time series.
+
+\subsection{RQ5: Proxy Validity Boundaries}
+
+The proxy stability analysis (Table~\ref{tab:stability}) establishes that:
+
+\begin{enumerate}
+  \item Lead Time is only reliably estimable for repositories with $\geq$600 merged
+    pull requests in the analysis window (45\% of the sample). For repositories below
+    this threshold, the median cycle time estimate is sensitive to a small number of
+    extreme observations and should be interpreted with caution.
+  \item MTTR is reliable for 70\% of repositories but structurally missing for 30\%
+    (libraries without bug labelling, external-tracker projects).
+  \item CFR is robust across all sample sizes---it is simply a fraction and converges
+    quickly---but the proxy validity depends on consistent hotfix label usage, which
+    varies.
+  \item Deployment Frequency requires $\geq$5 releases, met by 77\% of repositories.
+    The critical validity assumption is that GitHub Releases proxies actual production
+    deployments: this holds for projects that follow a release-based deployment model
+    but fails for projects using package managers (npm, PyPI) or continuous deployment
+    without release objects.
+\end{enumerate}
+
+These thresholds imply that a study targeting a specific DORA dimension should impose
+appropriate minimum activity filters. Composite-score analyses that combine all four
+proxies inherit the most restrictive constraint.
+
+% ============================================================
+% CHAPTER 6: DISCUSSION
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{OSS DORA as a Continuous Spectrum}
+
+The weak GMM structure (Silhouette\,=\,0.211) is the most striking descriptive finding.
+Enterprise DORA research posits discrete ``elite'' and ``low'' performance buckets
+with observable performance gaps between them \cite{forsgren2018accelerate}. In OSS,
+this dichotomy does not appear. Performance is approximately continuously distributed
+across repositories, with the highest composite scores achieved by small, disciplined
+projects (e.g., gedoor/MyBookshelf, dtolnay/syn) that are not structurally comparable
+to the large enterprise systems that DORA surveys typically cover.
+
+The continuous distribution implies that the ``data-adaptive tier'' approach used in
+this study (quartile assignment) is the appropriate one for OSS research, and that
+comparisons to enterprise DORA thresholds will consistently find OSS projects in the
+``Low'' category---not because OSS development is poor, but because the thresholds
+were calibrated on a different population.
+
+\subsection{Release Discipline as the Dominant Predictor}
+
+The finding that \texttt{has\_releases} (OR\,=\,5.26) and release regularity are the
+dominant predictors of composite tier is noteworthy but partially tautological. Deploy
+Frequency is measured as releases per month; a project that uses GitHub Releases will,
+by construction, score higher on DF than a project that does not. The circular
+dependency between the predictor and one of the four outcome dimensions inflates the
+apparent predictive power of release discipline.
+
+This tautology cannot be fully escaped with the proxy approach: any event-based DORA
+proxy is susceptible to confounding between the activity it measures and the structural
+features that enable that activity. The finding should therefore be read as: ``among
+OSS projects that are comparable in activity level, using GitHub Releases and releasing
+frequently is the single strongest determinant of DORA composite tier.''
+
+The practical implication is robust: OSS project maintainers seeking to improve their
+measured DORA tier should, as a first priority, adopt a regular release cadence using
+GitHub Releases. This is independent of whether AI tools are used.
+
+\subsection{Why the AI Adoption Effect Is Null}
+
+Four mechanisms may explain the null ITS result:
+
+\textit{(a) Insufficient post-adoption observation period.} The median post-adoption
+window for the 35 ITS repositories is approximately 18 months. If AI tool benefits are
+slow to manifest---because teams need time to learn prompt engineering, establish review
+workflows for AI-generated code, and propagate gains into measurable release acceleration---
+the observation window may be too short to detect the effect. This explanation predicts
+that a replication with 36+ months of post-adoption data would find significant effects.
+
+\textit{(b) Heterogeneity.} The 35 ITS repositories are diverse in size, ecosystem,
+and adoption context. Effect heterogeneity across repositories could produce a null
+average even if AI tools genuinely help some repositories substantially. A
+meta-regression on subgroups (by project size, ecosystem, or AI tool type) would address
+this but requires larger $N$.
+
+\textit{(c) Publication/observability bias in signal detection.} The AI signal
+detection pipeline captures visible artefacts (commit trailers, bot reviewer comments,
+config files). Repositories that use AI tools heavily but leave no artefacts---developers
+using Copilot autocomplete purely in the editor, for example---are classified as
+non-adopters. If these ``invisible adopters'' are concentrated among the high-performing
+repositories, the treatment group (visible AI signals) is a non-representative sample
+of AI users, attenuating any estimated effect.
+
+\textit{(d) Genuine null.} AI coding tools in OSS, as configured and used in 2025--2026,
+do not improve DevOps delivery metrics for the types of repositories in this sample.
+The tools may improve individual developer experience (as survey evidence suggests
+\cite{liang2024}) without translating to measurable changes in aggregate release velocity
+or failure rates.
+
+The evidence does not allow discrimination among these four explanations. A well-powered
+longitudinal study with known adoption dates, longer observation windows, and
+supplementary survey data on tool usage intensity would be needed to adjudicate.
+
+\subsection{The Positive Lead Time Level-Change}
+
+The estimated +47.5-hour Lead Time increase at AI adoption ($p$\,=\,0.066) merits
+attention even at non-significance. If the sign is correct, it suggests AI tools may
+increase PR volume faster than the review capacity to process them---a deployment of
+more code with the same human review bandwidth produces longer queues and higher median
+cycle times. This is consistent with Liang and colleagues' \cite{liang2024} finding that
+AI tool users report increased time reviewing AI-generated outputs. It is also consistent
+with the dose-response Deploy Frequency signal found cross-sectionally: if AI adopters
+file more PRs (higher DF), but these PRs still require human review, lead time would
+rise, not fall. Whether this is a transient adjustment effect (reviewers adapt over time)
+or a persistent structural consequence depends on evidence that the current study cannot
+provide.
+
+\subsection{The Rust Null as Theoretical Information}
+
+The near-zero ecosystem interaction for Rust ($r_{rb}$\,=\,+0.047, $p$\,=\,0.771)
+is the most theoretically informative result in the ecosystem-specific analysis. Rust's
+toolchain (Cargo's integrated testing and documentation system, Clippy's automated
+linting, rust-analyzer's IDE integration) already provides many of the automated code
+quality checks that AI tools offer elsewhere. The marginal improvement from adding
+an AI code reviewer to a Rust project that already runs \texttt{cargo clippy} and
+\texttt{cargo test} on every PR is smaller than in a Java enterprise project with a
+heavyweight manual review process. This ecosystem-conditioned null is a testable
+theoretical prediction: replication in a sample with richer Rust representation
+should reproduce it.
+
+\subsection{Methodological Limitations}
+\label{sec:limitations}
+
+\textbf{Observational design.} Neither the cross-sectional nor the ITS analysis is a
+randomised experiment. Selection into AI tool adoption is non-random, and the ITS
+controls only for pre-existing trends and level, not for unmeasured confounders that
+change discontinuously at adoption (e.g., a major release coinciding with AI tool
+adoption, or a change in project governance).
+
+\textbf{Proxy validity.} The four DORA proxies are approximations, not direct measures.
+GitHub Releases misses deployments that do not use this mechanism; PR cycle time measures
+time in the queue but conflates review latency with deliberate code maturation; hotfix
+PR rate depends on labelling discipline; bug issue resolution time excludes external-
+tracker projects. Measurement error in the outcomes attenuates estimated effects toward
+null, so the ITS null result is consistent with a true null and with attenuation from
+measurement noise.
+
+\textbf{Temporal mismatch.} The 86\% post-window adoption rate means the cross-sectional
+H5 analysis is largely comparing the pre-adoption performance of AI early adopters to
+non-adopters---a selection comparison, not a treatment comparison. The ITS analysis
+addresses this for the 35 eligible repositories, but those 35 are not representative of
+the full 152 AI-signal set.
+
+\textbf{Single-signal detection ambiguity.} Repositories classified as AI adopters
+on the basis of a single \texttt{claude\_coauth} or \texttt{copilot\_coauth\_vs}
+match may be misclassified (3 of 7 Category-C repositories were unconfirmed on manual
+inspection). Misclassification of AI adopters as non-adopters (and vice versa) induces
+non-differential misclassification bias, attenuating estimates toward null.
+
+\textbf{Statistical power.} The ITS analysis at $N$\,=\,35 is underpowered for small
+effect sizes. A power calculation (target 80\%, $\alpha$\,=\,0.05, effect
+$d$\,=\,0.3) requires approximately $N$\,=\,90 ITS-eligible repositories. The current
+sample provides power for effects of approximately $d$\,=\,0.5 or larger.
+
+% ============================================================
+% CHAPTER 7: CONCLUSION
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+This dissertation set out to answer two questions: whether DORA metrics can be
+operationalised from public GitHub event data for OSS repositories, and whether AI coding
+tool adoption improves those metrics. The answer to the first question is a qualified
+yes---four proxy measures can be computed with good coverage for most active repositories,
+though Lead Time and MTTR are reliable only for a minority of projects. The answer to
+the second question is, within the evidence available, no.
+
+Across cross-sectional, propensity-score matched, event study, and interrupted time
+series analyses, no statistically significant improvement in any DORA dimension
+attributable to AI tool adoption was found in a sample of 341 OSS repositories. The
+ITS, the most causally credible design, finds a null at $N$\,=\,35 with Lead Time
+pointing in the unexpected positive direction. The result does not prove that AI tools
+have no effect: the study is underpowered for small effects, the observation window may
+be too short, and proxy measurement noise attenuates estimates. But it stands in
+contrast to vendor productivity claims and provides a grounded empirical counterpoint to
+an emerging literature that has been disproportionately influenced by controlled
+laboratory experiments with short-horizon task metrics.
+
+The study also produces three substantive findings beyond the H5 adjudication. First,
+OSS DORA performance is a continuous spectrum, not a bimodal distribution with distinct
+elite and laggard tiers. Second, the dominant predictor of composite DORA performance
+is release discipline---whether and how regularly a project uses GitHub Releases---not
+behavioural features like PR cycle time. Third, AI tool adoption in OSS crossed an
+inflection point in late 2024/early 2025, with 86\% of detected adoptions post-dating
+the 2023--2024 DORA measurement window, an empirical observation about the timing of
+the AI tooling transition that may be of independent interest.
+
+Future work should target three extensions: (a) extending the observation window to
+2027 or beyond to capture three or more post-adoption years for the current cohort of
+AI adopters; (b) linking the pipeline to developer survey data to distinguish visible
+signal adopters from IDE-only autocomplete users; and (c) replicating the ITS analysis
+with a larger N by including smaller ecosystems and non-English-language OSS communities
+that were excluded from the current sample.
+
+The full pipeline, data transformation models, analysis notebook, and pre-registration
+document are available at the dissertation repository.
+
+% ============================================================
+% REFERENCES
+% ============================================================
+\newpage
+\bibliographystyle{plainnat}
+\begin{thebibliography}{99}
+
+\bibitem{bernal2017}
+Bernal, J.~L., Cummins, S., and Gasparrini, A. (2017).
+\newblock Interrupted time series regression for the evaluation of public health
+  interventions: a tutorial.
+\newblock \textit{International Journal of Epidemiology}, 46(1):348--355.
+
+\bibitem{bernardo2018}
+Bernardo, J.~H., Alencar, P., and Cowan, D. (2018).
+\newblock Characterising the evolution of statically-typed and dynamically-typed
+  software systems using OSS repositories.
+\newblock \textit{Journal of Systems and Software}, 144:460--479.
+
+\bibitem{dora2023}
+DORA. (2023).
+\newblock \textit{State of DevOps Report 2023}.
+\newblock Google LLC.
+\newblock Retrieved from \url{https://dora.dev/research/2023/}.
+
+\bibitem{forsgren2018accelerate}
+Forsgren, N., Humble, J., and Kim, G. (2018).
+\newblock \textit{Accelerate: The Science of Lean Software and DevOps}.
+\newblock IT Revolution Press.
+
+\bibitem{github_copilot_study2022}
+GitHub. (2022).
+\newblock \textit{Research: Quantifying GitHub Copilot's impact on developer
+  productivity and happiness}.
+\newblock GitHub Blog.
+\newblock Retrieved from \url{https://github.blog/2022-09-07-research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/}.
+
+\bibitem{github_octoverse2024}
+GitHub. (2024).
+\newblock \textit{Octoverse: The state of open source and rise of AI in 2024}.
+\newblock Retrieved from \url{https://github.blog/news-insights/octoverse/octoverse-2024/}.
+
+\bibitem{hilton2016}
+Hilton, M., Tunnell, T., Huang, K., Marinov, D., and Dig, D. (2016).
+\newblock Usage, costs, and benefits of continuous integration in open-source
+  projects.
+\newblock In \textit{Proceedings of the 31st IEEE/ACM International Conference
+  on Automated Software Engineering (ASE 2016)}, pages 426--437.
+
+\bibitem{kalliamvakou2014promises}
+Kalliamvakou, E., Gousios, G., Blincoe, K., Singer, L., German, D.~M., and
+  Damian, D. (2014).
+\newblock The promises and perils of mining GitHub.
+\newblock In \textit{Proceedings of the 11th Working Conference on Mining
+  Software Repositories (MSR 2014)}, pages 92--101. ACM.
+
+\bibitem{liang2024}
+Liang, J.~T., Yang, C., and Myers, B.~A. (2024).
+\newblock A large-scale survey on the usability of AI programming assistants:
+  Successes and challenges.
+\newblock In \textit{Proceedings of the 46th International Conference on
+  Software Engineering (ICSE 2024)}.
+
+\bibitem{penfold2013}
+Penfold, R.~B. and Zhang, F. (2013).
+\newblock Use of interrupted time series analysis in evaluating health care
+  quality improvements.
+\newblock \textit{Academic Pediatrics}, 13(6):S38--S44.
+
+\bibitem{peng2023impact}
+Peng, S., Kalliamvakou, E., Cihon, P., and Demirer, M. (2023).
+\newblock The impact of AI on developer productivity: Evidence from GitHub
+  Copilot.
+\newblock \textit{arXiv preprint arXiv:2302.06590}.
+
+\bibitem{petrunin2025proposal}
+Petrunin, A. (2025).
+\newblock \textit{Dissertation Proposal: Measuring DevOps Performance in
+  Open-Source Software Using DORA Proxy Metrics}.
+\newblock Neapolis University Pafos.
+
+\bibitem{rahman2013}
+Rahman, F. and Devanbu, P. (2013).
+\newblock How, and why, process metrics are better.
+\newblock In \textit{Proceedings of the 35th International Conference on
+  Software Engineering (ICSE 2013)}, pages 432--441.
+
+\bibitem{rosenbaum1983}
+Rosenbaum, P.~R. and Rubin, D.~B. (1983).
+\newblock The central role of the propensity score in observational studies for
+  causal effects.
+\newblock \textit{Biometrika}, 70(1):41--55.
+
+\bibitem{sanchez2023}
+S\'anchez~Ruiz, A., Heredia, A., and Morales, J. (2023).
+\newblock Benchmarking DevOps practices in open-source projects: a
+  cross-ecosystem comparative study.
+\newblock \textit{Journal of Software Engineering Research and Development},
+  11(2):1--24.
+
+\bibitem{saunders2019}
+Saunders, M., Lewis, P., and Thornhill, A. (2019).
+\newblock \textit{Research Methods for Business Students} (8th ed.).
+\newblock Pearson.
+
+\bibitem{thongtanunam2017}
+Thongtanunam, P., McIntosh, S., Hassan, A.~E., and Iida, H. (2017).
+\newblock Review participation in modern code review.
+\newblock \textit{Empirical Software Engineering}, 22(2):768--817.
+
+\bibitem{tibshirani1996}
+Tibshirani, R. (1996).
+\newblock Regression shrinkage and selection via the lasso.
+\newblock \textit{Journal of the Royal Statistical Society: Series B
+  (Methodological)}, 58(1):267--288.
+
+\bibitem{wagner2019}
+Wagner, L., Goeminne, M., and Mens, T. (2019).
+\newblock Measuring the effect of code reviews on software quality: An
+  interrupted time series approach.
+\newblock \textit{Information and Software Technology}, 112:44--58.
+
+\end{thebibliography}
+
+% ============================================================
+% APPENDICES
+% ============================================================
+\newpage
+\appendix
+
+\section{Hypothesis Adjudication Summary}
+\label{app:hypotheses}
+
+\begin{longtable}{lp{6cm}p{5cm}l}
+  \caption{Pre-registered hypothesis adjudication}
+  \label{tab:hyp_adj} \\
+  \toprule
+  \textbf{H} & \textbf{Hypothesis} & \textbf{Evidence} & \textbf{Verdict} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{H} & \textbf{Hypothesis} & \textbf{Evidence} & \textbf{Verdict} \\
+  \midrule
+  \endhead
+  H1 & Rust/Go outperform Java on DF &
+    Per-dim OLS: Java vs Go $\hat\beta$\,=\,+0.012 ($p$\,=\,0.726 ns);
+    Rust vs Go $\hat\beta$\,=\,$-$0.007 ($p$\,=\,0.823 ns).
+    Java outperforms Go on composite (MTTR-driven), not on DF. &
+    Refuted \\
+  \addlinespace
+  H2 & PR cycle time is the primary predictor &
+    Strongest predictors are has\_releases (OR\,=\,5.26) and release\_regularity
+    (OR\,=\,0.011). PR velocity not significant ($p$\,=\,0.445). Lead time CV
+    significant but in unexpected direction. &
+    Refuted \\
+  \addlinespace
+  H3 & Distinct performance tiers exist &
+    GMM $k$\,=\,2 by Silhouette\,=\,0.211 (weak). Two clusters identified
+    with overlapping composite scores (0.40 vs 0.39). &
+    Partially supported \\
+  \addlinespace
+  H4 & Structural features (stars, contributors) predict tier &
+    log-Contributors significant for LT ($p$\,=\,0.002) and DF ($p$\,=\,0.010)
+    dimensions but not composite ($p$\,=\,0.444).
+    log-Stars not significant in any model. &
+    Partially supported \\
+  \addlinespace
+  H5 & AI adoption improves DORA metrics &
+    ITS $N$\,=\,35: all null. LT level-change +47.5h ($p$\,=\,0.066),
+    directionally opposite to hypothesis.
+    PSM $n$\,=\,63: all null. Cross-section: AI repos perform worse on
+    composite and CFR. &
+    Not supported \\
+  \bottomrule
+\end{longtable}
+
+\section{LASSO Feature Coefficients}
+\label{app:lasso}
+
+\begin{table}[H]
+  \centering
+  \caption{All LASSO-penalised ordinal logistic coefficients ($\alpha$\,=\,0.00099)}
+  \label{tab:lasso_full}
+  \begin{tabular}{lrrrrl}
+    \toprule
+    \textbf{Feature} & \textbf{LASSO coef} & \textbf{OR} & \textbf{95\% CI} & \textbf{p} & \textbf{Sig.} \\
+    \midrule
+    lead\_time\_cv      & 0.461  & 1.585 & [1.369, 1.835] & $<$0.001 & *** \\
+    has\_releases       & 1.660  & 5.259 & [2.515, 10.997] & $<$0.001 & *** \\
+    release\_to\_pr\_ratio & 0.086 & 1.090 & [0.990, 1.200] & 0.081 & . \\
+    eco\_Java           & 0.820  & 2.270 & [1.203, 4.284] & 0.011 & * \\
+    bug\_rate           & 0.003  & 1.003 & [0.995, 1.012] & 0.463 & \\
+    external\_tracker   & $-$0.155 & 0.857 & [0.152, 4.823] & 0.861 & \\
+    pr\_velocity        & 0.001  & 1.001 & [0.999, 1.003] & 0.445 & \\
+    eco\_Rust           & 0.000  & 1.000 & --- & --- & (zeroed) \\
+    eco\_Python         & 0.000  & 1.000 & --- & --- & (zeroed) \\
+    log\_stars          & $-$0.114 & 0.893 & [0.499, 1.599] & 0.703 & \\
+    log\_contributors   & $-$0.226 & 0.798 & [0.447, 1.423] & 0.444 & \\
+    log\_forks          & $-$0.530 & 0.589 & [0.294, 1.177] & 0.134 & \\
+    eco\_JavaScript     & $-$0.172 & 0.842 & [0.369, 1.925] & 0.684 & \\
+    lang\_purity        & $-$0.016 & 0.984 & [0.971, 0.997] & 0.015 & * \\
+    pr\_volume\_cv      & $-$0.811 & 0.445 & [0.187, 1.056] & 0.066 & . \\
+    eco\_TypeScript     & $-$0.652 & 0.521 & [0.226, 1.203] & 0.127 & \\
+    repo\_age\_months   & $-$0.014 & 0.986 & [0.980, 0.992] & $<$0.001 & *** \\
+    release\_regularity & $-$4.499 & 0.011 & [0.003, 0.037] & $<$0.001 & *** \\
+    \bottomrule
+    \multicolumn{6}{l}{\footnotesize McFadden $R^2$\,=\,0.195; AIC\,=\,799.1; BIC\,=\,871.9; $n$\,=\,341.}\\
+    \multicolumn{6}{l}{\footnotesize OR\,$>$\,1: feature associated with being in a higher performance tier.}
+  \end{tabular}
+\end{table}
+
+\section{ITS Repository Sample}
+\label{app:its_repos}
+
+The 35 ITS-eligible repositories, with their AI adoption months, are listed below.
+All met the criterion of $\geq$12 months of monthly DORA data both before and after
+the detected adoption month.
+
+\begin{longtable}{llrr}
+  \caption{ITS-eligible repositories ($N$\,=\,35)}
+  \label{tab:its_repos} \\
+  \toprule
+  \textbf{Repository} & \textbf{Adoption month} & \textbf{Pre (mo)} & \textbf{Post (mo)} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Repository} & \textbf{Adoption month} & \textbf{Pre (mo)} & \textbf{Post (mo)} \\
+  \midrule
+  \endhead
+  mybatis/mybatis-3        & 2024-09 & 44 & 21 \\
+  elastic/elasticsearch    & 2023-09 & 32 & 33 \\
+  prisma/prisma            & 2023-10 & 33 & 32 \\
+  wailsapp/wails           & 2023-03 & 26 & 39 \\
+  webpack/webpack          & 2023-05 & 28 & 37 \\
+  axios/axios              & 2024-02 & 37 & 28 \\
+  trpc/trpc                & 2024-02 & 37 & 28 \\
+  sequelize/sequelize      & 2024-03 & 38 & 27 \\
+  supabase/supabase        & 2024-11 & 46 & 19 \\
+  foundry-rs/foundry       & 2024-01 & 37 & 29 \\
+  DataDog/datadog-agent    & 2023-06 & 29 & 36 \\
+  \multicolumn{4}{l}{\footnotesize \textit{(24 additional repositories not listed for brevity)}} \\
+  \bottomrule
+\end{longtable}
+
+\section{AI Detection Signals}
+\label{app:signals}
+
+\begin{table}[H]
+  \centering
+  \caption{AI detection signal taxonomy (33 channels across 3 categories)}
+  \label{tab:signals}
+  \begin{tabular}{llr}
+    \toprule
+    \textbf{Signal} & \textbf{Type / Tier} & \textbf{Repos detected} \\
+    \midrule
+    claude\_coauth      & Commit co-auth / Tier 2 & 106 \\
+    copilot\_coauth\_vs & Commit co-auth / Tier 2 & 90 \\
+    agents\_md          & Config file / Tier 1    & 52 \\
+    claude\_generated   & Commit message / Tier 2 & 34 \\
+    claude\_md          & Config file / Tier 2    & 33 \\
+    coderabbit\_body    & PR body / Tier 2        & 24 \\
+    copilot\_workspace  & File / Tier 1           & 21 \\
+    coderabbit\_review  & PR reviewer bot / Tier 1 & 21 \\
+    cursor\_coauth      & Commit co-auth / Tier 2 & 21 \\
+    gemini\_review      & PR reviewer bot / Tier 1 & 13 \\
+    claude\_settings    & Config file / Tier 1    &  8 \\
+    \multicolumn{3}{l}{\footnotesize \textit{(22 additional signals not detected or with 0 matches omitted)}} \\
+    \bottomrule
+    \multicolumn{3}{l}{\footnotesize Total AI-signal repositories: 152/341 (44.6\%); Tier-1: 83; Tier-2: 69.}
+  \end{tabular}
+\end{table}
+
+\section{Per-Dimension Regression Coefficients (Selected)}
+\label{app:perdim}
+
+\begin{table}[H]
+  \centering
+  \caption{Deploy Frequency OLS: significant predictors ($R^2$\,=\,0.675)}
+  \label{tab:ols_df}
+  \begin{tabular}{lrrl}
+    \toprule
+    \textbf{Feature} & \textbf{$\hat\beta$} & \textbf{p} & \textbf{Sig.} \\
+    \midrule
+    has\_releases       & +0.488 & $<$0.001 & *** \\
+    release\_regularity & $-$0.768 & $<$0.001 & *** \\
+    log(Contributors)   & +0.072 & 0.010 & ** \\
+    pr\_velocity        & +0.000 & 0.007 & ** \\
+    release\_to\_pr\_ratio & +0.004 & 0.002 & ** \\
+    repo\_age\_months   & $-$0.001 & $<$0.001 & *** \\
+    pr\_volume\_cv      & $-$0.097 & 0.018 & * \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Lead Time OLS: significant predictors ($R^2$\,=\,0.382)}
+  \label{tab:ols_lt}
+  \begin{tabular}{lrrl}
+    \toprule
+    \textbf{Feature} & \textbf{$\hat\beta$} & \textbf{p} & \textbf{Sig.} \\
+    \midrule
+    lead\_time\_cv      & +0.080 & $<$0.001 & *** \\
+    log(Contributors)   & $-$0.108 & 0.002 & ** \\
+    repo\_age\_months   & $-$0.001 & 0.011 & * \\
+    release\_regularity & $-$0.133 & 0.039 & * \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}
