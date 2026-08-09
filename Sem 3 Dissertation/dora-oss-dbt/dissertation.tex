@@ -21,6 +21,10 @@
 \usepackage{enumitem}
 \usepackage{caption}
 \usepackage{indentfirst}
+\usepackage{xspace}
+
+% Headline numbers — generated from claims.yaml (mise run thesis-gen). See CLAUDE.md.
+\input{claims}
 
 \onehalfspacing
 \setlength{\parindent}{0.5in}
@@ -221,36 +225,36 @@ questions. This dissertation addresses both.
 \vspace{0.5em}
 \noindent
 We constructed a reproducible data pipeline (GitHub API, dbt, DuckDB) that operationalised
-all four DORA metrics as monthly proxy measures for 341 GitHub repositories spanning six
+all four DORA metrics as monthly proxy measures for \SampleN GitHub repositories spanning six
 programming-language ecosystems (Go, Java, JavaScript, Python, Rust, TypeScript) over
 the window January 2023 to December 2024. Gaussian Mixture Model (GMM) clustering found
-weak tier structure (Silhouette\,=\,0.211), suggesting OSS DORA performance forms a
+weak tier structure (Silhouette\,=\,\GmmSilhouette), suggesting OSS DORA performance forms a
 continuous spectrum rather than discrete elite/laggard bands. LASSO-penalised ordinal
 logistic regression identified release discipline (whether a project uses GitHub Releases
 and how regularly) as the dominant structural predictor of composite tier
-(McFadden~$R^2$\,=\,0.195), while ecosystem type (Java\,>\,Go on composite),
+(McFadden~$R^2$\,=\,\McFaddenR), while ecosystem type (Java\,>\,Go on composite),
 project age, and language purity were significant secondary predictors.
 Behavioural features, including PR review cycle time variability, showed weaker and
 inconsistent effects.
 
 \vspace{0.5em}
 \noindent
-For the AI adoption analysis (RQ4), we detected 152 repositories with at least one AI
-tool signal across 33 detection channels. A cross-sectional Mann-Whitney comparison showed
+For the AI adoption analysis (RQ4), we detected \AiReposN repositories with at least one AI
+tool signal across \AiChannelsN detection channels. A cross-sectional Mann-Whitney comparison showed
 AI-signal repositories scoring lower on composite performance
-($r_{rb}$\,=\,+0.128, $p$\,=\,0.042) and significantly worse on Change Failure Rate
-($r_{rb}$\,=\,+0.164, $p$\,=\,0.0004), driven by selection: AI tools are disproportionately
+($r_{rb}$\,=\,\MwuCompR, $p$\,=\,\MwuCompP) and significantly worse on Change Failure Rate
+($r_{rb}$\,=\,\MwuCfrR, $p$\,=\,\MwuCfrP), driven by selection: AI tools are disproportionately
 adopted by large, high-velocity projects that generate more detected failures. After
-propensity score matching on observable confounders ($n$\,=\,63 matched pairs), all
+propensity score matching on observable confounders ($n$\,=\,\PsmPairsN matched pairs), all
 differences attenuated to non-significance.
 
 \vspace{0.5em}
 \noindent
-An Interrupted Time Series (ITS) analysis on 35 repositories meeting the
+An Interrupted Time Series (ITS) analysis on \ItsN repositories meeting the
 pre-registered eligibility threshold ($\geq$12~months pre- and post-adoption,
-$n$\,=\,35\,>\,30) found no significant level change or slope change on any of the four
+$n$\,=\,{\ItsN}\,>\,30) found no significant level change or slope change on any of the four
 DORA dimensions at AI adoption. Lead Time showed a positive but non-significant
-level-shift ($\hat\beta_2$\,=\,+47.5\,h, 95\%~CI\,[$-$3.1,\,+98.1], $p$\,=\,0.066),
+level-shift ($\hat\beta_2$\,=\,{\ItsLtLevel}\,h, 95\%~CI\,\ItsLtCi, $p$\,=\,\ItsLtP),
 contradicting the hypothesis that AI tools compress review cycles. Placebo permutation
 testing and threshold sensitivity analysis confirmed the null result is not a design
 artefact.

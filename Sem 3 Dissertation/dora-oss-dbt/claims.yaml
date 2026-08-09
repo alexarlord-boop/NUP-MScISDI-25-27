@@ -1,0 +1,348 @@
+# ============================================================================
+# RESULTS PROVENANCE REGISTRY — single source of truth for every headline
+# number in dissertation.tex.
+#
+# Rules:
+#   1. NEVER change a `value` here without re-running the analysis that
+#      produces it. The registry mirrors the pipeline; it does not define it.
+#   2. Every claim states its `source` (the artifact/code that produces it).
+#      Claims with a `check:` block are verified automatically against CSVs
+#      by `mise run thesis-claims` (scripts/check_thesis.py).
+#   3. Claims with a `macro:` are emitted as LaTeX \newcommand definitions
+#      into claims.tex by scripts/gen_claims.py. Use the macro in the .tex
+#      instead of the literal number. Greek abstract (Περίληψη) keeps
+#      literal numbers with comma decimals — do NOT use macros there.
+#   4. `value` is the exact string typeset in English text (sign included,
+#      no \% or units — compose those in the .tex).
+#
+# Check types (see scripts/check_thesis.py):
+#   row_value: {file, where: {col: val}, col}   — cell equals value (rounded)
+#   row_count: {file, where?}                   — row count equals value
+#   agg:       {file, col, op: mean|median, where?, round}
+# ============================================================================
+
+claims:
+  # ── Sample and window ──────────────────────────────────────────────────
+  - id: sample_n
+    macro: SampleN
+    value: "341"
+    statement: Total repositories in the DORA sample across six ecosystems.
+    source: scripts/ingest.py candidate selection; mart tables in data/warehouse.duckdb.
+
+  - id: study_window
+    value: "January 2023 -- December 2024"
+    statement: Primary DORA measurement window (24 months).
+    source: scripts/ingest.py default window; docs/DECISIONS.md D-02.
+
+  # ── Score distribution (RQ1) ───────────────────────────────────────────
+  - id: composite_mean
+    macro: CompositeMean
+    value: "0.41"
+    statement: Mean composite DORA score, all 341 repositories.
+    source: analyses/dora_explorer.ipynb (score distribution section).
+
+  - id: composite_sd
+    macro: CompositeSd
+    value: "0.10"
+    statement: SD of composite DORA score, all 341 repositories.
+    source: analyses/dora_explorer.ipynb (score distribution section).
+
+  - id: composite_range
+    value: "0.18 -- 0.73"
+    statement: Range of composite scores; top repo gedoor/MyBookshelf (0.73).
+    source: analyses/dora_explorer.ipynb (score distribution section).
+
+  - id: lt_median_hours
+    macro: LtMedianH
+    value: "16"
+    statement: Median lead time (hours) across sample.
+    source: analyses/dora_explorer.ipynb (score distribution section).
+
+  - id: lt_p90_hours
+    macro: LtNinetyH
+    value: "1,834"
+    statement: 90th percentile lead time (hours).
+    source: analyses/dora_explorer.ipynb (score distribution section).
+
+  # ── GMM clustering (RQ2 / H3) ──────────────────────────────────────────
+  - id: gmm_n
+    macro: GmmN
+    value: "268"
+    statement: Repositories with non-null MTTR used for GMM.
+    source: analyses/gmm_clusters.csv
+    check: {type: row_count, file: analyses/gmm_clusters.csv}
+
+  - id: gmm_silhouette
+    macro: GmmSilhouette
+    value: "0.211"
+    statement: Silhouette at k=2 (selected); weak tier separation.
+    source: analyses/dora_explorer.ipynb (GMM model selection); gmm_model_selection.png.
+
+  - id: gmm_higher_n
+    macro: GmmHigherN
+    value: "196"
+    statement: Repositories in "Higher" GMM cluster.
+    source: analyses/gmm_clusters.csv
+    check: {type: row_count, file: analyses/gmm_clusters.csv, where: {gmm_label: Higher}}
+
+  - id: gmm_lower_n
+    macro: GmmLowerN
+    value: "72"
+    statement: Repositories in "Lower" GMM cluster.
+    source: analyses/gmm_clusters.csv
+    check: {type: row_count, file: analyses/gmm_clusters.csv, where: {gmm_label: Lower}}
+
+  - id: gmm_higher_mttr_med
+    value: "286.5"
+    statement: Median MTTR (h), Higher cluster.
+    source: analyses/gmm_clusters.csv
+    check: {type: agg, file: analyses/gmm_clusters.csv, col: mttr_p50_hours, op: median, where: {gmm_label: Higher}, round: 1}
+
+  - id: gmm_lower_mttr_med
+    value: "319.0"
+    statement: Median MTTR (h), Lower cluster.
+    source: analyses/gmm_clusters.csv
+    check: {type: agg, file: analyses/gmm_clusters.csv, col: mttr_p50_hours, op: median, where: {gmm_label: Lower}, round: 1}
+
+  # ── LASSO ordinal logistic (RQ3) ───────────────────────────────────────
+  - id: mcfadden_r2
+    macro: McFaddenR
+    value: "0.195"
+    statement: McFadden pseudo-R2 of full ordinal logistic model.
+    source: analyses/dora_explorer.ipynb (LASSO ordinal section).
+
+  - id: or_has_releases
+    macro: OrHasReleases
+    value: "5.259"
+    statement: Odds ratio, has_releases -> higher tier (strongest predictor).
+    source: analyses/regression_coefficients.csv
+    check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: has_releases}, col: OR}
+
+  - id: or_release_regularity
+    macro: OrReleaseReg
+    value: "0.011"
+    statement: Odds ratio, release_regularity (mean inter-release interval).
+    source: analyses/regression_coefficients.csv
+    check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: release_regularity}, col: OR}
+
+  - id: or_lead_time_cv
+    macro: OrLeadTimeCv
+    value: "1.585"
+    statement: Odds ratio, lead time CV (counterintuitive positive direction).
+    source: analyses/regression_coefficients.csv
+    check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: lead_time_cv}, col: OR}
+
+  - id: or_java_vs_go
+    macro: OrJavaGo
+    value: "2.270"
+    statement: Odds ratio, Java vs Go on composite tier.
+    source: analyses/regression_coefficients.csv
+    check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: Java vs Go}, col: OR}
+
+  - id: p_java_vs_go
+    macro: PJavaGo
+    value: "0.011"
+    statement: p-value for Java vs Go.
+    source: analyses/regression_coefficients.csv
+    check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: Java vs Go}, col: p_value}
+
+  - id: or_repo_age
+    macro: OrRepoAge
+    value: "0.986"
+    statement: Odds ratio, repository age in months (older = worse).
+    source: analyses/regression_coefficients.csv
+    check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: repo_age_months}, col: OR}
+
+  - id: or_lang_purity
+    macro: OrLangPurity
+    value: "0.984"
+    statement: Odds ratio, language purity.
+    source: analyses/regression_coefficients.csv
+    check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: lang_purity}, col: OR}
+
+  # ── Per-dimension OLS and RF (RQ3) ─────────────────────────────────────
+  - id: df_r2
+    macro: DfRsq
+    value: "0.675"
+    statement: R2 of Deploy Frequency OLS (most predictable dimension).
+    source: analyses/dora_explorer.ipynb (per-dimension OLS section).
+
+  - id: lt_r2
+    macro: LtRsq
+    value: "0.382"
+    statement: R2 of Lead Time OLS.
+    source: analyses/dora_explorer.ipynb (per-dimension OLS section).
+
+  - id: cfr_r2
+    macro: CfrRsq
+    value: "0.051"
+    statement: R2 of CFR OLS — CFR is essentially unpredictable (F p=0.503).
+    source: analyses/dora_explorer.ipynb (per-dimension OLS section).
+
+  - id: h1_df_java_go_p
+    value: "0.726"
+    statement: DF OLS Java-vs-Go p-value (H1 refutation evidence).
+    source: analyses/dimension_coefficients.csv
+    check: {type: row_value, file: analyses/dimension_coefficients.csv, where: {"dimension": "Deploy Freq ↑", "feature": "Java vs Go"}, col: p_value}
+
+  - id: rf_accuracy
+    macro: RfAccuracy
+    value: "46.6"
+    statement: Random Forest held-out accuracy (%, baseline 25%).
+    source: analyses/dora_explorer.ipynb (RF robustness section).
+
+  - id: rf_top_importance
+    value: "0.073"
+    statement: Top RF permutation importance (lead_time_cv).
+    source: analyses/rf_feature_importance.csv
+    check: {type: row_value, file: analyses/rf_feature_importance.csv, where: {feature: lead_time_cv}, col: imp_mean}
+
+  # ── AI signal detection (RQ4) ──────────────────────────────────────────
+  - id: ai_channels_n
+    macro: AiChannelsN
+    value: "33"
+    statement: AI detection channels (14 file, 10 reviewer-bot, 9 co-authorship).
+    source: scripts/detect_ai_signals.py (v4 signal list).
+
+  - id: ai_repos_n
+    macro: AiReposN
+    value: "152"
+    statement: Repositories with at least one AI signal.
+    source: analyses/rq4_ai_adopters.csv
+    check: {type: row_count, file: analyses/rq4_ai_adopters.csv}
+
+  - id: ai_rate_pct
+    macro: AiRatePct
+    value: "44.6"
+    statement: AI-signal repositories as % of sample (152/341).
+    source: derived from ai_repos_n / sample_n.
+
+  - id: tier1_n
+    macro: TierOneN
+    value: "83"
+    statement: Repositories meeting Tier-1 (high-confidence) criteria.
+    source: analyses/rq4_ai_adopters.csv
+    check: {type: row_count, file: analyses/rq4_ai_adopters.csv, where: {ai_tier: "1"}}
+
+  - id: gt_precision
+    value: "82% (14/17)"
+    statement: Manual ground-truth validation precision.
+    source: scripts/validate_gt.py; gt_results.json.
+
+  - id: adoption_post_window_pct
+    macro: PostWindowPct
+    value: "86"
+    statement: Share of datable adopters (130/151) with first signal after the 2023-24 DORA window.
+    source: analyses/rq4_ai_adopters.csv (ai_adoption_month); detect_ai_signals.py.
+
+  # ── Cross-sectional MWU (H5) ───────────────────────────────────────────
+  - id: mwu_composite_p
+    macro: MwuCompP
+    value: "0.042"
+    statement: MWU p, composite score, AI vs non-AI (AI worse).
+    source: analyses/h5_mannwhitney.csv
+    check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Composite score}, col: p}
+
+  - id: mwu_composite_r
+    macro: MwuCompR
+    value: "+0.128"
+    statement: Rank-biserial r, composite (positive = AI ranks worse).
+    source: analyses/h5_mannwhitney.csv
+    check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Composite score}, col: r_rb}
+
+  - id: mwu_cfr_p
+    macro: MwuCfrP
+    value: "0.0004"
+    statement: MWU p, CFR (Bonferroni-significant; selection artefact).
+    source: analyses/h5_mannwhitney.csv
+    check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Change Failure rank}, col: p}
+
+  - id: mwu_cfr_r
+    macro: MwuCfrR
+    value: "+0.164"
+    statement: Rank-biserial r, CFR.
+    source: analyses/h5_mannwhitney.csv
+    check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Change Failure rank}, col: r_rb}
+
+  - id: mwu_mttr_p
+    macro: MwuMttrP
+    value: "0.011"
+    statement: MWU p, MTTR rank.
+    source: analyses/h5_mannwhitney.csv
+    check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: MTTR rank}, col: p}
+
+  - id: ai_or_controlled
+    value: "0.631 (p=0.057)"
+    statement: AI ordinal OR after confounder control (attenuates to ns).
+    source: analyses/dora_explorer.ipynb (H5 ordinal regression section).
+
+  # ── PSM (H5) ───────────────────────────────────────────────────────────
+  - id: psm_pairs_n
+    macro: PsmPairsN
+    value: "63"
+    statement: Matched AI/control pairs (0.41 SD caliper); all outcomes ns after matching.
+    source: analyses/dora_explorer.ipynb (PSM section); psm_results.png.
+
+  # ── Event study / ITS (H5) ─────────────────────────────────────────────
+  - id: event_study_n
+    macro: EventStudyN
+    value: "20"
+    statement: Repositories with >=3 months pre/post for the event study.
+    source: analyses/dora_explorer.ipynb (event study section).
+
+  - id: its_n
+    macro: ItsN
+    value: "35"
+    statement: ITS-eligible repositories (>=12 months pre and post adoption).
+    source: analyses/dora_explorer.ipynb (ITS section, §27); its_panel_results.png.
+
+  - id: its_obs_n
+    macro: ItsObsN
+    value: "10,968"
+    statement: Repository-month observations in the ITS panel (Jan 2021 - Jun 2026).
+    source: analyses/dora_explorer.ipynb (ITS section, §27).
+
+  - id: its_lt_level
+    macro: ItsLtLevel
+    value: "+47.5"
+    statement: ITS Lead Time level change at adoption (hours) — wrong direction for H5.
+    source: analyses/dora_explorer.ipynb (ITS section, §27).
+
+  - id: its_lt_ci
+    macro: ItsLtCi
+    value: "[$-$3.1, +98.1]"
+    statement: 95% CI for ITS Lead Time level change.
+    source: analyses/dora_explorer.ipynb (ITS section, §27).
+
+  - id: its_lt_p
+    macro: ItsLtP
+    value: "0.066"
+    statement: p-value for ITS Lead Time level change (ns at 0.05).
+    source: analyses/dora_explorer.ipynb (ITS section, §27).
+
+  - id: placebo_n
+    macro: PlaceboN
+    value: "500"
+    statement: Placebo permutations; real estimates near permutation median.
+    source: analyses/dora_explorer.ipynb (ITS robustness, §27b); its_robustness.png.
+
+  - id: thresh6_n
+    value: "43"
+    statement: Repositories at the >=6-month sensitivity threshold (LT +24.2h, same direction).
+    source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
+
+  # ── Proxy validity (RQ5) ───────────────────────────────────────────────
+  - id: lt_min_prs
+    value: ">=600 merged PRs (met by 45% of sample)"
+    statement: Minimum activity for reliable LT estimation.
+    source: analyses/dora_explorer.ipynb (proxy stability, RQ5); rq5_proxy_stability.png.
+
+  - id: mttr_coverage
+    value: "70%"
+    statement: Repositories with reliable MTTR (30% structurally missing).
+    source: analyses/dora_explorer.ipynb (proxy stability, RQ5).
+
+  - id: df_coverage
+    value: "77%"
+    statement: Repositories meeting >=5 releases for reliable DF.
+    source: analyses/dora_explorer.ipynb (proxy stability, RQ5).

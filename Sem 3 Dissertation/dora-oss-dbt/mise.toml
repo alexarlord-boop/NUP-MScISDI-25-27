@@ -53,6 +53,32 @@ run = ".venv/bin/jupyter lab analyses/dora_explorer.ipynb"
 description = "Strip all cell outputs from notebook (before committing)"
 run = ".venv/bin/jupyter nbconvert --ClearOutputPreprocessor.enabled=True --inplace analyses/dora_explorer.ipynb"
 
+# ── thesis harness ────────────────────────────────────────────────────────────
+
+[tasks.thesis-gen]
+description = "Regenerate claims.tex + docs/CLAIMS.md from claims.yaml (single source of truth)"
+run = ".venv/bin/python scripts/gen_claims.py"
+
+[tasks.thesis-claims]
+description = "Verify claims.yaml headline numbers against analyses/*.csv"
+run = ".venv/bin/python scripts/check_thesis.py claims"
+
+[tasks.thesis-build]
+description = "Regenerate claims, compile PDF, fail on undefined refs/citations"
+run = """
+.venv/bin/python scripts/gen_claims.py
+latexmk -pdf -interaction=nonstopmode dissertation.tex
+.venv/bin/python scripts/check_thesis.py build
+"""
+
+[tasks.thesis-done]
+description = "Definition of done: claims + build + clean notebook (run before ending a session)"
+run = """
+.venv/bin/python scripts/gen_claims.py
+latexmk -pdf -interaction=nonstopmode dissertation.tex
+.venv/bin/python scripts/check_thesis.py all
+"""
+
 # ── DB helpers ────────────────────────────────────────────────────────────────
 
 [tasks.lock]
