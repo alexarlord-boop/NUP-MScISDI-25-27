@@ -18,8 +18,8 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | Chapter | Last examined | Grade | Top open fix |
 |---|---|---|---|
 | Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
-| 1 Introduction | — | — | |
-| 2 Literature Review | — | — | probe: critical engagement w/ vendor claims (RUBRIC known weak spots) |
+| 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
+| 2 Literature Review | 2026-08-09 examiner #1 | **C** on #2 · B on #6 · B on #1 | citation integrity (see Examiner Report 1 below) — defense-lethal until fixed |
 | 3 Methodology | — | — | |
 | 4 Data & Pipeline | — | — | |
 | 5 Results | — | — | migrate remaining literals to claims macros |
@@ -40,6 +40,32 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    paper draft. Candidate venues to discuss with supervisor (MSR, ESEM, EMSE, ICSME).
 5. Examiner sessions for all chapters (see quality board).
 
+## Examiner Report 1 — Literature Review (2026-08-09, separate examiner agent)
+
+Verdict: argumentative skeleton grades A (every section extracts its gap); the
+**citation layer caps criterion #2 at C** and is defense-lethal until repaired.
+
+Mandatory fixes (full detail in the report; verified replacements included):
+1. `bernardo2018` — NOT FOUND as cited (entry + in-text claim invented). Replace with
+   real Bernardo, da Costa & Kulesza, MSR 2018 (CI adoption vs PR delivery time).
+2. `wagner2019` — NOT FOUND; in-text ("test automation") contradicts own bib title
+   ("code reviews"). Replace ITS-in-SE exemplar with Zhao et al., ASE 2017 (RDD).
+3. Peng et al. + GitHub blog = the SAME experiment (95 devs, 55.8%); text presents
+   them as two studies and invents "243 developers". De-duplicate.
+4. `sanchez2023` — real work, fabricated co-authors/venue. Correct to arXiv:2304.14790
+   (bonus: it argues DORA doesn't transfer to OSS as-is → closest prior to RQ1).
+5. "Octoverse 73%" figure is NOT in Octoverse 2024 — misattributed (likely
+   StackOverflow 2024's 76%). **Propagates to DECISIONS D-07 + Results/Discussion.**
+6. `rahman2013` and `thongtanunam2017` — real papers, wrong descriptions (Rahman is
+   process-vs-code metrics, NOT language/defect-density; Thongtanunam has no PSM).
+7. Missing 2024–25 independent literature: METR RCT (arXiv:2507.09089, 19% slowdown
+   for experienced OSS devs — directly supports our +LT level shift!), Ziegler CACM
+   2024, Cui et al. field experiments, Stuart 2010 (PSM), GitClear 2024 report.
+   Repositions gap claim as "first repository-level DORA-metric evidence".
+8. Mechanical: \citep→\citet for ~12 narrative citations ("Rahman and Devanbu
+   (Rahman & Devanbu, 2013)" duplication); "Six hypotheses"→five (or restore H6);
+   verify DORA 2023 Elite LT threshold ("<1 day", text says "<1 hour").
+
 ## Supervisor feedback log
 
 No supervisor feedback received yet (supervisor not yet assigned/engaged).
@@ -52,6 +78,12 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-08-09 (b)** — Examiner session #1 (Literature Review): C/B/B. Citation
+  integrity audit found 2 unlocatable references, 1 fabricated bib entry, 3
+  misattributed findings, 1 double-counted study, 1 misattributed statistic that
+  propagates into D-07 and Results. 10 ordered fixes + 8 verified coverage additions
+  recorded above. Fix session pending.
 
 - **2026-08-09** — Fixed front-matter Greek-glyph rendering (babel main-language bug),
   `\textlatin{}` wraps in Περίληψη, inside-cover overflow, "Economies"→"Economics"
