@@ -19,7 +19,7 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 |---|---|---|---|
 | Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
 | 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
-| 2 Literature Review | 2026-08-09 examiner #1 | **C** on #2 · B on #6 · B on #1 | citation integrity (see Examiner Report 1 below) — defense-lethal until fixed |
+| 2 Literature Review | 2026-08-09 examiner #1 | **C** on #2 · B on #6 · B on #1 | mandatory fixes 1–6 APPLIED 2026-08-11; coverage additions (item 7) + mechanical pass (item 8) pending; then re-examine |
 | 3 Methodology | — | — | |
 | 4 Data & Pipeline | — | — | |
 | 5 Results | — | — | migrate remaining literals to claims macros |
@@ -78,6 +78,21 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-08-11** — Fix session for Examiner Report 1, mandatory fixes 1–6 applied.
+  Every replacement reference independently re-verified (arXiv/dblp/Semantic
+  Scholar/SO survey) before use — the examiner's own page numbers for Bernardo were
+  wrong (131–141, not 355–365), vindicating the re-verify rule. Changes: bernardo2018
+  → real MSR 2018 CI/delivery-time study (its PR-volume mechanism directly anticipates
+  our +LT shift; now said in §2.2); wagner2019 deleted → zhao2017 (ASE 2017, RDD);
+  Peng/GitHub de-duplicated (one experiment, 95 devs, 55.8%; "243 developers" removed);
+  sanchez2023 corrected to arXiv:2304.14790 and promoted to "closest prior work to RQ1"
+  (same anchor repos!); Octoverse-73% replaced with SO-2024 62%/76% in Intro §1.1,
+  §2.4, Results §AI-detection, Discussion §limitations + DECISIONS D-07; thongtanunam
+  PSM misattribution removed → stuart2010 methods anchor. Bib: −2 entries
+  (octoverse, thongtanunam), +2 (stackoverflow2024, stuart2010). thesis-claims 21/21,
+  build clean. Still open from Report 1: coverage additions (METR RCT, Ziegler, Cui,
+  GitClear), mechanical pass (\citep→\citet, "six hypotheses", DORA-2023 threshold).
 
 - **2026-08-09 (b)** — Examiner session #1 (Literature Review): C/B/B. Citation
   integrity audit found 2 unlocatable references, 1 fabricated bib entry, 3

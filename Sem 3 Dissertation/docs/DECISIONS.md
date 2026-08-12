@@ -38,7 +38,9 @@ importance as nonparametric cross-check. Text: §5 RQ3.
 **D-07 · AI detection = 33 observable channels, two confidence tiers** (2025-11)
 Detects artefact traces (config files, reviewer bots, co-author trailers), NOT
 self-reported usage; ground-truthed on a manual sample (82% precision). The gap to
-Octoverse's 73% self-reported adoption is a finding about observability, not an error.
+self-reported adoption (62% current use, Stack Overflow Developer Survey 2024 — the
+previously cited "Octoverse 73%" figure was a misattribution, corrected 2026-08-11)
+is a finding about observability, not an error.
 Tier-1 (high-confidence) used for sensitivity analysis. Text: §5 RQ4.
 
 **D-08 · ITS window extended to Jan 2021 – Jun 2026** (2026-05)
