@@ -19,7 +19,7 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 |---|---|---|---|
 | Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
 | 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
-| 2 Literature Review | 2026-08-15 examiner #2 | **B** on #2 (↑ from C) · B on #6 · B on #1 | all 8 Report-2 fixes APPLIED 2026-08-15; ready for examiner session #3 (needs A twice for "outstanding") |
+| 2 Literature Review | 2026-08-15 examiner #3 | **B** on #2 (A blocked by spot-audit find) · B #6 · B #1(capped) | Report-3's 5 blockers APPLIED same day; ready for examiner #4 (still needs A twice) |
 | 3 Methodology | — | — | |
 | 4 Data & Pipeline | — | — | |
 | 5 Results | — | — | migrate remaining literals to claims macros |
@@ -94,6 +94,28 @@ What separates the chapter from A (ordered by impact):
 #1 stays B regardless of this chapter: rubric requires a condensed paper draft +
 submission evidence (open item 4).
 
+## Examiner Report 3 — Literature Review A-bar attempt (2026-08-15, fresh examiner agent)
+
+Verdict: **B on #2 — A denied, correctly.** All 8 Report-2 fixes confirmed FIXED (8/8);
+all 5 new references verified at source with accurate in-text claims (5/5). The A was
+blocked by the random spot-audit of OLDER references (the second independent check):
+
+1. **hilton2016 finding-inversion** (pre-existing, survived audits 1–2): text said CI →
+   "higher merge rates"; the paper's Table 8 shows CI projects accept FEWER PRs
+   (23% vs 28%). Real findings: release >2× as often; accepted PRs merged 1.6h sooner.
+2. **Ch3 derivation contradiction**: §3.2 still said "H1, H3, H4 from Forsgren; H2 from
+   SPI literature" — contradicting Ch2's new grounding (decan/gousios+yu/vasilescu).
+3. H1 mechanism drift: Ch1 said "culture", Ch2 said "toolchain automation".
+4. "grounds the hypotheses" overclaim (three of five).
+5. Unhedged "first proxy stability analysis" in Ch1 contributions.
+
+All 5 APPLIED 2026-08-15 (Hilton rewrite re-verified against the primary PDF — incl.
+the inconvenient accept-fewer-PRs finding, stated honestly; Ch3 derivation now names
+the same sources as Ch2; culture+tooling merged in both H1 statements). Watch-items
+for examiner #4: keep the "delivery performance/DORA" scope qualifier verbatim; Decan's
+seven ecosystems exclude Go/Java (defence question — the "extends" hedge is the answer);
+#1 stays capped at B until a paper draft + submission evidence exist (open item 4).
+
 ## Supervisor feedback log
 
 No supervisor feedback received yet (supervisor not yet assigned/engaged).
@@ -106,6 +128,13 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-08-15 (d)** — Examiner session #3: B on #2 (A denied — spot-audit caught
+  hilton2016 finding-inversion + Ch2/Ch3 hypothesis-origin contradiction). Applied all
+  5 Report-3 blockers immediately; Hilton claims re-verified against primary PDF
+  (which also caught an error in the examiner's suggested wording: PRs merge "1.6h
+  faster", not "median 1.6h"). Build clean, claims 21/21, 56 pp. Next: examiner #4
+  attempts the first A.
 
 - **2026-08-15 (c)** — Applied all 8 Examiner-Report-2 fixes. Headline: H1/H2/H4 now
   grounded in §2.2 via four new Crossref-verified references — gousios2014 (ICSE'14,

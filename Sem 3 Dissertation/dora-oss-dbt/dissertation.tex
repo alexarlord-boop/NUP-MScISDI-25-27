@@ -445,7 +445,8 @@ Five hypotheses were pre-registered in the dissertation proposal
 
 \begin{description}[leftmargin=2em]
   \item[H1.] Repositories in Rust and Go ecosystems demonstrate higher Deployment
-    Frequency than Java repositories (ecosystem culture of frequent, composable releases).
+    Frequency than Java repositories (a culture of frequent, composable releases
+    supported by toolchain-integrated release automation).
   \item[H2.] PR review cycle time is the single strongest behavioural predictor of
     overall DORA tier.
   \item[H3.] At least two empirically distinct performance tiers exist across the sample.
@@ -469,8 +470,8 @@ This dissertation makes four contributions:
     (GitHub API $\to$ raw DuckDB tables $\to$ dbt transformation models $\to$
     analysis-ready marts).
   \item An empirical characterisation of DORA distributions across 341 OSS repositories
-    in six ecosystems, including the first proxy stability analysis quantifying minimum
-    event volumes.
+    in six ecosystems, including, to the best of our knowledge, the first proxy
+    stability analysis quantifying minimum event volumes.
   \item A systematic multi-method analysis of the AI tool adoption effect on DORA
     metrics using cross-sectional comparison, propensity score matching, event study,
     and interrupted time series designs.
@@ -533,15 +534,17 @@ merged pull requests more quickly after adopting Continuous Integration; a key r
 was the increased volume of pull request submissions after adoption. This volume
 mechanism---tooling that raises contribution throughput can lengthen, rather than
 shorten, delivery time---directly anticipates the direction of the Lead Time result
-reported in Chapter~5. \citet{hilton2016} surveyed
-the adoption of Continuous Integration in OSS, finding that CI adoption was associated
-with higher merge rates and faster pull request processing. CI build activity has been
+reported in Chapter~5. \citet{hilton2016} studied
+the usage, costs, and benefits of Continuous Integration in OSS, finding that projects
+using CI release more than twice as often and merge accepted pull requests sooner
+(median 1.6 hours faster), although they also accept a smaller share of incoming pull
+requests. CI build activity has been
 mined from Travis~CI logs at scale \citep{hilton2016, zhao2017}, but GitHub Releases
 as a proxy has not been systematically validated against known-good benchmarks.
 
 A parallel strand examines the dynamics of the pull-based development model that
-underlies the Lead Time proxy, and it grounds the hypotheses tested in this
-dissertation. \citet{gousios2014} characterised pull-based development across GitHub
+underlies the Lead Time proxy, and it grounds three of this dissertation's hypotheses
+(H1, H2, H4). \citet{gousios2014} characterised pull-based development across GitHub
 and analysed the factors governing whether and how quickly contributions are
 integrated; \citet{yu2015} modelled pull request evaluation latency directly, finding
 that the presence of continuous integration, pull request size, and project
@@ -554,8 +557,9 @@ structural characteristics (contributor count, popularity) predict delivery perf
 At the ecosystem level, \citet{decan2019} documented systematic differences in package
 dependency-network evolution and update dynamics across seven packaging ecosystems,
 establishing that release behaviour is partly an ecosystem-level property; H1 extends
-this observation with the directional conjecture that ecosystems with
-toolchain-integrated release automation (Rust's Cargo, Go modules) release more
+this observation with the directional conjecture that ecosystems whose culture of
+frequent, composable releases is supported by toolchain-integrated release automation
+(Rust's Cargo, Go modules) release more
 frequently than enterprise-centred Java projects.
 
 The closest prior work to this dissertation's RQ1 is by \citet{sanchez2023}, who argue that DORA metrics cannot be applied to OSS projects
@@ -680,9 +684,12 @@ the number of software releases per month.
 \section{Research Approach}
 
 The approach is \textbf{deductive}. Hypotheses H1 through H5 were derived from prior
-theoretical claims about DORA metrics (H1, H3, H4 from \citep{forsgren2018accelerate};
-H2 from the software process improvement literature; H5 from vendor productivity claims
-about AI tools) and then tested against data. No hypothesis was formulated post-hoc.
+literature and then tested against data: H1 from ecosystem-level release evidence
+\citep{decan2019} and DORA theory; H2 from the pull request latency literature
+\citep{gousios2014, yu2015}; H3 from the elite/laggard tier structure reported by
+\citet{forsgren2018accelerate}; H4 from structural-predictor evidence
+\citep{vasilescu2015}; H5 from vendor productivity claims about AI tools
+\citep{github_copilot_study2022}. No hypothesis was formulated post-hoc.
 The pre-registration document \citep{petrunin2025proposal} was filed before any data
 collection.
 
