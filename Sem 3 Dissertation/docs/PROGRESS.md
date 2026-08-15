@@ -19,7 +19,7 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 |---|---|---|---|
 | Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
 | 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
-| 2 Literature Review | 2026-08-15 examiner #2 | **B** on #2 (↑ from C) · B on #6 · B on #1 | A-blockers: ground H1/H2/H4 in Ch2 + ND-1 uncited Travis clause (see Examiner Report 2) |
+| 2 Literature Review | 2026-08-15 examiner #2 | **B** on #2 (↑ from C) · B on #6 · B on #1 | all 8 Report-2 fixes APPLIED 2026-08-15; ready for examiner session #3 (needs A twice for "outstanding") |
 | 3 Methodology | — | — | |
 | 4 Data & Pipeline | — | — | |
 | 5 Results | — | — | migrate remaining literals to claims macros |
@@ -106,6 +106,18 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-08-15 (c)** — Applied all 8 Examiner-Report-2 fixes. Headline: H1/H2/H4 now
+  grounded in §2.2 via four new Crossref-verified references — gousios2014 (ICSE'14,
+  pull-based model) + yu2015 (MSR'15, PR latency determinants) ground H2;
+  vasilescu2015 (ESEC/FSE'15, team size/CI → outcomes) grounds H4; decan2019 (EMSE
+  24(1), seven-ecosystem release dynamics) grounds H1's ecosystem premise. Also:
+  ND-1 Travis clause now cited (hilton2016+zhao2017); ND-2 triple clause de-duped
+  (full form kept at Becker only); ND-3 Liang paragraph linked to METR's measured
+  perception gap; "to the best of our knowledge" added to first-evidence claim;
+  cui2025 bib updated to Management Science (2026), doi 10.1287/mnsc.2025.00535;
+  Forsgren name-dup fixed (line ~401); Ch5 "five"→"four" anchor repos. Build clean,
+  claims 21/21, 56 pp. Bibliography now 27 entries, all verified at source.
 
 - **2026-08-15 (b)** — Examiner session #2 (fresh agent, regression + re-grade):
   **#2 C→B**, #6 B, #1 B. 10/10 Report-1 defects verified fixed; 9/9 new references
