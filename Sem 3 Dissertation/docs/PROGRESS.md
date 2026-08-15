@@ -19,7 +19,7 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 |---|---|---|---|
 | Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
 | 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
-| 2 Literature Review | 2026-08-09 examiner #1 | **C** on #2 · B on #6 · B on #1 | mandatory fixes 1–6 APPLIED 2026-08-11; coverage additions (item 7) + mechanical pass (item 8) pending; then re-examine |
+| 2 Literature Review | 2026-08-15 examiner #2 | **B** on #2 (↑ from C) · B on #6 · B on #1 | A-blockers: ground H1/H2/H4 in Ch2 + ND-1 uncited Travis clause (see Examiner Report 2) |
 | 3 Methodology | — | — | |
 | 4 Data & Pipeline | — | — | |
 | 5 Results | — | — | migrate remaining literals to claims macros |
@@ -66,6 +66,34 @@ Mandatory fixes (full detail in the report; verified replacements included):
    (Rahman & Devanbu, 2013)" duplication); "Six hypotheses"→five (or restore H6);
    verify DORA 2023 Elite LT threshold ("<1 day", text says "<1 hour").
 
+## Examiner Report 2 — Literature Review re-exam (2026-08-15, fresh examiner agent)
+
+Verdict: **#2 C→B**. All 10 Report-1 defects confirmed FIXED (regression table 10/10);
+all 9 new/corrected references re-verified at source including in-text numbers (9/9).
+"The citation layer that was defense-lethal in Report 1 is now sound."
+
+What separates the chapter from A (ordered by impact):
+1. **H1/H2/H4 have zero literature grounding in Ch2** (A-blocker, carried from
+   Report 1): add cited grounding (H2: pull-based development/review-latency lit,
+   e.g. Gousios et al.; H4: repo-structure predictors; H1: release-cadence evidence)
+   OR reframe H1/H4 as exploratory expectations in Ch1. Verify all additions at source.
+2. **ND-1**: lines ~538–540 "Deploys per day…extracted from Travis CI logs in prior
+   work" is UNCITED (orphaned by wagner2019 deletion) — cite hilton2016/zhao2017 or
+   delete the clause.
+3. **ND-2**: "positive Lead Time level-shift found in this dissertation's ITS
+   analysis" clause appears 3× (~535, ~594, ~604) — keep once (at Becker), vary others.
+4. **ND-3**: Liang paragraph (~601–605) restates the perception theme the new bracket
+   paragraph established — add one linking clause to METR's measured gap.
+5. cui2025 bib: now published — Management Science (2026), doi 10.1287/mnsc.2025.00535.
+6. Add "To the best of our knowledge" to the "first such evidence" claim (~615) and
+   never paraphrase away the "delivery performance/DORA metrics" qualifier (repo-level
+   Copilot DiD studies of contribution activity exist).
+7. Line ~401: "Forsgren, Humble, and Kim's Accelerate \citep{...}" name duplication.
+8. Bonus (Ch5): line ~942 says "five well-known repositories", only four named.
+
+#1 stays B regardless of this chapter: rubric requires a condensed paper draft +
+submission evidence (open item 4).
+
 ## Supervisor feedback log
 
 No supervisor feedback received yet (supervisor not yet assigned/engaged).
@@ -78,6 +106,13 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-08-15 (b)** — Examiner session #2 (fresh agent, regression + re-grade):
+  **#2 C→B**, #6 B, #1 B. 10/10 Report-1 defects verified fixed; 9/9 new references
+  verified at source incl. in-text numbers. 8 remaining fixes recorded (Report 2
+  above); top A-blockers: H1/H2/H4 grounding + ND-1 uncited Travis clause. Also
+  caught: cui2025 now published (Mgmt Sci 2026), Ch5 "five vs four" anchor count,
+  and an inaccuracy in this log's 08-15(a) entry (corrected in place).
 
 - **2026-08-15** — Coverage additions + mechanical pass (Examiner Report 1 items 7–8).
   All four new refs verified at source before citing (arXiv, Crossref DOI, primary PDF,
@@ -99,8 +134,10 @@ opinions on conflict.
   our +LT shift; now said in §2.2); wagner2019 deleted → zhao2017 (ASE 2017, RDD);
   Peng/GitHub de-duplicated (one experiment, 95 devs, 55.8%; "243 developers" removed);
   sanchez2023 corrected to arXiv:2304.14790 and promoted to "closest prior work to RQ1"
-  (same anchor repos!); Octoverse-73% replaced with SO-2024 62%/76% in Intro §1.1,
-  §2.4, Results §AI-detection, Discussion §limitations + DECISIONS D-07; thongtanunam
+  (same anchor repos!); Octoverse-73% replaced with SO-2024 62%/76% in §2.4, Results
+  §AI-detection, Discussion §limitations + DECISIONS D-07 (in Intro §1.1 the Octoverse
+  cite was swapped to github_copilot_study2022 — no statistic there; log corrected
+  2026-08-15 per Examiner Report 2); thongtanunam
   PSM misattribution removed → stuart2010 methods anchor. Bib: −2 entries
   (octoverse, thongtanunam), +2 (stackoverflow2024, stuart2010). thesis-claims 21/21,
   build clean. Still open from Report 1: coverage additions (METR RCT, Ziegler, Cui,
