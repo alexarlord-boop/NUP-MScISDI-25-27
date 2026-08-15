@@ -19,7 +19,7 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 |---|---|---|---|
 | Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
 | 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
-| 2 Literature Review | 2026-08-15 examiner #3 | **B** on #2 (A blocked by spot-audit find) · B #6 · B #1(capped) | Report-3's 5 blockers APPLIED same day; ready for examiner #4 (still needs A twice) |
+| 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
 | 3 Methodology | — | — | |
 | 4 Data & Pipeline | — | — | |
 | 5 Results | — | — | migrate remaining literals to claims macros |
@@ -116,6 +116,25 @@ for examiner #4: keep the "delivery performance/DORA" scope qualifier verbatim; 
 seven ecosystems exclude Go/Java (defence question — the "extends" hedge is the answer);
 #1 stays capped at B until a paper draft + submission evidence exist (open item 4).
 
+## Examiner Report 4 — FIRST A on #2 (2026-08-15, fresh examiner agent)
+
+Verdict: **#2 = A (first), #6 = A, #1 = B (capped until paper draft + submission
+evidence).** All 5 Report-3 fixes verified FIXED (Hilton re-checked against primary
+PDF — all three clauses match exactly). Third-generation spot audit (bernal2017,
+penfold2013, liang2024 — never previously audited) 3/3 verified. Quote: "The A is
+earned; saying otherwise would be goalpost-moving."
+
+Watch-items for confirming session #5 (none are blockers):
+1. penfold2013 precision: paper says "minimum of 8" per side; text said "eight to
+   twelve" → trimmed to "eight" + "12-month threshold exceeds this minimum"
+   (APPLIED 2026-08-15(e); #5 must re-verify).
+2. Scope qualifier at the gap claim must stay verbatim: "repository-level evidence on
+   delivery performance" + "to the best of our knowledge" (repo-level Copilot DiD
+   studies of contribution ACTIVITY exist).
+3. Log-entry correction applied: Hilton's "(median 1.6 hours faster)" is correct —
+   the paper compares medians. Standing defence-prep: Hilton accept-fewer-PRs
+   (23% vs 28%); Decan's seven ecosystems exclude Go/Java.
+
 ## Supervisor feedback log
 
 No supervisor feedback received yet (supervisor not yet assigned/engaged).
@@ -129,12 +148,22 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-08-15 (e)** — Examiner session #4: **FIRST A on #2, A on #6** (B on #1,
+  capped). 5/5 Report-3 fixes held; gen-3 spot audit 3/3 clean. Applied watch-item 1
+  (penfold "eight to twelve"→"eight", threshold "exceeds this minimum") and
+  watch-item 3 (corrected THIS log's own 08-15(d) claim about the Hilton median
+  wording — examiner audits the log too). Build clean, claims 21/21. Next: confirming
+  examiner session #5; if it holds A, Ch2 is "outstanding" per rubric and focus moves
+  to the paper draft (the #1 cap) and the next chapter.
+
 - **2026-08-15 (d)** — Examiner session #3: B on #2 (A denied — spot-audit caught
   hilton2016 finding-inversion + Ch2/Ch3 hypothesis-origin contradiction). Applied all
-  5 Report-3 blockers immediately; Hilton claims re-verified against primary PDF
-  (which also caught an error in the examiner's suggested wording: PRs merge "1.6h
-  faster", not "median 1.6h"). Build clean, claims 21/21, 56 pp. Next: examiner #4
-  attempts the first A.
+  5 Report-3 blockers immediately; Hilton claims re-verified against primary PDF.
+  [Correction 2026-08-15(e), per Examiner 4: this entry originally claimed examiner
+  #3's "median 1.6h" wording was wrong — but Hilton's comparison IS of medians ("the
+  median pull request is merged 1.6 hours faster"); the dissertation text "(median
+  1.6 hours faster)" is correct and must not be "fixed".] Build clean, claims 21/21,
+  56 pp. Next: examiner #4 attempts the first A.
 
 - **2026-08-15 (c)** — Applied all 8 Examiner-Report-2 fixes. Headline: H1/H2/H4 now
   grounded in §2.2 via four new Crossref-verified references — gousios2014 (ICSE'14,
