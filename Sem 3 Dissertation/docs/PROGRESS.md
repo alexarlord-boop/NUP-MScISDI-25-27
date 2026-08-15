@@ -79,6 +79,18 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-08-15** — Coverage additions + mechanical pass (Examiner Report 1 items 7–8).
+  All four new refs verified at source before citing (arXiv, Crossref DOI, primary PDF,
+  GitClear page; Cui title/date differed from examiner's version — again). §2.4 now
+  brackets vendor evidence with independent 2024–25 studies: Cui et al. +26.1%
+  (4,867 devs, enterprise), Ziegler CACM (perception), METR RCT −19% (16 experienced
+  OSS maintainers, 246 issues — closest population to ours, supports +LT shift),
+  GitClear churn (grey lit, consistent w/ CFR finding). Gap claim repositioned to
+  "first repository-level DORA-metric evidence". Mechanical: all 13 narrative
+  \citep→\citet; "Six hypotheses"→Five; DORA-2023 Elite thresholds corrected against
+  report p.12 (LT < one day, not one hour). Build + claims 21/21 green. 55 pp.
+  Next: examiner session #2 (re-examination).
+
 - **2026-08-11** — Fix session for Examiner Report 1, mandatory fixes 1–6 applied.
   Every replacement reference independently re-verified (arXiv/dblp/Semantic
   Scholar/SO survey) before use — the examiner's own page numbers for Bernardo were

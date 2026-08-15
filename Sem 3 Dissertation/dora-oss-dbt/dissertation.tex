@@ -440,7 +440,7 @@ an interrupted time series design---is the primary question this dissertation ad
 
 \section{Hypotheses}
 
-Six hypotheses were pre-registered in the dissertation proposal
+Five hypotheses were pre-registered in the dissertation proposal
 \citep{petrunin2025proposal}:
 
 \begin{description}[leftmargin=2em]
@@ -499,14 +499,14 @@ Chapter~\ref{sec:conclusion} concludes and identifies future work.
 
 The Deployment Frequency, Lead Time for Changes, Change Failure Rate, and Mean Time to
 Restore framework originated in the annual State of DevOps surveys conducted from 2013
-onwards, with the definitive theoretical synthesis published by Forsgren and colleagues in
-\textit{Accelerate} \citep{forsgren2018accelerate}. The four metrics were selected because
+onwards, with the definitive theoretical synthesis published by \citet{forsgren2018accelerate}
+in \textit{Accelerate}. The four metrics were selected because
 they capture both throughput (DF, LT) and stability (CFR, MTTR) of the software delivery
 process, and because their joint high performance---what Forsgren et al. term
 ``elite'' performance---was associated with superior organisational outcomes across four
 years of survey data. The 2023 State of DevOps Report \citep{dora2023} updated threshold
-definitions: Elite performers deploy on demand (multiple times per day), have lead times
-under one hour, change failure rates below 5\%, and restore service in under one hour.
+definitions: Elite performers deploy on demand, have change lead times under one day,
+change failure rates of 5\%, and recover from failed deployments in under one hour.
 
 Critically, all DORA survey evidence is drawn from self-reported data from professional
 software engineers at organisations with established DevOps practices. OSS projects are
@@ -517,31 +517,29 @@ a product calendar is an open question this dissertation addresses empirically.
 \section{OSS Quality and Process Measurement}
 
 A body of prior work has attempted to measure quality and process efficiency in OSS using
-GitHub event data. Rahman and Devanbu \citep{rahman2013} demonstrated that process
+GitHub event data. \citet{rahman2013} demonstrated that process
 metrics---measures of how code is developed, such as change frequency and developer
 activity---consistently outperform static code metrics for defect prediction, a finding
 that motivates this dissertation's use of process-level proxies for delivery
-performance. Kalliamvakou and colleagues
-\citep{kalliamvakou2014promises} conducted a large-scale study of GitHub repositories,
+performance. \citet{kalliamvakou2014promises} conducted a large-scale study of GitHub repositories,
 identifying that the majority of repositories are personal or experimental projects rather
 than mature collaborative software, which has direct implications for any study selecting
 a representative OSS sample.
 
 More recently, studies using CI/CD event data have attempted to operationalise DevOps
-velocity in OSS. Bernardo and colleagues \citep{bernardo2018} analysed 162,653 pull
+velocity in OSS. \citet{bernardo2018} analysed 162,653 pull
 requests across 87 GitHub projects and found that only 51.3\% of projects delivered
 merged pull requests more quickly after adopting Continuous Integration; a key reason
 was the increased volume of pull request submissions after adoption. This volume
 mechanism---tooling that raises contribution throughput can lengthen, rather than
 shorten, delivery time---directly anticipates the positive Lead Time level-shift found
-in this dissertation's ITS analysis. Hilton and colleagues \citep{hilton2016} surveyed
+in this dissertation's ITS analysis. \citet{hilton2016} surveyed
 the adoption of Continuous Integration in OSS, finding that CI adoption was associated
 with higher merge rates and faster pull request processing. Deploys per day, a rough
 proxy for DF, has been extracted from Travis CI logs in prior work, but GitHub Releases
 as a proxy has not been systematically validated against known-good benchmarks.
 
-The closest prior work to this dissertation's RQ1 is by Sánchez~Ruiz and colleagues
-\citep{sanchez2023}, who argue that DORA metrics cannot be applied to OSS projects
+The closest prior work to this dissertation's RQ1 is by \citet{sanchez2023}, who argue that DORA metrics cannot be applied to OSS projects
 as-is and propose adapted proxies (release frequency, lead time for released changes,
 time to repair code, and bug issue rate) computed automatically from GitHub repository
 data rather than surveys, demonstrated on angular, kubernetes, tensorflow, and vscode.
@@ -552,7 +550,7 @@ benchmark-based validation strategy, using the same anchor repositories.
 \section{Interrupted Time Series in Software Engineering Research}
 
 The interrupted time series (ITS) design, formalised for public health interventions by
-Bernal and colleagues \citep{bernal2017}, models an outcome variable as a function of time,
+\citet{bernal2017}, models an outcome variable as a function of time,
 an indicator for the post-intervention period, and the interaction of time with the
 post-intervention indicator. It is the strongest observational design for estimating
 causal effects of a discrete policy or technology change when randomised assignment is
@@ -560,7 +558,7 @@ not feasible.
 
 Quasi-experimental before/after designs have been applied in software engineering to
 evaluate the effects of tool adoption on development outcomes. The closest design
-precedent is by Zhao and colleagues \citep{zhao2017}, who used regression
+precedent is by \citet{zhao2017}, who used regression
 discontinuity---a design closely related to segmented-regression ITS---to estimate how
 Travis CI adoption changed pull request handling, testing, and release practices across
 a large sample of GitHub projects. The design requires sufficient
@@ -572,15 +570,35 @@ drove the 12-month pre/post eligibility threshold used in this dissertation.
 
 The deployment of large-language-model-based coding assistants at scale is recent enough
 that rigorous empirical evaluation is sparse. The most-cited evidence is a single
-controlled experiment conducted by GitHub, reported by Peng and colleagues
-\citep{peng2023impact} and summarised on the company's research blog
+controlled experiment conducted by GitHub, reported by \citet{peng2023impact} and
+summarised on the company's research blog
 \citep{github_copilot_study2022}: 95 developers completing a specific HTTP server task
 were 55.8\% faster with Copilot. However, the task was constrained, the outcome measure
 was time-to-completion rather than a sustained production metric, the study design was
 not preregistered, and the experiment was conducted by the vendor of the tool under
 evaluation. It measures a laboratory task, not sustained OSS DevOps performance.
 
-Liang and colleagues \citep{liang2024} surveyed 410 software practitioners about their
+Independent evaluations published in 2024--2025 complicate this picture, and their
+results bracket a wide range. At the positive end, \citet{cui2025} pooled three field
+experiments run at Microsoft, Accenture, and a Fortune~100 firm ($n$\,=\,4,867
+developers) and estimated a 26.1\% increase in completed tasks for developers granted
+Copilot access, with the largest gains among less experienced developers.
+\citet{ziegler2024}, analysing telemetry and survey data from Copilot users, found that
+suggestion acceptance rates track self-reported productivity---but the outcome remains
+perception, not delivery performance. At the negative end, the METR randomised
+controlled trial \citep{becker2025} assigned 246 real issues in mature OSS repositories
+to 16 experienced maintainers with AI assistance randomly enabled or disabled: AI
+assistance \textit{increased} task completion time by 19\%, even as participants
+estimated it had made them 20\% faster. Of all existing evidence, this study is closest
+in population to the present dissertation---experienced developers in mature OSS
+repositories---and its direction is consistent with the positive Lead Time level-shift
+found in this dissertation's ITS analysis. At the code-quality margin, a longitudinal
+industry analysis of 153 million changed lines \citep{gitclear2024} reports rising code
+churn and copy-paste duplication coinciding with AI-assistant adoption; this is grey
+literature, but directionally consistent with the elevated raw Change Failure Rate
+observed among AI-adopting repositories in this study's cross-sectional comparison.
+
+\citet{liang2024} surveyed 410 software practitioners about their
 experience with AI coding tools and found that while users reported faster initial code
 generation, they also reported increased time spent reviewing and correcting AI-generated
 outputs---a finding that may explain the positive Lead Time level-shift found in this
@@ -589,9 +607,14 @@ dissertation's ITS analysis. The 2024 Stack Overflow Developer Survey
 in their development workflow, with 62\% currently using them; such self-report surveys
 sample developers broadly and may overestimate adoption in OSS maintenance contexts.
 
-No prior study has applied ITS---or any before/after quasi-experimental design---to the
-question of whether AI coding tool adoption changes DORA metrics in real-world OSS
-repositories. This dissertation fills that gap.
+The emerging picture is thus contested: positive task-completion effects in enterprise
+settings, a negative time effect for experienced OSS maintainers, perception--reality
+gaps in both directions, and quality concerns at the margin. What no existing study
+provides is repository-level evidence on \textit{delivery performance}: whether AI
+adoption changes DORA metrics, measured from repository artefacts over multi-year
+windows, in real-world OSS projects. This dissertation provides the first such
+evidence, combining an interrupted time series design with matched observational
+comparisons.
 
 \section{Propensity Score Matching in Software Engineering Research}
 
@@ -602,7 +625,7 @@ constructing a matched sample in which each treated unit (AI adopter) is paired 
 control unit (non-adopter) with similar values on pre-treatment covariates, as summarised
 by the propensity score.
 
-Stuart \citep{stuart2010} provides the canonical review of matching methods, including
+\citet{stuart2010} provides the canonical review of matching methods, including
 the practical guidance on caliper choice and covariate balance diagnostics
 (standardised mean differences below 0.1) that informs the matching design used in this
 dissertation. Applications of PSM in empirical software engineering remain
@@ -619,8 +642,8 @@ AI-adopting repositories differ from non-adopters on unmeasured dimensions.
 
 \section{Research Philosophy}
 
-Following the \textit{research onion} framework of Saunders and colleagues
-\citep{saunders2019}, this study adopts a \textbf{positivist} epistemological stance.
+Following the \textit{research onion} framework of \citet{saunders2019},
+this study adopts a \textbf{positivist} epistemological stance.
 The assumption is that the phenomena of interest---repository performance and the effect
 of tool adoption---exist independently of the researcher's observation, and that they are
 measurable through objective indicators derived from the public event logs that GitHub
@@ -1528,7 +1551,7 @@ The estimated +47.5-hour Lead Time increase at AI adoption ($p$\,=\,0.066) merit
 attention even at non-significance. If the sign is correct, it suggests AI tools may
 increase PR volume faster than the review capacity to process them---a deployment of
 more code with the same human review bandwidth produces longer queues and higher median
-cycle times. This is consistent with Liang and colleagues' \citep{liang2024} finding that
+cycle times. This is consistent with \citeauthor{liang2024}'s \citeyearpar{liang2024} finding that
 AI tool users report increased time reviewing AI-generated outputs. It is also consistent
 with the dose-response Deploy Frequency signal found cross-sectionally: if AI adopters
 file more PRs (higher DF), but these PRs still require human review, lead time would
@@ -1709,6 +1732,12 @@ DORA metrics becomes detectable.
 \bibliographystyle{apalike}
 \begin{thebibliography}{99}
 
+\bibitem[Becker et al.(2025)]{becker2025}
+Becker, J., Rush, N., Barnes, E., and Rein, D. (2025).
+\newblock Measuring the impact of early-2025 AI on experienced open-source
+  developer productivity.
+\newblock \textit{arXiv preprint arXiv:2507.09089}.
+
 \bibitem[Bernal et al.(2017)]{bernal2017}
 Bernal, J.~L., Cummins, S., and Gasparrini, A. (2017).
 \newblock Interrupted time series regression for the evaluation of public health
@@ -1722,6 +1751,12 @@ Bernardo, J.~H., da~Costa, D.~A., and Kulesza, U. (2018).
 \newblock In \textit{Proceedings of the 15th International Conference on Mining
   Software Repositories (MSR 2018)}, pages 131--141. ACM.
 
+\bibitem[Cui et al.(2025)]{cui2025}
+Cui, K.~Z., Demirer, M., Jaffe, S., Musolff, L., Peng, S., and Salz, T. (2025).
+\newblock The effects of generative AI on high-skilled work: Evidence from
+  three field experiments with software developers.
+\newblock Working paper, Massachusetts Institute of Technology.
+
 \bibitem[DORA(2023)]{dora2023}
 DORA. (2023).
 \newblock \textit{State of DevOps Report 2023}.
@@ -1732,6 +1767,12 @@ DORA. (2023).
 Forsgren, N., Humble, J., and Kim, G. (2018).
 \newblock \textit{Accelerate: The Science of Lean Software and DevOps}.
 \newblock IT Revolution Press.
+
+\bibitem[GitClear(2024)]{gitclear2024}
+GitClear. (2024).
+\newblock \textit{Coding on Copilot: 2023 data suggests downward pressure on
+  code quality}.
+\newblock Retrieved from \url{https://www.gitclear.com/coding_on_copilot_data_shows_ais_downward_pressure_on_code_quality}.
 
 \bibitem[GitHub(2022)]{github_copilot_study2022}
 GitHub. (2022).
@@ -1825,6 +1866,12 @@ Zhao, Y., Serebrenik, A., Zhou, Y., Filkov, V., and Vasilescu, B. (2017).
   practices: A large-scale empirical study.
 \newblock In \textit{Proceedings of the 32nd IEEE/ACM International Conference
   on Automated Software Engineering (ASE 2017)}, pages 60--71.
+
+\bibitem[Ziegler et al.(2024)]{ziegler2024}
+Ziegler, A., Kalliamvakou, E., Li, X.~A., Rice, A., Rifkin, D., Simister, S.,
+  Sittampalam, G., and Aftandilian, E. (2024).
+\newblock Measuring GitHub Copilot's impact on productivity.
+\newblock \textit{Communications of the ACM}, 67(3):54--63.
 
 \end{thebibliography}
 
