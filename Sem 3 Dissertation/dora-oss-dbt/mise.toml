@@ -71,6 +71,13 @@ latexmk -pdf -interaction=nonstopmode dissertation.tex
 .venv/bin/python scripts/check_thesis.py build
 """
 
+[tasks.paper]
+description = "Compile the condensed paper draft (../paper-draft, IEEE format, shares claims.tex)"
+run = """
+.venv/bin/python scripts/gen_claims.py
+cd ../paper-draft && latexmk -pdf -interaction=nonstopmode main.tex
+"""
+
 [tasks.thesis-done]
 description = "Definition of done: claims + build + clean notebook (run before ending a session)"
 run = """

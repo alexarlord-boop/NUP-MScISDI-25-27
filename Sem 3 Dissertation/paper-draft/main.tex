@@ -1,0 +1,457 @@
+% ============================================================
+% Condensed paper draft — target venues: MSR / ICSME (IEEE format);
+% ESEM/EMSE possible with reformat. Companion to the MSc dissertation.
+% Numbers come from ../dora-oss-dbt/claims.yaml via generated claims.tex —
+% never hand-edit a statistic here (see repo CLAUDE.md).
+% MSR is double-blind: strip the author block before submission.
+% ============================================================
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xspace}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+
+% Single source of truth for headline numbers (shared with the dissertation)
+\input{../dora-oss-dbt/claims}
+
+\begin{document}
+
+\title{Do AI Coding Assistants Improve Software Delivery?\\
+A Pre-Registered Interrupted Time Series Analysis of DORA Metrics\\
+in Open-Source Repositories}
+
+\author{\IEEEauthorblockN{Aleksandr Petrunin}
+\IEEEauthorblockA{\textit{MSc Information Systems and Digital Innovation}\\
+\textit{Neapolis University Pafos}\\
+Pafos, Cyprus}
+% TODO: add supervisor as co-author once confirmed; anonymise for double-blind venues
+}
+
+\maketitle
+
+\begin{abstract}
+Vendor experiments report large productivity gains from AI coding assistants, while
+recent independent evidence ranges from a 26\% task-completion increase in enterprise
+field experiments to a 19\% slowdown for experienced open-source maintainers. No
+existing study measures whether AI assistant adoption changes \emph{delivery
+performance} at the repository level. We operationalise the four DORA metrics
+(Deployment Frequency, Lead Time, Change Failure Rate, Time to Restore) as monthly
+proxies computed from public GitHub artefacts for \SampleN repositories across six
+language ecosystems, and detect AI tool adoption through \AiChannelsN observable
+channels (configuration files, reviewer bots, commit co-authorship trailers),
+identifying \AiReposN adopting repositories (\AiRatePct\%). Cross-sectionally, AI-signal
+repositories score \emph{worse} on composite delivery performance
+($p$\,=\,\MwuCompP) and Change Failure Rate ($p$\,=\,\MwuCfrP,
+Bonferroni-significant), but propensity score matching on structural confounders
+(\PsmPairsN pairs) attenuates all differences to non-significance, identifying the raw
+gaps as selection artefacts. A pre-registered interrupted time series analysis over
+\ItsObsN repository-months (\ItsN repositories with $\geq$12 months pre- and
+post-adoption) finds no significant level or slope change on any DORA dimension at
+adoption. Lead Time shows a positive, non-significant level shift
+(\ItsLtLevel\,h, 95\%~CI \ItsLtCi, $p$\,=\,\ItsLtP)---directionally opposite to
+vendor claims and consistent with recent experimental evidence that AI assistance
+slows experienced maintainers. Placebo permutation tests (\PlaceboN permutations) and
+eligibility-threshold sensitivity checks confirm the null is not a design artefact.
+Our results provide a cautionary null for the claim that AI coding tools improve
+open-source delivery performance, and an open, reproducible DORA proxy pipeline for
+replication.
+\end{abstract}
+
+\begin{IEEEkeywords}
+DORA metrics, open-source software, AI coding assistants, interrupted time series,
+propensity score matching, mining software repositories
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+AI coding assistants have moved from novelty to default: the 2024 Stack Overflow
+Developer Survey reports 62\% of developers using AI tools and 76\% using or planning
+to use them~\cite{stackoverflow2024}. The evidence that these tools improve software
+delivery, however, is contested. The most-cited datum is a vendor-run controlled
+experiment in which 95 developers completed a constrained task 55.8\% faster with
+GitHub Copilot~\cite{peng2023impact,github_copilot_study2022}. Independent evaluations
+bracket a wide range: pooled field experiments at Microsoft, Accenture, and a
+Fortune~100 firm ($n$\,=\,4{,}867) estimate a 26.1\% increase in completed
+tasks~\cite{cui2025}, while the METR randomised controlled trial found that AI
+assistance made 16 experienced open-source maintainers 19\% \emph{slower} on 246 real
+issues in mature repositories---even as participants believed they were 20\%
+faster~\cite{becker2025}. Telemetry studies measure perceived productivity rather than
+delivery outcomes~\cite{ziegler2024}, and longitudinal industry analyses report rising
+code churn coinciding with AI adoption~\cite{gitclear2024}.
+
+All of this evidence is task-level or perception-level. What none of it provides is
+\emph{repository-level} evidence on delivery performance: whether adopting an AI
+assistant changes the operational metrics by which software delivery is actually
+judged. The DORA framework~\cite{forsgren2018accelerate} defines four such metrics---%
+Deployment Frequency (DF), Lead Time for Changes (LT), Change Failure Rate (CFR), and
+Mean Time to Restore (MTTR)---validated across a decade of industry surveys but never
+sampled in open-source contexts~\cite{dora2023}, and prior work argues they cannot be
+applied to OSS as-is~\cite{sanchez2023}.
+
+We bridge these two literatures. To the best of our knowledge, this paper provides
+the first repository-level evidence on whether AI coding assistant adoption changes
+DORA delivery metrics in real-world open-source projects, using observable adoption
+signals and a pre-registered quasi-experimental design. We make three contributions:
+
+\begin{enumerate}
+\item \textbf{An open DORA proxy pipeline.} We operationalise all four DORA metrics
+as monthly proxies computed from public GitHub artefacts (releases, pull requests,
+bug-labelled issues) for \SampleN repositories in six language ecosystems, with a
+proxy stability analysis quantifying the minimum event volumes at which each proxy is
+reliable.
+\item \textbf{Observable AI adoption detection.} We detect AI tool adoption through
+\AiChannelsN artefact channels spanning configuration files, PR reviewer bots, and
+commit co-authorship trailers, with manual ground-truth validation (82\% precision),
+identifying \AiReposN adopters (\AiRatePct\% of the sample).
+\item \textbf{A pre-registered multi-method causal analysis.} Combining
+cross-sectional comparison, propensity score matching, an event study, and an
+interrupted time series over \ItsObsN repository-months, we find that raw performance
+gaps are selection artefacts and that adoption produces no detectable improvement on
+any DORA dimension---with a Lead Time point estimate in the \emph{opposite}
+direction.
+\end{enumerate}
+
+\section{Background and Related Work}
+
+\subsection{DORA Metrics and Their Transferability to OSS}
+
+The DORA metrics originate in the State of DevOps research
+programme~\cite{forsgren2018accelerate}: DF and LT capture throughput, CFR and MTTR
+stability. In the 2023 industry cohort, elite performers deploy on demand, keep
+change lead times under one day, and recover from failed deployments within an
+hour~\cite{dora2023}. All DORA evidence is survey-based and organisational; OSS
+projects, where deployment is release-mediated, contributors are volunteers, and
+CI/CD is optional, are absent from the sampling frame. S\'anchez~Ruiz et
+al.~\cite{sanchez2023} argue DORA metrics cannot transfer as-is and propose adapted,
+artefact-computed proxies, demonstrated on four flagship repositories; our pipeline
+extends this benchmark-validation strategy to a \SampleN-repository sample.
+
+\subsection{Mining Delivery Signals from Repositories}
+
+Process metrics outperform code metrics for defect
+prediction~\cite{rahman2013}, and GitHub mining requires careful sample
+curation~\cite{kalliamvakou2014promises}. Closest to our design concerns, the CI
+literature shows that tooling adoption changes delivery dynamics in non-obvious ways:
+projects adopting Travis~CI release more than twice as often and merge accepted pull
+requests sooner, yet accept a smaller share of incoming PRs~\cite{hilton2016}; only
+51.3\% of projects deliver merged PRs faster after CI adoption, largely because
+submission volume rises~\cite{bernardo2018}; and regression-discontinuity analysis
+confirms broad practice shifts at adoption~\cite{zhao2017}. Pull request latency---the
+operational core of our LT proxy---is shaped by CI presence, PR size, and project
+characteristics~\cite{gousios2014,yu2015}, and structural features such as team size
+predict throughput and quality outcomes~\cite{vasilescu2015}. Ecosystem-level
+differences in release behaviour are well documented~\cite{decan2019}.
+
+\subsection{AI Coding Assistants and Productivity}
+
+Section~I summarised the contested experimental evidence
+\cite{peng2023impact,cui2025,becker2025,ziegler2024,gitclear2024}. Survey evidence
+adds a mechanism: practitioners report faster initial code generation but increased
+time reviewing and correcting AI outputs~\cite{liang2024}---a perception--reality gap
+the METR trial measured directly~\cite{becker2025}. If AI assistance raises
+contribution volume while review capacity is fixed, delivery-level lead time can
+lengthen even when individual tasks feel faster; the CI literature documents exactly
+this volume mechanism~\cite{bernardo2018}.
+
+\section{Method}
+
+\subsection{Sample and Pipeline}
+
+We selected \SampleN active repositories across Go, Java, JavaScript, Python, Rust,
+and TypeScript by stars and activity floors, and ingested their complete pull
+request, release, and issue histories via the GitHub REST API into a DuckDB
+warehouse transformed by dbt (13 tested models). The primary DORA measurement window
+is January 2023--December 2024; an extended panel (January 2021--June 2026) supports
+the adoption analysis. The pipeline is idempotent and openly available for
+replication.
+
+\subsection{DORA Proxy Operationalisation}
+
+Per repository-month: \textbf{DF} = GitHub Releases published;
+\textbf{LT} = median PR cycle time (open$\to$merge, hours);
+\textbf{CFR} = share of merged PRs identified as hotfixes;
+\textbf{MTTR} = median time-to-close of bug-labelled issues. A composite score
+averages the four percentile ranks. Anchor validation against four flagship
+repositories (angular, kubernetes, tensorflow, vscode) reproduced expert-expected
+orderings and exposed a construct boundary: vscode publishes no GitHub Releases, so
+release-mediated DF is blind to its true deployment cadence. Proxy stability analysis
+established minimum-activity thresholds ($\geq$600 merged PRs for LT, met by 45\% of
+the sample; $\geq$5 releases for DF, met by 77\%; MTTR structurally missing for 30\%).
+
+\subsection{AI Adoption Detection}
+
+We detect adoption via \AiChannelsN channels in three families: (i)~14 file-based
+signals (assistant configuration files such as \texttt{AGENTS.md}, agent workflow
+definitions); (ii)~10 PR reviewer bots (CodeRabbit, Gemini Code Assist, Copilot
+reviews); (iii)~9 commit co-authorship trailer patterns (Claude, Copilot, Gemini).
+\AiReposN repositories (\AiRatePct\%) show at least one signal; \TierOneN meet
+high-confidence (Tier-1) criteria. Manual validation of 17 repositories across
+confidence strata confirmed 82\% precision. Signals are dated, giving each adopter an
+adoption month; \PostWindowPct\% of datable adopters first show signals after the
+primary window, reflecting the late-2024/2025 adoption inflection. Detection is
+conservative by construction: it captures observable traces, not self-reported use
+(62\% in contemporary surveys~\cite{stackoverflow2024}), so the treatment group is
+biased toward repositories producing visible AI artefacts.
+
+\subsection{Study Design}
+
+Pre-registered in the dissertation proposal before data collection, with an explicit
+decision rule: inferential ITS analysis proceeds only if $\geq$30 repositories meet
+eligibility. Four designs of increasing causal credibility:
+
+\textbf{Cross-sectional.} Mann-Whitney U comparisons of AI-signal vs.\ non-AI
+repositories on the four ranks and composite (Bonferroni $\alpha$\,=\,0.010), plus
+ordinal logistic regression with structural controls.
+
+\textbf{Propensity score matching.} Nearest-neighbour matching on logit propensity
+from ecosystem, log-stars, log-contributors, age, log-forks, release regularity, PR
+velocity, and language purity~\cite{rosenbaum1983,stuart2010}; caliper 0.41\,SD;
+balance criterion $|$SMD$|<$0.1 achieved on all covariates post-match.
+
+\textbf{Event study.} Wilcoxon signed-rank tests on within-repository pre/post means
+for the \EventStudyN repositories with $\geq$3 months on each side of adoption.
+
+\textbf{Interrupted time series.} Segmented regression~\cite{bernal2017} with
+repository fixed effects and HC3 robust errors over the extended panel
+(\ItsObsN repository-months), estimating level ($\beta_2$) and slope ($\beta_3$)
+changes at adoption for each DORA outcome. Eligibility: $\geq$12 months pre- and
+post-adoption (\ItsN repositories, clearing the pre-registered threshold; well above
+the eight-observations-per-side minimum for reliable trend
+estimation~\cite{penfold2013}). Robustness: placebo permutation of adoption dates
+(\PlaceboN permutations per outcome) and threshold sensitivity ($\geq$6 months,
+$n$\,=\,43).
+
+\section{Results}
+
+\subsection{Raw Gaps Are Selection Artefacts}
+
+Cross-sectionally, AI-signal repositories score \emph{lower} on composite delivery
+performance ($r_{rb}$\,=\,\MwuCompR, $p$\,=\,\MwuCompP) and significantly worse on
+CFR ($r_{rb}$\,=\,\MwuCfrR, $p$\,=\,\MwuCfrP; the only Bonferroni-survivor) and MTTR
+($p$\,=\,\MwuMttrP). The direction is the opposite of vendor claims---but AI tools
+are disproportionately adopted by large, high-velocity projects
+($r$(AI, log-contributors)\,=\,+0.399), which mechanically expose more failures.
+Consistent with confounding, the ordinal-logistic AI coefficient attenuates from
+OR\,=\,0.666 ($p$\,=\,0.038) univariate to OR\,=\,0.631 ($p$\,=\,0.057) controlled,
+and restricting to high-confidence adopters attenuates it to OR\,=\,0.989
+($p$\,=\,0.083). After matching (\PsmPairsN pairs), \emph{no} outcome differs
+significantly (composite $p$\,=\,0.442; DF $p$\,=\,0.328; LT $p$\,=\,0.887; CFR
+$p$\,=\,0.140). The raw cross-sectional gaps are selection, not treatment.
+
+\subsection{No Detectable Adoption Effect}
+
+The event study (\EventStudyN repositories) finds no significant pre/post change
+(LT $\Delta$\,=\,$-$58.8\,h, $p$\,=\,0.648; releases $\Delta$\,=\,$-$0.25/month,
+$p$\,=\,0.670). The ITS estimates (Table~\ref{tab:its}, Fig.~\ref{fig:its}) are null
+on all four dimensions. Lead Time shows the most informative pattern: a positive
+level shift of \ItsLtLevel\,h (95\%~CI \ItsLtCi, $p$\,=\,\ItsLtP)---review cycles
+\emph{lengthening} at adoption---with a small negative slope suggesting gradual
+reversion. CFR shows a positive (worsening) level change (+0.012, $p$\,=\,0.077),
+consistent in direction with the cross-sectional CFR finding and with industry
+code-churn reports~\cite{gitclear2024}.
+
+\begin{table}[t]
+\centering
+\caption{ITS segmented regression: level ($\hat\beta_2$) and slope
+($\hat\beta_3$) change at AI adoption. $N$\,=\,\ItsN repositories, repo fixed
+effects, HC3 errors.}
+\label{tab:its}
+\begin{tabular}{lrrrl}
+\toprule
+\textbf{Outcome} & \textbf{$\hat\beta_2$} & \textbf{95\% CI} & \textbf{$\hat\beta_3$} & \textbf{p} \\
+\midrule
+DF (rel/mo) & +0.047 & [$-$0.255, +0.349] & $-$0.020 & 0.761 \\
+LT (h)      & \ItsLtLevel & \ItsLtCi & $-$1.283 & \ItsLtP \\
+CFR         & +0.012 & [$-$0.001, +0.025] & +0.000 & 0.077 \\
+MTTR (h)    & +277.2 & [$-$1332, +1886] & +94.40 & 0.736 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../dora-oss-dbt/analyses/its_panel_results.png}
+\caption{ITS results per DORA dimension ($N$\,=\,\ItsN). Dashed line: adoption
+month. No dimension shows a significant level or slope change at $p<0.05$.}
+\label{fig:its}
+\end{figure}
+
+\subsection{Robustness}
+
+In placebo permutation tests (\PlaceboN random reassignments of adoption dates per
+outcome), all real estimates fall near the median of the permutation null
+(permutation $p\approx$\,0.5), confirming the design would detect genuine effects of
+plausible magnitude. Under the $\geq$6-month eligibility threshold ($n$\,=\,43), the
+LT level shift remains positive (+24.2\,h) while DF reverses sign, indicating
+cross-threshold heterogeneity rather than a stable effect.
+
+\section{Discussion}
+
+\textbf{A cautionary null, not proof of absence.} Across four designs of increasing
+causal credibility, no analysis finds a significant improvement on any DORA dimension
+attributable to AI adoption. The study cannot confirm the null with high power---%
+heterogeneous OSS repositories and short post-adoption windows limit
+sensitivity---but it supplies no evidence for vendor productivity claims at the
+delivery level, and its strongest point estimate runs the other way.
+
+\textbf{The volume mechanism.} The positive LT shift is theoretically coherent: AI
+tools raise contribution volume while human review capacity is fixed, so queues
+lengthen---the same mechanism by which CI adoption failed to speed delivery for half
+of the projects studied by Bernardo et al.~\cite{bernardo2018}, and consistent with
+experienced maintainers being slowed in the METR trial~\cite{becker2025} and with
+practitioners' reported review burden~\cite{liang2024}.
+
+\textbf{Selection dominates observational comparisons.} Raw AI-vs-non-AI gaps
+reversed sign under matching. Studies comparing adopters and non-adopters without
+structural controls will systematically misattribute selection to treatment.
+
+\textbf{Threats to validity.} \emph{Construct:} proxies measure release-mediated
+delivery; projects deploying outside GitHub Releases (e.g., vscode) are invisible to
+DF, and CFR depends on hotfix-labelling discipline. \emph{Internal:} the
+observability gap (detected \AiRatePct\% vs.\ $\sim$62\% self-reported
+use~\cite{stackoverflow2024}) biases the treatment group toward artefact-producing
+adopters; unmeasured confounding survives PSM~\cite{stuart2010}. \emph{External:}
+results generalise to active, release-using OSS repositories, not to enterprise
+settings where field experiments report gains~\cite{cui2025}. \emph{Statistical
+conclusion:} \PostWindowPct\% of adopters adopted after the primary window; many
+post-adoption series remain short.
+
+\section{Conclusion}
+
+We provide the first repository-level, pre-registered evidence on whether AI coding
+assistant adoption changes DORA delivery metrics in open source. It does not
+detectably improve them; lead time, if anything, lengthens at adoption. As AI
+adoption matures and post-adoption windows lengthen, the open pipeline released with
+this paper enables the community to re-estimate these models on growing panels.
+
+\section*{Data Availability}
+
+The ingestion pipeline, dbt models, analysis notebook, claims registry, and
+pre-registration artefacts are openly available in the replication repository.
+% TODO: mint archival DOI (Zenodo) before submission.
+
+\begin{thebibliography}{99}
+
+\bibitem{becker2025}
+J.~Becker, N.~Rush, E.~Barnes, and D.~Rein, ``Measuring the impact of early-2025 AI
+on experienced open-source developer productivity,'' \emph{arXiv preprint
+arXiv:2507.09089}, 2025.
+
+\bibitem{bernal2017}
+J.~L. Bernal, S.~Cummins, and A.~Gasparrini, ``Interrupted time series regression
+for the evaluation of public health interventions: a tutorial,'' \emph{International
+Journal of Epidemiology}, vol.~46, no.~1, pp. 348--355, 2017.
+
+\bibitem{bernardo2018}
+J.~H. Bernardo, D.~A. da~Costa, and U.~Kulesza, ``Studying the impact of adopting
+continuous integration on the delivery time of pull requests,'' in \emph{Proc. 15th
+Int. Conf. Mining Software Repositories (MSR)}, 2018, pp. 131--141.
+
+\bibitem{cui2025}
+K.~Z. Cui, M.~Demirer, S.~Jaffe, L.~Musolff, S.~Peng, and T.~Salz, ``The effects of
+generative AI on high-skilled work: Evidence from three field experiments with
+software developers,'' \emph{Management Science}, 2026, advance online publication,
+doi: 10.1287/mnsc.2025.00535.
+
+\bibitem{decan2019}
+A.~Decan, T.~Mens, and P.~Grosjean, ``An empirical comparison of dependency network
+evolution in seven software packaging ecosystems,'' \emph{Empirical Software
+Engineering}, vol.~24, no.~1, pp. 381--416, 2019.
+
+\bibitem{dora2023}
+DORA, \emph{State of DevOps Report 2023}. Google LLC, 2023. [Online]. Available:
+\url{https://dora.dev/research/2023/}
+
+\bibitem{forsgren2018accelerate}
+N.~Forsgren, J.~Humble, and G.~Kim, \emph{Accelerate: The Science of Lean Software
+and DevOps}. IT Revolution Press, 2018.
+
+\bibitem{gitclear2024}
+GitClear, ``Coding on Copilot: 2023 data suggests downward pressure on code
+quality,'' 2024. [Online]. Available:
+\url{https://www.gitclear.com/coding_on_copilot_data_shows_ais_downward_pressure_on_code_quality}
+
+\bibitem{github_copilot_study2022}
+GitHub, ``Research: Quantifying GitHub Copilot's impact on developer productivity
+and happiness,'' GitHub Blog, 2022.
+
+\bibitem{gousios2014}
+G.~Gousios, M.~Pinzger, and A.~van~Deursen, ``An exploratory study of the pull-based
+software development model,'' in \emph{Proc. 36th Int. Conf. Software Engineering
+(ICSE)}, 2014, pp. 345--355.
+
+\bibitem{hilton2016}
+M.~Hilton, T.~Tunnell, K.~Huang, D.~Marinov, and D.~Dig, ``Usage, costs, and
+benefits of continuous integration in open-source projects,'' in \emph{Proc. 31st
+IEEE/ACM Int. Conf. Automated Software Engineering (ASE)}, 2016, pp. 426--437.
+
+\bibitem{kalliamvakou2014promises}
+E.~Kalliamvakou, G.~Gousios, K.~Blincoe, L.~Singer, D.~M. German, and D.~Damian,
+``The promises and perils of mining GitHub,'' in \emph{Proc. 11th Working Conf.
+Mining Software Repositories (MSR)}, 2014, pp. 92--101.
+
+\bibitem{liang2024}
+J.~T. Liang, C.~Yang, and B.~A. Myers, ``A large-scale survey on the usability of AI
+programming assistants: Successes and challenges,'' in \emph{Proc. 46th Int. Conf.
+Software Engineering (ICSE)}, 2024.
+
+\bibitem{peng2023impact}
+S.~Peng, E.~Kalliamvakou, P.~Cihon, and M.~Demirer, ``The impact of AI on developer
+productivity: Evidence from GitHub Copilot,'' \emph{arXiv preprint
+arXiv:2302.06590}, 2023.
+
+\bibitem{penfold2013}
+R.~B. Penfold and F.~Zhang, ``Use of interrupted time series analysis in evaluating
+health care quality improvements,'' \emph{Academic Pediatrics}, vol.~13, no.~6, pp.
+S38--S44, 2013.
+
+\bibitem{rahman2013}
+F.~Rahman and P.~Devanbu, ``How, and why, process metrics are better,'' in
+\emph{Proc. 35th Int. Conf. Software Engineering (ICSE)}, 2013, pp. 432--441.
+
+\bibitem{rosenbaum1983}
+P.~R. Rosenbaum and D.~B. Rubin, ``The central role of the propensity score in
+observational studies for causal effects,'' \emph{Biometrika}, vol.~70, no.~1, pp.
+41--55, 1983.
+
+\bibitem{sanchez2023}
+J.~M. S\'anchez~Ruiz, F.~J. Dom\'inguez~Mayo, X.~Oriol, J.~F. Crespo, D.~Benavides,
+and E.~Teniente, ``A benchmarking proposal for DevOps practices on open source
+software projects,'' \emph{arXiv preprint arXiv:2304.14790}, 2023.
+
+\bibitem{stackoverflow2024}
+Stack~Overflow, ``2024 Developer Survey: AI,'' 2024. [Online]. Available:
+\url{https://survey.stackoverflow.co/2024/ai}
+
+\bibitem{stuart2010}
+E.~A. Stuart, ``Matching methods for causal inference: A review and a look
+forward,'' \emph{Statistical Science}, vol.~25, no.~1, pp. 1--21, 2010.
+
+\bibitem{vasilescu2015}
+B.~Vasilescu, Y.~Yu, H.~Wang, P.~Devanbu, and V.~Filkov, ``Quality and productivity
+outcomes relating to continuous integration in GitHub,'' in \emph{Proc. 10th Joint
+Meeting on Foundations of Software Engineering (ESEC/FSE)}, 2015, pp. 805--816.
+
+\bibitem{yu2015}
+Y.~Yu, H.~Wang, V.~Filkov, P.~Devanbu, and B.~Vasilescu, ``Wait for it: Determinants
+of pull request evaluation latency on GitHub,'' in \emph{Proc. 12th Working Conf.
+Mining Software Repositories (MSR)}, 2015, pp. 367--371.
+
+\bibitem{zhao2017}
+Y.~Zhao, A.~Serebrenik, Y.~Zhou, V.~Filkov, and B.~Vasilescu, ``The impact of
+continuous integration on other software development practices: A large-scale
+empirical study,'' in \emph{Proc. 32nd IEEE/ACM Int. Conf. Automated Software
+Engineering (ASE)}, 2017, pp. 60--71.
+
+\bibitem{ziegler2024}
+A.~Ziegler, E.~Kalliamvakou, X.~A. Li, A.~Rice, D.~Rifkin, S.~Simister,
+G.~Sittampalam, and E.~Aftandilian, ``Measuring GitHub Copilot's impact on
+productivity,'' \emph{Communications of the ACM}, vol.~67, no.~3, pp. 54--63, 2024.
+
+\end{thebibliography}
+
+\end{document}

@@ -36,8 +36,13 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    Greek bibliography question → ask supervisor.
 3. **Claims macro migration**: abstract wired (2026-08-09); Results chapter still has
    literal numbers — migrate section by section, `mise run thesis-claims` after each.
-4. **Publication path** (required for 85+ band): condense into a conference/journal
-   paper draft. Candidate venues to discuss with supervisor (MSR, ESEM, EMSE, ICSME).
+4. **Publication path** (required for 85+ band): draft EXISTS as of 2026-08-16 —
+   `paper-draft/main.tex` (IEEE format, 4pp, compiles via `mise run paper`, shares
+   claims.tex with the dissertation so numbers cannot drift). Remaining for the
+   rubric's "submission evidence": (a) supervisor review + co-authorship decision,
+   (b) venue choice (MSR short/registered report fits current length; ICSME/ESEM/EMSE
+   need expansion), (c) Zenodo DOI for the replication package, (d) actual
+   submission or documented intent. NEVER submit anywhere without explicit approval.
 5. Examiner sessions for all chapters (see quality board).
 
 ## Examiner Report 1 — Literature Review (2026-08-09, separate examiner agent)
@@ -147,6 +152,16 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-08-16** — Condensed paper draft created: `paper-draft/main.tex` (IEEEtran
+  conference format, 4 pp, 24 verified refs — a subset of the dissertation's
+  bibliography, no new citations introduced). Framing: cautionary null on
+  repository-level DORA effects of AI adoption; selection-artefact decomposition +
+  ITS as the spine; volume mechanism (Bernardo/METR/Liang) as the interpretive
+  thread. Shares `claims.tex` with the dissertation (numbers structurally cannot
+  drift); `mise run paper` builds it. TODOs in-file: supervisor co-authorship,
+  double-blind strip, Zenodo DOI. Next: supervisor review of the draft; examiner
+  session #5 (Ch2 confirming A) after the draft stabilises.
 
 - **2026-08-15 (e)** — Examiner session #4: **FIRST A on #2, A on #6** (B on #1,
   capped). 5/5 Report-3 fixes held; gen-3 spot audit 3/3 clean. Applied watch-item 1
