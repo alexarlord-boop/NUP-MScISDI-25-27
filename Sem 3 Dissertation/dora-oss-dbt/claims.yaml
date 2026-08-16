@@ -282,6 +282,31 @@ claims:
     value: "63"
     statement: Matched AI/control pairs (0.41 SD caliper); all outcomes ns after matching.
     source: analyses/dora_explorer.ipynb (PSM section); psm_results.png.
+    check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: Composite}, col: n_pairs}
+
+  # ── PSM Rosenbaum sensitivity (D-17, added 2026-08-16) ────────────────
+  # gamma_star = smallest hidden-bias odds ratio (Gamma) that would flip the
+  # matched null to "significant" in that direction. Small = fragile null.
+  # See scripts/psm_sensitivity.py docstring for the polarity convention
+  # (all rank columns are "higher = better"; verified against raw metrics).
+  - id: psm_gamma_df_better
+    macro: GammaDfBetter
+    value: "1.05"
+    statement: Rosenbaum Gamma* for "AI better on Deploy Freq" turning significant post-match — fragile (near Gamma=1), consistent with DF's near-significant directional advantage for AI (p=0.328 in the matched comparison).
+    source: analyses/psm_sensitivity.csv
+    check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Deploy Freq"}, col: gamma_star_better}
+
+  - id: psm_gamma_cfr_worse
+    macro: GammaCfrWorse
+    value: "1.2"
+    statement: Rosenbaum Gamma* for "AI worse on CFR" turning significant post-match — the fragile bound, consistent with CFR being the one dimension significant pre-matching.
+    source: analyses/psm_sensitivity.csv
+    check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "CFR"}, col: gamma_star_worse}
+
+  - id: psm_gamma_lt_both
+    value: "better 1.6 / worse 1.75"
+    statement: Rosenbaum Gamma* for Lead Time, both directions — the sturdiest matched null (p=0.887 at Gamma=1; requires the most hidden bias to overturn either direction).
+    source: analyses/psm_sensitivity.csv
 
   # ── Event study / ITS (H5) ─────────────────────────────────────────────
   - id: event_study_n

@@ -119,6 +119,13 @@ FILE_SIGNALS = [
     ("clinerules",           1, ".clinerules"),             # Cline (VS Code extension)
     ("claude_settings",      1, ".claude/settings.json"),   # Claude Code settings
     ("codex_config",         1, ".codex/config.toml"),      # OpenAI Codex
+    # ── v5 additions (2026-08) — recall improvement for observability gap ─────
+    ("cursor_rules_dir",     1, ".cursor/rules"),           # Cursor post-2025 rules dir
+    ("agent_md",             1, "AGENT.md"),                # Amp/Sourcegraph convention
+    ("opencode_json",        1, "opencode.json"),           # opencode config
+    ("goosehints",           1, ".goosehints"),             # Block Goose
+    ("roomodes",             1, ".roomodes"),               # Roo Code
+    ("copilot_instr_dir",    1, ".github/instructions"),    # Copilot custom instructions dir
 ]
 
 PR_SIGNALS = [
@@ -135,6 +142,9 @@ PR_SIGNALS = [
     # ── v4 additions ──────────────────────────────────────────────────────────
     ("gemini_review",       1, "reviewed-by:gemini-code-assist[bot]"),  # Google Gemini code review
     ("amazonq_review",      1, "reviewed-by:amazon-q[bot]"),            # Amazon Q PR reviewer
+    # ── v5 additions (2026-08; bot logins verified via /users API) ────────────
+    ("greptile_review",     1, "reviewed-by:greptile-apps[bot]"),       # Greptile reviewer
+    ("ellipsis_review",     1, "reviewed-by:ellipsis-dev[bot]"),        # Ellipsis reviewer
 ]
 
 COMMIT_SIGNALS = [
@@ -150,6 +160,10 @@ COMMIT_SIGNALS = [
     ("copilot_coauth_vs",   2, '"Co-authored-by: Copilot"'),            # VS Code 1.110+ format (FIX)
     ("claude_generated",    2, '"Generated with Claude Code"'),         # alternative Claude footer
     ("gemini_coauth",       2, '"Co-authored-by: Gemini"'),             # Google Gemini CLI
+    # ── v5 additions (2026-08) ────────────────────────────────────────────────
+    ("aider_coauth",        2, '"Co-authored-by: aider"'),              # Aider default attribution
+    ("openhands_coauth",    2, '"Co-authored-by: openhands"'),          # OpenHands agent
+    ("jules_coauth",        2, '"Co-authored-by: google-labs-jules"'),  # Google Jules (login verified)
 ]
 
 # Shared rate-limit tracking for all search calls (PR + commit, 30/min combined)
@@ -422,10 +436,11 @@ def kill_lock_holders():
     except Exception: pass
 
 
-def ensure_schema(conn: duckdb.DuckDBPyConnection):
-    conn.execute("DROP TABLE IF EXISTS raw.ai_signals")
+def ensure_schema(conn: duckdb.DuckDBPyConnection, incremental: bool = False):
+    if not incremental:
+        conn.execute("DROP TABLE IF EXISTS raw.ai_signals")
     conn.execute("""
-        CREATE TABLE raw.ai_signals (
+        CREATE TABLE IF NOT EXISTS raw.ai_signals (
             repo_slug      VARCHAR,
             signal_key     VARCHAR,
             tier           INTEGER,
@@ -440,13 +455,17 @@ def ensure_schema(conn: duckdb.DuckDBPyConnection):
         conn.execute("ALTER TABLE raw.repo_metadata ADD COLUMN ai_adoption_month VARCHAR DEFAULT NULL")
 
 
-def write_results(all_rows: list):
+def write_results(all_rows: list, signal_filter: set | None = None):
     kill_lock_holders()
     time.sleep(0.5)
     conn = duckdb.connect(str(DB_PATH))
-    ensure_schema(conn)
+    ensure_schema(conn, incremental=signal_filter is not None)
 
     df = pd.DataFrame(all_rows)
+    if signal_filter:
+        keys = ",".join(f"'{k}'" for k in signal_filter)
+        conn.execute(f"DELETE FROM raw.ai_signals WHERE signal_key IN ({keys})")
+        print(f"  incremental: replaced rows for {len(signal_filter)} signal keys", flush=True)
     conn.execute("INSERT INTO raw.ai_signals SELECT * FROM df")
     print(f"  raw.ai_signals: {len(df)} rows inserted", flush=True)
 

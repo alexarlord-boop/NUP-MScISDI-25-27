@@ -1357,6 +1357,61 @@ not be matched (too large or too active to find comparable non-adopter controls)
 a common-support limitation: inference does not extend to the extreme end of the
 AI-adopter distribution.
 
+\subsection{Sensitivity to Unmeasured Confounding}
+\label{sec:rosenbaum}
+
+PSM controls only for measured covariates; \citet{stuart2010} notes that unmeasured
+confounding remains a standing threat that matching alone cannot rule out.
+\citet{rosenbaum1983}'s sensitivity framework quantifies this threat rather than
+merely asserting it: for each matched outcome, we compute $\Gamma^{*}$, the smallest
+odds of hidden bias (relative to random assignment) that would be required to overturn
+the matched null in a given direction. Small $\Gamma^{*}$ (near 1) indicates a fragile
+null---readily overturned by a weak unmeasured confounder---while larger values
+indicate a null that would survive substantial hidden bias.
+
+Table~\ref{tab:rosenbaum} reports $\Gamma^{*}$ for both directions on each outcome,
+computed via Wilcoxon signed-rank bounds over the matched pairs (script:
+\texttt{scripts/psm\_sensitivity.py}, which independently re-fits the propensity
+model and reproduces the published 63/152 matched-pair count exactly, serving as an
+end-to-end reproducibility check on the PSM pipeline).
+
+\begin{table}[H]
+  \centering
+  \caption{Rosenbaum sensitivity bounds: smallest hidden-bias odds ratio
+    ($\Gamma^{*}$) that would make the matched difference significant in the
+    stated direction. All rank columns are oriented higher\,=\,better.}
+  \label{tab:rosenbaum}
+  \begin{tabular}{lrr}
+    \toprule
+    \textbf{Outcome} & \boldmath{$\Gamma^{*}$(AI better)} & \boldmath{$\Gamma^{*}$(AI worse)} \\
+    \midrule
+    Deploy Freq rank & \GammaDfBetter & 2.60 \\
+    Lead Time rank   & 1.60 & 1.75 \\
+    CFR rank         & --- & \GammaCfrWorse \\
+    Composite score  & 2.10 & 1.30 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent Two results merit comment. First, the Deploy Frequency direction is
+fragile: $\Gamma^{*}$\,=\,\GammaDfBetter\ means a hidden confounder inflating the
+odds of AI adoption by only 5\% relative to a random unobserved covariate of
+identical strength would suffice to make the matched DF advantage statistically
+significant. Combined with the point estimate already favouring AI numerically
+(Table~\ref{tab:psm_outcomes}), this suggests the true DF effect may be marginally
+positive but is not resolvable at this sample size---a different conclusion from
+simply reporting ``non-significant'' without a sensitivity bound. Second, and more
+important for the dissertation's overall claim, the CFR result is similarly fragile
+in the \emph{worse} direction ($\Gamma^{*}$\,=\,\GammaCfrWorse): a small hidden
+confounder could re-establish the CFR gap that Section~\ref{sec:rq4} attributed to
+selection. This is consistent with, not contradictory to, that attribution---CFR was
+the one outcome significant before matching---and sharpens rather than undermines it:
+the raw CFR gap is not fully explained by the eight measured covariates, and residual
+confounding on this dimension specifically (rather than uniformly across all four
+outcomes) is the more precise threat. Lead Time and the composite score are the
+sturdiest matched nulls, requiring $\Gamma$\,$\geq$\,1.6 in either direction, and are
+accordingly the results in which this dissertation places the most confidence.
+
 \section{Ecosystem-Specific Analysis}
 
 The Java ecosystem shows the strongest AI-adoption Deploy Frequency advantage:

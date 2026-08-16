@@ -63,6 +63,14 @@ run = ".venv/bin/python scripts/gen_claims.py"
 description = "Verify claims.yaml headline numbers against analyses/*.csv"
 run = ".venv/bin/python scripts/check_thesis.py claims"
 
+[tasks.psm-sensitivity]
+description = "Rosenbaum sensitivity bounds for the PSM matched comparison (also re-verifies the 63/152 match count)"
+run = ".venv/bin/python scripts/psm_sensitivity.py"
+
+[tasks.fetch-tags]
+description = "Fetch git tags (resumable) for tag-based DF sensitivity — long-running, GITHUB_TOKEN required"
+run = ".venv/bin/python scripts/fetch_tags.py"
+
 [tasks.thesis-build]
 description = "Regenerate claims, compile PDF, fail on undefined refs/citations"
 run = """

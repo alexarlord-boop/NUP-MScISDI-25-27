@@ -3,12 +3,15 @@
 Update this file at the END of every working session (it is part of the definition of
 done — `mise run thesis-done` reminds you). New sessions: read this first.
 
-## Current status (2026-08-09)
+## Current status (2026-08-16)
 
-Full 54-page draft compiles clean. Pipeline complete (ingest → dbt → detect → analyses,
-N=341; ITS N=35). Front-matter Greek-glyph bug fixed (babel order, commit a7e8a6a).
-Harness ecosystem established this date: claims registry, examiner rubric, guide
-requirements checklist, decision log, verification tasks.
+Full 57-page dissertation + 4-page paper draft, both compile clean, both fed by one
+claims.yaml (zero-drift). Pipeline complete (ingest → dbt → detect → analyses, N=341;
+ITS N=35). Front-matter Greek-glyph bug fixed (a7e8a6a). Harness ecosystem live:
+claims registry, examiner rubric, guide requirements checklist, decision log,
+verification tasks. Ch2 Lit Review holds the first A on criterion #2. Validity-threat
+enhancement work in progress (Rosenbaum bounds done; tag-based DF sensitivity and
+detection v5 in flight) — see Open items 5–7 and DECISIONS D-16/D-17.
 
 ## Chapter quality board
 
@@ -44,6 +47,69 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    need expansion), (c) Zenodo DOI for the replication package, (d) actual
    submission or documented intent. NEVER submit anywhere without explicit approval.
 5. Examiner sessions for all chapters (see quality board).
+6. **Validity-threat enhancement package** (started 2026-08-16, user-directed —
+   "we have time to enhance/fix things up"). Tracked as session task-list items
+   #1–#4, mirrored here so it survives a context reset:
+   - [x] **Rosenbaum sensitivity bounds for PSM** (D-17) — done, in both documents.
+   - [ ] **Tag-based DF sensitivity** — `scripts/fetch_tags.py` fetching git tags for
+     all 341 repos (GraphQL, resumable CSV at `data/tags_raw.csv`); construct-validity
+     fix for repos that tag without GitHub Releases (e.g. vscode, the anchor-validation
+     exclusion in §5 Anchor Validation). Next: compute DF_tags, correlate with
+     DF_releases, re-run headline DF analyses as sensitivity, add to claims.yaml.
+   - [ ] **Detection v5 + expanded ground truth** — 12 new channels added to
+     `scripts/detect_ai_signals.py` (`.cursor/rules`, `AGENT.md`, `opencode.json`,
+     `.goosehints`, `.roomodes`, `.github/instructions`, Greptile/Ellipsis reviewers,
+     Aider/OpenHands/Jules co-authorship; bot logins verified live via `/users` API
+     before adding). Script supports `--signals` incremental mode (only re-run new
+     channels, not the full 5-hour detection pass) — NOT YET WIRED to a CLI flag,
+     `write_results(rows, signal_filter=...)` exists but nothing calls it with a
+     filter yet. Ground-truth expansion (17→~50 repos) not started.
+   - [ ] **Final pre-submission refresh** (D-16) — deliberately NOT run yet; scheduled
+     4–6 weeks before submission to maximize added ITS-eligible repos. Also add
+     `title` column to `raw.pull_requests` ingest for a revert-rate CFR proxy.
+7. **Tooling health** (raised 2026-08-16, see "Tooling assessment" below): add a
+   `.env.example`-driven CI-less smoke test; consider parallelizing `fetch_tags.py`
+   and a future `detect_ai_signals.py --signals` run against GitHub's real rate
+   limits (see assessment for the actual bottleneck — it isn't CPU).
+
+## Tooling Assessment (2026-08-16)
+
+Asked: will the pipeline survive new work, and should it be parallelized? Full
+answer given in-conversation; summary for future sessions:
+
+- **Survived first contact, with one real bug found and fixed.** `psm_sensitivity.py`
+  independently re-implemented the notebook's PSM cell and reproduced 63/152 matched
+  pairs exactly — the pipeline's own determinism (fixed `random_state=42`, DuckDB as
+  single source of truth) is what made that reproducibility check meaningful instead
+  of a coincidence.
+- **`fetch_tags.py` failed on first run** (`ChunkedEncodingError`, a transport-level
+  exception outside the original retry loop's `except` coverage) — fixed by widening
+  the except clause; the CSV-per-repo-append design meant zero data was lost or
+  duplicated on resume. This is the harness's "clean state / resumable" principle
+  working as designed, not a near-miss.
+- **A silent correctness bug was caught by the harness's own verify-before-use
+  discipline, not by the code**: `psm_sensitivity.py`'s first draft had the
+  `gamma_star_better`/`gamma_star_worse` CSV columns swapped. Nothing would have
+  thrown an error — it would have silently written an inverted interpretation into
+  the dissertation. Caught only because the "verify every number before it enters a
+  document" habit (built for citations) was applied to self-generated numbers too.
+  Lesson for future scripts: state the polarity convention in a comment near the
+  point of confusion, not just in the docstring.
+- **Not CPU-parallel, and that's fine — it's rate-limit-bound, not compute-bound.**
+  GitHub's search API caps at 30 req/min regardless of how many workers you run;
+  `detect_ai_signals.py` already extracts the real parallelism available (async
+  Contents-API fetches at concurrency 3, one shared search semaphore) rather than
+  naive multiprocessing, which would just produce 429s faster. `fetch_tags.py`
+  follows the same shape. The one true parallelism opportunity — running
+  `fetch_tags.py` and a `detect_ai_signals.py --signals` incremental pass
+  *concurrently* against separate rate-limit budgets (GraphQL vs REST search) — is
+  worth doing once the incremental CLI flag (open item 6) exists, and is safe because
+  both write to different tables/files (no DuckDB write-lock contention if the detect
+  run holds the lock only in its final `write_results` call, per existing design).
+- **Recommendation, not yet actioned:** a `mise run smoke` task that runs each script
+  with `--dry-run`/small `--repos` subset against the real API to catch schema/auth
+  drift before a multi-hour run — would have caught the tag-fetch transport bug in
+  30 seconds instead of mid-run.
 
 ## Examiner Report 1 — Literature Review (2026-08-09, separate examiner agent)
 

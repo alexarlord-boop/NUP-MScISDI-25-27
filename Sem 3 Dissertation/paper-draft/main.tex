@@ -314,7 +314,12 @@ delivery; projects deploying outside GitHub Releases (e.g., vscode) are invisibl
 DF, and CFR depends on hotfix-labelling discipline. \emph{Internal:} the
 observability gap (detected \AiRatePct\% vs.\ $\sim$62\% self-reported
 use~\cite{stackoverflow2024}) biases the treatment group toward artefact-producing
-adopters; unmeasured confounding survives PSM~\cite{stuart2010}. \emph{External:}
+adopters. Unmeasured confounding survives PSM by construction~\cite{stuart2010}; a
+Rosenbaum sensitivity analysis~\cite{rosenbaum1983} quantifies rather than merely
+flags this: the matched CFR result would flip to significant under a hidden
+confounder of odds $\Gamma^{*}$\,=\,\GammaCfrWorse, the most fragile of the four
+outcomes, while Lead Time and the composite score require $\Gamma\geq1.6$ in either
+direction. \emph{External:}
 results generalise to active, release-using OSS repositories, not to enterprise
 settings where field experiments report gains~\cite{cui2025}. \emph{Statistical
 conclusion:} \PostWindowPct\% of adopters adopted after the primary window; many

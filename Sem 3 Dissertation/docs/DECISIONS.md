@@ -78,3 +78,37 @@ Enforced by `mise run thesis-claims`.
 Last babel option = main language. Latin terms inside the Περίληψη need
 `\textlatin{}`. Claims macros are English-format only. (2026-08-09 front-matter
 incident — see commit a7e8a6a.)
+
+**D-16 · Final data refresh deferred to 4–6 weeks pre-submission** (planned, tracked
+as Task #4 in the session task list; NOT YET EXECUTED as of 2026-08-16)
+Warehouse currently runs through 2026-06-30. Extending the ingest window buys ITS
+eligibility for more repositories precisely because 86% of adopters adopted after the
+primary 2023–24 window (D-08) — each added month of panel moves the "≥12 months
+post-adoption" cutoff through the highest-adoption period. Re-ingesting today nets
+only one complete month; deferring maximizes the payoff per re-run. Rationale for
+NOT running continuously: (1) the eligibility rule is pre-registered and mechanical,
+so extending the *administrative censoring date* is legitimate — standard practice
+in longitudinal studies — but re-running the full pipeline repeatedly invites
+uncontrolled researcher-degrees-of-freedom if done reactively; (2) the marginal ITS
+Lead Time result (p=0.066, D-13) may cross 0.05 in either direction on refresh —
+report both the original N=35 estimate and the refreshed one as a transparency
+measure, not as post-hoc cherry-picking. Also folds in PR-title ingestion (currently
+absent from `raw.pull_requests`, see D-17 blocker note) to enable a revert-rate CFR
+sensitivity proxy independent of hotfix-label discipline.
+
+**D-17 · Rosenbaum sensitivity bounds added to PSM (2026-08-16)**
+"Unmeasured confounding survives PSM" was an unquantified caveat in both documents.
+`scripts/psm_sensitivity.py` independently re-fits the propensity model (reproducing
+the published 63/152 matched pairs exactly — an end-to-end reproducibility check)
+and computes Rosenbaum Γ* per outcome: the smallest hidden-bias odds ratio that would
+flip the matched null to significant in a given direction. Findings, both now cited
+in dissertation §5.6.1 and the paper's threats-to-validity paragraph: DF's "AI
+better" direction is fragile (Γ*=1.05 — near-zero bias would tip it); CFR's "AI
+worse" direction is the fragile one there (Γ*=1.2), consistent with CFR being the
+one dimension significant pre-matching (sharpens, not undermines, the selection-
+artefact interpretation); Lead Time and composite are the sturdiest matched nulls
+(Γ*≥1.6 either direction). Caught during implementation: the rank-polarity check
+(all four DORA ranks are "higher=better", verified against raw metrics) revealed the
+first-draft script had `gamma_star_better`/`gamma_star_worse` column labels
+literally swapped — fixed and re-verified before any document referenced the CSV.
+Data: `analyses/psm_sensitivity.csv`; claims: psm_gamma_df_better, psm_gamma_cfr_worse.

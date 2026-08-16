@@ -1,6 +1,6 @@
 # Results Provenance Registry (generated)
 
-Generated from `dora-oss-dbt/claims.yaml` on 2026-08-09 — do not edit;
+Generated from `dora-oss-dbt/claims.yaml` on 2026-08-16 — do not edit;
 edit claims.yaml and run `mise run thesis-gen`. Rows with ✓ are verified
 automatically against analysis CSVs by `mise run thesis-claims`.
 
@@ -45,7 +45,10 @@ automatically against analysis CSVs by `mise run thesis-claims`.
 | Rank-biserial r, CFR. | +0.164 | `\MwuCfrR` | analyses/h5_mannwhitney.csv | ✓ |
 | MWU p, MTTR rank. | 0.011 | `\MwuMttrP` | analyses/h5_mannwhitney.csv | ✓ |
 | AI ordinal OR after confounder control (attenuates to ns). | 0.631 (p=0.057) |  | analyses/dora_explorer.ipynb (H5 ordinal regression section). |  |
-| Matched AI/control pairs (0.41 SD caliper); all outcomes ns after matching. | 63 | `\PsmPairsN` | analyses/dora_explorer.ipynb (PSM section); psm_results.png. |  |
+| Matched AI/control pairs (0.41 SD caliper); all outcomes ns after matching. | 63 | `\PsmPairsN` | analyses/dora_explorer.ipynb (PSM section); psm_results.png. | ✓ |
+| Rosenbaum Gamma* for "AI better on Deploy Freq" turning significant post-match — fragile (near Gamma=1), consistent with DF's near-significant directional advantage for AI (p=0.328 in the matched comparison). | 1.05 | `\GammaDfBetter` | analyses/psm_sensitivity.csv | ✓ |
+| Rosenbaum Gamma* for "AI worse on CFR" turning significant post-match — the fragile bound, consistent with CFR being the one dimension significant pre-matching. | 1.2 | `\GammaCfrWorse` | analyses/psm_sensitivity.csv | ✓ |
+| Rosenbaum Gamma* for Lead Time, both directions — the sturdiest matched null (p=0.887 at Gamma=1; requires the most hidden bias to overturn either direction). | better 1.6 / worse 1.75 |  | analyses/psm_sensitivity.csv |  |
 | Repositories with >=3 months pre/post for the event study. | 20 | `\EventStudyN` | analyses/dora_explorer.ipynb (event study section). |  |
 | ITS-eligible repositories (>=12 months pre and post adoption). | 35 | `\ItsN` | analyses/dora_explorer.ipynb (ITS section, §27); its_panel_results.png. |  |
 | Repository-month observations in the ITS panel (Jan 2021 - Jun 2026). | 10,968 | `\ItsObsN` | analyses/dora_explorer.ipynb (ITS section, §27). |  |
