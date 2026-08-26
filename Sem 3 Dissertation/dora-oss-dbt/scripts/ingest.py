@@ -49,7 +49,16 @@ BASE_URL             = "https://api.github.com"
 SEARCH_URL           = "https://api.github.com/search/issues"
 DEFAULT_START        = "2022-01-01"
 DEFAULT_END          = "2024-12-31"
-MAX_PAGES            = 20
+MAX_PAGES            = 100
+# get_pages() is used only for GitHub Releases (fetch_releases): that endpoint
+# has no server-side date filter and returns newest-first, so a page cap
+# silently truncates a repo's OLDEST releases first — invisible to the
+# client-side window filter in fetch_releases, which never even sees the
+# missing pages. 20 pages (2,000 releases) was hit by googleapis/google-cloud-
+# python (2026-08-19, D-18): its full ingested history was Feb 2025-Jun 2026
+# only, missing 2023-2024 entirely. 100 pages (10,000 releases) covers this
+# repo's release rate (~120/mo) back through 2022. PR/issue fetching uses the
+# date-bounded Search API instead and is unaffected by this constant.
 CONCURRENCY          = 8
 SEARCH_MIN_INTERVAL  = 2.2   # seconds between Search API calls (30 req/min cap)
 DB_PATH              = Path(__file__).parent.parent / "data" / "warehouse.duckdb"

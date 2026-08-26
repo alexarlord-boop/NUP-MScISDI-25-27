@@ -112,3 +112,82 @@ artefact interpretation); Lead Time and composite are the sturdiest matched null
 first-draft script had `gamma_star_better`/`gamma_star_worse` column labels
 literally swapped — fixed and re-verified before any document referenced the CSV.
 Data: `analyses/psm_sensitivity.csv`; claims: psm_gamma_df_better, psm_gamma_cfr_worse.
+
+**D-18 · Primary-window methodology fix + full RQ1-RQ4 recompute (2026-08-19/26)**
+
+*Discovery.* While building tag-based DF sensitivity (in progress, PROGRESS.md open
+item 6), a live query showed
+`mart_dora_proxies.total_releases` summed to EXACTLY the current unfiltered
+`raw.releases` count (20,663 = 20,663), though only 10,319 (50%) fall inside the
+dissertation's stated primary window (Jan 2023–Dec 2024, §3.4). `int_release_cadence`,
+`int_pr_lifecycle`, and `stg_issues` had never had a date filter — the primary-window
+claim covering N=341's RQ1–RQ4 headline results (composite score, GMM, LASSO,
+cross-sectional MWU, PSM) was not actually what was computed. Impact was quantified
+before fixing (Spearman rank corr 0.898 unfiltered-vs-windowed DF — real reshuffling,
+not negligible) and the user chose "fix now, full recompute" over deferring to D-16.
+
+*Root cause 1 — missing window filter.* Fixed by adding `primary_window_start`/`_end`
+dbt vars (`dbt_project.yml`) and filtering ONLY `mart_dora_proxies`'s own three
+aggregation CTEs (`pr_metrics`, `release_metrics`, `issue_metrics`); the shared
+intermediate models stay unfiltered so `mart_its_dataset`'s deliberately extended
+window (D-08) is untouched. Verified: post-fix, `mart_dora_proxies.total_releases`
+sum = 10,319, matching the live windowed count exactly; N stayed 341 (the `all_repos`
+CTE, which determines sample membership, was deliberately left unfiltered too, so
+repos with zero in-window activity get `coalesce(...,0)` rather than being dropped).
+
+*Root cause 2 — ingestion pagination cap.* `MAX_PAGES=20` in `ingest.py` (used only by
+`fetch_releases`, which has no server-side date filter and receives releases
+newest-first) silently truncated release history for `googleapis/google-cloud-python`
+— its entire 2023–2024 history was never fetched, only Feb 2025–Jun 2026 (1,970
+releases, hitting the 2,000-release cap). Confirmed isolated to this one repo (out of
+341) via a full-sample query. Fixed: `MAX_PAGES=100`; targeted re-ingest recovered
+2,692 additional releases, safely merged via `ingest.py`'s existing scoped
+delete-then-insert (verified the pre-existing 2025–2026 records were preserved, not
+wiped — `args.window` always has argparse defaults, so the "full wipe" branch in
+`write_repo` is dead code in practice).
+
+*Root cause 3 — notebook source corruption.* Re-executing the full 92-cell notebook
+top-to-bottom (last successful full run: 2026-06-24) failed with a `SyntaxError:
+unterminated string literal` in the ITS §27b/§27c cells. Diagnosis: those two cells'
+JSON `source` field was stored as one list element per CHARACTER (`['i\n','m\n',...]`)
+instead of per LINE — real newlines survived as bare `'\n'` elements, everything else
+got a spurious trailing `\n` appended. Reconstructed correctly (strip the trailing
+char only from 2-length elements) and verified via `ast.parse` before writing back;
+cause of the corruption itself wasn't traced (predates this session's diff).
+
+*Root cause 4 — pandas 3.0 dtype strictness.* After fixing #3, execution failed again:
+`perm.loc[mask,'treated'] = (...).astype(int)` raised `TypeError` assigning int64 into
+an int32 column — pandas 3.0.3 (installed in `.venv`) rejects this upcast that older
+pandas coerced silently. Pre-existing latent bug, unrelated to the window fix, exposed
+by a pandas version this notebook likely hadn't been fully re-run against. Fixed by
+casting the RHS to the target column's actual dtype instead of a hardcoded `int`.
+
+*Verification.* Full notebook re-execution succeeded (0 errors, 44/44 cells). Self-
+consistency check: ITS output (N=35, all β₂/CI/p) matches pre-fix values to the exact
+decimal — proof the fix didn't leak into `mart_its_dataset`'s independent path.
+`psm_sensitivity.py` re-run on corrected data (63→62 matched pairs).
+
+*Qualitative changes* (not just renumbering — prose rewritten, not macro-swapped):
+Java-vs-Go and `lang_purity` no longer survive LASSO at all (was OR=2.27 significant;
+11 of 18 predictors now zeroed vs. 2 before, α jumped 0.00099→0.00992). RF's top
+feature changed from `lead_time_cv` to `release_to_pr_ratio`. Cross-sectional
+composite-score AI-vs-non-AI gap flips from significant (p=0.042) to null (p=0.116) —
+simplifies the RQ4 narrative, since the raw comparison no longer needs explaining
+away. CFR and MTTR cross-sectional findings survive and slightly strengthen. GMM
+cluster separation on MTTR nearly vanishes (230.5h vs 234.0h, was 286.5 vs 319.0).
+H1–H5 verdicts are UNCHANGED qualitatively; H1's refutation is now cleaner (the
+composite-tier Java advantage was apparently itself a window-computation artefact).
+Sections touched: Abstract (EN+GR), §3.4/4.3 (N, table), §5 RQ1–RQ4 (Score
+Distribution, GMM, LASSO, Per-Dim OLS, RF, Cross-Sectional, Tier-1, PSM, Rosenbaum,
+Ecosystem-Specific, RQ5), Discussion (§6.1, §6.2, Rust-null), Appendix A+B.
+
+*Known unfixed, flagged not blocking:* the anchor-validation table (angular,
+kubernetes, tensorflow, vscode) has been silently EMPTY every run this session — those
+four repos were never ingested into this warehouse at all (confirmed: absent from
+`raw.repo_metadata`). Pre-existing, independent of D-18; the dissertation's current
+anchor numbers (angular 0.57 etc.) cannot be freshly verified or reproduced from
+current data. Needs a dedicated one-off ingest before the next full rebuild.
+
+claims.yaml: every affected entry annotated with its pre-D-18 value inline for
+traceability. `mise run thesis-claims` 21/21 green; `mise run thesis-build` clean
+(no undefined refs/citations) at 60 pages (was 57).

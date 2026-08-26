@@ -1,3 +1,7 @@
+-- Primary DORA measurement window (dissertation §3.4 Sample). Only this mart
+-- is window-restricted; int_pr_lifecycle/int_release_cadence/stg_issues stay
+-- unfiltered so the ITS/AI-adoption path (mart_its_dataset) keeps its
+-- deliberately extended range. See DECISIONS D-18.
 with pr_metrics as (
     select
         repo_slug,
@@ -5,6 +9,8 @@ with pr_metrics as (
         median(cycle_hours)                                              as lead_time_p50_hours,
         sum(is_hotfix_label::integer)                                    as hotfix_prs
     from {{ ref('int_pr_lifecycle') }}
+    where month >= date '{{ var("primary_window_start") }}'
+      and month <  date '{{ var("primary_window_end") }}'
     group by repo_slug
 ),
 
@@ -15,6 +21,8 @@ release_metrics as (
         avg(release_count)                                               as avg_releases_per_month,
         count(distinct month)                                            as months_with_releases
     from {{ ref('int_release_cadence') }}
+    where month >= date '{{ var("primary_window_start") }}'
+      and month <  date '{{ var("primary_window_end") }}'
     group by repo_slug
 ),
 
@@ -24,6 +32,8 @@ issue_metrics as (
         count(*)                                                         as bug_issue_count,
         median(date_diff('hour', opened_at, closed_at))                  as mttr_p50_hours
     from {{ ref('stg_issues') }}
+    where closed_at >= date '{{ var("primary_window_start") }}'
+      and closed_at <  date '{{ var("primary_window_end") }}'
     group by repo_slug
 ),
 

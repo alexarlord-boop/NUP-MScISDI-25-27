@@ -35,167 +35,168 @@ claims:
     source: scripts/ingest.py default window; docs/DECISIONS.md D-02.
 
   # ── Score distribution (RQ1) ───────────────────────────────────────────
+  # 2026-08-26 (D-18): all values in this section recomputed after fixing
+  # the primary-window filter (D-18). Previous values (pre-fix, used
+  # unfiltered 2021-2026 data) are noted for the record.
   - id: composite_mean
     macro: CompositeMean
-    value: "0.41"
-    statement: Mean composite DORA score, all 341 repositories.
+    value: "0.37"
+    statement: Mean composite DORA score, all 341 repositories. Was 0.41 pre-D-18.
     source: analyses/dora_explorer.ipynb (score distribution section).
 
   - id: composite_sd
     macro: CompositeSd
-    value: "0.10"
-    statement: SD of composite DORA score, all 341 repositories.
+    value: "0.13"
+    statement: SD of composite DORA score, all 341 repositories. Was 0.10 pre-D-18.
     source: analyses/dora_explorer.ipynb (score distribution section).
 
   - id: composite_range
-    value: "0.18 -- 0.73"
-    statement: Range of composite scores; top repo gedoor/MyBookshelf (0.73).
+    value: "0.05 -- 0.86"
+    statement: Range of composite scores; top repo facebook/flow (0.86). Was 0.18--0.73 (gedoor/MyBookshelf) pre-D-18.
     source: analyses/dora_explorer.ipynb (score distribution section).
 
   - id: lt_median_hours
     macro: LtMedianH
-    value: "16"
-    statement: Median lead time (hours) across sample.
+    value: "15"
+    statement: Median lead time (hours) across sample. Was 16 pre-D-18.
     source: analyses/dora_explorer.ipynb (score distribution section).
 
   - id: lt_p90_hours
     macro: LtNinetyH
-    value: "1,834"
-    statement: 90th percentile lead time (hours).
+    value: "103"
+    statement: 90th percentile lead time (hours). Was 1,834 pre-D-18 — the old
+      figure was inflated by PRs merged in-window but opened years earlier,
+      outside it; window-restricting the CYCLE-TIME COMPUTATION itself (not
+      just which PRs count) via merged_at-month filtering removes this.
     source: analyses/dora_explorer.ipynb (score distribution section).
 
   # ── GMM clustering (RQ2 / H3) ──────────────────────────────────────────
   - id: gmm_n
     macro: GmmN
-    value: "268"
-    statement: Repositories with non-null MTTR used for GMM.
+    value: "237"
+    statement: Repositories with non-null MTTR used for GMM. Was 268 pre-D-18.
     source: analyses/gmm_clusters.csv
     check: {type: row_count, file: analyses/gmm_clusters.csv}
 
   - id: gmm_silhouette
     macro: GmmSilhouette
-    value: "0.211"
-    statement: Silhouette at k=2 (selected); weak tier separation.
+    value: "0.113"
+    statement: Silhouette at k=2 (selected); weak tier separation. Was 0.211 pre-D-18.
     source: analyses/dora_explorer.ipynb (GMM model selection); gmm_model_selection.png.
 
   - id: gmm_higher_n
     macro: GmmHigherN
-    value: "196"
-    statement: Repositories in "Higher" GMM cluster.
+    value: "182"
+    statement: Repositories in "Higher" GMM cluster. Was 196 pre-D-18.
     source: analyses/gmm_clusters.csv
     check: {type: row_count, file: analyses/gmm_clusters.csv, where: {gmm_label: Higher}}
 
   - id: gmm_lower_n
     macro: GmmLowerN
-    value: "72"
-    statement: Repositories in "Lower" GMM cluster.
+    value: "55"
+    statement: Repositories in "Lower" GMM cluster. Was 72 pre-D-18.
     source: analyses/gmm_clusters.csv
     check: {type: row_count, file: analyses/gmm_clusters.csv, where: {gmm_label: Lower}}
 
   - id: gmm_higher_mttr_med
-    value: "286.5"
-    statement: Median MTTR (h), Higher cluster.
+    value: "230.5"
+    statement: Median MTTR (h), Higher cluster. Was 286.5 pre-D-18 — the two
+      clusters now barely differ on MTTR at all (230.5 vs 234.0, a 3.5h gap vs
+      the old 32.5h gap), further supporting the continuous-spectrum reading.
     source: analyses/gmm_clusters.csv
     check: {type: agg, file: analyses/gmm_clusters.csv, col: mttr_p50_hours, op: median, where: {gmm_label: Higher}, round: 1}
 
   - id: gmm_lower_mttr_med
-    value: "319.0"
-    statement: Median MTTR (h), Lower cluster.
+    value: "234.0"
+    statement: Median MTTR (h), Lower cluster. Was 319.0 pre-D-18.
     source: analyses/gmm_clusters.csv
     check: {type: agg, file: analyses/gmm_clusters.csv, col: mttr_p50_hours, op: median, where: {gmm_label: Lower}, round: 1}
 
   # ── LASSO ordinal logistic (RQ3) ───────────────────────────────────────
   - id: mcfadden_r2
     macro: McFaddenR
-    value: "0.195"
-    statement: McFadden pseudo-R2 of full ordinal logistic model.
+    value: "0.139"
+    statement: McFadden pseudo-R2 of full ordinal logistic model. Was 0.195 pre-D-18.
     source: analyses/dora_explorer.ipynb (LASSO ordinal section).
 
   - id: or_has_releases
     macro: OrHasReleases
-    value: "5.259"
-    statement: Odds ratio, has_releases -> higher tier (strongest predictor).
+    value: "3.780"
+    statement: Odds ratio, has_releases -> higher tier (strongest predictor). Was 5.259 pre-D-18.
     source: analyses/regression_coefficients.csv
     check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: has_releases}, col: OR}
 
   - id: or_release_regularity
     macro: OrReleaseReg
-    value: "0.011"
-    statement: Odds ratio, release_regularity (mean inter-release interval).
+    value: "0.035"
+    statement: Odds ratio, release_regularity (mean inter-release interval). Was 0.011 pre-D-18.
     source: analyses/regression_coefficients.csv
     check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: release_regularity}, col: OR}
 
   - id: or_lead_time_cv
     macro: OrLeadTimeCv
-    value: "1.585"
-    statement: Odds ratio, lead time CV (counterintuitive positive direction).
+    value: "1.444"
+    statement: Odds ratio, lead time CV (counterintuitive positive direction). Was 1.585 pre-D-18.
     source: analyses/regression_coefficients.csv
     check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: lead_time_cv}, col: OR}
 
-  - id: or_java_vs_go
-    macro: OrJavaGo
-    value: "2.270"
-    statement: Odds ratio, Java vs Go on composite tier.
-    source: analyses/regression_coefficients.csv
-    check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: Java vs Go}, col: OR}
-
-  - id: p_java_vs_go
-    macro: PJavaGo
-    value: "0.011"
-    statement: p-value for Java vs Go.
-    source: analyses/regression_coefficients.csv
-    check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: Java vs Go}, col: p_value}
+  # or_java_vs_go / p_java_vs_go / or_lang_purity REMOVED 2026-08-26 (D-18):
+  # neither "Java vs Go" nor "lang_purity" survives LASSO regularisation
+  # under the corrected primary-window data (regression_coefficients.csv now
+  # has 7 rows, not 16). This is a genuine qualitative change, not a
+  # rounding drift — dissertation.tex prose asserting "Java outperforms Go,
+  # OR=2.27" was rewritten (see dissertation §RQ3, §Discussion, §H1
+  # adjudication) rather than just having its number updated. The
+  # per-dimension DF-specific Java-vs-Go comparison (h1_df_java_go_p,
+  # below) is a DIFFERENT, still-valid claim (per-dim OLS, not LASSO
+  # composite-tier selection) and was never significant either way.
 
   - id: or_repo_age
     macro: OrRepoAge
-    value: "0.986"
-    statement: Odds ratio, repository age in months (older = worse).
+    value: "0.991"
+    statement: Odds ratio, repository age in months (older = worse). Was 0.986 pre-D-18.
     source: analyses/regression_coefficients.csv
     check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: repo_age_months}, col: OR}
-
-  - id: or_lang_purity
-    macro: OrLangPurity
-    value: "0.984"
-    statement: Odds ratio, language purity.
-    source: analyses/regression_coefficients.csv
-    check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: lang_purity}, col: OR}
 
   # ── Per-dimension OLS and RF (RQ3) ─────────────────────────────────────
   - id: df_r2
     macro: DfRsq
-    value: "0.675"
-    statement: R2 of Deploy Frequency OLS (most predictable dimension).
+    value: "0.648"
+    statement: R2 of Deploy Frequency OLS (most predictable dimension). Was 0.675 pre-D-18.
     source: analyses/dora_explorer.ipynb (per-dimension OLS section).
 
   - id: lt_r2
     macro: LtRsq
-    value: "0.382"
-    statement: R2 of Lead Time OLS.
+    value: "0.294"
+    statement: R2 of Lead Time OLS. Was 0.382 pre-D-18.
     source: analyses/dora_explorer.ipynb (per-dimension OLS section).
 
   - id: cfr_r2
     macro: CfrRsq
-    value: "0.051"
-    statement: R2 of CFR OLS — CFR is essentially unpredictable (F p=0.503).
+    value: "0.088"
+    statement: R2 of CFR OLS — CFR is essentially unpredictable (F p=0.0325, borderline). Was 0.051 (F p=0.503) pre-D-18 — note CFR OLS crossed from clearly-ns to borderline-significant; treat cautiously, R2 is still small.
     source: analyses/dora_explorer.ipynb (per-dimension OLS section).
 
   - id: h1_df_java_go_p
-    value: "0.726"
-    statement: DF OLS Java-vs-Go p-value (H1 refutation evidence).
+    value: "0.778"
+    statement: DF OLS Java-vs-Go p-value (H1 refutation evidence). Was 0.726 pre-D-18.
     source: analyses/dimension_coefficients.csv
     check: {type: row_value, file: analyses/dimension_coefficients.csv, where: {"dimension": "Deploy Freq ↑", "feature": "Java vs Go"}, col: p_value}
 
   - id: rf_accuracy
     macro: RfAccuracy
-    value: "46.6"
-    statement: Random Forest held-out accuracy (%, baseline 25%).
+    value: "39.8"
+    statement: Random Forest held-out accuracy (%, baseline 25%). Was 46.6 pre-D-18.
     source: analyses/dora_explorer.ipynb (RF robustness section).
 
   - id: rf_top_importance
-    value: "0.073"
-    statement: Top RF permutation importance (lead_time_cv).
+    value: "0.039"
+    statement: Top RF permutation importance (release_to_pr_ratio). Was 0.073
+      (lead_time_cv) pre-D-18 — the TOP FEATURE ITSELF changed, not just its
+      value; lead_time_cv is now 5th (0.0076). Prose rewritten, not just
+      renumbered.
     source: analyses/rf_feature_importance.csv
-    check: {type: row_value, file: analyses/rf_feature_importance.csv, where: {feature: lead_time_cv}, col: imp_mean}
+    check: {type: row_value, file: analyses/rf_feature_importance.csv, where: {feature: release_to_pr_ratio}, col: imp_mean}
 
   # ── AI signal detection (RQ4) ──────────────────────────────────────────
   - id: ai_channels_n
@@ -236,51 +237,57 @@ claims:
     source: analyses/rq4_ai_adopters.csv (ai_adoption_month); detect_ai_signals.py.
 
   # ── Cross-sectional MWU (H5) ───────────────────────────────────────────
+  # 2026-08-26 (D-18): composite score crosses from significant (AI worse,
+  # p=0.042) to non-significant (p=0.1163) under the corrected window. This
+  # SIMPLIFIES the RQ4 narrative — the raw comparison no longer shows AI
+  # repos scoring worse on composite at all; only CFR and MTTR remain
+  # significant (and both strengthen slightly). Prose describing a
+  # significant raw composite gap must be rewritten, not just renumbered.
   - id: mwu_composite_p
     macro: MwuCompP
-    value: "0.042"
-    statement: MWU p, composite score, AI vs non-AI (AI worse).
+    value: "0.1163"
+    statement: MWU p, composite score, AI vs non-AI — NOW NON-SIGNIFICANT. Was 0.042 (significant) pre-D-18.
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Composite score}, col: p}
 
   - id: mwu_composite_r
     macro: MwuCompR
-    value: "+0.128"
-    statement: Rank-biserial r, composite (positive = AI ranks worse).
+    value: "+0.099"
+    statement: Rank-biserial r, composite (positive = AI ranks worse; ns). Was +0.128 pre-D-18.
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Composite score}, col: r_rb}
 
   - id: mwu_cfr_p
     macro: MwuCfrP
-    value: "0.0004"
-    statement: MWU p, CFR (Bonferroni-significant; selection artefact).
+    value: "0.0001"
+    statement: MWU p, CFR (Bonferroni-significant; selection artefact). Was 0.0004 pre-D-18.
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Change Failure rank}, col: p}
 
   - id: mwu_cfr_r
     macro: MwuCfrR
-    value: "+0.164"
-    statement: Rank-biserial r, CFR.
+    value: "+0.172"
+    statement: Rank-biserial r, CFR. Was +0.164 pre-D-18.
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Change Failure rank}, col: r_rb}
 
   - id: mwu_mttr_p
     macro: MwuMttrP
-    value: "0.011"
-    statement: MWU p, MTTR rank.
+    value: "0.0039"
+    statement: MWU p, MTTR rank. Was 0.011 pre-D-18.
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: MTTR rank}, col: p}
 
   - id: ai_or_controlled
-    value: "0.631 (p=0.057)"
-    statement: AI ordinal OR after confounder control (attenuates to ns).
+    value: "0.722 (p=0.171)"
+    statement: AI ordinal OR after confounder control (attenuates to ns). Was 0.631 (p=0.057) pre-D-18 — was previously borderline, now clearly ns.
     source: analyses/dora_explorer.ipynb (H5 ordinal regression section).
 
   # ── PSM (H5) ───────────────────────────────────────────────────────────
   - id: psm_pairs_n
     macro: PsmPairsN
-    value: "63"
-    statement: Matched AI/control pairs (0.41 SD caliper); all outcomes ns after matching.
+    value: "62"
+    statement: Matched AI/control pairs (0.464 SD caliper); all outcomes ns after matching. Was 63 pairs (0.41 SD caliper) pre-D-18.
     source: analyses/dora_explorer.ipynb (PSM section); psm_results.png.
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: Composite}, col: n_pairs}
 
@@ -292,20 +299,20 @@ claims:
   - id: psm_gamma_df_better
     macro: GammaDfBetter
     value: "1.05"
-    statement: Rosenbaum Gamma* for "AI better on Deploy Freq" turning significant post-match — fragile (near Gamma=1), consistent with DF's near-significant directional advantage for AI (p=0.328 in the matched comparison).
+    statement: Rosenbaum Gamma* for "AI better on Deploy Freq" turning significant post-match — fragile (near Gamma=1), consistent with DF's near-significant directional advantage for AI (p=0.069 in the matched comparison). Unchanged by D-18.
     source: analyses/psm_sensitivity.csv
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Deploy Freq"}, col: gamma_star_better}
 
   - id: psm_gamma_cfr_worse
     macro: GammaCfrWorse
-    value: "1.2"
-    statement: Rosenbaum Gamma* for "AI worse on CFR" turning significant post-match — the fragile bound, consistent with CFR being the one dimension significant pre-matching.
+    value: "1.15"
+    statement: Rosenbaum Gamma* for "AI worse on CFR" turning significant post-match — the fragile bound, consistent with CFR being the one dimension significant pre-matching. Was 1.2 pre-D-18.
     source: analyses/psm_sensitivity.csv
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "CFR"}, col: gamma_star_worse}
 
   - id: psm_gamma_lt_both
-    value: "better 1.6 / worse 1.75"
-    statement: Rosenbaum Gamma* for Lead Time, both directions — the sturdiest matched null (p=0.887 at Gamma=1; requires the most hidden bias to overturn either direction).
+    value: "better 1.7 / worse 1.65"
+    statement: Rosenbaum Gamma* for Lead Time, both directions — the sturdiest matched null (p=0.954 at Gamma=1; requires the most hidden bias to overturn either direction). Was better 1.6/worse 1.75 pre-D-18.
     source: analyses/psm_sensitivity.csv
 
   # ── Event study / ITS (H5) ─────────────────────────────────────────────
@@ -357,17 +364,23 @@ claims:
     source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
 
   # ── Proxy validity (RQ5) ───────────────────────────────────────────────
+  # 2026-08-26 (D-18): re-sourced from the single minimum-event-volume
+  # threshold table (rq5_proxy_stability.png / cell 81), superseding the
+  # previous ad-hoc mix of a raw-count-based DF/LT figure and a simple
+  # non-null-coverage MTTR figure ("70%" did not cleanly reconcile to either
+  # the pre- or post-D-18 non-null MTTR rate on manual re-derivation — using
+  # this single consistent table for all three removes the ambiguity).
   - id: lt_min_prs
-    value: ">=600 merged PRs (met by 45% of sample)"
-    statement: Minimum activity for reliable LT estimation.
+    value: ">=600 merged PRs (met by 32% of sample, 109/341)"
+    statement: Minimum activity for reliable LT estimation. Was "45% of sample" pre-D-18.
     source: analyses/dora_explorer.ipynb (proxy stability, RQ5); rq5_proxy_stability.png.
 
   - id: mttr_coverage
-    value: "70%"
-    statement: Repositories with reliable MTTR (30% structurally missing).
+    value: ">=50 events (met by 32% of sample, 108/341)"
+    statement: Repositories with reliable (event-volume-sufficient) MTTR. Was "70%" pre-D-18 (different, non-null-coverage definition — see D-18 note).
     source: analyses/dora_explorer.ipynb (proxy stability, RQ5).
 
   - id: df_coverage
-    value: "77%"
-    statement: Repositories meeting >=5 releases for reliable DF.
+    value: "69% (234/341)"
+    statement: Repositories meeting >=5 releases for reliable DF. Was 77% pre-D-18.
     source: analyses/dora_explorer.ipynb (proxy stability, RQ5).

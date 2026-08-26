@@ -17,3 +17,12 @@ models:
       +materialized: view
     marts:
       +materialized: table
+
+vars:
+  # Primary DORA measurement window (dissertation §3.4 Sample, line ~730).
+  # Used ONLY by mart_dora_proxies for the primary RQ1-RQ3 metrics. The ITS/
+  # AI-adoption path (mart_its_dataset <- int_monthly_dora <- int_pr_lifecycle/
+  # int_release_cadence) deliberately stays unfiltered/extended — see DECISIONS
+  # D-08 and D-18. end is exclusive.
+  primary_window_start: "2023-01-01"
+  primary_window_end: "2025-01-01"

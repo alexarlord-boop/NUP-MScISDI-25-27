@@ -49,6 +49,13 @@ run = ".venv/bin/python scripts/classify_tracker.py"
 description = "Launch Jupyter with the DORA explorer notebook"
 run = ".venv/bin/jupyter lab analyses/dora_explorer.ipynb"
 
+[tasks.notebook-execute]
+description = "Execute the full notebook top-to-bottom into dora_explorer_executed.ipynb (regenerates analyses/*.csv, *.png). Run after any dbt rebuild."
+run = """
+.venv/bin/jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=1800 \
+  --output dora_explorer_executed.ipynb analyses/dora_explorer.ipynb
+"""
+
 [tasks.nb-clean]
 description = "Strip all cell outputs from notebook (before committing)"
 run = ".venv/bin/jupyter nbconvert --ClearOutputPreprocessor.enabled=True --inplace analyses/dora_explorer.ipynb"

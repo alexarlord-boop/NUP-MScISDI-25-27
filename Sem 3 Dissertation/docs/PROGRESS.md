@@ -3,15 +3,22 @@
 Update this file at the END of every working session (it is part of the definition of
 done — `mise run thesis-done` reminds you). New sessions: read this first.
 
-## Current status (2026-08-16)
+## Current status (2026-08-26)
 
-Full 57-page dissertation + 4-page paper draft, both compile clean, both fed by one
-claims.yaml (zero-drift). Pipeline complete (ingest → dbt → detect → analyses, N=341;
-ITS N=35). Front-matter Greek-glyph bug fixed (a7e8a6a). Harness ecosystem live:
-claims registry, examiner rubric, guide requirements checklist, decision log,
-verification tasks. Ch2 Lit Review holds the first A on criterion #2. Validity-threat
-enhancement work in progress (Rosenbaum bounds done; tag-based DF sensitivity and
-detection v5 in flight) — see Open items 5–7 and DECISIONS D-16/D-17.
+Full 60-page dissertation + 4-page paper draft, both compile clean, both fed by one
+claims.yaml (zero-drift, 21/21 auto-checked). Pipeline complete (ingest → dbt →
+detect → analyses, N=341; ITS N=35). **Primary-window methodology bug fixed (D-18,
+2026-08-19/26)**: RQ1–RQ4 headline results were being computed over the full
+unfiltered 2021–2026 range instead of the stated Jan2023–Dec2024 window; full
+recompute done, prose rewritten throughout §5/§6/Appendix/Abstracts (not just
+renumbered — some qualitative findings changed, see D-18). ITS/RQ4-ITS results
+independently confirmed UNCHANGED (exact-decimal match), validating the fix was
+correctly scoped. Front-matter Greek-glyph bug fixed (a7e8a6a). Harness ecosystem
+live: claims registry, examiner rubric, guide requirements checklist, decision log,
+verification tasks. Ch2 Lit Review holds the first A on criterion #2 (unaffected by
+D-18 — Lit Review doesn't cite this study's own results). Validity-threat enhancement
+work in progress (Rosenbaum bounds done, re-run on corrected data; tag-based DF
+sensitivity and detection v5 in flight) — see Open items 5–7 and DECISIONS D-16/D-17.
 
 ## Chapter quality board
 
@@ -24,11 +31,11 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
 | 3 Methodology | — | — | |
-| 4 Data & Pipeline | — | — | |
-| 5 Results | — | — | migrate remaining literals to claims macros |
-| 6 Discussion | — | — | |
-| 7 Conclusions | — | — | |
-| Abstracts EN/GR | — | — | word counts (250–400); native-reader check for Greek |
+| 4 Data & Pipeline | — | — | Dataset Characteristics table updated post-D-18 |
+| 5 Results | — | — | fully rewritten post-D-18 (2026-08-26) — never yet examined; migrate remaining literals to claims macros |
+| 6 Discussion | — | — | fully rewritten post-D-18 (2026-08-26) — never yet examined |
+| 7 Conclusions | — | — | checked post-D-18, no changes needed (prose was already number-free) |
+| Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
 
 ## Open items (priority order)
 
@@ -50,12 +57,15 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 6. **Validity-threat enhancement package** (started 2026-08-16, user-directed —
    "we have time to enhance/fix things up"). Tracked as session task-list items
    #1–#4, mirrored here so it survives a context reset:
-   - [x] **Rosenbaum sensitivity bounds for PSM** (D-17) — done, in both documents.
-   - [ ] **Tag-based DF sensitivity** — `scripts/fetch_tags.py` fetching git tags for
-     all 341 repos (GraphQL, resumable CSV at `data/tags_raw.csv`); construct-validity
-     fix for repos that tag without GitHub Releases (e.g. vscode, the anchor-validation
-     exclusion in §5 Anchor Validation). Next: compute DF_tags, correlate with
-     DF_releases, re-run headline DF analyses as sensitivity, add to claims.yaml.
+   - [x] **Rosenbaum sensitivity bounds for PSM** (D-17) — done, in both documents;
+     re-run 2026-08-26 on D-18-corrected data (63→62 pairs), numbers updated.
+   - [~] **Tag-based DF sensitivity** — fetch COMPLETE: `data/tags_raw.csv` has
+     168,859 deduplicated tag records for 334/341 repos (7 repos have zero tags;
+     reconciles to 341). Survived one real incident: a duplicate concurrent-process
+     race produced 333,268 raw rows before dedup — see 2026-08-16 session log.
+     NOT YET DONE: compute DF\_tags, correlate with DF\_releases (now the corrected
+     D-18 version), re-run headline DF analyses as sensitivity, add to claims.yaml.
+     Construct-validity fix for repos that tag without GitHub Releases.
    - [ ] **Detection v5 + expanded ground truth** — 12 new channels added to
      `scripts/detect_ai_signals.py` (`.cursor/rules`, `AGENT.md`, `opencode.json`,
      `.goosehints`, `.roomodes`, `.github/instructions`, Greptile/Ellipsis reviewers,
@@ -71,6 +81,14 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    `.env.example`-driven CI-less smoke test; consider parallelizing `fetch_tags.py`
    and a future `detect_ai_signals.py --signals` run against GitHub's real rate
    limits (see assessment for the actual bottleneck — it isn't CPU).
+8. **Anchor validation table is broken** (found 2026-08-19, see D-18 "known unfixed"):
+   angular/angular, kubernetes/kubernetes, tensorflow/tensorflow, microsoft/vscode
+   were never ingested into this warehouse — `raw.repo_metadata` has zero rows for
+   any of them. The dissertation's current anchor-validation numbers (Table in §5
+   Anchor Validation) cannot be freshly reproduced. Needs a one-off targeted ingest
+   (`mise run ingest-repo -- angular/angular kubernetes/kubernetes
+   tensorflow/tensorflow microsoft/vscode`) before the next full rebuild, or before
+   any examiner session reaches that table.
 
 ## Tooling Assessment (2026-08-16)
 
@@ -218,6 +236,35 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-08-26** — **D-18: primary-window methodology bug found and fixed, full
+  RQ1–RQ4 recompute.** Discovered mid-tag-sensitivity-work that `mart_dora_proxies`
+  had never been window-filtered (unfiltered total_releases exactly matched the mart's
+  "filtered" total). Quantified impact (Spearman 0.898, real but not catastrophic
+  reshuffling) via AskUserQuestion before proceeding; user chose full recompute over
+  deferring. Fixed via dbt vars + filtering only mart_dora_proxies's own CTEs
+  (mart_its_dataset's extended window, D-08, deliberately untouched — verified by
+  exact-decimal ITS output match pre/post fix). Along the way, found and fixed three
+  more bugs blocking the recompute: (1) ingest.py MAX_PAGES=20 silently truncated
+  google-cloud-python's entire 2023-24 release history (isolated to 1 of 341 repos,
+  confirmed via full-sample query; fixed + targeted re-ingest); (2) two notebook
+  cells (§27b/§27c) had corrupted JSON source (one-character-per-list-element);
+  root-caused via a rank-polarity check that revealed the reconstruction bug, fixed,
+  verified via ast.parse; (3) pandas 3.0.3 dtype-strictness broke an int64-into-int32
+  `.loc` assignment — pre-existing latent bug, fixed via explicit dtype casting.
+  Full notebook re-executed clean (44/44 cells). Updated: claims.yaml (every changed
+  entry annotated with its pre-D-18 value), dissertation.tex prose throughout
+  §3.4/4.3/5/6/Abstracts/Appendix A+B (qualitative changes, not just renumbering —
+  Java-vs-Go and lang_purity no longer survive LASSO at all; RF top feature changed;
+  cross-sectional composite AI-difference flips from significant to null). H1–H5
+  verdicts unchanged. Full detail: DECISIONS.md D-18. Both documents rebuild clean
+  (dissertation 60pp, paper 4pp), claims 21/21, notebook stripped clean before commit.
+  New known-unfixed item found and flagged (not blocking): anchor-validation table
+  (angular/kubernetes/tensorflow/vscode) has been silently empty — those 4 repos were
+  never ingested into this warehouse at all, unrelated to D-18 (open item 8).
+  Session also fought severe, unrelated environment resource contention (repeated
+  background-process timeouts/kills) — see commit history for the operational detail;
+  not a data-integrity issue, just very slow going.
 
 - **2026-08-16** — Condensed paper draft created: `paper-draft/main.tex` (IEEEtran
   conference format, 4 pp, 24 verified refs — a subset of the dissertation's
