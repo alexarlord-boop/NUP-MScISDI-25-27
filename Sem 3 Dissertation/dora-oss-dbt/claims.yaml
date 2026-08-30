@@ -38,22 +38,74 @@ claims:
   # 2026-08-26 (D-18): all values in this section recomputed after fixing
   # the primary-window filter (D-18). Previous values (pre-fix, used
   # unfiltered 2021-2026 data) are noted for the record.
+  # 2026-08-30 (D-19): mean/SD were computed over the 237-repo MTTR-observed
+  # subset (analyses/gmm_clusters.csv) while the statement claimed "all 341
+  # repositories" -- a provenance mismatch caught while fixing the anchor
+  # validation table. Re-sourced to a fresh full-sample CSV (341 rows).
   - id: composite_mean
     macro: CompositeMean
-    value: "0.37"
-    statement: Mean composite DORA score, all 341 repositories. Was 0.41 pre-D-18.
-    source: analyses/dora_explorer.ipynb (score distribution section).
+    value: "0.40"
+    statement: Mean composite DORA score, all 341 repositories. Was mislabeled "0.37" (that was actually the 237-repo MTTR-observed subset mean) pre-D-19.
+    source: analyses/composite_scores_full.csv (mart_performance_index, N=341).
+    check: {type: agg, file: analyses/composite_scores_full.csv, col: composite_score, op: mean, round: 2}
 
   - id: composite_sd
     macro: CompositeSd
     value: "0.13"
-    statement: SD of composite DORA score, all 341 repositories. Was 0.10 pre-D-18.
-    source: analyses/dora_explorer.ipynb (score distribution section).
+    statement: SD of composite DORA score, all 341 repositories.
+    source: analyses/composite_scores_full.csv (mart_performance_index, N=341).
 
   - id: composite_range
     value: "0.05 -- 0.86"
     statement: Range of composite scores; top repo facebook/flow (0.86). Was 0.18--0.73 (gedoor/MyBookshelf) pre-D-18.
     source: analyses/dora_explorer.ipynb (score distribution section).
+
+  # ── Anchor Validation (RQ1) ─────────────────────────────────────────────
+  # 2026-08-30 (D-19): angular/angular, kubernetes/kubernetes,
+  # tensorflow/tensorflow, microsoft/vscode were never ingested (0 rows in
+  # raw.repo_metadata) despite the dissertation table showing composite
+  # scores for 3 of them -- hardcoded literals of unknown origin, not
+  # traceable to any pipeline run. Re-ingested (mise run ingest-repo), then
+  # excluded from all N=341 marts at the staging layer (dbt vars
+  # anchor_validation_repos; see D-19) so they influence nothing else in the
+  # dissertation. Ranked here against the fixed 341-repo distribution
+  # (percent_rank recomputed with each anchor unioned in as a single probe
+  # row, sample itself untouched). Tier from the 341-sample's own quartile
+  # cut points (0.31 / 0.39 / 0.48), not a re-run ntile.
+  - id: anchor_vscode_composite
+    macro: AnchorVscodeComposite
+    value: "0.52"
+    statement: microsoft/vscode composite score against the 341-repo distribution.
+    source: analyses/anchor_validation.csv.
+    check: {type: row_value, file: analyses/anchor_validation.csv, where: {repo_slug: microsoft/vscode}, col: composite_score}
+
+  - id: anchor_angular_composite
+    macro: AnchorAngularComposite
+    value: "0.50"
+    statement: angular/angular composite score against the 341-repo distribution.
+    source: analyses/anchor_validation.csv.
+    check: {type: row_value, file: analyses/anchor_validation.csv, where: {repo_slug: angular/angular}, col: composite_score}
+
+  - id: anchor_tensorflow_composite
+    macro: AnchorTensorflowComposite
+    value: "0.33"
+    statement: tensorflow/tensorflow composite score against the 341-repo distribution.
+    source: analyses/anchor_validation.csv.
+    check: {type: row_value, file: analyses/anchor_validation.csv, where: {repo_slug: tensorflow/tensorflow}, col: composite_score}
+
+  - id: anchor_kubernetes_composite
+    macro: AnchorKubernetesComposite
+    value: "0.32"
+    statement: kubernetes/kubernetes composite score against the 341-repo distribution.
+    source: analyses/anchor_validation.csv.
+    check: {type: row_value, file: analyses/anchor_validation.csv, where: {repo_slug: kubernetes/kubernetes}, col: composite_score}
+
+  - id: anchor_vscode_releases
+    macro: AnchorVscodeReleases
+    value: "63"
+    statement: microsoft/vscode GitHub Releases published in the primary window -- vscode DOES use GitHub Releases (corrects prior dissertation text claiming it doesn't).
+    source: analyses/anchor_validation.csv.
+    check: {type: row_value, file: analyses/anchor_validation.csv, where: {repo_slug: microsoft/vscode}, col: total_releases}
 
   - id: lt_median_hours
     macro: LtMedianH

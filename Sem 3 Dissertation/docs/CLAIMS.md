@@ -1,6 +1,6 @@
 # Results Provenance Registry (generated)
 
-Generated from `dora-oss-dbt/claims.yaml` on 2026-08-26 — do not edit;
+Generated from `dora-oss-dbt/claims.yaml` on 2026-08-30 — do not edit;
 edit claims.yaml and run `mise run thesis-gen`. Rows with ✓ are verified
 automatically against analysis CSVs by `mise run thesis-claims`.
 
@@ -8,9 +8,14 @@ automatically against analysis CSVs by `mise run thesis-claims`.
 |---|---|---|---|---|
 | Total repositories in the DORA sample across six ecosystems. | 341 | `\SampleN` | scripts/ingest.py candidate selection; mart tables in data/warehouse.duckdb. |  |
 | Primary DORA measurement window (24 months). | January 2023 -- December 2024 |  | scripts/ingest.py default window; docs/DECISIONS.md D-02. |  |
-| Mean composite DORA score, all 341 repositories. Was 0.41 pre-D-18. | 0.37 | `\CompositeMean` | analyses/dora_explorer.ipynb (score distribution section). |  |
-| SD of composite DORA score, all 341 repositories. Was 0.10 pre-D-18. | 0.13 | `\CompositeSd` | analyses/dora_explorer.ipynb (score distribution section). |  |
+| Mean composite DORA score, all 341 repositories. Was mislabeled "0.37" (that was actually the 237-repo MTTR-observed subset mean) pre-D-19. | 0.40 | `\CompositeMean` | analyses/composite_scores_full.csv (mart_performance_index, N=341). | ✓ |
+| SD of composite DORA score, all 341 repositories. | 0.13 | `\CompositeSd` | analyses/composite_scores_full.csv (mart_performance_index, N=341). |  |
 | Range of composite scores; top repo facebook/flow (0.86). Was 0.18--0.73 (gedoor/MyBookshelf) pre-D-18. | 0.05 -- 0.86 |  | analyses/dora_explorer.ipynb (score distribution section). |  |
+| microsoft/vscode composite score against the 341-repo distribution. | 0.52 | `\AnchorVscodeComposite` | analyses/anchor_validation.csv. | ✓ |
+| angular/angular composite score against the 341-repo distribution. | 0.50 | `\AnchorAngularComposite` | analyses/anchor_validation.csv. | ✓ |
+| tensorflow/tensorflow composite score against the 341-repo distribution. | 0.33 | `\AnchorTensorflowComposite` | analyses/anchor_validation.csv. | ✓ |
+| kubernetes/kubernetes composite score against the 341-repo distribution. | 0.32 | `\AnchorKubernetesComposite` | analyses/anchor_validation.csv. | ✓ |
+| microsoft/vscode GitHub Releases published in the primary window -- vscode DOES use GitHub Releases (corrects prior dissertation text claiming it doesn't). | 63 | `\AnchorVscodeReleases` | analyses/anchor_validation.csv. | ✓ |
 | Median lead time (hours) across sample. Was 16 pre-D-18. | 15 | `\LtMedianH` | analyses/dora_explorer.ipynb (score distribution section). |  |
 | 90th percentile lead time (hours). Was 1,834 pre-D-18 — the old figure was inflated by PRs merged in-window but opened years earlier, outside it; window-restricting the CYCLE-TIME COMPUTATION itself (not just which PRs count) via merged_at-month filtering removes this. | 103 | `\LtNinetyH` | analyses/dora_explorer.ipynb (score distribution section). |  |
 | Repositories with non-null MTTR used for GMM. Was 268 pre-D-18. | 237 | `\GmmN` | analyses/gmm_clusters.csv | ✓ |

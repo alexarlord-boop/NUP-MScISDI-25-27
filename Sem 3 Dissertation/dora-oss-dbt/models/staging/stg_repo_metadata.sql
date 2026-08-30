@@ -10,3 +10,6 @@ select
     coalesce(external_tracker, false)       as external_tracker,
     tracker_key
 from {{ source('raw', 'repo_metadata') }}
+where repo_slug not in (
+    {% for r in var('anchor_validation_repos') %}'{{ r }}'{{ "," if not loop.last }}{% endfor %}
+  )

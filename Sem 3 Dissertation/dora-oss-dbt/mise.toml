@@ -93,6 +93,13 @@ run = """
 cd ../paper-draft && latexmk -pdf -interaction=nonstopmode main.tex
 """
 
+[tasks.defense-deck]
+description = "Compile the defense slide deck (../defense-deck, Beamer, shares claims.tex)"
+run = """
+.venv/bin/python scripts/gen_claims.py
+cd ../defense-deck && latexmk -pdf -interaction=nonstopmode main.tex
+"""
+
 [tasks.thesis-done]
 description = "Definition of done: claims + build + clean notebook (run before ending a session)"
 run = """

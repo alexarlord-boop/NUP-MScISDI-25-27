@@ -103,6 +103,9 @@ metadata as (
         end                                                      as repo_age_months,
         contributor_count
     from raw.repo_metadata
+    where repo_slug not in (
+        {% for r in var('anchor_validation_repos') %}'{{ r }}'{{ "," if not loop.last }}{% endfor %}
+    )
 ),
 
 proxies as (

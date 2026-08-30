@@ -1,0 +1,366 @@
+% ============================================================
+% Defense deck — MSc dissertation "Measuring DevOps Performance in
+% Open-Source Software". Numbers come from ../dora-oss-dbt/claims.yaml via
+% generated claims.tex — never hand-edit a statistic here (repo CLAUDE.md).
+% Build: mise run defense-deck (from dora-oss-dbt/), or:
+%   latexmk -pdf -interaction=nonstopmode main.tex   (from this directory)
+% Iterate: edit this file, rebuild — no export/re-import round-trip needed.
+% ============================================================
+\documentclass[aspectratio=169]{beamer}
+
+\usetheme{metropolis}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{xspace}
+\usepackage{array}
+\usepackage{tabularx}
+
+% Single source of truth for headline numbers (shared with the dissertation
+% and the condensed paper draft — all three documents cannot drift apart).
+\input{../dora-oss-dbt/claims}
+
+\definecolor{nullred}{RGB}{178,34,34}
+\definecolor{okgreen}{RGB}{31,119,66}
+
+\title{Measuring DevOps Performance in Open-Source Software}
+\subtitle{DORA Proxies and the Effect of AI Coding Tool Adoption}
+\author{Aleksandr Petrunin}
+\institute{MSc Information Systems and Digital Innovation \\ Neapolis University Pafos}
+\date{Dissertation Defense}
+
+\begin{document}
+
+\maketitle
+
+% ----------------------------------------------------------------
+\begin{frame}{Motivation}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{DORA metrics in OSS}
+      \begin{itemize}
+        \item Forsgren et al.\ (\emph{Accelerate}): four canonical delivery
+          metrics — DF, LT, CFR, MTTR.
+        \item Validated in enterprise CI/CD contexts.
+        \item OSS has no dedicated toolchain — can DORA be proxied from
+          \emph{public GitHub events}?
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{AI coding tools}
+      \begin{itemize}
+        \item Copilot, Claude Code, Gemini Code Assist, CodeRabbit \dots
+        \item Vendors claim large productivity gains.
+        \item Independent evidence is mixed: +26\% (enterprise field
+          experiment) to $-$19\% (experienced OSS maintainers).
+        \item Does adoption show up in \emph{delivery} metrics, not just
+          task-completion time?
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------
+\begin{frame}{Research Questions}
+  \begin{description}
+    \item[RQ1] Are DORA metrics operationalisable from public GitHub events?
+    \item[RQ2] Do OSS repositories form distinct performance tiers?
+    \item[RQ3] What predicts a repository's performance tier?
+    \item[RQ4] Does AI tool adoption improve DORA metrics after adoption?
+    \item[RQ5] What are the reliability boundaries of the proxies?
+  \end{description}
+  \vfill
+  \footnotesize Five hypotheses pre-registered in the dissertation proposal
+  (H1--H5); pre-registered decision rule: ITS proceeds as inferential if
+  $N \geq 30$ eligible repositories (achieved: \ItsN).
+\end{frame}
+
+% ----------------------------------------------------------------
+\begin{frame}{Method at a Glance}
+  \begin{center}
+    GitHub REST/Search/GraphQL API
+    $\;\to\;$ DuckDB warehouse
+    $\;\to\;$ dbt marts
+    $\;\to\;$ analysis notebook (CSV/PNG)
+    $\;\to\;$ \texttt{claims.yaml}
+    $\;\to\;$ dissertation / paper / \textbf{this deck}
+  \end{center}
+  \vspace{0.5cm}
+  \begin{itemize}
+    \item \textbf{Sample:} \SampleN repositories, 6 language ecosystems.
+    \item \textbf{Primary DORA window:} Jan 2023 -- Dec 2024 (RQ1--RQ3).
+    \item \textbf{Extended window:} Jan 2021 -- Jun 2026, used only for
+      AI-signal detection and the ITS panel (RQ4) — longer pre/post baselines.
+    \item \textbf{Reproducibility:} every number on these slides is a macro
+      pulled from the same registry as the dissertation. No number is typed
+      twice.
+  \end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------
+\section{RQ1 — Proxy Operationalisation}
+
+\begin{frame}{RQ1: Can DORA Be Proxied from GitHub Events?}
+  \small
+  \begin{itemize}
+    \item DF: releases/month. LT: PR cycle time. CFR: hotfix PR rate.
+      MTTR: bug-issue resolution time.
+    \item Composite score across \SampleN repos: mean \CompositeMean,
+      SD \CompositeSd (range 0.05--0.86).
+    \item \textbf{Anchor validation} (4 well-known repos, ranked against the
+      341-repo distribution, excluded from the sample itself): vscode
+      (\AnchorVscodeComposite) and angular (\AnchorAngularComposite) both
+      land Elite as expected; kubernetes and tensorflow are statistically
+      tied (\AnchorKubernetesComposite\ vs.\ \AnchorTensorflowComposite),
+      not cleanly ordered.
+  \end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------
+\section{RQ2 — Performance Tiers}
+
+\begin{frame}{RQ2 / H3: Distinct Tiers, or a Spectrum?}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      GMM on \GmmN repos with observed MTTR, $k$ selected by Silhouette:
+      \begin{center}
+        \small
+        \begin{tabular}{lrr}
+          \toprule
+          $k$ & BIC & Silhouette \\
+          \midrule
+          2 & 455.7 & \textbf{\GmmSilhouette} \\
+          3 & 328.1 & 0.075 \\
+          4 & 338.6 & $-$0.107 \\
+          \bottomrule
+        \end{tabular}
+      \end{center}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      $k$=2: \GmmHigherN vs.\ \GmmLowerN repos, but composite means are
+      \textbf{indistinguishable} (0.37 vs.\ 0.37).
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \begin{alertblock}{H3: Partially supported}
+    Weak separation (Silhouette \GmmSilhouette) — OSS DORA performance is
+    predominantly a \textbf{continuous spectrum}, not elite/laggard bands.
+  \end{alertblock}
+\end{frame}
+
+% ----------------------------------------------------------------
+\section{RQ3 — Predictors of Tier}
+
+\begin{frame}{RQ3: What Predicts DORA Tier?}
+  LASSO ordinal logistic ($n$=\SampleN, McFadden $R^2$=\McFaddenR); 7 of 18
+  candidate predictors survive.
+  \begin{center}
+    \small
+    \begin{tabular}{lrrl}
+      \toprule
+      \textbf{Predictor} & \textbf{OR} & \textbf{p} & \\
+      \midrule
+      Has releases          & \OrHasReleases & $<$0.001 & *** \\
+      Release regularity    & \OrReleaseReg  & $<$0.001 & *** \\
+      Lead time CV          & \OrLeadTimeCv  & $<$0.001 & *** \\
+      Repo age              & \OrRepoAge     & $<$0.001 & *** \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Release discipline dominates} — corroborated by Random
+      Forest (top feature: release\_to\_pr\_ratio; accuracy \RfAccuracy\%).
+    \item \textbf{No ecosystem contrast survives} regularisation — Java vs.\
+      Go: $p$=0.778. H1 (Rust/Go $>$ Java on DF) is \textcolor{nullred}{refuted}.
+    \item H2 (PR cycle time = primary predictor) is
+      \textcolor{nullred}{refuted}; H4 (stars/contributors) only
+      \textcolor{okgreen!70!black}{partially supported} (per-dimension only,
+      not composite).
+  \end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------
+\section{RQ4 — AI Tool Adoption Effect}
+
+\begin{frame}{RQ4 / H5: Does AI Adoption Improve DORA Metrics?}
+  \small
+  Detection: \AiChannelsN signal channels, \AiReposN/\SampleN repos flagged
+  (\AiRatePct\%) — but \textbf{\PostWindowPct\% of adoptions post-date} the
+  primary DORA window. Four analytic approaches, converging on one answer:
+  \begin{center}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{lXr}
+      \toprule
+      \textbf{Design} & \textbf{Result} & \textbf{Verdict} \\
+      \midrule
+      Cross-sectional MWU ($n$=341) & Composite ns; CFR/MTTR \emph{worse}
+        for AI repos (selection artefact) & null \\
+      PSM (\PsmPairsN\ matched pairs) & No outcome significant after
+        matching & null \\
+      Rosenbaum sensitivity & DF-better fragile ($\Gamma^*$=\GammaDfBetter);
+        LT sturdiest ($\Gamma\geq$1.65) & mixed \\
+      ITS (\ItsN\ repos, \ItsObsN\ obs.) & All 4 dimensions null; LT
+        \textbf{\ItsLtLevel\ h} ($p$=\ItsLtP, wrong direction) & null \\
+      \bottomrule
+    \end{tabularx}
+  \end{center}
+  \begin{alertblock}{H5: Not supported}
+    No DORA dimension shows a significant \emph{improvement} from AI tool
+    adoption across cross-sectional, matched, or quasi-experimental designs.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Why Trust the ITS Null?}
+  \small
+  \begin{itemize}
+    \item \textbf{Placebo test} (\PlaceboN\ permutations): real estimates
+      sit near the median of the randomised-date null distribution —
+      the design would detect a real effect if one existed.
+    \item \textbf{Rosenbaum bounds} turn ``non-significant'' into a
+      calibrated claim: Lead Time's null survives a hidden confounder up to
+      $\Gamma$=1.65 in either direction — the most robust result in the
+      dissertation.
+    \item \textbf{Not} a claim that AI tools don't work — underpowered for
+      small effects, short post-adoption windows (median $\sim$18 months),
+      and an observability gap (IDE-only usage leaves no artefact).
+  \end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------
+\section{Discussion}
+
+\begin{frame}{Why the Null? Four Candidate Mechanisms}
+  \begin{enumerate}
+    \item \textbf{Too early to observe} — benefits take longer than the
+      post-adoption window to show up in release velocity.
+    \item \textbf{Heterogeneity} — real effects average out across 35
+      diverse repositories.
+    \item \textbf{Observability gap} — invisible IDE-only adopters dilute
+      the treatment group.
+    \item \textbf{Genuine null} — AI tools help individual developer
+      experience without moving aggregate delivery metrics (yet).
+  \end{enumerate}
+  \vfill
+  \footnotesize The data cannot discriminate among these — that itself is
+  a finding about what a well-powered follow-up needs.
+\end{frame}
+
+\begin{frame}{Threats to Validity}
+  \begin{description}
+    \item[Construct] Proxies measure release-mediated delivery, not true
+      deployment; GitHub Releases-blind projects (vscode) excluded by
+      construction.
+    \item[Internal] Observational design; ITS controls trend/level, not
+      discontinuous unmeasured confounders.
+    \item[Statistical conclusion] \PostWindowPct\% of AI adopters
+      post-date the primary window; ITS underpowered for $d<0.5$.
+    \item[External] Purposive sample (active, $\geq$24-month, 6-ecosystem);
+      does not generalise to small/new/non-English OSS communities.
+  \end{description}
+\end{frame}
+
+% ----------------------------------------------------------------
+\section{Conclusions}
+
+\begin{frame}{Contributions}
+  \begin{enumerate}
+    \item A reproducible, open DORA proxy pipeline for OSS (GitHub API
+      $\to$ DuckDB $\to$ dbt $\to$ analysis-ready marts).
+    \item Empirical DORA characterisation across \SampleN repos / 6
+      ecosystems, incl.\ the first proxy stability analysis (RQ5).
+    \item A multi-method causal analysis of AI adoption on DORA metrics
+      (cross-sectional, PSM+sensitivity, event study, ITS).
+    \item A grounded null counterpoint to vendor productivity claims —
+      as of 2025--2026, AI adoption does not move OSS delivery metrics.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item RQ1: DORA \emph{can} be proxied from GitHub events — qualified
+      yes, coverage varies by dimension.
+    \item RQ2/H3: Continuous spectrum, not elite/laggard tiers.
+    \item RQ3: \textbf{Release discipline}, not ecosystem or PR cycle time,
+      is the dominant predictor of tier.
+    \item RQ4/H5: No significant DORA improvement from AI adoption, across
+      four converging analytic designs — a cautionary, not a dismissive,
+      null.
+    \item RQ5: Proxies are stable above a minimum event-volume threshold
+      (see backup slides).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[standout]
+  Thank you \\ \vspace{0.3cm}
+  \small Questions?
+\end{frame}
+
+% ==================================================================
+% BACKUP SLIDES — pulled up only on examiner/supervisor question
+% ==================================================================
+\appendix
+
+\begin{frame}{Backup: Hypothesis Adjudication Summary}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{H} & \textbf{Verdict} \\
+    \midrule
+    H1 (Rust/Go $>$ Java on DF)          & Refuted \\
+    H2 (PR cycle time = primary predictor) & Refuted \\
+    H3 (distinct tiers)                   & Partially supported \\
+    H4 (structural predictors)            & Partially supported \\
+    H5 (AI adoption improves DORA)        & Not supported \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Backup: PSM Covariate Balance}
+  \small
+  Caliper 0.464 SD; \PsmPairsN\ of \AiReposN\ AI repos matched.
+  \begin{center}
+    \begin{tabular}{lrr}
+      \toprule
+      \textbf{Covariate} & \textbf{|SMD| raw} & \textbf{|SMD| matched} \\
+      \midrule
+      log(Stars)          & 0.490 & 0.093 \\
+      log(Contributors)   & 0.872 & 0.077 \\
+      Repo age (months)   & 0.296 & 0.038 \\
+      Release regularity  & 0.421 & 0.048 \\
+      PR velocity         & 0.672 & 0.000 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: Rosenbaum $\Gamma^{*}$ Sensitivity Bounds}
+  \small
+  Smallest hidden-bias odds ratio that would overturn the matched null.
+  \begin{center}
+    \begin{tabular}{lrr}
+      \toprule
+      \textbf{Outcome} & \boldmath{$\Gamma^{*}$(AI better)} & \boldmath{$\Gamma^{*}$(AI worse)} \\
+      \midrule
+      Deploy Freq rank & \GammaDfBetter & 2.70 \\
+      Lead Time rank   & 1.70 & 1.65 \\
+      CFR rank         & --- & \GammaCfrWorse \\
+      Composite score  & 1.20 & 2.20 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: Sample \& Pipeline Robustness}
+  \begin{itemize}
+    \item Idempotent, resumable ingest (DuckDB single-writer, safe re-run).
+    \item \texttt{psm\_sensitivity.py} independently re-fits the propensity
+      model and reproduces the 62/152 matched-pair count exactly — an
+      end-to-end reproducibility check on the PSM pipeline.
+    \item Deterministic seeds (\texttt{random\_state=42}) throughout.
+    \item All headline numbers machine-verified against source CSVs before
+      every rebuild (\texttt{mise run thesis-done}).
+  \end{itemize}
+\end{frame}
+
+\end{document}

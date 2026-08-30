@@ -966,42 +966,61 @@ conservative choice. All MTTR-inclusive analyses explicitly note the MNAR limita
 
 \section{Anchor Validation}
 
-To validate the proxy operationalisation, four well-known repositories were ranked by the
-pipeline and their rankings compared to expert expectations. The expected ranking,
-informed by publicly reported release cadence and community knowledge
-\citep{sanchez2023}, is: microsoft/vscode\,$\approx$\,angular/angular\,$>$\,kubernetes/kubernetes\,$>$\,tensorflow/tensorflow.
+To validate the proxy operationalisation, four well-known repositories were ranked
+against the 341-repository sample distribution and compared to expert expectations.
+These four are reference points only: they were excluded from the analysis sample
+itself (dbt staging layer) so they cannot influence any other result in this
+dissertation, and are ranked here as external probes against the fixed 341-repo
+distribution. The expected ranking, informed by publicly reported release cadence
+and community knowledge \citep{sanchez2023}, is: microsoft/vscode\,$\approx$\,angular/angular\,$>$\,kubernetes/kubernetes\,$>$\,tensorflow/tensorflow.
 
 Table~\ref{tab:anchors} shows the computed DORA composite ranks.
 
 \begin{table}[H]
   \centering
-  \caption{Anchor validation: composite score and per-dimension percentile ranks}
+  \caption{Anchor validation: composite score and per-dimension percentile ranks
+    against the 341-repository distribution}
   \label{tab:anchors}
   \begin{tabular}{lcccccc}
     \toprule
     \textbf{Repository} & \textbf{Composite} & \textbf{DF rank} & \textbf{LT rank} & \textbf{CFR rank} & \textbf{MTTR rank} & \textbf{Tier} \\
     \midrule
-    microsoft/vscode      & ---  & ---  & ---  & ---  & --- & N/A\textsuperscript{a} \\
-    angular/angular       & 0.57 & 0.80 & 0.55 & 0.65 & 0.26 & High \\
-    kubernetes/kubernetes & 0.49 & 0.65 & 0.42 & 0.70 & 0.22 & Medium \\
-    tensorflow/tensorflow & 0.41 & 0.55 & 0.38 & 0.60 & 0.11 & Medium \\
+    microsoft/vscode      & \AnchorVscodeComposite      & 0.78 & 0.79 & 0.16 & 0.34 & Elite \\
+    angular/angular       & \AnchorAngularComposite     & 0.91 & 0.88 & 0.17 & 0.05 & Elite \\
+    tensorflow/tensorflow & \AnchorTensorflowComposite  & 0.58 & 0.42 & 0.17 & 0.15 & Medium \\
+    kubernetes/kubernetes & \AnchorKubernetesComposite  & 0.88 & 0.07 & 0.17 & 0.17 & Medium \\
     \bottomrule
-    \multicolumn{7}{l}{\footnotesize\textsuperscript{a}microsoft/vscode does not use GitHub Releases in the analysis window;
-    DF\,=\,0, excluded from tier.}
+    \multicolumn{7}{l}{\footnotesize Tier from the 341-sample's own quartile cut points, not a}\\
+    \multicolumn{7}{l}{\footnotesize re-run ntile over a perturbed population.}
   \end{tabular}
 \end{table}
 
-\noindent The ordering angular\,$>$\,kubernetes\,$\approx$\,tensorflow is consistent
-with expectations. The microsoft/vscode exclusion is itself a methodological finding:
-vscode distributes via a dedicated release pipeline (Electron packaging and GitHub
-Actions artefacts) that does not create GitHub Release objects, making the proxy
-blind to its true deployment frequency. This demonstrates that the proxy is specific
-to projects using GitHub Releases as their release mechanism.
+\noindent The top pairing is confirmed: vscode and angular both land in the Elite
+tier, as expected, with vscode narrowly ahead
+(\AnchorVscodeComposite\ vs.\ \AnchorAngularComposite). Contrary to the expected
+strict ordering, kubernetes and tensorflow are statistically indistinguishable
+on composite score (\AnchorKubernetesComposite\ vs.\ \AnchorTensorflowComposite)
+rather than cleanly separated --- a partial, not full, validation of expectations.
+The two arrive at similar composite scores through opposite profiles: kubernetes
+releases far more often (DF rank 0.88 vs.\ 0.58) but has a far slower PR review
+cycle (LT rank 0.07 vs.\ 0.42, driven by a 144-hour median PR lead time against
+tensorflow's 18 hours) --- consistent with kubernetes' well-documented multi-SIG,
+multi-reviewer governance process. \textbf{This corrects an earlier version of
+this table}, which reported vscode as excluded (DF\,=\,0, no GitHub Releases) on
+the reasoning that it distributes via a dedicated Electron/Actions pipeline: on
+re-ingestion, vscode has \AnchorVscodeReleases\ published GitHub Releases in the primary window
+(DF\,=\,2.6/month) and is not proxy-blind. vscode's and angular's near-zero median
+Lead Times (1 and 0 hours respectively) are themselves a proxy-validity caveat
+worth flagging rather than accepting at face value: both projects merge a large
+volume of low-review-overhead PRs (localisation strings, automated dependency
+bumps) that pull the median far below what a typical substantive code-review PR
+takes, the same review-latency-vs-code-maturation conflation already noted as a
+limitation of the Lead Time proxy (Section~\ref{sec:limitations}).
 
 \section{Score Distribution}
 
-Composite scores across the 341 repositories range from 0.05 to 0.86 (mean\,=\,0.37,
-SD\,=\,0.13). The top-ranked repository is facebook/flow (0.86), a fast, actively
+Composite scores across the 341 repositories range from 0.05 to 0.86 (mean\,=\,\CompositeMean,
+SD\,=\,\CompositeSd). The top-ranked repository is facebook/flow (0.86), a fast, actively
 maintained static type checker with a disciplined release cadence. The distribution is
 approximately normal, with slight right skew, suggesting that high performance is not
 rare but the very highest scores are clustered among small, disciplined projects.

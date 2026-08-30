@@ -26,3 +26,14 @@ vars:
   # D-08 and D-18. end is exclusive.
   primary_window_start: "2023-01-01"
   primary_window_end: "2025-01-01"
+
+  # Anchor-validation repos (dissertation Results §"Anchor Validation"): well-known
+  # reference repos ingested ONLY to sanity-check the proxy against expert
+  # expectations, never part of the N=341 analysis sample. Excluded at the staging
+  # layer so they can never leak into any downstream mart, rank, tier, GMM/LASSO
+  # input, or the AI-adoption/ITS pipeline. See DECISIONS D-19.
+  anchor_validation_repos:
+    - "angular/angular"
+    - "kubernetes/kubernetes"
+    - "tensorflow/tensorflow"
+    - "microsoft/vscode"

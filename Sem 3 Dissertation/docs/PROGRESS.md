@@ -3,22 +3,25 @@
 Update this file at the END of every working session (it is part of the definition of
 done — `mise run thesis-done` reminds you). New sessions: read this first.
 
-## Current status (2026-08-26)
+## Current status (2026-08-30)
 
-Full 60-page dissertation + 4-page paper draft, both compile clean, both fed by one
-claims.yaml (zero-drift, 21/21 auto-checked). Pipeline complete (ingest → dbt →
+Full 60-page dissertation + 4-page paper draft + new Beamer defense deck
+(`defense-deck/`, sourced from the same claims.tex), all compile clean, all fed by
+one claims.yaml (zero-drift, 27/27 auto-checked). Pipeline complete (ingest → dbt →
 detect → analyses, N=341; ITS N=35). **Primary-window methodology bug fixed (D-18,
 2026-08-19/26)**: RQ1–RQ4 headline results were being computed over the full
 unfiltered 2021–2026 range instead of the stated Jan2023–Dec2024 window; full
 recompute done, prose rewritten throughout §5/§6/Appendix/Abstracts (not just
 renumbered — some qualitative findings changed, see D-18). ITS/RQ4-ITS results
 independently confirmed UNCHANGED (exact-decimal match), validating the fix was
-correctly scoped. Front-matter Greek-glyph bug fixed (a7e8a6a). Harness ecosystem
-live: claims registry, examiner rubric, guide requirements checklist, decision log,
-verification tasks. Ch2 Lit Review holds the first A on criterion #2 (unaffected by
-D-18 — Lit Review doesn't cite this study's own results). Validity-threat enhancement
-work in progress (Rosenbaum bounds done, re-run on corrected data; tag-based DF
-sensitivity and detection v5 in flight) — see Open items 5–7 and DECISIONS D-16/D-17.
+correctly scoped. **Anchor validation table + composite-mean mislabel + detection
+import bug fixed (D-19, 2026-08-30)**: see below and DECISIONS.md. Front-matter
+Greek-glyph bug fixed (a7e8a6a). Harness ecosystem live: claims registry, examiner
+rubric, guide requirements checklist, decision log, verification tasks. Ch2 Lit
+Review holds the first A on criterion #2 (unaffected by D-18/D-19 — Lit Review
+doesn't cite this study's own results). Validity-threat enhancement work in
+progress (Rosenbaum bounds done, re-run on corrected data; tag-based DF sensitivity
+and detection v5 in flight) — see Open items 5–7 and DECISIONS D-16/D-17.
 
 ## Chapter quality board
 
@@ -32,7 +35,7 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
 | 3 Methodology | — | — | |
 | 4 Data & Pipeline | — | — | Dataset Characteristics table updated post-D-18 |
-| 5 Results | — | — | fully rewritten post-D-18 (2026-08-26) — never yet examined; migrate remaining literals to claims macros |
+| 5 Results | — | — | fully rewritten post-D-18 (2026-08-26), anchor table + composite-mean fixed post-D-19 (2026-08-30) — never yet examined; migrate remaining literals to claims macros |
 | 6 Discussion | — | — | fully rewritten post-D-18 (2026-08-26) — never yet examined |
 | 7 Conclusions | — | — | checked post-D-18, no changes needed (prose was already number-free) |
 | Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
@@ -79,16 +82,29 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
      `title` column to `raw.pull_requests` ingest for a revert-rate CFR proxy.
 7. **Tooling health** (raised 2026-08-16, see "Tooling assessment" below): add a
    `.env.example`-driven CI-less smoke test; consider parallelizing `fetch_tags.py`
-   and a future `detect_ai_signals.py --signals` run against GitHub's real rate
-   limits (see assessment for the actual bottleneck — it isn't CPU).
-8. **Anchor validation table is broken** (found 2026-08-19, see D-18 "known unfixed"):
-   angular/angular, kubernetes/kubernetes, tensorflow/tensorflow, microsoft/vscode
-   were never ingested into this warehouse — `raw.repo_metadata` has zero rows for
-   any of them. The dissertation's current anchor-validation numbers (Table in §5
-   Anchor Validation) cannot be freshly reproduced. Needs a one-off targeted ingest
-   (`mise run ingest-repo -- angular/angular kubernetes/kubernetes
-   tensorflow/tensorflow microsoft/vscode`) before the next full rebuild, or before
-   any examiner session reaches that table.
+   against GitHub's real rate limits (see assessment for the actual bottleneck — it
+   isn't CPU). `detect_ai_signals.py --incremental v5` is now wired (D-19) — also
+   fixed a broken import (`ingest.WINDOW_START_D` → `DEFAULT_START`) that meant the
+   script couldn't run at all since before the v5 channels were committed; ground-
+   truth expansion (17→~50 repos) itself is still open (task #3).
+8. ~~Anchor validation table is broken~~ — **fixed, D-19 (2026-08-30)**: repos
+   re-ingested, excluded from the N=341 sample at the dbt staging layer, ranked as
+   external probes against the fixed sample distribution, routed through
+   claims.yaml, notebook cell rewritten to match. See DECISIONS.md D-19.
+9. **LASSO/RF reproducibility gap** (found 2026-08-30, D-19 "discovered, not
+   fixed"): re-executing the full notebook top-to-bottom produces small but real
+   drift in `or_has_releases`/`or_lead_time_cv`/`or_repo_age`/`rf_top_importance`
+   vs. the currently-committed values, even with `random_state=42` everywhere.
+   Likely cause: `mart_analysis_base` sorts by `composite_score DESC` with no
+   tiebreaker and 144/341 repos (42%) share an exact tie, so the row order feeding
+   `LassoCV` (unshuffled 5-fold CV) and `train_test_split(..., stratify=...)` isn't
+   guaranteed stable across dbt rebuilds. GMM/PSM/AI-adoption numbers did NOT drift.
+   Needs a scope decision before fixing (same class as D-18: a real fix — stable
+   secondary sort key + explicit pre-shuffle — will very likely produce a *third*,
+   different set of LASSO/RF values, requiring another full §5 RQ3 prose pass) —
+   don't fix opportunistically mid-session. This session reverted all collateral
+   drift (`git checkout` on the affected CSVs/PNGs/executed notebook) so nothing
+   currently committed is affected.
 
 ## Tooling Assessment (2026-08-16)
 
@@ -236,6 +252,39 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-08-30** — **D-19: anchor validation fixed, composite-mean mislabel fixed,
+  detection script import bug fixed, defense deck built, LASSO/RF reproducibility
+  gap discovered (not fixed).** Routine post-D-18 PDF read-through surfaced that the
+  Anchor Validation table's numbers for angular/kubernetes/tensorflow were hardcoded
+  literals for repos with zero DB rows, worse than PROGRESS.md item 8 had logged
+  ("unreproducible") — untraceable, not sourced from any run. Re-ingested the four
+  anchors; this immediately corrupted the primary sample to N=345 (two separate
+  unfiltered-raw-table joins, neither previously exercised since no anchor repo had
+  ever had data before). Fixed at the dbt staging layer + one direct-raw bypass in
+  `mart_predictor_features`; verified N=341 restored everywhere, zero leakage,
+  `thesis-claims` unchanged for the pre-existing 21 claims. Anchors ranked as
+  external probes against the fixed 341-repo distribution; notebook's anchor cell
+  rewritten to match (not left as a divergent standalone script). Real finding, not
+  just corrected numbers: vscode has 63 GitHub Releases in-window — the prior claim
+  that it's proxy-blind (Electron/Actions-only) was wrong. Also found and fixed:
+  `composite_mean`/`composite_sd` in claims.yaml were sourced from the 237-repo
+  MTTR-observed subset while labeled "all 341" (real mean is 0.40, not 0.37); and
+  `detect_ai_signals.py` couldn't import at all (`ingest.WINDOW_START_D` renamed to
+  `DEFAULT_START` before the v5 channels were ever committed) — fixed, plus wired
+  the missing `--incremental v5` CLI flag. Built a new Beamer defense deck
+  (`defense-deck/`, metropolis theme, 24 slides + 4 backup, sourced from the same
+  claims.tex) per user request for supervisor iteration + the actual defense.
+  Discovered but explicitly did NOT fix: re-executing the full notebook drifted
+  already-committed LASSO/RF numbers (`or_has_releases` 3.780→3.809 etc.) despite
+  correct fixed seeds everywhere — likely an unstable tiebreak in
+  `mart_analysis_base`'s `ORDER BY composite_score DESC` (144/341 repos share an
+  exact tie) feeding order-sensitive CV/stratified-split steps. Reverted all
+  collateral drift (CSVs, PNGs, executed notebook) via `git checkout` rather than
+  let it silently propagate; flagged as new open item 9, scope-gated like D-18 since
+  a real fix would likely produce a third, different set of values requiring another
+  full §5 RQ3 prose pass. Full verification green throughout (27/27 claims, clean
+  build, clean notebook, all three documents — dissertation/paper/deck — rebuilt).
 
 - **2026-08-26** — **D-18: primary-window methodology bug found and fixed, full
   RQ1–RQ4 recompute.** Discovered mid-tag-sensitivity-work that `mart_dora_proxies`

@@ -67,7 +67,7 @@ Usage:
     .venv/bin/python scripts/detect_ai_signals.py
 """
 
-import asyncio, os, re, signal, subprocess, sys, time
+import argparse, asyncio, os, re, signal, subprocess, sys, time
 from pathlib import Path
 
 import aiohttp
@@ -84,7 +84,10 @@ if not TOKEN:
     sys.exit("GITHUB_TOKEN not set")
 
 DB_PATH      = Path(__file__).parent.parent / "data" / "warehouse.duckdb"
-WINDOW_START = ingest.WINDOW_START_D   # "2022-01-01"
+WINDOW_START = ingest.DEFAULT_START    # "2022-01-01" (renamed from WINDOW_START_D
+                                        # when ingest.py was rewritten idempotent,
+                                        # commit 47fbcf8 — this import was broken
+                                        # from that point until this fix)
 WINDOW_END   = "2026-06-30"
 
 HEADERS = {**ingest.HEADERS, "Accept": "application/vnd.github+json"}
@@ -165,6 +168,16 @@ COMMIT_SIGNALS = [
     ("openhands_coauth",    2, '"Co-authored-by: openhands"'),          # OpenHands agent
     ("jules_coauth",        2, '"Co-authored-by: google-labs-jules"'),  # Google Jules (login verified)
 ]
+
+# v5 additions (2026-08) — explicit list for `--incremental v5` re-detection,
+# so a ground-truth-expansion run doesn't have to re-walk all v3/v4 signals
+# against all 341 repos (rate-limited: ~30 search req/min).
+V5_SIGNAL_KEYS = {
+    "cursor_rules_dir", "agent_md", "opencode_json", "goosehints",
+    "roomodes", "copilot_instr_dir",           # FILE_SIGNALS
+    "greptile_review", "ellipsis_review",       # PR_SIGNALS
+    "aider_coauth", "openhands_coauth", "jules_coauth",  # COMMIT_SIGNALS
+}
 
 # Shared rate-limit tracking for all search calls (PR + commit, 30/min combined)
 _search_interval = ingest.SEARCH_MIN_INTERVAL  # 2.2 s
@@ -527,6 +540,24 @@ def write_results(all_rows: list, signal_filter: set | None = None):
 # ── Main ───────────────────────────────────────────────────────────────────────
 
 async def _main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--incremental", choices=["v5"], default=None,
+        help="Only run a named signal subset and DELETE+INSERT just those "
+             "signal_keys in raw.ai_signals, instead of a full drop/rebuild. "
+             "Use for re-detection after adding new channels without re-walking "
+             "the whole 30-signal set against all repos.",
+    )
+    args = parser.parse_args()
+
+    signal_filter: set | None = None
+    if args.incremental == "v5":
+        signal_filter = V5_SIGNAL_KEYS
+        global FILE_SIGNALS, PR_SIGNALS, COMMIT_SIGNALS
+        FILE_SIGNALS   = [s for s in FILE_SIGNALS   if s[0] in signal_filter]
+        PR_SIGNALS     = [s for s in PR_SIGNALS     if s[0] in signal_filter]
+        COMMIT_SIGNALS = [s for s in COMMIT_SIGNALS if s[0] in signal_filter]
+
     conn_r = duckdb.connect(str(DB_PATH), read_only=True)
     slugs  = [r[0] for r in conn_r.execute(
         "SELECT repo_slug FROM raw.repo_metadata ORDER BY repo_slug"
@@ -579,7 +610,7 @@ async def _main():
             print(f"  [{done}/{len(slugs)}] done", flush=True)
 
     print(f"\nWriting {len(all_rows)} rows to DB …")
-    write_results(all_rows)
+    write_results(all_rows, signal_filter=signal_filter)
     print("Done.")
 
 
