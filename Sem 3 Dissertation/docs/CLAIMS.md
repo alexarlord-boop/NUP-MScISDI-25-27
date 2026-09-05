@@ -1,6 +1,6 @@
 # Results Provenance Registry (generated)
 
-Generated from `dora-oss-dbt/claims.yaml` on 2026-08-30 — do not edit;
+Generated from `dora-oss-dbt/claims.yaml` on 2026-09-05 — do not edit;
 edit claims.yaml and run `mise run thesis-gen`. Rows with ✓ are verified
 automatically against analysis CSVs by `mise run thesis-claims`.
 
@@ -22,8 +22,10 @@ automatically against analysis CSVs by `mise run thesis-claims`.
 | Silhouette at k=2 (selected); weak tier separation. Was 0.211 pre-D-18. | 0.113 | `\GmmSilhouette` | analyses/dora_explorer.ipynb (GMM model selection); gmm_model_selection.png. |  |
 | Repositories in "Higher" GMM cluster. Was 196 pre-D-18. | 182 | `\GmmHigherN` | analyses/gmm_clusters.csv | ✓ |
 | Repositories in "Lower" GMM cluster. Was 72 pre-D-18. | 55 | `\GmmLowerN` | analyses/gmm_clusters.csv | ✓ |
-| Median MTTR (h), Higher cluster. Was 286.5 pre-D-18 — the two clusters now barely differ on MTTR at all (230.5 vs 234.0, a 3.5h gap vs the old 32.5h gap), further supporting the continuous-spectrum reading. | 230.5 |  | analyses/gmm_clusters.csv | ✓ |
-| Median MTTR (h), Lower cluster. Was 319.0 pre-D-18. | 234.0 |  | analyses/gmm_clusters.csv | ✓ |
+| Median MTTR (h), Higher cluster. Was 286.5 pre-D-18 — the two clusters now barely differ on MTTR at all (230.5 vs 234.0, a 3.5h gap vs the old 32.5h gap), further supporting the continuous-spectrum reading. | 230.5 | `\GmmHigherMttrMed` | analyses/gmm_clusters.csv | ✓ |
+| Median MTTR (h), Lower cluster. Was 319.0 pre-D-18. | 234.0 | `\GmmLowerMttrMed` | analyses/gmm_clusters.csv | ✓ |
+| Mean composite score, Higher GMM cluster (n=182). Indistinguishable from the Lower cluster mean — the basis for H3's "continuous spectrum" reading. | 0.37 | `\GmmHigherComposite` | analyses/gmm_clusters.csv | ✓ |
+| Mean composite score, Lower GMM cluster (n=55). | 0.37 | `\GmmLowerComposite` | analyses/gmm_clusters.csv | ✓ |
 | McFadden pseudo-R2 of full ordinal logistic model. Was 0.195 pre-D-18. | 0.139 | `\McFaddenR` | analyses/dora_explorer.ipynb (LASSO ordinal section). |  |
 | Odds ratio, has_releases -> higher tier (strongest predictor). Was 5.259 pre-D-18. | 3.780 | `\OrHasReleases` | analyses/regression_coefficients.csv | ✓ |
 | Odds ratio, release_regularity (mean inter-release interval). Was 0.011 pre-D-18. | 0.035 | `\OrReleaseReg` | analyses/regression_coefficients.csv | ✓ |
@@ -37,7 +39,9 @@ automatically against analysis CSVs by `mise run thesis-claims`.
 | Top RF permutation importance (release_to_pr_ratio). Was 0.073 (lead_time_cv) pre-D-18 — the TOP FEATURE ITSELF changed, not just its value; lead_time_cv is now 5th (0.0076). Prose rewritten, not just renumbered. | 0.039 |  | analyses/rf_feature_importance.csv | ✓ |
 | AI detection channels (14 file, 10 reviewer-bot, 9 co-authorship). | 33 | `\AiChannelsN` | scripts/detect_ai_signals.py (v4 signal list). |  |
 | Repositories with at least one AI signal. | 152 | `\AiReposN` | analyses/rq4_ai_adopters.csv | ✓ |
+| Repositories with no AI signal (used as the non-AI comparison group throughout RQ4, including the Tier-1 sensitivity subset). Derived — SampleN (341) minus AiReposN (152). | 189 | `\NonAiN` | analyses/composite_scores_full.csv (341) minus analyses/rq4_ai_adopters.csv (152). |  |
 | AI-signal repositories as % of sample (152/341). | 44.6 | `\AiRatePct` | derived from ai_repos_n / sample_n. |  |
+| Repositories meeting Tier-2 (broad co-authorship) criteria. AiReposN (152) - TierOneN (83). | 69 | `\TierTwoN` | analyses/rq4_ai_adopters.csv | ✓ |
 | Repositories meeting Tier-1 (high-confidence) criteria. | 83 | `\TierOneN` | analyses/rq4_ai_adopters.csv | ✓ |
 | Manual ground-truth validation precision. | 82% (14/17) |  | scripts/validate_gt.py; gt_results.json. |  |
 | Share of datable adopters (130/151) with first signal after the 2023-24 DORA window. | 86 | `\PostWindowPct` | analyses/rq4_ai_adopters.csv (ai_adoption_month); detect_ai_signals.py. |  |

@@ -3,11 +3,11 @@
 Update this file at the END of every working session (it is part of the definition of
 done — `mise run thesis-done` reminds you). New sessions: read this first.
 
-## Current status (2026-08-30)
+## Current status (2026-09-05)
 
 Full 60-page dissertation + 4-page paper draft + new Beamer defense deck
 (`defense-deck/`, sourced from the same claims.tex), all compile clean, all fed by
-one claims.yaml (zero-drift, 27/27 auto-checked). Pipeline complete (ingest → dbt →
+one claims.yaml (zero-drift, 30/30 auto-checked). Pipeline complete (ingest → dbt →
 detect → analyses, N=341; ITS N=35). **Primary-window methodology bug fixed (D-18,
 2026-08-19/26)**: RQ1–RQ4 headline results were being computed over the full
 unfiltered 2021–2026 range instead of the stated Jan2023–Dec2024 window; full
@@ -15,13 +15,17 @@ recompute done, prose rewritten throughout §5/§6/Appendix/Abstracts (not just
 renumbered — some qualitative findings changed, see D-18). ITS/RQ4-ITS results
 independently confirmed UNCHANGED (exact-decimal match), validating the fix was
 correctly scoped. **Anchor validation table + composite-mean mislabel + detection
-import bug fixed (D-19, 2026-08-30)**: see below and DECISIONS.md. Front-matter
-Greek-glyph bug fixed (a7e8a6a). Harness ecosystem live: claims registry, examiner
-rubric, guide requirements checklist, decision log, verification tasks. Ch2 Lit
-Review holds the first A on criterion #2 (unaffected by D-18/D-19 — Lit Review
-doesn't cite this study's own results). Validity-threat enhancement work in
-progress (Rosenbaum bounds done, re-run on corrected data; tag-based DF sensitivity
-and detection v5 in flight) — see Open items 5–7 and DECISIONS D-16/D-17.
+import bug fixed (D-19, 2026-08-30)**: see DECISIONS.md. **First independent
+examiner pass on Ch5/Ch6 + fixes (D-20, 2026-09-05)**: Tier-1 sensitivity N
+mislabel, a Rosenbaum citation misattribution, the LASSO/RF reproducibility gap now
+disclosed in-text, and a GMM caption/order-sensitivity correction — see below and
+DECISIONS.md. Front-matter Greek-glyph bug fixed (a7e8a6a). Harness ecosystem live:
+claims registry, examiner rubric, guide requirements checklist, decision log,
+verification tasks. Ch2 Lit Review holds the first A on criterion #2 (unaffected by
+D-18/D-19/D-20 — Lit Review doesn't cite this study's own results). Validity-threat
+enhancement work in progress (Rosenbaum bounds done, re-run on corrected data;
+tag-based DF sensitivity and detection v5 in flight) — see Open items 5–7 and
+DECISIONS D-16/D-17.
 
 ## Chapter quality board
 
@@ -35,8 +39,8 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
 | 3 Methodology | — | — | |
 | 4 Data & Pipeline | — | — | Dataset Characteristics table updated post-D-18 |
-| 5 Results | — | — | fully rewritten post-D-18 (2026-08-26), anchor table + composite-mean fixed post-D-19 (2026-08-30) — never yet examined; migrate remaining literals to claims macros |
-| 6 Discussion | — | — | fully rewritten post-D-18 (2026-08-26) — never yet examined |
+| 5 Results | 2026-09-05 (fresh examiner agent) | B on #4, B on #6 | 3 blocking fixed (D-20); ~14 more macros still unused, some numbers still fully unchecked (item 10) |
+| 6 Discussion | 2026-09-05 (fresh examiner agent) | B on #4 | LASSO/RF gap now disclosed in-text (D-20); other 4 non-blocking items open (item 10) |
 | 7 Conclusions | — | — | checked post-D-18, no changes needed (prose was already number-free) |
 | Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
 
@@ -91,20 +95,42 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    re-ingested, excluded from the N=341 sample at the dbt staging layer, ranked as
    external probes against the fixed sample distribution, routed through
    claims.yaml, notebook cell rewritten to match. See DECISIONS.md D-19.
-9. **LASSO/RF reproducibility gap** (found 2026-08-30, D-19 "discovered, not
-   fixed"): re-executing the full notebook top-to-bottom produces small but real
-   drift in `or_has_releases`/`or_lead_time_cv`/`or_repo_age`/`rf_top_importance`
-   vs. the currently-committed values, even with `random_state=42` everywhere.
-   Likely cause: `mart_analysis_base` sorts by `composite_score DESC` with no
-   tiebreaker and 144/341 repos (42%) share an exact tie, so the row order feeding
-   `LassoCV` (unshuffled 5-fold CV) and `train_test_split(..., stratify=...)` isn't
-   guaranteed stable across dbt rebuilds. GMM/PSM/AI-adoption numbers did NOT drift.
-   Needs a scope decision before fixing (same class as D-18: a real fix — stable
-   secondary sort key + explicit pre-shuffle — will very likely produce a *third*,
-   different set of LASSO/RF values, requiring another full §5 RQ3 prose pass) —
-   don't fix opportunistically mid-session. This session reverted all collateral
-   drift (`git checkout` on the affected CSVs/PNGs/executed notebook) so nothing
-   currently committed is affected.
+9. **LASSO/RF/GMM reproducibility gap** (found 2026-08-30 D-19, broadened
+   2026-09-05 D-20; now disclosed in-text but not fixed): re-executing the full
+   notebook top-to-bottom produces small but real drift in
+   `or_has_releases`/`or_lead_time_cv`/`or_repo_age`/`rf_top_importance` vs. the
+   currently-committed values, even with `random_state=42` everywhere. Cause:
+   `mart_analysis_base` sorts by `composite_score DESC` with no tiebreaker and
+   144/341 repos (42%) share an exact tie, so the row order feeding `LassoCV`
+   (unshuffled 5-fold CV) and `train_test_split(..., stratify=...)` isn't
+   guaranteed stable across dbt rebuilds. **D-20 update**: an independent
+   from-scratch GMM refit (same code, fixed seed) found 7/237 borderline repos
+   also flip cluster assignment across runs — the same root cause reaches
+   `GaussianMixture.fit_predict` too, not just LASSO/RF; aggregate GMM stats
+   (n=182/55, Silhouette=0.113) happen to be insensitive to which repos flip, which
+   is why D-19's "GMM did not drift" read as true from its checks alone. Needs a
+   scope decision before fixing (same class as D-18: a real fix — stable secondary
+   sort key + explicit pre-shuffle — will very likely produce a *third*, different
+   set of LASSO/RF values and a possibly-different GMM row-membership, requiring
+   another full §5 RQ3 prose pass and a re-check of the GMM table) — don't fix
+   opportunistically mid-session. D-19 reverted all collateral drift from that
+   session; D-20 did not touch `gmm_clusters.csv` at all (re-plotted the stale
+   caption fix from the already-committed CSV, no refit) so nothing currently
+   committed is affected. The gap is now disclosed in dissertation.tex §6.6
+   ("Predictor-selection stability") — no longer only in this file.
+
+10. **Non-blocking findings from the 2026-09-05 Ch5/Ch6 examiner pass** (D-20):
+    (a) all 5 figures in Ch5/6 are never cross-referenced via `\ref{}` in prose
+    (all 7 tables are, correctly) — mechanical, chapter-wide gap; (b) claims-macro
+    migration (open item 3) is less complete than it looks — of 49 macros defined,
+    ~14 sit unused while the identical value is hand-typed nearby (grep
+    `check_thesis.py claims`'s own "unused" warning for the current list); (c) a
+    handful of interpretive numbers have zero claims.yaml coverage at all (not even
+    an unused macro) — MTTR's per-dimension OLS R², the has_ai/log_contributors
+    correlation (r=+0.398, load-bearing for the CFR selection-artefact claim),
+    univariate AI OR/p (0.749/0.137), the ecosystem-interaction coefficients, and
+    the individual AI-signal channel counts. All manually verified correct as of
+    2026-09-05; none are protected against silent future drift.
 
 ## Tooling Assessment (2026-08-16)
 
@@ -252,6 +278,38 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-09-05** — **D-20: first independent examiner pass on Ch5/Ch6 (never
+  examined before, despite two full rewrites), 3 blocking issues fixed, 1
+  correction to D-19.** Dispatched a fresh examiner agent against RUBRIC.md,
+  instructed to independently re-derive every headline number from source CSVs
+  rather than trust claims.yaml's own checks. Verdict: B on #4/#6 (Results), B on
+  #4 (Discussion); 3 blocking, 4 non-blocking. Fixed all 3 blocking: (1) §5.13's
+  "Tier-1 n=38 / non-AI n=174" contradicted §5.9's "83 Tier-1 / 189 non-AI" for the
+  same construct — root-caused to two hardcoded, stale `print()` labels in
+  `dora_explorer.ipynb` (the actual computation was already correct: independently
+  verified 83*189=15,687 matches the committed CSV's U-statistic exactly), so no
+  re-analysis was needed, just correcting the prose + notebook labels to be
+  dynamic. (2) §5.14.1 cited `rosenbaum1983` (the PSM paper) for the Γ
+  hidden-bias-sensitivity framework it doesn't contain — the same
+  citation-doesn't-match-claim failure mode that was defense-lethal for Ch2 twice;
+  verified the correct paper (Rosenbaum 1987, Biometrika 74(1):13-26) via web
+  search against two independent sources before adding it. (3) The LASSO/RF
+  reproducibility gap (D-19, item 9) was documented internally but never disclosed
+  in the dissertation itself — added a "Predictor-selection stability" paragraph to
+  §6.6 stating the mechanism and the actual before/after values observed. While
+  fixing an unrelated stale figure caption ("240" vs the true 237 MTTR-observed
+  repos), ran an independent from-scratch GMM refit as a reproducibility check and
+  found 7/237 borderline repos flip cluster assignment across runs despite a fixed
+  seed — broadening item 9 (D-19's "GMM did not drift" was true of its aggregate
+  checks but not of row-level membership); did not touch the committed clustering,
+  only re-plotted the caption fix from the already-verified CSV. Also: caught and
+  fixed a self-inflicted duplicate-YAML-key bug in claims.yaml during this work
+  (`check_thesis.py claims` itself flagged the resulting mismatch — the harness
+  doing its job); added 5 new claims and wired ~14 previously-bare literals to
+  macros. Full detail: DECISIONS.md D-20. `thesis-build`/`claims` (30/30)/`notebook`
+  all clean; dissertation 60pp, defense deck 24pp, both rebuilt. 4 non-blocking
+  examiner findings deferred to new open item 10.
 
 - **2026-08-30** — **D-19: anchor validation fixed, composite-mean mislabel fixed,
   detection script import bug fixed, defense deck built, LASSO/RF reproducibility

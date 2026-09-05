@@ -1072,15 +1072,15 @@ two-component solution assigns 182 repositories to a ``Higher'' cluster and 55 t
     \toprule
     \textbf{Cluster} & \textbf{n} & \textbf{Composite (mean)} & \textbf{DF (med)} & \textbf{MTTR (med, h)} \\
     \midrule
-    Higher & 182 & 0.37 & 1.56/mo & 230.5 \\
-    Lower  &  55 & 0.37 & 1.62/mo & 234.0 \\
+    Higher & \GmmHigherN & \GmmHigherComposite & 1.56/mo & \GmmHigherMttrMed \\
+    Lower  &  \GmmLowerN & \GmmLowerComposite & 1.62/mo & \GmmLowerMttrMed \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-A Silhouette of 0.113 indicates \textit{weak} cluster separation: the two clusters
-barely differ on MTTR (230.5 vs.\ 234.0 hours) and are indistinguishable on
-composite score (0.37 vs.\ 0.37). The key finding for H3 is nuanced: two clusters are
+A Silhouette of \GmmSilhouette\ indicates \textit{weak} cluster separation: the two clusters
+barely differ on MTTR (\GmmHigherMttrMed\ vs.\ \GmmLowerMttrMed\ hours) and are indistinguishable on
+composite score (\GmmHigherComposite\ vs.\ \GmmLowerComposite). The key finding for H3 is nuanced: two clusters are
 identifiable, but OSS DORA performance is predominantly a continuous spectrum rather than
 a bimodal distribution with clearly separate elite and laggard populations.
 
@@ -1099,6 +1099,7 @@ tiers. The data-adaptive quartile tiers (ntile-4) used for RQ3 are therefore def
 by rank order rather than by natural discontinuities in the data.
 
 \section{RQ3: Predictors of Performance Tier (H1, H2, H4)}
+\label{sec:rq3}
 
 \section{LASSO Ordinal Logistic Regression}
 
@@ -1242,11 +1243,11 @@ is the only structural predictor that survives in the composite model.
 \section{AI Signal Detection}
 
 Across 33 detection channels spanning three categories (14 file-based signals,
-10 PR reviewer bot signals, 9 commit co-authorship patterns), 152 of 341 repositories
-(44.6\%) had at least one AI signal. Of these, 83 met Tier-1 criteria
+10 PR reviewer bot signals, 9 commit co-authorship patterns), \AiReposN\ of \SampleN\ repositories
+(\AiRatePct\%) had at least one AI signal. Of these, \TierOneN\ met Tier-1 criteria
 (high-confidence signals: CodeRabbit reviewer, GitHub Copilot configuration file,
 Gemini Code Assist reviewer, or explicit Claude/Gemini/Copilot workflow files).
-The remaining 69 were Tier-2 (broader co-authorship patterns).
+The remaining \TierTwoN\ were Tier-2 (broader co-authorship patterns).
 
 The most prevalent signals were:
 
@@ -1281,7 +1282,7 @@ with the general availability of Claude Code (October 2024), GitHub Copilot Work
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.9\textwidth]{analyses/rq4_ai_signals.png}
-  \caption{Distribution of AI tool signals across the 152 AI-adopting repositories,
+  \caption{Distribution of AI tool signals across the \AiReposN\ AI-adopting repositories,
     by detection channel category. File-based signals and commit co-authorship
     patterns are the most prevalent channels.}
   \label{fig:ai_signals}
@@ -1290,11 +1291,11 @@ with the general availability of Claude Code (October 2024), GitHub Copilot Work
 \section{Cross-Sectional Analysis}
 
 Table~\ref{tab:h5_mwu} presents the Mann-Whitney U comparison between AI-signal
-repositories ($n$\,=\,152) and non-AI repositories ($n$\,=\,189).
+repositories ($n$\,=\,\AiReposN) and non-AI repositories ($n$\,=\,\NonAiN).
 
 \begin{table}[H]
   \centering
-  \caption{Mann-Whitney U: AI-signal ($n$\,=\,152) vs.\ non-AI ($n$\,=\,189) repositories.
+  \caption{Mann-Whitney U: AI-signal ($n$\,=\,\AiReposN) vs.\ non-AI ($n$\,=\,\NonAiN) repositories.
     Bonferroni-corrected threshold $\alpha$\,=\,0.010.}
   \label{tab:h5_mwu}
   \begin{tabular}{lrrrrr}
@@ -1330,8 +1331,8 @@ matching is addressed by the propensity-score analysis below.
 
 \section{Tier-1 Sensitivity Analysis}
 
-Restricting to high-confidence AI adopters (Tier-1, $n$\,=\,38) vs.\ non-AI
-repositories ($n$\,=\,174), the ordinal logistic OR is 0.258 univariate
+Restricting to high-confidence AI adopters (Tier-1, $n$\,=\,\TierOneN) vs.\ non-AI
+repositories ($n$\,=\,\NonAiN), the ordinal logistic OR is 0.258 univariate
 ($p$\,$<$\,0.001) but 0.994 controlled ($p$\,=\,0.346, non-significant). The dramatic
 attenuation from univariate to controlled confirms that Tier-1 AI tools (CodeRabbit,
 Copilot configuration) are preferentially adopted by smaller/younger repositories,
@@ -1347,7 +1348,7 @@ Bonferroni-significant and not corroborated on composite tier.
 PSM was conducted matching each AI-adopting repository to the most similar
 non-adopting repository on a logit propensity score estimated from: ecosystem dummies,
 log-Stars, log-Contributors, repository age, log-Forks, release regularity, PR velocity,
-and language purity. Using a 0.464 SD caliper, 62 of 152 AI repositories were matched
+and language purity. Using a 0.464 SD caliper, \PsmPairsN\ of \AiReposN\ AI repositories were matched
 (Table~\ref{tab:psm_balance}).
 
 \begin{table}[H]
@@ -1400,7 +1401,7 @@ not extend to the extreme end of the AI-adopter distribution.
 
 PSM controls only for measured covariates; \citet{stuart2010} notes that unmeasured
 confounding remains a standing threat that matching alone cannot rule out.
-\citet{rosenbaum1983}'s sensitivity framework quantifies this threat rather than
+\citet{rosenbaum1987}'s sensitivity framework quantifies this threat rather than
 merely asserting it: for each matched outcome, we compute $\Gamma^{*}$, the smallest
 odds of hidden bias (relative to random assignment) that would be required to overturn
 the matched null in a given direction. Small $\Gamma^{*}$ (near 1) indicates a fragile
@@ -1410,7 +1411,7 @@ indicate a null that would survive substantial hidden bias.
 Table~\ref{tab:rosenbaum} reports $\Gamma^{*}$ for both directions on each outcome,
 computed via Wilcoxon signed-rank bounds over the matched pairs (script:
 \texttt{scripts/psm\_sensitivity.py}, which independently re-fits the propensity
-model and reproduces the published 62/152 matched-pair count exactly, serving as an
+model and reproduces the published \PsmPairsN/\AiReposN\ matched-pair count exactly, serving as an
 end-to-end reproducibility check on the PSM pipeline).
 
 \begin{table}[H]
@@ -1721,8 +1722,8 @@ measurement noise.
 \textbf{Temporal mismatch.} The 86\% post-window adoption rate means the cross-sectional
 H5 analysis is largely comparing the pre-adoption performance of AI early adopters to
 non-adopters---a selection comparison, not a treatment comparison. The ITS analysis
-addresses this for the 35 eligible repositories, but those 35 are not representative of
-the full 152 AI-signal set.
+addresses this for the \ItsN\ eligible repositories, but those \ItsN\ are not representative of
+the full \AiReposN\ AI-signal set.
 
 \textbf{Single-signal detection ambiguity.} Repositories classified as AI adopters
 on the basis of a single \texttt{claude\_coauth} or \texttt{copilot\_coauth\_vs}
@@ -1734,6 +1735,23 @@ non-differential misclassification bias, attenuating estimates toward null.
 effect sizes. A power calculation (target 80\%, $\alpha$\,=\,0.05, effect
 $d$\,=\,0.3) requires approximately $N$\,=\,90 ITS-eligible repositories. The current
 sample provides power for effects of approximately $d$\,=\,0.5 or larger.
+
+\textbf{Predictor-selection stability.} The LASSO and Random Forest results
+(Section~\ref{sec:rq3}) depend on the row order in which repositories are passed to
+the cross-validated LASSO fit and the stratified train/test split, because 144 of
+the 341 repositories (42\%) share an exact tied composite score and the query that
+feeds both models has no secondary sort key to break those ties deterministically.
+A fixed random seed (\texttt{random\_state=42}) does not guarantee reproducibility
+under this condition: re-executing the pipeline end-to-end from a fresh warehouse
+rebuild reproduces the same qualitative ranking of predictors---release discipline
+dominates; ecosystem and PR velocity do not survive selection---but shifts individual
+coefficients by a few percent (e.g.\ the has\_releases odds ratio moved from 3.78 to
+3.81, and the top Random Forest importance from 0.039 to 0.047, across two rebuilds
+during this project). The qualitative conclusions of RQ3 are therefore robust, but the
+exact reported coefficients should be read as specific to the committed data snapshot
+rather than as exactly reproducible from an independent pipeline rebuild; a stable
+secondary sort key on the underlying query would resolve this and is left for future
+work.
 
 % ============================================================
 % CHAPTER 7: CONCLUSION
@@ -1974,6 +1992,12 @@ Rosenbaum, P.~R. and Rubin, D.~B. (1983).
   causal effects.
 \newblock \textit{Biometrika}, 70(1):41--55.
 
+\bibitem[Rosenbaum(1987)]{rosenbaum1987}
+Rosenbaum, P.~R. (1987).
+\newblock Sensitivity analysis for certain permutation inferences in matched
+  observational studies.
+\newblock \textit{Biometrika}, 74(1):13--26.
+
 \bibitem[S\'anchez~Ruiz et al.(2023)]{sanchez2023}
 S\'anchez~Ruiz, J.~M., Dom\'inguez~Mayo, F.~J., Oriol, X., Crespo, J.~F.,
   Benavides, D., and Teniente, E. (2023).
@@ -2058,14 +2082,14 @@ Ziegler, A., Kalliamvakou, E., Li, X.~A., Rice, A., Rifkin, D., Simister, S.,
     Refuted \\
   \addlinespace
   H2 & PR cycle time is the primary predictor &
-    Strongest predictors are has\_releases (OR\,=\,3.78) and release\_regularity
-    (OR\,=\,0.035). PR velocity does not survive LASSO selection. Lead time CV
+    Strongest predictors are has\_releases (OR\,=\,\OrHasReleases) and release\_regularity
+    (OR\,=\,\OrReleaseReg). PR velocity does not survive LASSO selection. Lead time CV
     significant but in unexpected direction. &
     Refuted \\
   \addlinespace
   H3 & Distinct performance tiers exist &
-    GMM $k$\,=\,2 by Silhouette\,=\,0.113 (weak). Two clusters identified
-    with indistinguishable composite scores (0.37 vs 0.37). &
+    GMM $k$\,=\,2 by Silhouette\,=\,\GmmSilhouette\ (weak). Two clusters identified
+    with indistinguishable composite scores (\GmmHigherComposite\ vs \GmmLowerComposite). &
     Partially supported \\
   \addlinespace
   H4 & Structural features (stars, contributors) predict tier &
@@ -2178,7 +2202,7 @@ the detected adoption month.
     claude\_settings    & Config file / Tier 1    &  8 \\
     \multicolumn{3}{l}{\footnotesize \textit{(22 additional signals not detected or with 0 matches omitted)}} \\
     \bottomrule
-    \multicolumn{3}{l}{\footnotesize Total AI-signal repositories: 152/341 (44.6\%); Tier-1: 83; Tier-2: 69.}
+    \multicolumn{3}{l}{\footnotesize Total AI-signal repositories: \AiReposN/\SampleN\ (\AiRatePct\%); Tier-1: \TierOneN; Tier-2: \TierTwoN.}
   \end{tabular}
 \end{table}
 

@@ -151,6 +151,7 @@ claims:
     check: {type: row_count, file: analyses/gmm_clusters.csv, where: {gmm_label: Lower}}
 
   - id: gmm_higher_mttr_med
+    macro: GmmHigherMttrMed
     value: "230.5"
     statement: Median MTTR (h), Higher cluster. Was 286.5 pre-D-18 — the two
       clusters now barely differ on MTTR at all (230.5 vs 234.0, a 3.5h gap vs
@@ -159,10 +160,28 @@ claims:
     check: {type: agg, file: analyses/gmm_clusters.csv, col: mttr_p50_hours, op: median, where: {gmm_label: Higher}, round: 1}
 
   - id: gmm_lower_mttr_med
+    macro: GmmLowerMttrMed
     value: "234.0"
     statement: Median MTTR (h), Lower cluster. Was 319.0 pre-D-18.
     source: analyses/gmm_clusters.csv
     check: {type: agg, file: analyses/gmm_clusters.csv, col: mttr_p50_hours, op: median, where: {gmm_label: Lower}, round: 1}
+
+  # 2026-09-05: found while polishing the defense deck — the "0.37 vs 0.37"
+  # indistinguishable-composite claim (dissertation + deck) was a bare literal
+  # with no claims.yaml entry at all, unlike every other number around it.
+  - id: gmm_higher_composite_mean
+    macro: GmmHigherComposite
+    value: "0.37"
+    statement: Mean composite score, Higher GMM cluster (n=182). Indistinguishable from the Lower cluster mean — the basis for H3's "continuous spectrum" reading.
+    source: analyses/gmm_clusters.csv
+    check: {type: agg, file: analyses/gmm_clusters.csv, col: composite_score, op: mean, where: {gmm_label: Higher}, round: 2}
+
+  - id: gmm_lower_composite_mean
+    macro: GmmLowerComposite
+    value: "0.37"
+    statement: Mean composite score, Lower GMM cluster (n=55).
+    source: analyses/gmm_clusters.csv
+    check: {type: agg, file: analyses/gmm_clusters.csv, col: composite_score, op: mean, where: {gmm_label: Lower}, round: 2}
 
   # ── LASSO ordinal logistic (RQ3) ───────────────────────────────────────
   - id: mcfadden_r2
@@ -264,11 +283,30 @@ claims:
     source: analyses/rq4_ai_adopters.csv
     check: {type: row_count, file: analyses/rq4_ai_adopters.csv}
 
+  # 2026-09-05: found while examining Ch5 (examiner blocking issue #1) — the
+  # Tier-1 Sensitivity Analysis paragraph said n=38/n=174, stale leftovers from
+  # an earlier pipeline state; the OR/p-values were already correctly computed
+  # on the current 83-vs-189 split (verified: 83*189=15687 matches the
+  # committed h5_sensitivity_tier1.csv Deploy-Freq U-statistic exactly), only
+  # the printed labels (dissertation prose copied them) hadn't kept up.
+  - id: non_ai_n
+    macro: NonAiN
+    value: "189"
+    statement: Repositories with no AI signal (used as the non-AI comparison group throughout RQ4, including the Tier-1 sensitivity subset). Derived — SampleN (341) minus AiReposN (152).
+    source: analyses/composite_scores_full.csv (341) minus analyses/rq4_ai_adopters.csv (152).
+
   - id: ai_rate_pct
     macro: AiRatePct
     value: "44.6"
     statement: AI-signal repositories as % of sample (152/341).
     source: derived from ai_repos_n / sample_n.
+
+  - id: tier2_n
+    macro: TierTwoN
+    value: "69"
+    statement: Repositories meeting Tier-2 (broad co-authorship) criteria. AiReposN (152) - TierOneN (83).
+    source: analyses/rq4_ai_adopters.csv
+    check: {type: row_count, file: analyses/rq4_ai_adopters.csv, where: {ai_tier: "2"}}
 
   - id: tier1_n
     macro: TierOneN

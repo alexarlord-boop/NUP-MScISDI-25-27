@@ -139,7 +139,7 @@
     \end{column}
     \begin{column}{0.45\textwidth}
       $k$=2: \GmmHigherN vs.\ \GmmLowerN repos, but composite means are
-      \textbf{indistinguishable} (0.37 vs.\ 0.37).
+      \textbf{indistinguishable} (\GmmHigherComposite\ vs.\ \GmmLowerComposite).
     \end{column}
   \end{columns}
   \vspace{0.3cm}
@@ -355,7 +355,7 @@
   \begin{itemize}
     \item Idempotent, resumable ingest (DuckDB single-writer, safe re-run).
     \item \texttt{psm\_sensitivity.py} independently re-fits the propensity
-      model and reproduces the 62/152 matched-pair count exactly — an
+      model and reproduces the \PsmPairsN/\AiReposN\ matched-pair count exactly — an
       end-to-end reproducibility check on the PSM pipeline.
     \item Deterministic seeds (\texttt{random\_state=42}) throughout.
     \item All headline numbers machine-verified against source CSVs before

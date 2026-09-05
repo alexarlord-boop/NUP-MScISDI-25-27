@@ -277,3 +277,102 @@ claims.yaml: 27/27 verified (21 pre-existing + 6 new: 4 anchor composites, vscod
 releases, composite_mean re-sourced). `mise run thesis-build` clean, 60 pages;
 `mise run thesis-claims`/`notebook` clean. Defense deck (new, `defense-deck/`)
 updated to match.
+
+---
+
+**D-20 · Independent Ch5/Ch6 examiner pass + fixes: Tier-1 N mislabel, Rosenbaum
+citation misattribution, LASSO/RF gap disclosed, GMM caption/order-sensitivity
+correction (2026-09-05)**
+
+*Context.* Ch5 (Results) and Ch6 (Discussion) were fully rewritten twice (D-18,
+D-19) but — per the quality board — had never once been independently examined.
+Ran a fresh examiner-agent pass against RUBRIC.md, adversarially re-deriving every
+headline number from source CSVs rather than trusting claims.yaml's own checks.
+Verdict: Results B on #4/#6, Discussion B on #4; 3 blocking issues, 4 non-blocking.
+Full report kept in session record, not reproduced here — outcomes below.
+
+*Fix 1 — Tier-1 sensitivity N mislabel (blocking).* §5.13 said "Tier-1, $n$=38" vs.
+"non-AI ($n$=174)"; §5.9 said 83 Tier-1 / 189 non-AI for the same construct three
+pages earlier — an unexplained ~2x discrepancy in a number the chapter treats as
+load-bearing. Root-caused to `analyses/dora_explorer.ipynb` cell `s15a-code`: the
+*actual* DataFrame used for the test (`tier1_`/`non_ai_`) was already correctly
+sized (independently confirmed: 83*189=15,687 matches the committed
+`h5_sensitivity_tier1.csv` Deploy-Freq U-statistic exactly), but two `print()`
+calls had hardcoded stale labels ("n=38"/"n=174"/"n=126") left over from an
+earlier pipeline state, predating some prior fix that changed the true row counts.
+The dissertation prose had transcribed the stale label, not the correct dynamic
+result one line above it. **No re-analysis needed** — the OR/p-values (0.258
+univariate, 0.994 controlled) were already correct; only the N labels were wrong.
+Fixed the prose (38→\TierOneN, 174→\NonAiN, new claims.yaml entries `non_ai_n`/
+`tier2_n`) and the notebook's hardcoded print strings (now `f"...{len(tier1_)}..."`
+etc., so this can't regress silently on a future re-run).
+
+*Fix 2 — Rosenbaum citation misattribution (blocking).* §5.14.1 cited
+`\citet{rosenbaum1983}` for the Γ-sensitivity-to-hidden-bias framework; that key's
+bib entry is Rosenbaum & Rubin (1983), *Biometrika* 70(1) — the foundational PSM
+paper, correctly cited elsewhere (§3, PSM method) but wrong here: it does not
+introduce Γ or the Wilcoxon signed-rank sensitivity bounds actually used. This is
+the identical failure mode ("citation doesn't match the claim") that Examiner
+Reports 1 and 3 flagged as defense-lethal for Ch2. Verified via web search
+(Oxford Academic + Google Scholar, cross-checked DOI) the correct paper: Rosenbaum,
+P.R. (1987), "Sensitivity analysis for certain permutation inferences in matched
+observational studies," *Biometrika* 74(1):13-26, DOI 10.1093/biomet/74.1.13.
+Added as `rosenbaum1987`; re-pointed the one in-text use; left the (correct)
+`rosenbaum1983` PSM citation untouched.
+
+*Fix 3 — LASSO/RF reproducibility gap disclosed in-text (blocking).* The gap found
+in D-19 (order-sensitive CV/stratified-split, 144/341 repos exact-tied on
+composite_score, no secondary sort key) was documented in DECISIONS.md/
+PROGRESS.md but never surfaced in the dissertation itself — Ch6's Methodological
+Limitations (§6.6) covered five other limitations at comparable depth but not this
+one, which the project's own decision log admits is real and uncorrected. Added a
+"Predictor-selection stability" paragraph to §6.6 stating the mechanism, the exact
+before/after values from the two rebuilds observed during this project
+(has_releases OR 3.780→3.809; top RF importance 0.039→0.047), and that the
+qualitative RQ3 conclusion (release discipline dominates) is robust even though
+exact coefficients are not. Still not *fixed* (that remains PROGRESS.md item 9,
+same scope-gating as before) — this fix is disclosure, not resolution.
+
+*Correction to D-19: GMM is not fully order-stable either.* While fixing an
+unrelated stale caption ("GMM k=2 cluster profiles — 240 MTTR-observed repos" in
+`gmm_cluster_profiles.png`; the true post-D-18 count is 237, hardcoded and never
+updated in the notebook's `plt.suptitle`/`print` calls), attempted an independent
+from-scratch GMM refit (fresh DuckDB query → StandardScaler → GaussianMixture,
+`random_state=42`, matching the notebook's own code exactly) as a reproducibility
+check, the same discipline that caught the LASSO/RF gap. Result: raw DORA
+proxies/ranks were bit-for-bit identical to the committed `gmm_clusters.csv`, but
+**7 of 237 borderline repositories flipped Higher/Lower cluster assignment**
+between runs despite the fixed seed — the same row-order-instability root cause as
+the LASSO/RF gap (no secondary sort key on `mart_analysis_base`), now confirmed to
+also reach `GaussianMixture.fit_predict`, not only `LassoCV`/`train_test_split`.
+D-19's claim that "GMM ... did NOT drift" was accurate for the aggregate statistics
+it checked (n=182/55, Silhouette=0.113 — apparently insensitive to which specific
+borderline repos land where) but incomplete as a general claim about GMM
+reproducibility. **Action taken:** did not touch the committed clustering or
+`gmm_clusters.csv` — regenerating from a fresh refit would have silently swapped
+which specific repos appear in the figure/table without any principled reason to
+prefer the new assignment over the old. Instead, fixed only the stale caption by
+re-plotting `gmm_cluster_profiles.png` directly from the already-verified,
+already-committed CSV (no refit), and fixed the notebook's hardcoded literals to
+be dynamic. PROGRESS.md item 9 broadened to note GMM cluster membership (not just
+LASSO/RF coefficients) as order-sensitive; the eventual fix (stable secondary sort
+key) resolves both at once.
+
+*Claims migration (partial, opportunistic).* Added 5 new claims.yaml entries
+(`gmm_higher_composite_mean`, `gmm_lower_composite_mean`, macro fields on the two
+pre-existing but macro-less `gmm_*_mttr_med` entries, `non_ai_n`, `tier2_n`) and
+wired ~14 previously-bare literals across dissertation.tex + defense-deck/main.tex
+to existing or new macros (GMM table Higher/Lower row, the H3 summary-table row,
+RQ4's AI-signal/Tier-1/Tier-2/PSM counts). Also caught and fixed a self-inflicted
+duplicate-YAML-key bug during this work (`check:` defined twice under one claim —
+YAML silently keeps the last one, which was checking the wrong CSV column) via
+`check_thesis.py claims` itself flagging the mismatch; this is exactly the harness
+doing its job. Examiner's non-blocking findings 4-6 (figures never `\ref`'d in
+prose; ~14 more defined-but-unused macros; a handful of numbers with zero
+claims.yaml coverage at all — MTTR per-dimension R², the has_ai/log_contributors
+correlation, ecosystem-interaction coefficients, per-channel signal counts) are
+real but left for a future session; tracked as new PROGRESS.md open item 10.
+
+claims.yaml: 30/30 verified (27 pre-existing + 1 corrected mislabel fixed in-flight
++ 5 new, net +3 after the duplicate-key self-fix). `thesis-build`/`claims`/
+`notebook` all clean; dissertation 60pp, defense deck 24pp, both rebuilt.
