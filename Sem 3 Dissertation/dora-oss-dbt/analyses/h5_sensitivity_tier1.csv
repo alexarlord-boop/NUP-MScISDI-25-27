@@ -1,6 +1,6 @@
 Outcome,Tier1 med,Non-AI med,U,p,r_rb,sig
-Composite score,0.404,0.399,7810.0,0.9559,0.004,ns
+Composite score,0.44,0.402,8530.0,0.2505,-0.088,ns
 Deploy Freq rank,0.597,0.476,9138.0,0.0296,-0.165,*
-Lead Time rank,0.518,0.553,7836.0,0.9913,0.001,ns
-Change Failure rank,0.168,0.168,6766.0,0.0045,0.137,**
-MTTR rank,0.382,0.585,6142.0,0.0038,0.217,**
+Lead Time rank,0.527,0.509,8112.0,0.6527,-0.034,ns
+Change Failure rank,0.171,0.171,6766.0,0.0045,0.137,**
+MTTR rank,0.5,0.5,7330.0,0.3825,0.065,ns

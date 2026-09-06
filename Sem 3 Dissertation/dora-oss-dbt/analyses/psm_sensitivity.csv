@@ -1,5 +1,5 @@
 outcome,n_pairs,wilcoxon_p_gamma1,gamma_star_better,gamma_star_worse
-Composite,62,0.3011,1.2,2.2
+Composite,62,0.2605,1.2,2.3
 Deploy Freq,62,0.1077,1.05,2.7
-Lead Time,62,0.9537,1.7,1.65
+Lead Time,62,0.9014,1.6,1.7
 CFR,62,0.1573,,1.15

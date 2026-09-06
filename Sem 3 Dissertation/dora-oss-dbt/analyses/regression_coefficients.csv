@@ -1,8 +1,11 @@
 label,feature,coef,OR,CI_low,CI_high,p_value,sig
-lead_time_cv,lead_time_cv,0.367,1.4435,1.2633,1.6494,0.0,***
-has_releases,has_releases,1.3297,3.78,2.0636,6.924,0.0,***
-release_to_pr_ratio,release_to_pr_ratio,0.1827,1.2005,0.9935,1.4505,0.0584,.
-JavaScript vs Go,eco_JavaScript,-0.3269,0.7212,0.3456,1.5049,0.3838,
-log(Forks),log_forks,-0.3604,0.6974,0.4019,1.2102,0.2,
-repo_age_months,repo_age_months,-0.0095,0.9906,0.986,0.9951,0.0,***
-release_regularity,release_regularity,-3.359,0.0348,0.0119,0.1015,0.0,***
+has_releases,has_releases,2.0378,7.6736,4.1214,14.2875,0.0,***
+lead_time_cv,lead_time_cv,0.3205,1.3778,1.2117,1.5665,0.0,***
+release_to_pr_ratio,release_to_pr_ratio,0.1341,1.1435,0.9147,1.4295,0.2391,
+bug_rate,bug_rate,0.0036,1.0036,0.9965,1.0108,0.316,
+Rust vs Go,eco_Rust,-0.0777,0.9253,0.5179,1.6531,0.7931,
+TypeScript vs Go,eco_TypeScript,-0.5929,0.5527,0.2375,1.2862,0.1689,
+JavaScript vs Go,eco_JavaScript,-0.3422,0.7102,0.3382,1.4916,0.3661,
+pr_volume_cv,pr_volume_cv,-0.6606,0.5166,0.2347,1.1371,0.1008,
+repo_age_months,repo_age_months,-0.0098,0.9902,0.9858,0.9947,0.0,***
+release_regularity,release_regularity,-3.0016,0.0497,0.0168,0.1469,0.0,***

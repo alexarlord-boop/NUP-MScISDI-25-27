@@ -629,3 +629,155 @@ hardening or the deferred D-16 recompute.
 
 `check_thesis.py all`: 36/36 claims (+3), clean build (61pp, was 60), clean
 notebook.
+
+---
+
+**D-25 · Composite-score percent_rank null-handling bug — found via independent
+Ch3/Ch4 examiner pass, fixed, full RQ1–RQ4 recompute (2026-09-06)**
+
+*Discovery.* A fresh examiner agent auditing Chapters 3 (Methodology) and 4 (Data &
+Pipeline) — never examined before, unlike Ch5/6 — reported five blocking issues.
+The most severe: Ch3 claims repositories with fewer than 5 in-window PRs were
+excluded during cleaning, but 22/341 sampled repositories have fewer than 5, and the
+dissertation's own headline "top-ranked repository" (facebook/flow, composite 0.86,
+cited by name in the Score Distribution section) has *zero* merged PRs in-window.
+Independently verified before acting on it: `mart_dora_proxies` confirmed
+`total_prs=0`, `lead_time_p50_hours` and `change_failure_rate_proxy` both NULL for
+facebook/flow, yet `mart_performance_index` scored its `lt_rank`/`cfr_rank` at 0.985
+each (near-best) rather than the neutral 0.5 the code's own comment claims.
+
+*Root cause.* `mart_performance_index.sql` computed
+`percent_rank() over (order by ... desc nulls last)` for `lt_rank`/`cfr_rank`/
+`mttr_rank`, then wrapped the result in `coalesce(lt_rank, 0.5)` intending to treat
+missing dimensions as neutral. But `percent_rank()` never returns null for
+null-valued input — SQL window functions rank rows positionally regardless of
+value-nullness. `NULLS LAST` in a `DESC` ordering places all null rows in a single
+tied block at the very end of the sequence, i.e. the **highest** rank
+(`percent_rank ≈ (n_nonnull)/(n_total-1)`), not null and not neutral. Verified the
+mechanism directly with a 5-row DuckDB test case (2 nulls → `percent_rank=0.75`,
+not `0.5`) before touching any pipeline file. The `coalesce(..., 0.5)` was therefore
+dead code that never actually fired. Impact scaled with each dimension's null rate:
+6/341 repos have zero in-window PRs (null LT/CFR, inflated to $\approx$0.985 each);
+104/341 (30%) have no bug-issue MTTR signal (inflated to $\approx$0.697, not as
+extreme but still a real, systematic bias across a third of the sample).
+
+*Impact quantified before fixing (same discipline as D-18).* Simulated the correct
+implementation (rank only over each dimension's non-null population, then coalesce
+the genuinely-absent rank to a real 0.5) against the live warehouse: Spearman
+correlation between old and corrected composite scores = 0.919 (real but not
+catastrophic reshuffling, same order of magnitude as D-18's 0.898); **101/341
+repositories (29.6%) change performance tier**; facebook/flow drops from rank
+\#1/341 to \#7/341; **4 of the then-current top-5 ranked repositories had zero
+merged PRs in-window** (facebook/flow, IngoZenz/personaldnsfilter,
+tadata-org/fastapi\_mcp, thangchung/go-coffeeshop) — the entire "leaderboard" the
+dissertation's own narrative was built on was substantially a data artefact.
+Presented this quantified impact to the user before proceeding (matching the D-18
+and D-21 pattern); user chose "fix and recompute now."
+
+*Fix.* Rewrote `mart_performance_index.sql`: separate CTEs rank each of
+`lt_rank`/`cfr_rank`/`mttr_rank` only over rows where the underlying value is
+non-null, then `coalesce(..., 0.5)` on the *result* (now meaningful, since the
+ranked CTE genuinely excludes null rows and a left join reintroduces them as
+missing). `df_rank` untouched (never null). Also added `, repo_slug` as a stable
+secondary sort key to the final `order by` and to the `ntile(4)` tier assignment,
+consistent with the D-21 hardening philosophy, since this file is a natural
+extension of that fix. Independently found and fixed the *identical* bug duplicated
+inline in the notebook's anchor-validation cell (`cell-16-anchor` re-implements its
+own `percent_rank` logic against a temporary unioned population rather than reading
+the mart) — same root cause, same fix pattern, applied separately since it's a
+different code path.
+
+*Full recompute.* `dbt build` (all 13 models, clean) then a full notebook
+re-execution (`jupyter nbconvert --execute`, 92 cells, clean — this is the
+recompute D-21's hardening was specifically preparing for). Two unrelated bugs
+surfaced only by actually *running* the notebook end-to-end, both self-inflicted in
+earlier sessions and invisible to `ast.parse`-only verification:
+1. D-22's `s15a-code` fix (making a print label dynamic) swapped variable
+   definition order — `all_ai_` was referenced in an f-string one line before its
+   own assignment. `NameError` on execution. Fixed by reordering the two lines.
+2. This session's own new `s26b-code` cell (D-24, tag sensitivity) referenced the
+   ambient `df` variable assuming it still held the master 341-row DataFrame from
+   `cell-04-load` — but `s17-code` (much earlier in execution order, added in an
+   unrelated prior session) reassigns `df` to an unrelated shape. Fixed by reading
+   from the already-written `composite_scores_full.csv` instead of the shared `df`
+   variable, matching the safer pattern the original verification script used.
+
+Also re-ran `scripts/psm_sensitivity.py` (a standalone script, not part of the
+notebook, also consumes `composite_score`) and regenerated `anchor_validation.csv`
+via a script matching the now-fixed inline ranking logic.
+
+*What changed, RQ-by-RQ (verified individually, not assumed).*
+- **RQ1 (Score Distribution):** mean 0.40→0.41, range 0.05–0.86→0.06–0.73, top
+  repo facebook/flow→dtolnay/syn (a legitimate 96-release/327-PR Rust crate).
+  Anchor validation composite scores shifted modestly (vscode 0.52→0.56, angular
+  0.50→0.51, tensorflow 0.33→0.35, kubernetes 0.32→0.34); **all four tier
+  assignments unchanged** (vscode/angular Elite, tensorflow/kubernetes Medium,
+  still statistically indistinguishable from each other).
+- **RQ2 (GMM/H3):** Silhouette 0.113→0.184 (still weak separation, same
+  qualitative reading); cluster sizes unchanged (182/55); both cluster composite
+  means now round to 0.41 (were 0.37/0.37) — "indistinguishable" framing holds.
+- **RQ3 (LASSO/RF):** McFadden R² 0.139→0.149; `has_releases` OR 3.780→7.674;
+  `release_regularity` OR 0.035→0.050; `lead_time_cv` OR 1.444→1.378; 10/18 (was
+  7/18) predictors now survive LASSO — critically, `eco_Rust`/`eco_TypeScript`/
+  `eco_JavaScript` now carry small non-zero LASSO coefficients (none reach OLR
+  significance), so the old blanket claim "no ecosystem dummy survives" was
+  narrowed to "the Java-vs-Go dummy specifically does not survive" throughout the
+  document. RF top feature unchanged (`release_to_pr_ratio`, 0.039→0.061) but
+  `release_regularity` fell out of RF's top-5 entirely (was 2nd); the
+  "release-discipline features jointly dominate RF" framing was corrected to
+  reflect this divergence between LASSO and RF honestly rather than restated.
+  Per-dimension OLS: DF/CFR R² unaffected (0.648/0.088 exactly, since DF is never
+  null and only 6/341 CFR values are null); Lead Time R² 0.294→0.309; **MTTR's
+  omnibus F-test flipped from marginally-significant (p=0.010) to clearly
+  non-significant (p=0.370)** — MTTR is by far the most null-affected dimension
+  (104/341), so most exposed to the fix; stated plainly as a genuine qualitative
+  change, not renumbering.
+- **RQ4 (AI adoption):** Tier-1/Tier-2 AI-signal counts unchanged (83/69,
+  independent of composite score). Cross-sectional MWU: composite/DF/LT still
+  non-significant; CFR unchanged exactly (p=0.0001, r_rb=+0.172); **MTTR's
+  cross-sectional "AI repos rank worse" finding flipped from Bonferroni-significant
+  (p=0.004) to non-significant (p=0.504)** — the English abstract's "significantly
+  worse CFR and MTTR" claim was corrected to "CFR only." Univariate/controlled OLR
+  on `has_ai`: OR 0.749→0.939 / 0.722→0.640, both still non-significant. Tier-1
+  sensitivity: the confounding-attenuation story (univariate significant →
+  controlled OR≈0.99, ns) holds almost exactly (0.994→0.994, p=0.346→0.374); the
+  DF-rank finding (r_rb=-0.165, p=0.030) is bit-for-bit unchanged. PSM: matched
+  pairs unchanged (62/152), all outcomes still non-significant, small numeric
+  shifts in LT/CFR/Composite. Rosenbaum bounds: Composite-worse 2.20→2.30;
+  Lead-Time bounds swapped order (was better=1.70/worse=1.65, now
+  better=1.60/worse=1.70) — "sturdiest matched null" framing updated to Γ≥1.60.
+  Ecosystem-interaction analysis (Java/Rust/Python/TypeScript, D-20's addition) is
+  **entirely unaffected** — confirmed byte-identical CSVs — because its outcome
+  variable is `df_rank`, never touched by this bug. ITS is **entirely unaffected**
+  — confirmed unchanged output files — because it operates on raw monthly
+  trajectories, not the composite score/tier; the "cautionary null" primary
+  inferential result stands exactly as before.
+
+*What was NOT changed.* Explicitly deferred, not silently absorbed: three other
+blocking findings from the same Ch3/Ch4 examiner report (Table 4.2 DORA Proxy
+Stability and the ecosystem-distribution table both still show stale pre-D-18
+numbers contradicted by Ch5's own citation of them; a "67 repositories use external
+trackers" claim that is factually wrong, the true count is 6; Ch3's description of
+GMM k-selection overstates BIC's role, contradicting Ch5/D-05's account of BIC
+being computed then explicitly discarded as uninformative). These are documentation/
+description defects, not computational bugs, and are lower urgency than the
+composite-score bug fixed here — tracked as new PROGRESS.md open item 11, not
+fixed in this pass to keep this commit's diff scoped to the one bug the user
+explicitly approved fixing.
+
+*Disclosure.* Added a new "Composite-score null-handling" paragraph to §6.6
+Methodological Limitations describing the bug, its mechanism, and its scope,
+disclosed as a limitation of the original implementation. Rewrote D-21's
+"Predictor-selection stability" paragraph, which had described this exact kind of
+recompute as a hypothetical future risk with illustrative (now-superseded) numbers
+(3.780→3.809 across two pre-hardening reruns) — now describes what actually
+happened, distinguishing the row-order issue (fixed by D-21's stable sort key) from
+this session's larger, methodologically-motivated change.
+
+*Verification.* `check_thesis.py all`: 36/36 claims, clean build (63pp, was 60),
+clean notebook. All three documents (dissertation, defense deck, paper draft)
+rebuilt. Visually spot-checked the highest-risk rendered pages (Score Distribution,
+the new Limitations paragraph, LASSO table) via direct PDF rendering before
+committing. Both abstracts (English via macros, Greek manually in comma-decimal
+per the babel constraint) updated; the English abstract's "significantly worse CFR
+and MTTR" was corrected to CFR-only.

@@ -5,9 +5,22 @@ done — `mise run thesis-done` reminds you). New sessions: read this first.
 
 ## Current status (2026-09-06)
 
-Full 61-page dissertation + 4-page paper draft + new Beamer defense deck
+Full 63-page dissertation + 4-page paper draft + new Beamer defense deck
 (`defense-deck/`, sourced from the same claims.tex), all compile clean, all fed by
-one claims.yaml (zero-drift, 36/36 auto-checked). Pipeline complete (ingest → dbt →
+one claims.yaml (zero-drift, 36/36 auto-checked). **Composite-score percent_rank
+null-handling bug found and fixed, full RQ1–RQ4 recompute (D-25, 2026-09-06)**: a
+fresh examiner pass on never-before-examined Ch3/Ch4 found that the dissertation's
+own "top-ranked repository" (facebook/flow) had zero merged PRs in-window — its
+rank was entirely a data artefact of a null-handling bug in `mart_performance_index`
+(`percent_rank() ... nulls last` ranks null-valued rows as best, not neutral, so
+the `coalesce(x, 0.5)` meant to catch this never actually fired). Quantified impact
+before fixing (Spearman 0.919 old-vs-new composite, 29.6% of repos change tier) and
+got explicit user sign-off before the recompute, same discipline as D-18. Fixed,
+rebuilt, verified RQ-by-RQ: GMM/LASSO/RF qualitative conclusions hold; MTTR's
+omnibus significance flipped (both per-dimension OLS and cross-sectional MWU,
+p<0.05→ns) since MTTR is by far the most null-affected dimension (104/341); ITS and
+the ecosystem-interaction analysis are entirely unaffected (confirmed, not assumed).
+See below and DECISIONS.md D-25. Pipeline complete (ingest → dbt →
 detect → analyses, N=341; ITS N=35). **Primary-window methodology bug fixed (D-18,
 2026-08-19/26)**: RQ1–RQ4 headline results were being computed over the full
 unfiltered 2021–2026 range instead of the stated Jan2023–Dec2024 window; full
@@ -48,10 +61,10 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
 | 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
-| 3 Methodology | — | — | |
-| 4 Data & Pipeline | — | — | Dataset Characteristics table updated post-D-18 |
-| 5 Results | 2026-09-05 (fresh examiner agent) | B on #4, B on #6 | 3 blocking fixed (D-20); item 10 non-blocking findings closed (D-22) — confirming re-exam would target #6→A |
-| 6 Discussion | 2026-09-05 (fresh examiner agent) | B on #4 | LASSO/RF gap now disclosed in-text (D-20); item 10 closed (D-22) |
+| 3 Methodology | 2026-09-06 (fresh examiner agent) | C on #3 | 1 of 2 blocking issues fixed (D-25, the PR-exclusion/composite defect); Table 4.1/4.2 staleness + "67 external-tracker" error + GMM k-selection description still open (item 11) |
+| 4 Data & Pipeline | 2026-09-06 (fresh examiner agent) | C on #3, C on #4 | Same 3 open findings as Ch3 (item 11); zero claims.yaml coverage for any Ch4 number, a gap distinct from staleness |
+| 5 Results | 2026-09-05 exam, 2026-09-06 recompute (D-25) | B on #4, B on #6 (pre-D-25 grade — numbers changed materially since, re-exam recommended) | 3 blocking fixed (D-20); item 10 closed (D-22); full RQ1-RQ4 recompute post-D-25, all numbers re-verified but not re-examined fresh |
+| 6 Discussion | 2026-09-05 exam, 2026-09-06 recompute (D-25) | B on #4 (pre-D-25 grade, same caveat) | LASSO/RF gap disclosed (D-20); item 10 closed (D-22); new null-handling limitation + predictor-selection-stability rewrite post-D-25 |
 | 7 Conclusions | — | — | checked post-D-18, no changes needed (prose was already number-free) |
 | Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
 
@@ -150,6 +163,35 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
     4 AI-signal channel counts and the has_ai/log_contributors correlation +
     univariate OR (both verified correct 2026-09-06, low reuse/drift risk,
     would need new CSV exports to check automatically).
+
+11. **Deferred findings from the 2026-09-06 Ch3/Ch4 examiner pass** (D-25 fixed
+    the most severe one, the composite-score null-handling bug; these three
+    are documentation/description defects, not computational bugs, and were
+    explicitly left out of that fix's scope):
+    - **Table 4.2 (DORA Proxy Stability) and the ecosystem-distribution table
+      are stale pre-D-18 data** — every cell is wrong, and Ch5's own §RQ5
+      cites the *same table* while reporting the current, correct figures
+      two chapters later (a self-contradiction via cross-reference). Fix:
+      regenerate both tables from a fresh `mart_analysis_base` query, add
+      claims.yaml coverage (Ch4 currently has zero numbers registered at all).
+    - **"Sixty-seven repositories use external trackers" is factually wrong**
+      (Ch3, line ~758) — the true count is 6 (`external_tracker` flag),
+      matching Ch4's own Table 4.1. A different, also-unreconciled "67" appears
+      elsewhere in Ch4 §4.6 for a different quantity. Needs one precise
+      rewrite plus a claims.yaml entry so both instances trace to the same
+      checked number.
+    - **Ch3 misdescribes GMM k-selection**: claims BIC and Silhouette jointly
+      determined $k$; Ch5 and D-05 both correctly state BIC was computed,
+      found non-monotone/uninformative, and explicitly discarded in favour of
+      Silhouette alone. One-sentence fix.
+    - Also non-blocking from the same report: Ch3's Statistical Analysis Plan
+      cites zero of the named methods (LASSO/GMM/PSM/ITS) at the point of use
+      (the correct `tibshirani1996` LASSO citation is an orphaned bibliography
+      entry, never invoked in running text); Ch4's ingestion-layer description
+      omits `raw.repo_metadata` and `raw.ai_signals` entirely; Table 4.1's
+      release/PR/issue totals are all-time (2021-2026) figures under a row
+      labelled as the primary 2023-2024 window, a >40% scope ambiguity with no
+      claims.yaml guard.
 
 ## Tooling Assessment (2026-08-16)
 
@@ -297,6 +339,51 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-09-06 (d)** — **D-25: composite-score percent_rank null-handling bug
+  found (fresh Ch3/Ch4 examiner pass) and fixed; full RQ1-RQ4 recompute.**
+  Dispatched an independent examiner on Chapters 3/4 (never examined before);
+  it found 5 blocking issues, the most severe being that Ch3's "exclude repos
+  with <5 in-window PRs" claim is unimplemented and 22/341 sampled repos have
+  fewer, including the dissertation's own headline "top-ranked repository"
+  facebook/flow (zero merged PRs in-window). Independently verified this
+  myself before acting: `lead_time_p50_hours`/`change_failure_rate_proxy` both
+  NULL for facebook/flow, yet scored `lt_rank`/`cfr_rank`=0.985 (near-best).
+  Root cause: `mart_performance_index.sql`'s `percent_rank() over (order by
+  ... desc nulls last)` ranks null rows as a tied block at the *highest* rank,
+  not null — so the `coalesce(x, 0.5)` meant to treat missing dimensions as
+  neutral was dead code, confirmed with a 5-row DuckDB reproduction (2 nulls
+  -> percent_rank=0.75, not 0.5) before touching any pipeline file. Quantified
+  impact before fixing (Spearman 0.919 old-vs-new, 29.6% of repos change tier,
+  4/5 of the old top-5 had zero in-window PRs) and gave the user 3 explicit
+  options; chose "fix and recompute now." Fixed `mart_performance_index.sql`
+  (rank only over each dimension's non-null population, coalesce the
+  genuinely-absent rank to 0.5) plus the identical bug duplicated inline in
+  the notebook's anchor-validation cell. Full `dbt build` + full notebook
+  re-execution (92 cells) — this is the exact recompute D-21's reproducibility
+  hardening was built to survive, and it did, though re-running end-to-end
+  also caught two unrelated self-inflicted bugs invisible to `ast.parse`-only
+  verification (D-22's dynamic-print edit had swapped a variable's definition
+  order; D-24's new cell relied on an ambient `df` that an unrelated earlier
+  cell reassigns) — both fixed. Verified every RQ individually rather than
+  assuming: GMM/LASSO/RF qualitative conclusions hold (release discipline
+  still dominates; Java-vs-Go still refuted, though the blanket "no ecosystem
+  survives LASSO" claim needed narrowing since Rust/TypeScript/JavaScript now
+  carry small non-significant LASSO coefficients); MTTR's omnibus significance
+  flipped from marginal to clearly null in both the per-dimension OLS and the
+  cross-sectional MWU, since MTTR is by far the most null-affected dimension
+  (104/341); ITS and the D-20 ecosystem-interaction analysis are confirmed
+  entirely unaffected (byte-identical output files). Added a new "Composite-
+  score null-handling" limitations paragraph disclosing the bug, and rewrote
+  D-21's "Predictor-selection stability" paragraph (which had described this
+  exact scenario as a hypothetical future risk with now-superseded illustrative
+  numbers) to describe what actually happened. Deliberately did NOT fix 3
+  other blocking/non-blocking findings from the same Ch3/Ch4 report (stale
+  Table 4.1/4.2, a wrong "67 external-tracker repos" claim, an inaccurate
+  GMM k-selection description) — tracked as new open item 11, kept out of this
+  commit's scope. `check_thesis.py all`: 36/36 claims, clean build (63pp),
+  clean notebook; all 3 documents rebuilt and visually spot-checked before
+  committing. Full detail: DECISIONS.md D-25.
 
 - **2026-09-06 (c)** — **D-24: tag-based DF sensitivity check completed
   (task #2, data fetched 2026-08-16).** Computed an independent DF proxy from

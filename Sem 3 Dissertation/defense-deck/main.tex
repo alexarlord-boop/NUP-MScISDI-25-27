@@ -130,9 +130,9 @@
           \toprule
           $k$ & BIC & Silhouette \\
           \midrule
-          2 & 455.7 & \textbf{\GmmSilhouette} \\
-          3 & 328.1 & 0.075 \\
-          4 & 338.6 & $-$0.107 \\
+          2 & 446.7 & \textbf{\GmmSilhouette} \\
+          3 & 389.9 & 0.176 \\
+          4 & 397.4 & $-$0.079 \\
           \bottomrule
         \end{tabular}
       \end{center}
@@ -153,7 +153,7 @@
 \section{RQ3 — Predictors of Tier}
 
 \begin{frame}{RQ3: What Predicts DORA Tier?}
-  LASSO ordinal logistic ($n$=\SampleN, McFadden $R^2$=\McFaddenR); 7 of 18
+  LASSO ordinal logistic ($n$=\SampleN, McFadden $R^2$=\McFaddenR); 10 of 18
   candidate predictors survive.
   \begin{center}
     \small
@@ -171,8 +171,8 @@
   \begin{itemize}
     \item \textbf{Release discipline dominates} — corroborated by Random
       Forest (top feature: release\_to\_pr\_ratio; accuracy \RfAccuracy\%).
-    \item \textbf{No ecosystem contrast survives} regularisation — Java vs.\
-      Go: $p$=0.778. H1 (Rust/Go $>$ Java on DF) is \textcolor{nullred}{refuted}.
+    \item \textbf{Java-vs-Go doesn't survive} regularisation (per-dimension
+      DF test: $p$=0.778). H1 (Rust/Go $>$ Java on DF) is \textcolor{nullred}{refuted}.
     \item H2 (PR cycle time = primary predictor) is
       \textcolor{nullred}{refuted}; H4 (stars/contributors) only
       \textcolor{okgreen!70!black}{partially supported} (per-dimension only,
@@ -194,12 +194,12 @@
       \toprule
       \textbf{Design} & \textbf{Result} & \textbf{Verdict} \\
       \midrule
-      Cross-sectional MWU ($n$=341) & Composite ns; CFR/MTTR \emph{worse}
+      Cross-sectional MWU ($n$=341) & Composite/MTTR ns; CFR \emph{worse}
         for AI repos (selection artefact) & null \\
       PSM (\PsmPairsN\ matched pairs) & No outcome significant after
         matching & null \\
       Rosenbaum sensitivity & DF-better fragile ($\Gamma^*$=\GammaDfBetter);
-        LT sturdiest ($\Gamma\geq$1.65) & mixed \\
+        LT sturdiest ($\Gamma\geq$1.60) & mixed \\
       ITS (\ItsN\ repos, \ItsObsN\ obs.) & All 4 dimensions null; LT
         \textbf{\ItsLtLevel\ h} ($p$=\ItsLtP, wrong direction) & null \\
       \bottomrule
@@ -343,9 +343,9 @@
       \textbf{Outcome} & \boldmath{$\Gamma^{*}$(AI better)} & \boldmath{$\Gamma^{*}$(AI worse)} \\
       \midrule
       Deploy Freq rank & \GammaDfBetter & 2.70 \\
-      Lead Time rank   & 1.70 & 1.65 \\
+      Lead Time rank   & 1.60 & 1.70 \\
       CFR rank         & --- & \GammaCfrWorse \\
-      Composite score  & 1.20 & 2.20 \\
+      Composite score  & 1.20 & 2.30 \\
       \bottomrule
     \end{tabular}
   \end{center}
