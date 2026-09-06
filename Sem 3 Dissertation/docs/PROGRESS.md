@@ -19,7 +19,11 @@ import bug fixed (D-19, 2026-08-30)**: see DECISIONS.md. **First independent
 examiner pass on Ch5/Ch6 + fixes (D-20, 2026-09-05)**: Tier-1 sensitivity N
 mislabel, a Rosenbaum citation misattribution, the LASSO/RF reproducibility gap now
 disclosed in-text, and a GMM caption/order-sensitivity correction — see below and
-DECISIONS.md. Front-matter Greek-glyph bug fixed (a7e8a6a). Harness ecosystem live:
+DECISIONS.md. **Reproducibility gap hardened, recompute deferred to D-16 (D-21,
+2026-09-05)**: root-caused to missing stable sort keys across the LASSO/RF/GMM/PSM
+pipeline; fixed the SQL/notebook sources (source-only, zero impact on committed
+numbers), left the expensive recompute-and-rewrite for D-16's already-scheduled
+rebuild. Front-matter Greek-glyph bug fixed (a7e8a6a). Harness ecosystem live:
 claims registry, examiner rubric, guide requirements checklist, decision log,
 verification tasks. Ch2 Lit Review holds the first A on criterion #2 (unaffected by
 D-18/D-19/D-20 — Lit Review doesn't cite this study's own results). Validity-threat
@@ -84,6 +88,10 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    - [ ] **Final pre-submission refresh** (D-16) — deliberately NOT run yet; scheduled
      4–6 weeks before submission to maximize added ITS-eligible repos. Also add
      `title` column to `raw.pull_requests` ingest for a revert-rate CFR proxy.
+     **Now also carries the item-9 recompute** (D-21, 2026-09-05): the pipeline
+     was hardened for reproducibility but not recomputed; this refresh must
+     re-run LASSO/RF/GMM/PSM on the newly-deterministic row order, update
+     claims.yaml, and re-verify/rewrite §5 RQ3 + the affected §6.6 paragraph.
 7. **Tooling health** (raised 2026-08-16, see "Tooling assessment" below): add a
    `.env.example`-driven CI-less smoke test; consider parallelizing `fetch_tags.py`
    against GitHub's real rate limits (see assessment for the actual bottleneck — it
@@ -95,29 +103,27 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    re-ingested, excluded from the N=341 sample at the dbt staging layer, ranked as
    external probes against the fixed sample distribution, routed through
    claims.yaml, notebook cell rewritten to match. See DECISIONS.md D-19.
-9. **LASSO/RF/GMM reproducibility gap** (found 2026-08-30 D-19, broadened
-   2026-09-05 D-20; now disclosed in-text but not fixed): re-executing the full
-   notebook top-to-bottom produces small but real drift in
-   `or_has_releases`/`or_lead_time_cv`/`or_repo_age`/`rf_top_importance` vs. the
-   currently-committed values, even with `random_state=42` everywhere. Cause:
-   `mart_analysis_base` sorts by `composite_score DESC` with no tiebreaker and
-   144/341 repos (42%) share an exact tie, so the row order feeding `LassoCV`
-   (unshuffled 5-fold CV) and `train_test_split(..., stratify=...)` isn't
-   guaranteed stable across dbt rebuilds. **D-20 update**: an independent
-   from-scratch GMM refit (same code, fixed seed) found 7/237 borderline repos
-   also flip cluster assignment across runs — the same root cause reaches
-   `GaussianMixture.fit_predict` too, not just LASSO/RF; aggregate GMM stats
-   (n=182/55, Silhouette=0.113) happen to be insensitive to which repos flip, which
-   is why D-19's "GMM did not drift" read as true from its checks alone. Needs a
-   scope decision before fixing (same class as D-18: a real fix — stable secondary
-   sort key + explicit pre-shuffle — will very likely produce a *third*, different
-   set of LASSO/RF values and a possibly-different GMM row-membership, requiring
-   another full §5 RQ3 prose pass and a re-check of the GMM table) — don't fix
-   opportunistically mid-session. D-19 reverted all collateral drift from that
-   session; D-20 did not touch `gmm_clusters.csv` at all (re-plotted the stale
-   caption fix from the already-committed CSV, no refit) so nothing currently
-   committed is affected. The gap is now disclosed in dissertation.tex §6.6
-   ("Predictor-selection stability") — no longer only in this file.
+9. **LASSO/RF/GMM/PSM reproducibility gap** — **hardened 2026-09-05 (D-21);
+   recompute deferred to D-16.** Found 2026-08-30 (D-19), broadened 2026-09-05
+   (D-20 disclosed it in-text; also found PSM shares the same class of bug via a
+   missing `ORDER BY`, not just LASSO/RF/GMM). Root cause: several queries
+   feeding order-sensitive algorithms (`LassoCV`'s unshuffled CV,
+   `train_test_split(..., stratify=...)`, `GaussianMixture.fit_predict`, PSM's
+   greedy 1:1 matching "in treated-index order") had no stable secondary sort key
+   — 144/341 repos (42%) share an exact tied `composite_score`, and two queries
+   had no `ORDER BY` at all. **D-21 fix**: added `repo_slug` (verified unique) as
+   a tiebreaker/explicit sort to `mart_analysis_base.sql`, the notebook's
+   `cell-04-load` (GMM feed) and `c7463210` (LASSO/RF feed, previously had zero
+   `ORDER BY`), `s23-code` (PSM), and `psm_sensitivity.py`. This is source-only —
+   deliberately did NOT regenerate any `analyses/*.csv`, re-run the notebook, or
+   touch `claims.yaml`/`dissertation.tex`; `check_thesis.py all` stayed 30/30
+   green throughout, confirming zero impact on currently-committed numbers. The
+   pipeline is now deterministic going forward, but a rebuild will very likely
+   still produce a *third*, different set of LASSO/RF/GMM/PSM values (different
+   from all prior rebuilds) since the canonical row order itself changed — that
+   recompute + a §5 RQ3 prose verification pass is intentionally deferred to
+   D-16's already-scheduled pre-submission refresh (which rebuilds anyway for new
+   data), so the cost is paid once, not twice. Full detail: DECISIONS.md D-21.
 
 10. **Non-blocking findings from the 2026-09-05 Ch5/Ch6 examiner pass** (D-20):
     (a) all 5 figures in Ch5/6 are never cross-referenced via `\ref{}` in prose
@@ -278,6 +284,31 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-09-05 (b)** — **D-21: hardened the item-9 reproducibility gap,
+  deferred the recompute to D-16.** Investigated the full scope of item 9 before
+  deciding: `psm_sensitivity.py`'s query had no `ORDER BY` at all, and its own
+  docstring says the greedy matching runs "in treated-index order" — the same
+  order-sensitivity class as LASSO/RF/GMM, via a different mechanism (unordered
+  scan, not tied-value ranking). Presented the user three options (fix+recompute
+  now / leave as-is / fix now but defer recompute to D-16); chose the third.
+  Added `repo_slug` (verified unique) as a stable secondary sort/explicit order to
+  every affected query: `mart_analysis_base.sql`, notebook cells `cell-04-load`
+  (GMM) and `c7463210` (LASSO/RF — this one had **zero** `ORDER BY` previously,
+  relying entirely on implicit scan order matching the mart's build order),
+  `s23-code` (PSM), and `psm_sensitivity.py`. Audited every other
+  mart-consuming query in the notebook and confirmed the rest use order-insensitive
+  statistics (MWU, MLE ordinal logistic, correlations, bootstrap) — no fix needed
+  there. Rebuilt `mart_analysis_base` alone to confirm the SQL compiles and the
+  new order is genuinely deterministic (spot-checked a tied group now breaks
+  alphabetically by repo_slug). Deliberately did not regenerate any CSV, re-run
+  the notebook, or touch claims.yaml/dissertation.tex — `git status` showed
+  exactly 3 source files changed, `check_thesis.py all` stayed 30/30 green
+  throughout. The next full rebuild (D-16, already scheduled) will produce a
+  permanently-reproducible but likely-different third set of LASSO/RF/GMM/PSM
+  values; that rebuild is now explicitly scoped to include the item-9 recompute
+  and a §5 RQ3 prose pass, rather than doing that work twice. Full detail:
+  DECISIONS.md D-21.
 
 - **2026-09-05** — **D-20: first independent examiner pass on Ch5/Ch6 (never
   examined before, despite two full rewrites), 3 blocking issues fixed, 1

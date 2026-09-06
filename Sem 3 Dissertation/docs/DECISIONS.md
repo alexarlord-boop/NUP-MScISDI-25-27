@@ -376,3 +376,61 @@ real but left for a future session; tracked as new PROGRESS.md open item 10.
 claims.yaml: 30/30 verified (27 pre-existing + 1 corrected mislabel fixed in-flight
 + 5 new, net +3 after the duplicate-key self-fix). `thesis-build`/`claims`/
 `notebook` all clean; dissertation 60pp, defense deck 24pp, both rebuilt.
+
+---
+
+**D-21 · Harden the reproducibility gap now, defer the recompute to D-16
+(2026-09-05)**
+
+*Decision (user-directed, explicit scope choice offered as 3 options).* Item 9
+(D-19/D-20) spans more than LASSO/RF/GMM: `psm_sensitivity.py`'s query has no
+`ORDER BY` at all, and its docstring says the greedy 1:1 matching runs "in
+treated-index order" — the identical order-sensitivity class, via a different
+mechanism (unordered join scan order, not tied-value percent-rank groups). D-19's
+verification that PSM's aggregate 62/152 pair count and Γ values reproduce did not
+rule out individual pair *identity* shifting, the same way GMM's aggregate stats
+(n=182/55, Silhouette=0.113) stayed stable while 7/237 individual repos flipped
+cluster label. Offered three options: (a) fix the SQL now and immediately
+recompute+rewrite §5 RQ3 (D-19-sized effort, today); (b) leave entirely as-is
+until D-16; (c) fix the root cause now (so the bug can't compound if the pipeline
+is touched again before submission) but explicitly defer the expensive
+recompute-and-rewrite to D-16's already-scheduled full rebuild, so that cost is
+paid once instead of twice. Chose (c).
+
+*What was hardened.* Added a stable secondary sort key (`repo_slug`, verified
+unique: `select count(distinct repo_slug), count(*) from mart_analysis_base` →
+341/341) everywhere a query feeds an order-sensitive algorithm:
+- `models/marts/mart_analysis_base.sql`: `order by composite_score desc` →
+  `order by composite_score desc, repo_slug`. Rebuilt via
+  `dbt build --select mart_analysis_base` to confirm it compiles and the new
+  order is deterministic (spot-checked: tied-0.6669 group now breaks
+  alphabetically by repo_slug, not by scan order).
+- `dora_explorer.ipynb` cell `cell-04-load` (feeds GMM): same fix, `ORDER BY
+  composite_score DESC, repo_slug`.
+- `dora_explorer.ipynb` cell `c7463210` (feeds LASSO/RF): this query had **no**
+  `ORDER BY` whatsoever — it relied entirely on DuckDB's implicit table-scan
+  order matching the mart's own build order, exactly the kind of unstated
+  assumption that caused this gap. Added `ORDER BY repo_slug`.
+- `dora_explorer.ipynb` cell `s23-code` and `scripts/psm_sensitivity.py`
+  (PSM/Rosenbaum): both queries lacked any `ORDER BY`; added `ORDER BY
+  repo_slug`/`ORDER BY m.repo_slug` to both, kept in lockstep since the script
+  exists specifically to independently re-verify the notebook cell.
+- Audited every other query against `mart_analysis_base`/`mart_performance_index`/
+  `mart_dora_proxies` in the notebook (`h5-mwu-code`, `h5-olr-code`, `s15a-code`,
+  `s16-code`, `s26-code`) — all use order-insensitive statistics (Mann-Whitney U,
+  MLE-based `OrderedModel`, Spearman/point-biserial correlation, bootstrap
+  stability curves), confirmed no fix needed there.
+
+*What was deliberately NOT done.* No CSV in `analyses/` was regenerated; the
+notebook was not re-executed; `claims.yaml`/`dissertation.tex`/the defense deck
+were not touched. `git status` after this change showed exactly 3 modified files
+(`mart_analysis_base.sql`, `psm_sensitivity.py`, `dora_explorer.ipynb` — source
+edits only, outputs stripped) and zero changes to anything number-bearing;
+`check_thesis.py all` stayed 30/30 green throughout, confirming the currently
+committed numbers are untouched. The next full pipeline rebuild — D-16's
+pre-submission refresh, already scheduled 4-6 weeks before submission for new
+data anyway — will now produce a permanently reproducible (but likely different
+from today's) set of LASSO/RF/GMM/PSM coefficients; that rebuild is where the
+recompute + §5 RQ3 prose verification pass happens, not before.
+
+PROGRESS.md item 9 updated to reflect "hardened, recompute deferred to D-16."

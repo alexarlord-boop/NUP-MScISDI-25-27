@@ -44,6 +44,12 @@ OUTCOMES = [("composite_score", "Composite"), ("df_rank", "Deploy Freq"),
 
 def replicate_matching():
     conn = duckdb.connect(str(ROOT / "data" / "warehouse.duckdb"), read_only=True)
+    # ORDER BY repo_slug (D-20/item 9): the greedy 1:1 matching below is
+    # order-sensitive (whichever treated repo is processed first claims the
+    # best-available control); without an explicit sort, DuckDB's scan order
+    # for this join isn't guaranteed stable across rebuilds. Must match the
+    # notebook's own PSM cell (s23-code) exactly, since this script exists to
+    # independently verify that cell's output.
     df = conn.execute("""
         SELECT m.repo_slug, m.has_ai_signal::int as treated,
                m.df_rank, m.lt_rank, m.cfr_rank, m.composite_score,
@@ -52,6 +58,7 @@ def replicate_matching():
                p.release_regularity, p.pr_velocity, p.lang_purity
         FROM mart_ai_adoption m
         JOIN mart_predictor_features p USING (repo_slug)
+        ORDER BY m.repo_slug
     """).df()
     for e in ["Java", "JavaScript", "Python", "Rust", "TypeScript"]:
         df[f"eco_{e}"] = (df["ecosystem"] == e).astype(float)
