@@ -910,3 +910,97 @@ as-is rather than guessing.
 `check_thesis.py all`: 36/36 claims (unchanged), clean build (64pp, page count
 unaffected by the pagination fix since it only changes numbering, not content),
 clean notebook.
+
+---
+
+**D-28 · Confirming re-examination of Ch5/Ch6 post-D-25 found 5 real residual
+errors just outside the two chapters' own body prose; all fixed (2026-09-06)**
+
+*Why this pass existed.* D-25's same-day recompute touched dozens of locations
+across Ch5/6. Rather than accept the writer's own belief that everything was
+caught, dispatched a fresh, independent examiner specifically briefed to
+stress-test for exactly the failure mode large hasty rewrites produce: stale
+numbers left behind in material that *restates* a chapter's findings without
+being the chapter itself. The hypothesis paid off — Ch5/6's own body prose
+was verified clean (>15 headline numbers independently recomputed from source
+CSVs, all correct), but real errors were found in the Appendices and Ch7's
+parallel restatement, exactly where a writer re-reading only the chapters
+just edited would not think to look.
+
+*Fix 1 — Appendix A's H5 row still said "CFR and MTTR."* The literal stale
+claim the confirming pass was commissioned to find. Ch5's own Cross-Sectional
+Analysis, the English abstract, and `mwu_mttr_p`'s claims.yaml entry all
+correctly state MTTR is now non-significant post-D-25 (D-25's own commit);
+Appendix A's summary table was never updated. Fixed to "do not differ on
+composite or MTTR; perform worse on CFR."
+
+*Fix 2 — Appendix E's two per-dimension OLS tables were pre-D-18 relics,
+never touched at D-18 or D-25.* `claims.yaml`'s own `df_r2`/`lt_r2` provenance
+notes already logged 0.675/0.382 as "pre-D-18" values — Appendix E had simply
+never been regenerated to match. Rebuilt both tables from the same D-25
+recompute output already used for the Ch5 body: DF's table (unaffected by
+D-25 itself, since `df_rank` was never touched by the null-handling bug —
+this table's staleness is pure pre-D-18 leftover) now shows the correct
+$R^2$=0.648 and 7 significant predictors with corrected coefficients. LT's
+table (which *is* D-25-affected, since `lt_rank` is exactly the ranking field
+the bug corrupted for 6 zero-PR repos) now shows $R^2$=0.309 and — a genuine
+finding, not just a number update — `repo_age_months` and `release_regularity`
+were significant pre-D-25 ($p$=0.011/0.039) and are now only marginal
+($p\approx$0.05--0.1) under the corrected computation; kept both rows with a
+footnote explaining the shift rather than silently dropping them, since
+silently dropping a predictor that used to be "significant" would itself be
+a form of the exact drift this project has spent all day fixing.
+
+*Fix 3 — Appendix A's H4 row gave a third, different p-value* (0.007) for the
+same log-Contributors/Lead-Time effect the Ch5 body states as $p$=0.013 and
+Appendix E now also states as $p$=0.013. Fixed to agree.
+
+*Fix 4 — Ch7's "Research Limitations" restated Ch3/Ch5's MTTR-missingness
+fact with the wrong number and the wrong attribution*: "MTTR is unavailable
+for 22% of repositories using external issue trackers." The correct figures
+(established under D-26's Ch3/Ch4 fixes and unchanged since): 6/341 (1.8%)
+use external trackers; a further 98 (28.7%) simply have no bug-labelled
+issues; 104/341 (30.5%) total. 22% matched neither figure and wrongly
+attributed the whole gap to external trackers alone. This is the exact class
+of cross-chapter drift D-25/D-26 closed everywhere else but missed in Ch7
+specifically, since neither of those sessions re-read the Conclusions chapter.
+
+*Fix 5 — `claims.yaml`'s `ai_or_controlled` entry was never updated during
+D-25*, even though the dissertation text was: the registry held
+`"0.722 (p=0.171)"` (the pre-D-25 value) while `dissertation.tex` already
+correctly said `"0.640 (p=0.064)"` (D-25's own decision-log value). Neither
+0.722 nor 0.171 appears anywhere in the current document — this is the
+project's "never hand-edit a number without updating claims.yaml" rule
+violated in the opposite direction (text updated, registry silently left
+behind, with no macro/check on this entry to have ever caught the drift
+automatically). Fixed the entry and added a sibling `ai_or_univariate` claim
+(0.939, p=0.746) that had never been registered at all.
+
+*Also closed while in scope (non-blocking findings from the same report,
+cheap and directly actionable):*
+- **English abstract measured 411 words** by direct PDF-text count, over the
+  guide's 250--400 band (REQUIREMENTS.md) — it had been touched again during
+  D-25 without a length check. Trimmed two sentences for redundancy (merged a
+  throat-clearing "This dissertation addresses both" into its lead-in;
+  cut a redundant restatement of the already-stated PR-cycle-time-variability
+  predictor) down to 388 words, comfortably in range, with zero loss of
+  substantive content.
+- **The Rosenbaum Composite-score $\Gamma^{*}$ values (1.20/2.30) had zero
+  claims.yaml coverage**, unlike the DF and CFR rows in the same table
+  (`GammaDfBetter`, `GammaCfrWorse`). Added `psm_gamma_composite_better`/
+  `psm_gamma_composite_worse` (macros `GammaCompositeBetter`/
+  `GammaCompositeWorse`, checked against `psm_sensitivity.csv`), wired into
+  both the table and the Discussion prose that restates these same two values.
+
+*Not fixed, immaterial.* An anchor-validation MTTR-rank rounding artifact
+(0.075 displaying as "0.07" rather than "0.08" — a floating-point/rounding-
+convention quirk, not a wrong number) and one cross-reference pointing at a
+whole section rather than its most specific subsection — both flagged
+non-blocking by the examiner, correctly: neither affects any conclusion.
+
+*Verification.* `check_thesis.py all`: 38/38 claims (+2 for the new Gamma
+entries), clean build (63pp), clean notebook. Visually spot-checked the fixed
+Appendix A and Appendix E pages via direct PDF rendering — both now agree
+exactly with Ch5's body text. Defense deck and paper draft checked for the
+same stale values (both clean; one paper-draft false-positive match on "CFR
+and MTTR" was the DORA-metric names, not the finding, and needed no change).

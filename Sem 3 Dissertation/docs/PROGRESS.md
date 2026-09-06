@@ -5,9 +5,15 @@ done — `mise run thesis-done` reminds you). New sessions: read this first.
 
 ## Current status (2026-09-06)
 
-Full 64-page dissertation + 4-page paper draft + new Beamer defense deck
+Full 63-page dissertation + 4-page paper draft + new Beamer defense deck
 (`defense-deck/`, sourced from the same claims.tex), all compile clean, all fed by
-one claims.yaml (zero-drift, 36/36 auto-checked). **All 5 findings from the
+one claims.yaml (zero-drift, 38/38 auto-checked). **Confirming re-exam of Ch5/6
+post-D-25 (D-28)**: chapters' own body prose verified clean; found and fixed 5
+residual errors just outside it (2 Appendix tables, 2 hypothesis-summary rows,
+1 stale claims.yaml entry) that the D-25/D-26 rewrite sessions missed because
+they never re-read the Appendices, Ch7, or cross-checked the registry against
+the final text. This is now believed complete for RQ1–RQ4's numeric content —
+see below and DECISIONS.md D-28. **All 5 findings from the
 Ch3/Ch4 examiner pass now fixed (D-25 + D-26, 2026-09-06)** — see below and
 DECISIONS.md; a confirming re-examination of both chapters is recommended given
 the scale of the changes, same as Ch5/6 after D-25's recompute. **Composite-score percent_rank
@@ -66,9 +72,9 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
 | 3 Methodology | 2026-09-06 exam, 2026-09-06 fixes (D-25/D-26) | C on #3 (pre-fix grade; all 5 findings from that pass now fixed, confirming re-exam recommended) | All blocking + cheap non-blocking findings closed (D-25/D-26); ecosystem-allocation deviation from target still unexplained |
 | 4 Data & Pipeline | 2026-09-06 exam, 2026-09-06 fixes (D-25/D-26) | C on #3, C on #4 (pre-fix grade, same caveat) | Tables 4.1-4.3 regenerated + claims-verified live; ingestion-layer description complete; confirming re-exam recommended |
-| 5 Results | 2026-09-05 exam, 2026-09-06 recompute (D-25) | B on #4, B on #6 (pre-D-25 grade — numbers changed materially since, re-exam recommended) | 3 blocking fixed (D-20); item 10 closed (D-22); full RQ1-RQ4 recompute post-D-25, all numbers re-verified but not re-examined fresh |
-| 6 Discussion | 2026-09-05 exam, 2026-09-06 recompute (D-25) | B on #4 (pre-D-25 grade, same caveat) | LASSO/RF gap disclosed (D-20); item 10 closed (D-22); new null-handling limitation + predictor-selection-stability rewrite post-D-25 |
-| 7 Conclusions | — | — | checked post-D-18, no changes needed (prose was already number-free) |
+| 5 Results | 2026-09-06 confirming exam (D-28, post-recompute) | B on #4, B on #6 (unchanged from pre-D-25 — body prose confirmed internally consistent, 15+ numbers re-verified against source) | Chapter's own body prose is clean; 5 residual errors found just outside it (Appendices A/E, claims.yaml) all fixed (D-28) |
+| 6 Discussion | 2026-09-06 confirming exam (D-28, post-recompute) | B on #4 (unchanged, same confirmation) | Body prose clean; contributed 0 of the 5 D-28 findings (all were in Appendices/Ch7/registry, not Ch6 itself) |
+| 7 Conclusions | — | — | checked post-D-18 (no changes needed then); D-28 found and fixed a stale MTTR/external-tracker % in Research Limitations (was never number-free — still never formally examined) |
 | Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
 
 ## Open items (priority order)
@@ -340,6 +346,38 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-09-06 (g)** — **D-28: confirming re-examination of Ch5/Ch6 post-D-25
+  found and fixed 5 real residual errors, all outside the two chapters' own
+  body prose.** Rather than trust that D-25's same-day recompute (dozens of
+  edit locations) caught everything, dispatched a fresh examiner specifically
+  briefed to stress-test for the failure mode large hasty rewrites produce.
+  Ch5/6's own text was verified clean (15+ headline numbers independently
+  recomputed from source CSVs, all correct) — but found real drift in
+  material that *restates* Ch5/6 findings without being part of them:
+  Appendix A's H5 summary row still said AI repos "perform worse on CFR and
+  MTTR" (should be CFR only, matching the corrected finding stated three
+  other places); Appendix A's H4 row gave a third different p-value (0.007)
+  for the same effect Ch5 body states as 0.013; Appendix E's two
+  per-dimension OLS tables were pre-D-18 relics never touched at D-18 *or*
+  D-25 (rebuilt both — DF's staleness was pure historical neglect since
+  df_rank was never affected by the D-25 bug; LT's table, however, revealed a
+  genuine finding: repo_age_months and release_regularity were significant
+  pre-D-25 and are now only marginal, kept with an explanatory footnote
+  rather than silently dropped); Ch7's Research Limitations restated the
+  MTTR-missingness fact with a wrong number and wrong attribution ("22% use
+  external trackers" vs. the correct 6/341 external-tracker + 98/341 no-
+  bug-labels = 104/341 total); and claims.yaml's `ai_or_controlled` entry
+  was never updated when D-25 changed the dissertation text — the registry
+  said 0.722/p=0.171, the document said 0.640/p=0.064, and nothing had a
+  macro/check linking them to catch the drift automatically. Fixed all 5.
+  Also closed two cheap non-blocking findings from the same report: the
+  English abstract measured 411 words (over the 250-400 guide band) —
+  trimmed two redundant clauses to 388 words with no loss of content; the
+  Rosenbaum Composite-score Γ* values (1.20/2.30) had zero claims.yaml
+  coverage unlike their DF/CFR siblings in the same table — added two new
+  checked claims. `check_thesis.py all`: 38/38 claims (+2), clean build
+  (63pp), clean notebook. Full detail: DECISIONS.md D-28.
 
 - **2026-09-06 (f)** — **D-27: fixed the front-matter pagination gap; verified
   the abbreviations table.** `\pagenumbering{roman}` was issued right before

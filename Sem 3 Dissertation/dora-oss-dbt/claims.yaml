@@ -388,9 +388,14 @@ claims:
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: MTTR rank}, col: p}
 
+  - id: ai_or_univariate
+    value: "0.939 (p=0.746)"
+    statement: AI ordinal OR, univariate (has_ai only, no controls). Was 0.749 (p=0.137) pre-D-25 (percent_rank null-handling fix, D-25).
+    source: analyses/dora_explorer.ipynb (H5 ordinal regression section).
+
   - id: ai_or_controlled
-    value: "0.722 (p=0.171)"
-    statement: AI ordinal OR after confounder control (attenuates to ns). Was 0.631 (p=0.057) pre-D-18 — was previously borderline, now clearly ns.
+    value: "0.640 (p=0.064)"
+    statement: AI ordinal OR after confounder control (attenuates to ns, though closer to the 0.05 threshold than the univariate estimate). Was 0.631 (p=0.057) pre-D-18, 0.722 (p=0.171) pre-D-25 (percent_rank null-handling fix, D-25 — this entry was not updated when the dissertation text was, found and fixed during the D-25/D-26 confirming re-examination).
     source: analyses/dora_explorer.ipynb (H5 ordinal regression section).
 
   # ── PSM (H5) ───────────────────────────────────────────────────────────
@@ -419,6 +424,24 @@ claims:
     statement: Rosenbaum Gamma* for "AI worse on CFR" turning significant post-match — the fragile bound, consistent with CFR being the one dimension significant pre-matching. Was 1.2 pre-D-18.
     source: analyses/psm_sensitivity.csv
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "CFR"}, col: gamma_star_worse}
+
+  # 2026-09-06: found during the D-25 confirming re-examination — the DF and
+  # CFR Gamma* values above were already macro-backed, but the Composite row
+  # in the same table (Table 5.10) was a bare literal with zero claims.yaml
+  # coverage. Added for consistency, matching the existing pattern.
+  - id: psm_gamma_composite_better
+    macro: GammaCompositeBetter
+    value: "1.20"
+    statement: Rosenbaum Gamma* for "AI better on Composite" turning significant post-match — fragile bound.
+    source: analyses/psm_sensitivity.csv
+    check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Composite"}, col: gamma_star_better}
+
+  - id: psm_gamma_composite_worse
+    macro: GammaCompositeWorse
+    value: "2.30"
+    statement: Rosenbaum Gamma* for "AI worse on Composite" turning significant post-match — sturdy bound. Was 2.20 pre-D-25 (percent_rank null-handling fix, D-25).
+    source: analyses/psm_sensitivity.csv
+    check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Composite"}, col: gamma_star_worse}
 
   - id: psm_gamma_lt_both
     value: "better 1.6 / worse 1.7"
