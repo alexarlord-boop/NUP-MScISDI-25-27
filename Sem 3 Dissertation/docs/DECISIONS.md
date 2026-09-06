@@ -781,3 +781,92 @@ the new Limitations paragraph, LASSO table) via direct PDF rendering before
 committing. Both abstracts (English via macros, Greek manually in comma-decimal
 per the babel constraint) updated; the English abstract's "significantly worse CFR
 and MTTR" was corrected to CFR-only.
+
+---
+
+**D-26 · Closed the 3 remaining Ch3/Ch4 examiner findings deferred out of D-25's
+scope (PROGRESS.md open item 11) (2026-09-06)**
+
+*Scope.* D-25 fixed only the most severe of the 5 Ch3/Ch4 blocking findings (the
+composite-score null-handling bug). This pass closes the other 3, plus the
+cheapest of the non-blocking findings from the same report — all documentation/
+description defects rather than computational bugs, verified against the live
+warehouse before writing, not assumed correct from the examiner's report alone.
+
+*Fix 1 — Table 4.2 (DORA Proxy Stability) and Table~\ref{tab:ecosystem} were
+stale pre-D-18 data.* Every cell in both tables was wrong. Regenerated both from
+live queries: DF $\geq$5-releases coverage 261(77%)/80(23%) $\to$ 234(69%)/107(31%);
+LT $\geq$600-PRs coverage 154(45%)/187(55%) $\to$ 109(32%)/232(68%); the
+ecosystem-distribution MTTR-coverage column (Go 81.0%$\to$69.8%, Java
+73.1%$\to$68.7%, ..., Total 78.6%$\to$69.5%). Also found and fixed a second,
+independent bug while doing this: Table 4.2's own MTTR row used a stated
+threshold of "$\geq$2 bug issues," a materially laxer bar than the "$\geq$50
+events" threshold Ch5's RQ5 section already uses for the same claimed analysis
+(both tables claim to report the same 500-resample bootstrap study) — realigned
+Table 4.2's MTTR row and its accompanying prose to the $\geq$50-event definition
+(108/32% stable, not 240/70%), closing the exact self-contradiction-via-shared-
+table-reference the examiner flagged (Ch5 citing Table 4.2 by `\ref{}` while
+reporting different, current numbers two chapters later).
+
+*Fix 2 — "Sixty-seven repositories use external trackers" (Ch3) was factually
+wrong.* Live-verified: `external_tracker` = 6, matching Table 4.1's own existing
+(and already-correct) row. A second, different use of "67" in Ch4 §4.6
+("repositories with zero closed bug issues") was also wrong — the correct count
+is 104 (98 with zero bug-labelled issues + 6 external-tracker, reconciling
+exactly to Table 4.1's existing 98/6 rows). Rewrote both passages to state the
+two distinct sub-populations explicitly (98 stable-libraries-without-issue-
+tracking + 6 external-tracker = 104 total null-MTTR) rather than a single
+conflated "67," and cross-referenced the two mentions to each other
+(`sec:missing_data` label added).
+
+*Fix 3 — Ch3 misdescribed GMM $k$-selection.* Said BIC and Silhouette jointly
+selected $k$; Ch5 and D-05 both correctly state BIC was computed, found
+non-monotone across $k$=2--4, and explicitly discarded as uninformative, with
+Silhouette alone deciding. Rewrote the one sentence in §3.7 to match.
+
+*Also fixed while in scope (cheap, directly related, verified before writing):*
+- **§3.6 never disclosed composite-score null-handling** (an examiner-flagged
+  gap distinct from the D-25 bug itself — the *documentation* gap, not the
+  *implementation* bug). Added a paragraph stating the neutral-0.5 design intent
+  and cross-referencing the D-25 limitations entry as the record of where the
+  implementation once diverged from that intent.
+- **Ch3's "<5 PR repositories were excluded during data cleaning" claim was
+  simply false** — no such filter exists; live-verified 22/341 sampled
+  repositories have fewer than 5 in-window PRs and are retained, not excluded.
+  Rewrote to state what actually happens (retained; scored neutrally per the
+  §3.6 fix above) rather than describing an unimplemented rule.
+- **LASSO/PSM/ITS citations existed in the bibliography but were never invoked
+  at their point of use** in §3.7's Statistical Analysis Plan (`tibshirani1996`
+  was a fully orphaned entry — zero citations anywhere in the document before
+  this). Added `\citep{}` at each model's specification, leaving the citations'
+  correctness unchanged (verified in D-20/D-25's prior passes; not re-verified
+  here since no new claim about their content was added, only a cross-reference
+  to already-verified entries).
+- **Ch4's ingestion-layer description named only 3 of 5 raw tables**, omitting
+  `raw.repo_metadata` (used throughout RQ3/RQ4) and `raw.ai_signals` (the entire
+  evidentiary basis of RQ4) from the pipeline narrative entirely. Rewrote to
+  name all 5 tables and which script populates each.
+- **Table 4.1's release/PR/issue totals were unlabelled all-time figures under
+  a row named for the primary 2023-2024 window** (a >40% scope ambiguity with
+  no claims.yaml guard). Re-verified both scopes live rather than trusting the
+  existing literals (all-time counts had also drifted upward since the
+  examiner's snapshot, consistent with ongoing idempotent re-ingestion): added
+  explicit primary-window rows (267,429 PRs / 12,989 releases / 54,746 bug
+  issues) alongside relabelled full-ingest rows (523,552 / 23,800 / 108,662).
+
+*Not fixed, left as-is.* The sample's ecosystem-allocation deviation from target
+(Java 40$\to$67, JavaScript 40$\to$32, examiner non-blocking finding) and adding
+citations for GMM/Random Forest (no existing bibliography entry covers either;
+adding one would mean sourcing and verifying a wholly new reference, a
+different, larger task than wiring up the three already-present-but-unused
+citations fixed here) are left open, not silently dropped — both are
+non-blocking and lower-value than what was fixed in this pass.
+
+*Verification.* No claims.yaml changes this pass (no new numeric claims added;
+existing macros were reused where available, e.g. none needed here since these
+are Ch3/Ch4-local literals with no downstream macro reuse). `check_thesis.py
+all`: 36/36 claims (unchanged), clean build (64pp, was 63), clean notebook (also
+unchanged, not touched this pass). Visually spot-checked Table 4.1, Table 4.2,
+the ecosystem table, and the new §3.4/§3.6/§3.7 passages via direct PDF
+rendering — all cross-references resolve correctly. PROGRESS.md open item 11
+closed.

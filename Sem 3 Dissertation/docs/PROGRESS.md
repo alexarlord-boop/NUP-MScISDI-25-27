@@ -5,9 +5,12 @@ done — `mise run thesis-done` reminds you). New sessions: read this first.
 
 ## Current status (2026-09-06)
 
-Full 63-page dissertation + 4-page paper draft + new Beamer defense deck
+Full 64-page dissertation + 4-page paper draft + new Beamer defense deck
 (`defense-deck/`, sourced from the same claims.tex), all compile clean, all fed by
-one claims.yaml (zero-drift, 36/36 auto-checked). **Composite-score percent_rank
+one claims.yaml (zero-drift, 36/36 auto-checked). **All 5 findings from the
+Ch3/Ch4 examiner pass now fixed (D-25 + D-26, 2026-09-06)** — see below and
+DECISIONS.md; a confirming re-examination of both chapters is recommended given
+the scale of the changes, same as Ch5/6 after D-25's recompute. **Composite-score percent_rank
 null-handling bug found and fixed, full RQ1–RQ4 recompute (D-25, 2026-09-06)**: a
 fresh examiner pass on never-before-examined Ch3/Ch4 found that the dissertation's
 own "top-ranked repository" (facebook/flow) had zero merged PRs in-window — its
@@ -61,8 +64,8 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
 | 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
-| 3 Methodology | 2026-09-06 (fresh examiner agent) | C on #3 | 1 of 2 blocking issues fixed (D-25, the PR-exclusion/composite defect); Table 4.1/4.2 staleness + "67 external-tracker" error + GMM k-selection description still open (item 11) |
-| 4 Data & Pipeline | 2026-09-06 (fresh examiner agent) | C on #3, C on #4 | Same 3 open findings as Ch3 (item 11); zero claims.yaml coverage for any Ch4 number, a gap distinct from staleness |
+| 3 Methodology | 2026-09-06 exam, 2026-09-06 fixes (D-25/D-26) | C on #3 (pre-fix grade; all 5 findings from that pass now fixed, confirming re-exam recommended) | All blocking + cheap non-blocking findings closed (D-25/D-26); ecosystem-allocation deviation from target still unexplained |
+| 4 Data & Pipeline | 2026-09-06 exam, 2026-09-06 fixes (D-25/D-26) | C on #3, C on #4 (pre-fix grade, same caveat) | Tables 4.1-4.3 regenerated + claims-verified live; ingestion-layer description complete; confirming re-exam recommended |
 | 5 Results | 2026-09-05 exam, 2026-09-06 recompute (D-25) | B on #4, B on #6 (pre-D-25 grade — numbers changed materially since, re-exam recommended) | 3 blocking fixed (D-20); item 10 closed (D-22); full RQ1-RQ4 recompute post-D-25, all numbers re-verified but not re-examined fresh |
 | 6 Discussion | 2026-09-05 exam, 2026-09-06 recompute (D-25) | B on #4 (pre-D-25 grade, same caveat) | LASSO/RF gap disclosed (D-20); item 10 closed (D-22); new null-handling limitation + predictor-selection-stability rewrite post-D-25 |
 | 7 Conclusions | — | — | checked post-D-18, no changes needed (prose was already number-free) |
@@ -164,34 +167,28 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
     univariate OR (both verified correct 2026-09-06, low reuse/drift risk,
     would need new CSV exports to check automatically).
 
-11. **Deferred findings from the 2026-09-06 Ch3/Ch4 examiner pass** (D-25 fixed
-    the most severe one, the composite-score null-handling bug; these three
-    are documentation/description defects, not computational bugs, and were
-    explicitly left out of that fix's scope):
-    - **Table 4.2 (DORA Proxy Stability) and the ecosystem-distribution table
-      are stale pre-D-18 data** — every cell is wrong, and Ch5's own §RQ5
-      cites the *same table* while reporting the current, correct figures
-      two chapters later (a self-contradiction via cross-reference). Fix:
-      regenerate both tables from a fresh `mart_analysis_base` query, add
-      claims.yaml coverage (Ch4 currently has zero numbers registered at all).
-    - **"Sixty-seven repositories use external trackers" is factually wrong**
-      (Ch3, line ~758) — the true count is 6 (`external_tracker` flag),
-      matching Ch4's own Table 4.1. A different, also-unreconciled "67" appears
-      elsewhere in Ch4 §4.6 for a different quantity. Needs one precise
-      rewrite plus a claims.yaml entry so both instances trace to the same
-      checked number.
-    - **Ch3 misdescribes GMM k-selection**: claims BIC and Silhouette jointly
-      determined $k$; Ch5 and D-05 both correctly state BIC was computed,
-      found non-monotone/uninformative, and explicitly discarded in favour of
-      Silhouette alone. One-sentence fix.
-    - Also non-blocking from the same report: Ch3's Statistical Analysis Plan
-      cites zero of the named methods (LASSO/GMM/PSM/ITS) at the point of use
-      (the correct `tibshirani1996` LASSO citation is an orphaned bibliography
-      entry, never invoked in running text); Ch4's ingestion-layer description
-      omits `raw.repo_metadata` and `raw.ai_signals` entirely; Table 4.1's
-      release/PR/issue totals are all-time (2021-2026) figures under a row
-      labelled as the primary 2023-2024 window, a >40% scope ambiguity with no
-      claims.yaml guard.
+11. ~~Deferred findings from the 2026-09-06 Ch3/Ch4 examiner pass~~ —
+    **closed 2026-09-06 (D-26)**: Table 4.2 (DORA Proxy Stability) and the
+    ecosystem-distribution table regenerated from live queries (both were
+    stale pre-D-18 data); Table 4.2's MTTR row also had its own, separate
+    threshold-definition bug (said "≥2 bug issues," realigned to the "≥50
+    events" definition Ch5 already uses for the same claimed study); the two
+    distinct wrong uses of "67" (external-tracker count, correct value 6; and
+    "repositories with zero closed bug issues," correct value 104) rewritten
+    with the two sub-populations named explicitly; Ch3's GMM k-selection
+    description corrected (Silhouette alone decides; BIC computed then
+    discarded, not a joint criterion). Also closed while in scope: §3.6 now
+    discloses the composite-score null-handling design intent (cross-ref to
+    D-25); the false "<5 PR repos excluded during cleaning" claim rewritten to
+    state what actually happens; LASSO/PSM/ITS citations wired at their point
+    of use in §3.7 (existed in the bibliography, were never invoked); Ch4's
+    ingestion-layer description now names all 5 raw tables, not 3; Table 4.1's
+    release/PR/issue totals relabelled with explicit primary-window rows added
+    alongside the (re-verified, since they'd drifted upward from ongoing
+    ingestion) full-ingest figures. Not fixed, left open (non-blocking, lower
+    value): the sample's ecosystem-allocation deviation from target, and GMM/RF
+    citations (no existing bibliography entry covers either). Full detail:
+    DECISIONS.md D-26.
 
 ## Tooling Assessment (2026-08-16)
 
@@ -339,6 +336,40 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-09-06 (e)** — **D-26: closed the 3 remaining Ch3/Ch4 examiner findings
+  deferred out of D-25's scope (item 11).** All documentation/description
+  defects, not computational bugs, but each verified against the live
+  warehouse before writing rather than trusted from the examiner report.
+  Regenerated Table 4.2 (DORA Proxy Stability, stale pre-D-18) and the
+  ecosystem-distribution table's MTTR-coverage column (also stale pre-D-18)
+  from fresh queries; caught a second bug while doing this — Table 4.2's own
+  MTTR row used a "≥2 bug issues" threshold, materially laxer than the "≥50
+  events" threshold Ch5's RQ5 already uses for the same claimed bootstrap
+  study, which is exactly the kind of same-analysis-different-numbers gap
+  that made Ch5 citing this table by `\ref{}` a self-contradiction. Fixed two
+  distinct wrong uses of "67" (external-tracker count, corrected to 6;
+  "repositories with zero closed bug issues," corrected to 104) by naming
+  the two real sub-populations (98 + 6) explicitly instead of one conflated
+  number. Fixed Ch3's GMM k-selection description (was: BIC and Silhouette
+  jointly decide; now: Silhouette decides, BIC computed then discarded,
+  matching Ch5/D-05). While in scope, also closed: §3.6 now discloses the
+  composite-score null-handling design intent that D-25's bug fix implied but
+  never stated outright; the literally-false "<5 PR repos excluded during
+  cleaning" claim rewritten to describe what actually happens (22/341
+  verified retained, not excluded); LASSO/PSM/ITS citations wired at point of
+  use in §3.7 (existed in the bibliography, zero citations in running text
+  before this); Ch4's ingestion-layer description now names all 5 raw tables
+  (was 3, silently omitting `raw.repo_metadata` and `raw.ai_signals`); Table
+  4.1's release/PR/issue totals relabelled with explicit primary-window rows
+  added (267,429/12,989/54,746) alongside the full-ingest figures (which had
+  themselves drifted upward since the examiner's snapshot from ongoing
+  idempotent ingestion — re-verified live rather than reusing the old
+  numbers). Left open, not silently dropped: the sample's ecosystem-allocation
+  deviation from target, and GMM/RF citations (no bibliography entry covers
+  either yet). No new claims.yaml entries this pass. `check_thesis.py all`:
+  36/36 claims (unchanged), clean build (64pp), clean notebook (untouched).
+  Full detail: DECISIONS.md D-26.
 
 - **2026-09-06 (d)** — **D-25: composite-score percent_rank null-handling bug
   found (fresh Ch3/Ch4 examiner pass) and fixed; full RQ1-RQ4 recompute.**

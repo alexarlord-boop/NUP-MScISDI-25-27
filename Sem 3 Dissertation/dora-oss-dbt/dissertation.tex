@@ -719,8 +719,14 @@ could not be determined from primary language classification (``Unknown'').
 Selection criteria required repositories to be: (a) publicly available on GitHub as of
 January 2023, (b) non-trivial (more than 100 stars, more than 50 commits), (c) primarily
 written in the target language, and (d) sufficiently active to generate meaningful DORA
-events. Trivially active repositories (fewer than five pull requests in the analysis
-window) were excluded during data cleaning.
+events at the point of ingestion. This screens out dormant or placeholder repositories,
+but activity within the primary analysis window is not itself a retention criterion:
+22 of the 341 sampled repositories have fewer than five merged pull requests in the
+2023--2024 window (most commonly because their activity concentrates in the extended
+2021--2026 window instead, or because they ship via infrequent, large releases). These
+repositories are retained rather than excluded; how their consequently undefined Lead
+Time and Change Failure Rate dimensions are scored is addressed in
+Section~\ref{sec:composite}.
 
 TypeScript was underrepresented relative to target because many TypeScript projects
 distribute via npm (a \texttt{package.json} version bump followed by \texttt{npm publish})
@@ -755,10 +761,12 @@ introduce a defect requiring immediate remediation.
 \textbf{Mean Time to Restore (MTTR).} Median closed-issue resolution time in hours for
 issues labelled as bugs (\texttt{created\_at} to \texttt{closed\_at}), aggregated per
 month. MTTR is the noisiest proxy: it depends on bug label discipline, which varies
-across projects. Sixty-seven repositories using external trackers (JIRA, Trac) have
-structurally null MTTR and are excluded from MTTR-specific analyses.
+across projects. Six repositories using external trackers (JIRA, Trac) have
+structurally null MTTR and are excluded from MTTR-specific analyses (a further 98
+have no bug-labelled issues on GitHub at all; see Section~\ref{sec:missing_data}).
 
 \section{Composite Score and Performance Tiers}
+\label{sec:composite}
 
 For each repository and each month, the four proxies are computed. Across all
 repositories, a percentile rank is computed for each dimension, with lead time, CFR,
@@ -769,16 +777,29 @@ approximately 85--86 repositories per tier (Elite, High, Medium, Low). Fixed ent
 DORA thresholds were considered but rejected: no OSS repository in the sample reaches
 the ``Elite'' enterprise threshold, making tier assignment degenerate.
 
+A repository with zero in-window pull requests has an undefined Lead Time and Change
+Failure Rate (there is nothing to take a median or a ratio over), and a repository
+with no closed bug issues has an undefined MTTR. Each such missing dimension is
+scored as neutral (percentile rank 0.5) rather than penalised or rewarded, so that a
+repository is never advantaged or disadvantaged on a dimension it has no data for.
+This is an intentional design decision, not an incidental default, and its
+implementation is discussed as a limitation in Section~\ref{sec:limitations}: an
+earlier version of the ranking query implemented this incorrectly, scoring missing
+dimensions as best-in-sample rather than neutral, which was found and corrected
+during this project (see the composite-score null-handling entry there).
+
 \section{Statistical Analysis Plan}
 
 \textbf{RQ2 --- Clustering.} Gaussian Mixture Model (GMM) with the number of
-components $k$ selected by Bayesian Information Criterion (BIC) and Silhouette
-coefficient, fitted on the four DORA proxy dimensions restricted to repositories with
-non-null MTTR ($n$\,=\,237).
+components $k$ selected by Silhouette coefficient, fitted on the four DORA proxy
+dimensions restricted to repositories with non-null MTTR ($n$\,=\,237). The Bayesian
+Information Criterion (BIC) was also computed for each candidate $k$, but is
+non-monotone across $k$\,=\,2--4 and therefore uninformative as a discriminant
+(Section~\ref{sec:rq2}); Silhouette is the deciding criterion.
 
-\textbf{RQ3 --- Prediction.} LASSO-penalised ordinal logistic regression
-(proportional-odds model) with 18 candidate predictors; the regularisation parameter
-$\alpha$ selected by five-fold cross-validation (CV). Per-dimension Ordinary Least
+\textbf{RQ3 --- Prediction.} LASSO-penalised \citep{tibshirani1996} ordinal logistic
+regression (proportional-odds model) with 18 candidate predictors; the
+regularisation parameter $\alpha$ selected by five-fold cross-validation (CV). Per-dimension Ordinary Least
 Squares (OLS) regression with the same predictor set for dimension-specific interpretation.
 Random Forest (RF) classification with permutation-importance feature ranking as a
 robustness check. The primary model is the LASSO ordinal logistic; RF and OLS serve as
@@ -788,13 +809,14 @@ triangulating analyses.
 (i) cross-sectional Mann-Whitney U (MWU) test comparing DORA ranks between AI-signal
 repositories and non-AI repositories; (ii) Tier-1 sensitivity analysis restricting to
 high-confidence AI signals; (iii) continuous AI intensity score analysis; (iv) propensity
-score matching (PSM) on ecosystem, log-Stars, log-Contributors, repository age,
-log-Forks, release regularity, PR velocity, and language purity; (v) event study around
-the adoption date (T\,=\,0) for the subset of concurrent adopters; (vi) Interrupted
-Time Series (ITS) segmented regression with repository fixed effects and HC3
-heteroscedasticity-consistent standard errors on the 35 ITS-eligible repositories.
+score matching \citep{rosenbaum1983} (PSM) on ecosystem, log-Stars, log-Contributors,
+repository age, log-Forks, release regularity, PR velocity, and language purity;
+(v) event study around the adoption date (T\,=\,0) for the subset of concurrent
+adopters; (vi) Interrupted Time Series (ITS) segmented regression \citep{bernal2017}
+with repository fixed effects and HC3 heteroscedasticity-consistent standard errors
+on the 35 ITS-eligible repositories.
 
-\textbf{ITS specification.} For each DORA outcome $Y_{it}$ (repository $i$, time $t$):
+\textbf{ITS specification} \citep{bernal2017}. For each DORA outcome $Y_{it}$ (repository $i$, time $t$):
 \begin{equation}
   Y_{it} = \beta_0 + \beta_1 t + \beta_2 \text{Treated}_{it}
          + \beta_3 (t - T_0^i) \cdot \text{Treated}_{it}
@@ -835,14 +857,20 @@ committed to the repository.
 
 \section{Ingestion Layer}
 
-An asynchronous Python ingestion script (\texttt{scripts/ingest.py}) queries three
+An asynchronous Python ingestion script (\texttt{scripts/ingest.py}) queries four
 GitHub API endpoints for each repository: the Pull Requests endpoint (all merged PRs with
 timestamps, labels, and reviewer data), the Releases endpoint (published releases with
-timestamps), and the Issues endpoint (closed issues with labels and resolution timestamps).
+timestamps), the Issues endpoint (closed issues with labels and resolution timestamps),
+and the Repository endpoint (stars, forks, contributor count, primary language, and
+creation date, used throughout RQ3's structural predictors and RQ4's PSM covariates).
 The script uses \texttt{aiohttp} with a connection pool size of five concurrent requests
 per repository, respecting GitHub's secondary rate limits. Each repository's data is
-stored in a DuckDB warehouse as three raw tables: \texttt{raw.pull\_requests},
-\texttt{raw.releases}, and \texttt{raw.bug\_issues}.
+stored in a DuckDB warehouse as four raw tables: \texttt{raw.pull\_requests},
+\texttt{raw.releases}, \texttt{raw.bug\_issues}, and \texttt{raw.repo\_metadata}. A
+separate script, \texttt{scripts/detect\_ai\_signals.py}, populates a fifth raw table,
+\texttt{raw.ai\_signals}, by searching file contents, PR review comments, and commit
+co-authorship trailers across 33 detection channels (Section~\ref{sec:rq4}) --- this
+table is the entire evidentiary basis for RQ4.
 
 For very large repositories (supabase/supabase, DataDog/datadog-agent), full-window
 ingestion timed out on the GitHub Search API. These repositories were ingested using a
@@ -885,9 +913,12 @@ Table~\ref{tab:dataset} summarises the dataset.
     Total repositories ingested & 341 \\
     Primary analysis window & 2023-01-01 to 2024-12-31 \\
     AI detection window & 2022-01-01 to 2026-06-30 \\
-    Total merged pull requests & 477,295 \\
-    Total GitHub releases & 23,355 \\
-    Total closed bug issues & 91,123 \\
+    Merged pull requests, primary window & 267,429 \\
+    GitHub releases, primary window & 12,989 \\
+    Closed bug issues, primary window & 54,746 \\
+    Merged pull requests, full ingest (2021--2026) & 523,552 \\
+    GitHub releases, full ingest (2021--2026) & 23,800 \\
+    Closed bug issues, full ingest (2021--2026) & 108,662 \\
     Repositories with MTTR data (non-null) & 237 (69.5\%) \\
     External-tracker repositories (JIRA/Trac) & 6 \\
     Repositories with no bug-labelled issues & 98 \\
@@ -906,15 +937,15 @@ Table~\ref{tab:ecosystem} shows the ecosystem distribution.
     \toprule
     \textbf{Ecosystem} & \textbf{N} & \textbf{MTTR coverage} \\
     \midrule
-    Go          & 63 & 81.0\% \\
-    Java        & 67 & 73.1\% \\
-    JavaScript  & 32 & 84.4\% \\
-    Python      & 57 & 75.4\% \\
-    Rust        & 59 & 88.1\% \\
-    TypeScript  & 22 & 86.4\% \\
-    Unknown     & 41 & 65.9\% \\
+    Go          & 63 & 69.8\% \\
+    Java        & 67 & 68.7\% \\
+    JavaScript  & 32 & 71.9\% \\
+    Python      & 57 & 66.7\% \\
+    Rust        & 59 & 81.4\% \\
+    TypeScript  & 22 & 72.7\% \\
+    Unknown     & 41 & 53.7\% \\
     \midrule
-    Total       & 341 & 78.6\% \\
+    Total       & 341 & 69.5\% \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -933,25 +964,32 @@ volumes at which each proxy estimate stabilises. Table~\ref{tab:stability} repor
     \toprule
     \textbf{Proxy} & \textbf{Min. events} & \textbf{Stable (N, \%)} & \textbf{Unstable (N, \%)} \\
     \midrule
-    Deployment Frequency & $\geq$5 releases     & 261 (77\%) & 80 (23\%) \\
-    Lead Time            & $\geq$600 PRs         & 154 (45\%) & 187 (55\%) \\
+    Deployment Frequency & $\geq$5 releases     & 234 (69\%) & 107 (31\%) \\
+    Lead Time            & $\geq$600 PRs         & 109 (32\%) & 232 (68\%) \\
     Change Failure Rate  & (stable across range) & 341 (100\%) & 0 (0\%) \\
-    MTTR                 & $\geq$2 bug issues    & 240 (70\%) & 101 (30\%) \\
+    MTTR                 & $\geq$50 events       & 108 (32\%) & 233 (68\%) \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\noindent Lead Time is the least stable proxy: only 45\% of repositories in the sample
-have sufficient PR volume for a reliable estimate. MTTR is unreliable for 30\% of
-repositories, primarily those that use GitHub Issues for feature requests but not for bug
-tracking. CFR is robust across all repositories because the hotfix fraction is estimated
-from all merged PRs, not from a subset.
+\noindent Lead Time and MTTR are both the least stable proxies at this threshold: only
+32\% of repositories in the sample have sufficient PR volume (Lead Time) or bug-issue
+volume (MTTR) for a reliable estimate, a stricter bar than mere non-null coverage ---
+MTTR is non-null (computable at all) for 69.5\% of the sample (Section~\ref{sec:missing_data}),
+but only 32\% meet the $\geq$50-event threshold for a reliable estimate; non-null
+coverage and estimation reliability are distinct constraints, and the stricter of the
+two should govern any analysis that treats these proxies as precise estimates rather
+than coarse indicators. CFR is robust across all repositories because the hotfix
+fraction is estimated from all merged PRs, not from a subset.
 
 \section{Missing Data}
+\label{sec:missing_data}
 
-MTTR is missing not at random (MNAR). The 67 repositories with zero closed bug issues are
-predominantly stable libraries (e.g., \texttt{pallets/flask}, \texttt{BurntSushi/ripgrep})
-that do not use GitHub Issues for bug tracking, or six projects using external trackers.
+MTTR is missing not at random (MNAR) for 104 repositories in total: 98 have zero
+closed bug issues, predominantly stable libraries (e.g., \texttt{pallets/flask},
+\texttt{BurntSushi/ripgrep}) that do not use GitHub Issues for bug tracking, and a
+further 6 use external trackers (JIRA, Trac) entirely, so GitHub Issues records no
+bug activity for them at all.
 These repositories likely have faster-than-median bug resolution (issues are resolved
 immediately or not filed publicly), meaning MTTR imputation at the median is a
 conservative choice. All MTTR-inclusive analyses explicitly note the MNAR limitation.
