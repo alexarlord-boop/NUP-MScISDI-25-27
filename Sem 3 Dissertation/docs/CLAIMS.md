@@ -1,6 +1,6 @@
 # Results Provenance Registry (generated)
 
-Generated from `dora-oss-dbt/claims.yaml` on 2026-09-05 — do not edit;
+Generated from `dora-oss-dbt/claims.yaml` on 2026-09-06 — do not edit;
 edit claims.yaml and run `mise run thesis-gen`. Rows with ✓ are verified
 automatically against analysis CSVs by `mise run thesis-claims`.
 
@@ -34,9 +34,10 @@ automatically against analysis CSVs by `mise run thesis-claims`.
 | R2 of Deploy Frequency OLS (most predictable dimension). Was 0.675 pre-D-18. | 0.648 | `\DfRsq` | analyses/dora_explorer.ipynb (per-dimension OLS section). |  |
 | R2 of Lead Time OLS. Was 0.382 pre-D-18. | 0.294 | `\LtRsq` | analyses/dora_explorer.ipynb (per-dimension OLS section). |  |
 | R2 of CFR OLS — CFR is essentially unpredictable (F p=0.0325, borderline). Was 0.051 (F p=0.503) pre-D-18 — note CFR OLS crossed from clearly-ns to borderline-significant; treat cautiously, R2 is still small. | 0.088 | `\CfrRsq` | analyses/dora_explorer.ipynb (per-dimension OLS section). |  |
+| R2 of MTTR OLS (per-dimension, n=237 MTTR-observed). | 0.100 | `\MttrRsq` | analyses/dora_explorer.ipynb (per-dimension OLS section). |  |
 | DF OLS Java-vs-Go p-value (H1 refutation evidence). Was 0.726 pre-D-18. | 0.778 |  | analyses/dimension_coefficients.csv | ✓ |
 | Random Forest held-out accuracy (%, baseline 25%). Was 46.6 pre-D-18. | 39.8 | `\RfAccuracy` | analyses/dora_explorer.ipynb (RF robustness section). |  |
-| Top RF permutation importance (release_to_pr_ratio). Was 0.073 (lead_time_cv) pre-D-18 — the TOP FEATURE ITSELF changed, not just its value; lead_time_cv is now 5th (0.0076). Prose rewritten, not just renumbered. | 0.039 |  | analyses/rf_feature_importance.csv | ✓ |
+| Top RF permutation importance (release_to_pr_ratio). Was 0.073 (lead_time_cv) pre-D-18 — the TOP FEATURE ITSELF changed, not just its value; lead_time_cv is now 5th (0.0076). Prose rewritten, not just renumbered. | 0.039 | `\RfTopImportance` | analyses/rf_feature_importance.csv | ✓ |
 | AI detection channels (14 file, 10 reviewer-bot, 9 co-authorship). | 33 | `\AiChannelsN` | scripts/detect_ai_signals.py (v4 signal list). |  |
 | Repositories with at least one AI signal. | 152 | `\AiReposN` | analyses/rq4_ai_adopters.csv | ✓ |
 | Repositories with no AI signal (used as the non-AI comparison group throughout RQ4, including the Tier-1 sensitivity subset). Derived — SampleN (341) minus AiReposN (152). | 189 | `\NonAiN` | analyses/composite_scores_full.csv (341) minus analyses/rq4_ai_adopters.csv (152). |  |
@@ -55,6 +56,9 @@ automatically against analysis CSVs by `mise run thesis-claims`.
 | Rosenbaum Gamma* for "AI better on Deploy Freq" turning significant post-match — fragile (near Gamma=1), consistent with DF's near-significant directional advantage for AI (p=0.069 in the matched comparison). Unchanged by D-18. | 1.05 | `\GammaDfBetter` | analyses/psm_sensitivity.csv | ✓ |
 | Rosenbaum Gamma* for "AI worse on CFR" turning significant post-match — the fragile bound, consistent with CFR being the one dimension significant pre-matching. Was 1.2 pre-D-18. | 1.15 | `\GammaCfrWorse` | analyses/psm_sensitivity.csv | ✓ |
 | Rosenbaum Gamma* for Lead Time, both directions — the sturdiest matched null (p=0.954 at Gamma=1; requires the most hidden bias to overturn either direction). Was better 1.6/worse 1.75 pre-D-18. | better 1.7 / worse 1.65 |  | analyses/psm_sensitivity.csv |  |
+| Java-ecosystem AI-adoption Deploy Frequency effect, stratified MWU (41 AI vs 26 non-AI repos). | 0.009 | `\EcoJavaAiP` | analyses/ecosystem_ai_stratified.csv | ✓ |
+| AI x Java interaction term, OLS (df_rank ~ has_ai x ecosystem + controls, HC3 robust SE). The one ecosystem interaction reaching significance. | 0.036 | `\EcoInteractionJavaP` | analyses/ecosystem_ai_interaction_ols.csv | ✓ |
+| AI x Java interaction coefficient (same model as eco_interaction_java_p). | 0.187 | `\EcoInteractionJavaBeta` | analyses/ecosystem_ai_interaction_ols.csv | ✓ |
 | Repositories with >=3 months pre/post for the event study. | 20 | `\EventStudyN` | analyses/dora_explorer.ipynb (event study section). |  |
 | ITS-eligible repositories (>=12 months pre and post adoption). | 35 | `\ItsN` | analyses/dora_explorer.ipynb (ITS section, §27); its_panel_results.png. |  |
 | Repository-month observations in the ITS panel (Jan 2021 - Jun 2026). | 10,968 | `\ItsObsN` | analyses/dora_explorer.ipynb (ITS section, §27). |  |

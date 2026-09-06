@@ -248,6 +248,17 @@ claims:
     statement: R2 of CFR OLS — CFR is essentially unpredictable (F p=0.0325, borderline). Was 0.051 (F p=0.503) pre-D-18 — note CFR OLS crossed from clearly-ns to borderline-significant; treat cautiously, R2 is still small.
     source: analyses/dora_explorer.ipynb (per-dimension OLS section).
 
+  # 2026-09-06: added to close the one gap examiner finding #6 named
+  # specifically — MTTR was the only row in Table 5.6 without a registered
+  # macro. Same provenance fidelity as its three siblings above (narrative
+  # source, no CSV check exists yet for any of the four — the notebook's
+  # per-dimension OLS section doesn't currently export a checkable R2 table).
+  - id: mttr_r2
+    macro: MttrRsq
+    value: "0.100"
+    statement: R2 of MTTR OLS (per-dimension, n=237 MTTR-observed).
+    source: analyses/dora_explorer.ipynb (per-dimension OLS section).
+
   - id: h1_df_java_go_p
     value: "0.778"
     statement: DF OLS Java-vs-Go p-value (H1 refutation evidence). Was 0.726 pre-D-18.
@@ -261,6 +272,7 @@ claims:
     source: analyses/dora_explorer.ipynb (RF robustness section).
 
   - id: rf_top_importance
+    macro: RfTopImportance
     value: "0.039"
     statement: Top RF permutation importance (release_to_pr_ratio). Was 0.073
       (lead_time_cv) pre-D-18 — the TOP FEATURE ITSELF changed, not just its
@@ -404,6 +416,37 @@ claims:
     value: "better 1.7 / worse 1.65"
     statement: Rosenbaum Gamma* for Lead Time, both directions — the sturdiest matched null (p=0.954 at Gamma=1; requires the most hidden bias to overturn either direction). Was better 1.6/worse 1.75 pre-D-18.
     source: analyses/psm_sensitivity.csv
+
+  # ── Ecosystem-specific analysis (H5) ────────────────────────────────────
+  # 2026-09-06: added while auditing item-10 coverage gaps (examiner finding
+  # #6). Notebook cell s24-code had no CSV export at all (only a PNG) despite
+  # these being the two "interpretable results" the dissertation's own §5.15
+  # highlights; also found the cell's markdown interpretation (s24-interp) was
+  # stale post-D-18 and contradicted its own code's current output — fixed
+  # separately in the notebook. Independently re-ran s24-code's exact logic
+  # against the live warehouse before adding these: numbers matched
+  # dissertation.tex exactly (Java interaction p=0.0361 vs. the already-written
+  # "0.036"), so no dissertation text needed to change, only its provenance.
+  - id: eco_java_ai_p
+    macro: EcoJavaAiP
+    value: "0.009"
+    statement: Java-ecosystem AI-adoption Deploy Frequency effect, stratified MWU (41 AI vs 26 non-AI repos).
+    source: analyses/ecosystem_ai_stratified.csv
+    check: {type: row_value, file: analyses/ecosystem_ai_stratified.csv, where: {eco: Java}, col: p}
+
+  - id: eco_interaction_java_p
+    macro: EcoInteractionJavaP
+    value: "0.036"
+    statement: AI x Java interaction term, OLS (df_rank ~ has_ai x ecosystem + controls, HC3 robust SE). The one ecosystem interaction reaching significance.
+    source: analyses/ecosystem_ai_interaction_ols.csv
+    check: {type: row_value, file: analyses/ecosystem_ai_interaction_ols.csv, where: {term: ai_x_Java}, col: p}
+
+  - id: eco_interaction_java_beta
+    macro: EcoInteractionJavaBeta
+    value: "0.187"
+    statement: AI x Java interaction coefficient (same model as eco_interaction_java_p).
+    source: analyses/ecosystem_ai_interaction_ols.csv
+    check: {type: row_value, file: analyses/ecosystem_ai_interaction_ols.csv, where: {term: ai_x_Java}, col: beta}
 
   # ── Event study / ITS (H5) ─────────────────────────────────────────────
   - id: event_study_n

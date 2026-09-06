@@ -3,11 +3,11 @@
 Update this file at the END of every working session (it is part of the definition of
 done — `mise run thesis-done` reminds you). New sessions: read this first.
 
-## Current status (2026-09-05)
+## Current status (2026-09-06)
 
 Full 60-page dissertation + 4-page paper draft + new Beamer defense deck
 (`defense-deck/`, sourced from the same claims.tex), all compile clean, all fed by
-one claims.yaml (zero-drift, 30/30 auto-checked). Pipeline complete (ingest → dbt →
+one claims.yaml (zero-drift, 33/33 auto-checked). Pipeline complete (ingest → dbt →
 detect → analyses, N=341; ITS N=35). **Primary-window methodology bug fixed (D-18,
 2026-08-19/26)**: RQ1–RQ4 headline results were being computed over the full
 unfiltered 2021–2026 range instead of the stated Jan2023–Dec2024 window; full
@@ -23,10 +23,17 @@ DECISIONS.md. **Reproducibility gap hardened, recompute deferred to D-16 (D-21,
 2026-09-05)**: root-caused to missing stable sort keys across the LASSO/RF/GMM/PSM
 pipeline; fixed the SQL/notebook sources (source-only, zero impact on committed
 numbers), left the expensive recompute-and-rewrite for D-16's already-scheduled
-rebuild. Front-matter Greek-glyph bug fixed (a7e8a6a). Harness ecosystem live:
-claims registry, examiner rubric, guide requirements checklist, decision log,
-verification tasks. Ch2 Lit Review holds the first A on criterion #2 (unaffected by
-D-18/D-19/D-20 — Lit Review doesn't cite this study's own results). Validity-threat
+rebuild. **Item-10 examiner findings closed + a stale notebook self-contradiction
+found and fixed (D-22, 2026-09-06)**: all Ch5/6 figures now cross-referenced,
+macro migration essentially complete, every flagged uncovered number
+independently re-verified — the dissertation's ecosystem-interaction numbers were
+already correct, but the notebook's own interpretation of that analysis had
+silently drifted from its code since D-18 and asserted the opposite conclusion;
+fixed, and given proper CSV-backed claims.yaml coverage for the first time. Front-
+matter Greek-glyph bug fixed (a7e8a6a). Harness ecosystem live: claims registry,
+examiner rubric, guide requirements checklist, decision log, verification tasks.
+Ch2 Lit Review holds the first A on criterion #2 (unaffected by D-18/D-19/D-20/D-22
+— Lit Review doesn't cite this study's own results). Validity-threat
 enhancement work in progress (Rosenbaum bounds done, re-run on corrected data;
 tag-based DF sensitivity and detection v5 in flight) — see Open items 5–7 and
 DECISIONS D-16/D-17.
@@ -43,8 +50,8 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
 | 3 Methodology | — | — | |
 | 4 Data & Pipeline | — | — | Dataset Characteristics table updated post-D-18 |
-| 5 Results | 2026-09-05 (fresh examiner agent) | B on #4, B on #6 | 3 blocking fixed (D-20); ~14 more macros still unused, some numbers still fully unchecked (item 10) |
-| 6 Discussion | 2026-09-05 (fresh examiner agent) | B on #4 | LASSO/RF gap now disclosed in-text (D-20); other 4 non-blocking items open (item 10) |
+| 5 Results | 2026-09-05 (fresh examiner agent) | B on #4, B on #6 | 3 blocking fixed (D-20); item 10 non-blocking findings closed (D-22) — confirming re-exam would target #6→A |
+| 6 Discussion | 2026-09-05 (fresh examiner agent) | B on #4 | LASSO/RF gap now disclosed in-text (D-20); item 10 closed (D-22) |
 | 7 Conclusions | — | — | checked post-D-18, no changes needed (prose was already number-free) |
 | Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
 
@@ -125,18 +132,23 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    D-16's already-scheduled pre-submission refresh (which rebuilds anyway for new
    data), so the cost is paid once, not twice. Full detail: DECISIONS.md D-21.
 
-10. **Non-blocking findings from the 2026-09-05 Ch5/Ch6 examiner pass** (D-20):
-    (a) all 5 figures in Ch5/6 are never cross-referenced via `\ref{}` in prose
-    (all 7 tables are, correctly) — mechanical, chapter-wide gap; (b) claims-macro
-    migration (open item 3) is less complete than it looks — of 49 macros defined,
-    ~14 sit unused while the identical value is hand-typed nearby (grep
-    `check_thesis.py claims`'s own "unused" warning for the current list); (c) a
-    handful of interpretive numbers have zero claims.yaml coverage at all (not even
-    an unused macro) — MTTR's per-dimension OLS R², the has_ai/log_contributors
-    correlation (r=+0.398, load-bearing for the CFR selection-artefact claim),
-    univariate AI OR/p (0.749/0.137), the ecosystem-interaction coefficients, and
-    the individual AI-signal channel counts. All manually verified correct as of
-    2026-09-05; none are protected against silent future drift.
+10. ~~Non-blocking findings from the 2026-09-05 Ch5/Ch6 examiner pass~~ —
+    **closed 2026-09-06 (D-22)**: (a) all 5 Ch5/6 figures now cross-referenced
+    via `\ref{}`; (b) macro migration down to 1 deliberate exception (`MwuMttrP`
+    — would introduce a cosmetic precision mismatch in its table); (c) every
+    flagged uncovered number independently re-verified against the live
+    warehouse — all correct, and the ecosystem-interaction pair (Java p=0.009,
+    AI×Java interaction β=0.187/p=0.036) now has proper CSV-backed claims.yaml
+    coverage (new `ecosystem_ai_stratified.csv`/`ecosystem_ai_interaction_ols.csv`
+    exports). **Found along the way**: the notebook's own `s24-interp` markdown
+    cell contradicted its own code above it — asserted "no interaction reaches
+    p<0.05" and quoted a stale pre-D-18 number set, silently un-updated since
+    that recompute. The dissertation itself was already correct; only the
+    notebook's self-interpretation had drifted. Fixed. Full detail: DECISIONS.md
+    D-22. Two items remain genuinely uncovered by choice, not oversight: the
+    4 AI-signal channel counts and the has_ai/log_contributors correlation +
+    univariate OR (both verified correct 2026-09-06, low reuse/drift risk,
+    would need new CSV exports to check automatically).
 
 ## Tooling Assessment (2026-08-16)
 
@@ -284,6 +296,37 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-09-06** — **D-22: closed item-10 (D-20's non-blocking findings);
+  found and fixed a notebook interpretation cell that silently contradicted
+  its own code.** Worked through all three remaining findings: (a) added
+  `Figure~\ref{}` cross-references for all 5 Ch5/6 figures (all 7 tables
+  already had them); (b) wired 17 more bare literals to macros
+  (`LtMedianH`/`LtNinetyH`/`GmmN`/`DfRsq`/`LtRsq`/`CfrRsq`/`RfAccuracy`/
+  `OrLeadTimeCv`/`OrRepoAge`/`PostWindowPct`/`EventStudyN`/`ItsObsN`/
+  `PlaceboN` plus two new ones, `MttrRsq`/`RfTopImportance`), leaving exactly
+  one deliberate exception (`MwuMttrP`, would introduce a cosmetic
+  precision mismatch); (c) independently re-verified every number examiner
+  finding #6 flagged as uncovered, straight against the live warehouse rather
+  than trusting the existing prose. The AI-signal channel counts and the
+  has_ai/log_contributors correlation + univariate OR all checked out exactly.
+  The ecosystem-interaction numbers (Java stratified p=0.009, AI×Java
+  interaction β=0.187/p=0.036) also checked out exactly against
+  dissertation.tex — but re-running that cell surfaced that its own
+  accompanying markdown interpretation (`s24-interp`) flatly contradicted the
+  code above it: it claimed "no interaction term reaches p<0.05" and quoted a
+  completely different, pre-D-18 set of numbers, apparently never updated
+  after D-18's recompute changed the actual results. The dissertation was
+  never wrong; only the notebook's own self-narration had drifted, undetected
+  because nothing checks a notebook's prose against its own code. Fixed the
+  cell, and — since this analysis had never had a CSV export at all despite
+  producing two of the dissertation's few genuinely "interpretable" findings —
+  added `.to_csv()` exports to `s24-code` and 3 new checked claims.yaml
+  entries. All of this session's work is order-insensitive statistics (MWU,
+  MLE ordinal logistic, OLS/HC3, correlations) or pure re-plotting from
+  already-committed data, so none of it interacts with D-21's hardening or the
+  deferred D-16 recompute. `check_thesis.py all`: 33/33 claims (+3 from this
+  session), clean build, clean notebook. Full detail: DECISIONS.md D-22.
 
 - **2026-09-05 (b)** — **D-21: hardened the item-9 reproducibility gap,
   deferred the recompute to D-16.** Investigated the full scope of item 9 before

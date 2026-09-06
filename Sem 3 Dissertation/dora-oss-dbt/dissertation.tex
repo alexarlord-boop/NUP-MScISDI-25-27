@@ -1022,11 +1022,12 @@ limitation of the Lead Time proxy (Section~\ref{sec:limitations}).
 Composite scores across the 341 repositories range from 0.05 to 0.86 (mean\,=\,\CompositeMean,
 SD\,=\,\CompositeSd). The top-ranked repository is facebook/flow (0.86), a fast, actively
 maintained static type checker with a disciplined release cadence. The distribution is
-approximately normal, with slight right skew, suggesting that high performance is not
-rare but the very highest scores are clustered among small, disciplined projects.
+approximately normal, with slight right skew (Figure~\ref{fig:composite_dist}), suggesting
+that high performance is not rare but the very highest scores are clustered among small,
+disciplined projects.
 
-Lead time distributions span three orders of magnitude (median: 15 hours; 90th
-percentile: 103 hours), confirming that log-scale presentation is appropriate for
+Lead time distributions span three orders of magnitude (median: \LtMedianH\ hours; 90th
+percentile: \LtNinetyH\ hours), confirming that log-scale presentation is appropriate for
 LT analyses. Deploy Frequency ranges from 0 (no releases in the window) to 111
 releases per month (a highly active library).
 
@@ -1041,7 +1042,7 @@ releases per month (a highly active library).
 
 \section{RQ2: Performance Tiers (H3)}
 
-GMM was fitted on the 237 repositories with non-null MTTR, selecting the number of
+GMM was fitted on the \GmmN\ repositories with non-null MTTR, selecting the number of
 components $k$ by Silhouette coefficient (Table~\ref{tab:gmm}).
 
 \begin{table}[H]
@@ -1052,7 +1053,7 @@ components $k$ by Silhouette coefficient (Table~\ref{tab:gmm}).
     \toprule
     \textbf{k} & \textbf{BIC} & \textbf{Silhouette} \\
     \midrule
-    2 & 455.7 & 0.113 \\
+    2 & 455.7 & \GmmSilhouette \\
     3 & 328.1 & 0.075 \\
     4 & 338.6 & $-$0.107 \\
     \bottomrule
@@ -1078,7 +1079,7 @@ two-component solution assigns 182 repositories to a ``Higher'' cluster and 55 t
   \end{tabular}
 \end{table}
 
-A Silhouette of \GmmSilhouette\ indicates \textit{weak} cluster separation: the two clusters
+A Silhouette of \GmmSilhouette\ indicates \textit{weak} cluster separation (Figure~\ref{fig:gmm_profiles}): the two clusters
 barely differ on MTTR (\GmmHigherMttrMed\ vs.\ \GmmLowerMttrMed\ hours) and are indistinguishable on
 composite score (\GmmHigherComposite\ vs.\ \GmmLowerComposite). The key finding for H3 is nuanced: two clusters are
 identifiable, but OSS DORA performance is predominantly a continuous spectrum rather than
@@ -1119,8 +1120,8 @@ BIC\,=\,872.7). Table~\ref{tab:lasso} shows the statistically significant predic
     \midrule
     Has releases             & 1.330 & 3.780 & [2.064, 6.924] & $<$0.001 & *** \\
     Release regularity       & $-$3.359 & 0.035 & [0.012, 0.102]  & $<$0.001 & *** \\
-    Lead time CV             & 0.367 & 1.444 & [1.263, 1.649]  & $<$0.001 & *** \\
-    Repo age (months)        & $-$0.010 & 0.991 & [0.986, 0.995]  & $<$0.001 & *** \\
+    Lead time CV             & 0.367 & \OrLeadTimeCv & [1.263, 1.649]  & $<$0.001 & *** \\
+    Repo age (months)        & $-$0.010 & \OrRepoAge & [0.986, 0.995]  & $<$0.001 & *** \\
     \bottomrule
     \multicolumn{6}{l}{\footnotesize OR: odds ratio for being in a higher tier. Release regularity coded as}\\
     \multicolumn{6}{l}{\footnotesize mean inter-release interval (higher = less frequent); Lead time CV = coefficient}\\
@@ -1136,7 +1137,7 @@ release, lower inter-release intervals (higher regularity) strongly predict high
 Frequency dimension, which has the highest variance across repositories.
 
 \textbf{Lead time CV} (coefficient of variation of PR cycle times) is positively
-associated with higher tier (OR\,=\,1.444, $p$\,$<$\,0.001). This is counterintuitive:
+associated with higher tier (OR\,=\,\OrLeadTimeCv, $p$\,$<$\,0.001). This is counterintuitive:
 higher variability in PR cycle times predicts better performance. The interpretation is
 that high-performing repositories have a bimodal PR distribution---fast trivial patches
 and slow complex features---producing a high CV, while low-performing repositories
@@ -1151,7 +1152,7 @@ pattern: Java does not differ significantly from Go on any individual dimension 
 structural predictor of DORA performance once release discipline, review-cycle
 variability, and repository age are accounted for.
 
-\textbf{Repository age} (months) is negatively associated with tier (OR\,=\,0.991,
+\textbf{Repository age} (months) is negatively associated with tier (OR\,=\,\OrRepoAge,
 $p$\,$<$\,0.001): older repositories tend to perform worse on the composite score. This
 may reflect accumulating technical debt and slower PR cycles in long-established projects.
 
@@ -1168,22 +1169,22 @@ Table~\ref{tab:per_dim} shows the fit of the per-dimension OLS models.
     \toprule
     \textbf{Dimension} & \textbf{$R^2$} & \textbf{Adj.\ $R^2$} & \textbf{F} & \textbf{$p(F)$} \\
     \midrule
-    Deploy Freq (higher = better)     & 0.648 & 0.629 & 32.99 & $<$0.001 \\
-    Lead Time (higher = better)       & 0.294 & 0.254 & 7.44 & $<$0.001 \\
-    Change Failure Rate (higher = better) & 0.088 & 0.038 & 1.74 & 0.033 \\
-    MTTR (higher = better)            & 0.100 & 0.049 & 1.98 & 0.010 \\
+    Deploy Freq (higher = better)     & \DfRsq & 0.629 & 32.99 & $<$0.001 \\
+    Lead Time (higher = better)       & \LtRsq & 0.254 & 7.44 & $<$0.001 \\
+    Change Failure Rate (higher = better) & \CfrRsq & 0.038 & 1.74 & 0.033 \\
+    MTTR (higher = better)            & \MttrRsq & 0.049 & 1.98 & 0.010 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\noindent Deploy Frequency is the most predictable dimension ($R^2$\,=\,0.648),
+\noindent Deploy Frequency is the most predictable dimension ($R^2$\,=\,\DfRsq),
 dominated by the \texttt{has\_releases} indicator ($\hat\beta$\,=\,+0.488,
 $p$\,$<$\,0.001) and release regularity ($\hat\beta$\,=\,$-$0.594, $p$\,$<$\,0.001).
-Lead Time is moderately predictable ($R^2$\,=\,0.294), driven primarily by lead time
+Lead Time is moderately predictable ($R^2$\,=\,\LtRsq), driven primarily by lead time
 CV ($\hat\beta$\,=\,+0.071, $p$\,$<$\,0.001) and log-Contributors
 ($\hat\beta$\,=\,$-$0.101, $p$\,=\,0.007).
 Change Failure Rate remains poorly predictable by the 18 features considered
-($R^2$\,=\,0.088): the omnibus $F$-test is now marginally significant
+($R^2$\,=\,\CfrRsq): the omnibus $F$-test is now marginally significant
 ($p$\,=\,0.033, versus $p$\,=\,0.503 pre-correction), driven mainly by
 \texttt{has\_releases} ($\hat\beta$\,=\,$-$0.055, $p$\,=\,0.004), but the model still
 explains under 9\% of variance. CFR in OSS remains substantially unexplained by the
@@ -1194,12 +1195,12 @@ cautiously given the small effect size.
 
 \section{Random Forest Robustness}
 
-A Random Forest classifier (100 trees) achieves 39.8\% accuracy on a held-out test set
+A Random Forest classifier (100 trees) achieves \RfAccuracy\% accuracy on a held-out test set
 (baseline: 25\% for four-class uniform prediction). Top permutation-importance features
-are: release\_to\_pr\_ratio (importance\,=\,0.039), release\_regularity (0.032),
-repo\_age\_months (0.015), Python vs.\ Go (0.010), and lead\_time\_cv (0.008).
-Release-discipline features (release\_to\_pr\_ratio, release\_regularity) jointly
-dominate the ranking, corroborating the LASSO ordinal logistic result on the primacy
+(Figure~\ref{fig:rf_importance}) are: release\_to\_pr\_ratio (importance\,=\,\RfTopImportance),
+release\_regularity (0.032), repo\_age\_months (0.015), Python vs.\ Go (0.010), and
+lead\_time\_cv (0.008). Release-discipline features (release\_to\_pr\_ratio, release\_regularity)
+jointly dominate the ranking, corroborating the LASSO ordinal logistic result on the primacy
 of release discipline; lead\_time\_cv, the top LASSO predictor by coefficient
 magnitude, ranks lower here, consistent with RF's tendency to spread importance across
 correlated features rather than concentrate it on one.
@@ -1249,7 +1250,7 @@ Across 33 detection channels spanning three categories (14 file-based signals,
 Gemini Code Assist reviewer, or explicit Claude/Gemini/Copilot workflow files).
 The remaining \TierTwoN\ were Tier-2 (broader co-authorship patterns).
 
-The most prevalent signals were:
+The most prevalent signals were (Figure~\ref{fig:ai_signals}):
 
 \begin{itemize}
   \item \texttt{claude\_coauth}: Anthropic co-authorship trailers in commit messages
@@ -1274,7 +1275,7 @@ without generating commit or PR artefacts are invisible to the pipeline.
 
 \textbf{Adoption timing.} Of the 151 repositories with a datable adoption signal, 21
 had their first signal within the DORA measurement window (2023--2024), and 130 had
-their first signal in 2025 or later. This 86\% post-window rate is a structural finding:
+their first signal in 2025 or later. This \PostWindowPct\% post-window rate is a structural finding:
 OSS AI tool adoption crossed an inflection point in late 2024/early 2025, coinciding
 with the general availability of Claude Code (October 2024), GitHub Copilot Workspace
 (2024), and CodeRabbit's expanded free tier.
@@ -1459,7 +1460,7 @@ point estimates on Deploy Frequency feeding into the composite.
 
 The Java ecosystem shows the strongest AI-adoption Deploy Frequency advantage:
 AI-Java repositories (n\,=\,41) have DF rank 0.479 vs.\ 0.268 for non-AI Java
-repositories (n\,=\,26), $\Delta$\,=\,+0.211, $r_{rb}$\,=\,$-$0.378, $p$\,=\,0.009.
+repositories (n\,=\,26), $\Delta$\,=\,+0.211, $r_{rb}$\,=\,$-$0.378, $p$\,=\,\EcoJavaAiP.
 Python shows a directionally consistent, significant result ($r_{rb}$\,=\,$-$0.345,
 $p$\,=\,0.025). Rust shows essentially no difference
 ($r_{rb}$\,=\,$-$0.039, $p$\,=\,0.807)---the most theoretically informative negative
@@ -1468,24 +1469,24 @@ Clippy, rust-analyzer) already provides the automated review and CI acceleration
 that AI tools offer elsewhere, leaving minimal marginal room for improvement.
 
 An interaction OLS model confirms that the AI-by-Java interaction is statistically
-significant ($\hat\beta_{ai \times Java}$\,=\,+0.187, $p$\,=\,0.036), while no other
+significant ($\hat\beta_{ai \times Java}$\,=\,+\EcoInteractionJavaBeta, $p$\,=\,\EcoInteractionJavaP), while no other
 ecosystem interaction reaches significance.
 
 \section{Event Study}
 
-For the 20 repositories with both pre- and post-adoption monthly data (minimum three
+For the \EventStudyN\ repositories with both pre- and post-adoption monthly data (minimum three
 months on each side), an event study plotted DORA metrics relative to T\,=\,0
 (adoption month). Wilcoxon signed-rank tests on per-repository pre/post means found:
 Lead Time $\Delta$\,=\,$-$58.8 hours ($p$\,=\,0.648, ns); Release count
 $\Delta$\,=\,$-$0.25/month ($p$\,=\,0.670, ns). Both are non-significant, reflecting the
-small sample and the heterogeneity of adoption timing across the 20 repositories.
+small sample and the heterogeneity of adoption timing across the \EventStudyN\ repositories.
 
 \section{Interrupted Time Series}
 
 \paragraph{Sample.} The ITS sample consists of 35 repositories meeting the pre-registered
 $\geq$12-month pre/post criterion ($N$\,=\,35\,$>$\,30 threshold; inferential analysis
 proceeds). The panel spans January 2021 to June 2026 (the extended window used for
-AI signal detection), yielding 10,968 repository-month observations.
+AI signal detection), yielding \ItsObsN\ repository-month observations.
 
 \paragraph{Main results.} Table~\ref{tab:its} presents the ITS estimates.
 
@@ -1517,7 +1518,7 @@ AI signal detection), yielding 10,968 repository-month observations.
   \label{fig:its_panel}
 \end{figure}
 
-\noindent All four outcomes are null at the 5\% significance level. Lead Time shows the
+\noindent All four outcomes are null at the 5\% significance level (Figure~\ref{fig:its_panel}). Lead Time shows the
 most interesting pattern: the estimated level change is +47.5 hours (95\% CI:
 $-$3.1 to +98.1, $p$\,=\,0.066), directionally opposite to the H5 hypothesis that AI
 tools reduce lead time. The positive slope change $\hat\beta_3$\,=\,$-$1.28\,h/month
@@ -1537,7 +1538,7 @@ level-change at adoption, consistent with the finding.
 
 \paragraph{Robustness.} Two robustness checks were conducted:
 
-\textit{Placebo permutation test} ($N$\,=\,500 permutations): For each permutation,
+\textit{Placebo permutation test} ($N$\,=\,\PlaceboN\ permutations): For each permutation,
 adoption dates were randomly reassigned within each repository's observation window
 (maintaining at least three months on each side). The permutation null distribution for
 $\hat\beta_2$ was constructed for each outcome. All four real estimates fall near the
@@ -1564,7 +1565,7 @@ heterogeneous OSS repositories), but it provides no evidence for the vendor prod
 claims that motivated H5.
 
 The temporal mismatch identified in Section~\ref{sec:rq4} is a limitation on the
-causal interpretation: 86\% of detected AI adopters adopted after the primary DORA
+causal interpretation: \PostWindowPct\% of detected AI adopters adopted after the primary DORA
 measurement window. The ITS analysis, which uses an extended window through June 2026
 for the 35 eligible repositories, partially addresses this, but many repositories still
 have relatively short post-adoption time series.
@@ -1719,7 +1720,7 @@ tracker projects. Measurement error in the outcomes attenuates estimated effects
 null, so the ITS null result is consistent with a true null and with attenuation from
 measurement noise.
 
-\textbf{Temporal mismatch.} The 86\% post-window adoption rate means the cross-sectional
+\textbf{Temporal mismatch.} The \PostWindowPct\% post-window adoption rate means the cross-sectional
 H5 analysis is largely comparing the pre-adoption performance of AI early adopters to
 non-adopters---a selection comparison, not a treatment comparison. The ITS analysis
 addresses this for the \ItsN\ eligible repositories, but those \ItsN\ are not representative of
@@ -1784,7 +1785,7 @@ OSS DORA performance is a continuous spectrum, not a bimodal distribution with d
 elite and laggard tiers. Second, the dominant predictor of composite DORA performance
 is release discipline---whether and how regularly a project uses GitHub Releases---not
 behavioural features like PR cycle time. Third, AI tool adoption in OSS crossed an
-inflection point in late 2024/early 2025, with 86\% of detected adoptions post-dating
+inflection point in late 2024/early 2025, with \PostWindowPct\% of detected adoptions post-dating
 the 2023--2024 DORA measurement window, an empirical observation about the timing of
 the AI tooling transition that may be of independent interest.
 
@@ -2118,13 +2119,13 @@ Ziegler, A., Kalliamvakou, E., Li, X.~A., Rice, A., Rifkin, D., Simister, S.,
     \toprule
     \textbf{Feature} & \textbf{LASSO coef} & \textbf{OR} & \textbf{95\% CI} & \textbf{p} & \textbf{Sig.} \\
     \midrule
-    lead\_time\_cv      & 0.367  & 1.444 & [1.263, 1.649] & $<$0.001 & *** \\
-    has\_releases       & 1.330  & 3.780 & [2.064, 6.924] & $<$0.001 & *** \\
+    lead\_time\_cv      & 0.367  & \OrLeadTimeCv & [1.263, 1.649] & $<$0.001 & *** \\
+    has\_releases       & 1.330  & \OrHasReleases & [2.064, 6.924] & $<$0.001 & *** \\
     release\_to\_pr\_ratio & 0.183 & 1.201 & [0.994, 1.451] & 0.058 & . \\
     eco\_JavaScript     & $-$0.327 & 0.721 & [0.346, 1.505] & 0.384 & \\
     log\_forks          & $-$0.360 & 0.697 & [0.402, 1.210] & 0.200 & \\
-    repo\_age\_months   & $-$0.010 & 0.991 & [0.986, 0.995] & $<$0.001 & *** \\
-    release\_regularity & $-$3.359 & 0.035 & [0.012, 0.102] & $<$0.001 & *** \\
+    repo\_age\_months   & $-$0.010 & \OrRepoAge & [0.986, 0.995] & $<$0.001 & *** \\
+    release\_regularity & $-$3.359 & \OrReleaseReg & [0.012, 0.102] & $<$0.001 & *** \\
     eco\_Java           & 0.000  & 1.000 & --- & --- & (zeroed) \\
     pr\_velocity        & 0.000  & 1.000 & --- & --- & (zeroed) \\
     pr\_volume\_cv      & 0.000  & 1.000 & --- & --- & (zeroed) \\

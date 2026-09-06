@@ -434,3 +434,76 @@ from today's) set of LASSO/RF/GMM/PSM coefficients; that rebuild is where the
 recompute + §5 RQ3 prose verification pass happens, not before.
 
 PROGRESS.md item 9 updated to reflect "hardened, recompute deferred to D-16."
+
+---
+
+**D-22 · Closed item-10 non-blocking findings; found and fixed a stale notebook
+interpretation cell contradicting its own code (2026-09-06)**
+
+*Scope.* Worked through the four non-blocking findings from D-20's examiner pass
+(PROGRESS.md item 10): unreferenced figures, incomplete claims-macro migration,
+and uncovered numbers.
+
+*(a) Figure cross-references.* All 5 figures in Ch5/6 (`fig:composite_dist`,
+`fig:gmm_profiles`, `fig:rf_importance`, `fig:ai_signals`, `fig:its_panel`) were
+never cited via `\ref{}` in prose, unlike all 7 tables. Added one `Figure~\ref{}`
+each at the natural point in the surrounding text.
+
+*(b) Macro migration.* Wired 17 previously-bare literals to existing or newly
+`macro:`-tagged claims: `LtMedianH`/`LtNinetyH` (Score Distribution), `GmmN` +
+the Table 5.2 Silhouette cell, `DfRsq`/`LtRsq`/`CfrRsq` (table + prose, 2
+locations each) plus a new `MttrRsq` claim (the one row in that table with zero
+registry coverage — added at the same fidelity as its three siblings: macro,
+narrative source, no CSV check exists for any of the four yet), `RfAccuracy` +
+a new `RfTopImportance` macro, `OrLeadTimeCv`/`OrRepoAge` (main table + prose +
+the Appendix duplicate table, where `OrHasReleases`/`OrReleaseReg` were also
+wired for the first time), `PostWindowPct` (4 occurrences), `EventStudyN` (2),
+`ItsObsN`, `PlaceboN`. Left `MwuMttrP` deliberately unused: substituting it
+would render "0.0039" (4dp) into a table cell where every neighboring row is
+styled at 3dp — a real but cosmetic inconsistency not worth introducing for a
+mechanical migration. `check_thesis.py claims`'s unused-macro warning is now
+down to that one deliberate exception, from ~14.
+
+*(c) Uncovered numbers — and a real bug found while verifying them.*
+Independently re-verified every number examiner finding #6 flagged as having
+zero claims.yaml coverage, against the live warehouse or existing CSVs, before
+deciding whether to add checks:
+- AI signal channel counts (`claude_coauth` 106/2,883; `copilot_coauth_vs`
+  90/1,009; `agents_md` 52; `coderabbit_body` 24/7,288): confirmed exact via
+  direct query against `raw.ai_signals`. Not wired to claims.yaml (narrative,
+  matches the section's existing style) — low future-drift risk since these
+  are raw counts from a table nothing else recomputes.
+- `r(has_ai, log_contributors)`\,=\,+0.398 and univariate AI OR\,=\,0.749
+  (p\,=\,0.137): independently re-ran the exact `OrderedModel`/
+  `pointbiserialr` computations from cells `h5-olr-code`/`s15a-code` against
+  the live warehouse — both order-insensitive statistics, both matched exactly.
+  No registry entry added (would require a new CSV export for two numbers with
+  low reuse-risk); logged here as verified-correct as of 2026-09-06.
+- **Ecosystem-interaction coefficients** (Java stratified MWU p\,=\,0.009; AI×Java
+  interaction $\hat\beta$\,=\,0.187, p\,=\,0.036): re-ran cell `s24-code`'s exact
+  logic independently and found dissertation.tex's numbers exactly correct
+  (0.0361 rounds to 0.036, 0.1873 to 0.187) — but discovered along the way that
+  the notebook's own accompanying markdown cell (`s24-interp`) flatly
+  contradicted the code above it: it asserted "no interaction term reaches
+  p<0.05" and quoted a completely different, pre-D-18 set of numbers (Java
+  r_rb=-0.351/p=0.016, interaction β=+0.091/p=0.357) that the current code no
+  longer produces. The dissertation itself was never wrong — only this one
+  interpretation cell had silently drifted from its own code after D-18's
+  recompute and was never updated, sitting undetected because markdown cells
+  produce no error and nothing checks prose-against-prose within the notebook.
+  Rewrote the cell to match the current, verified numbers, with a note
+  explaining what was wrong and why. Also gave this analysis proper CSV-backed
+  coverage for the first time: added `.to_csv()` exports to `s24-code`
+  (`ecosystem_ai_stratified.csv`, `ecosystem_ai_interaction_ols.csv`) and three
+  new checked claims (`eco_java_ai_p`, `eco_interaction_java_p`,
+  `eco_interaction_java_beta`), wired into the dissertation prose.
+
+*Verification.* All of the above is either order-insensitive statistics (MWU,
+`OrderedModel` MLE, OLS with HC3 robust SE, point-biserial/Pearson correlation)
+or pure re-plotting/CSV-export from already-committed data — none of it touches
+LassoCV, `train_test_split(stratify=...)`, or `GaussianMixture`, so none of it
+interacts with the D-21 hardening or the deferred D-16 recompute.
+`check_thesis.py all`: 33/33 claims (was 30/30 — +3 ecosystem-interaction
+claims), clean build (13 cosmetic overfull hboxes, unchanged in kind from
+before), clean notebook. Dissertation rebuilt (60pp), defense deck rebuilt
+(unaffected, no-op).
