@@ -12,11 +12,11 @@ Status legend: ✅ compliant · ⚠️ gap / needs decision · ❔ unverified
 | Font | Times New Roman or Arial, 11–12 pt, black | ✅ 12pt mathptmx (Times) |
 | Line spacing | 1.5 for main text; single for long quotes, footnotes, appendices, bibliography | ✅ `\onehalfspacing`; ❔ bibliography spacing |
 | Margins | top/bottom/right 2 cm, left 3.5 cm | ✅ geometry matches exactly |
-| Pagination | Preliminary pages lowercase roman (i, ii, …); inside cover not numbered/not counted; main text arabic; page number bottom right | ⚠️ roman currently starts at Abstract; guide expects validity page, acknowledgments, ToC etc. numbered consecutively in roman |
+| Pagination | Preliminary pages lowercase roman (i, ii, …); inside cover not numbered/not counted; main text arabic; page number bottom right | ✅ fixed 2026-09-06: roman now starts at the Copyright page (i) and runs consecutively through Validity/Declaration/Acknowledgments/Abstracts/ToC/LoF/LoT/Abbreviations (verified i–xi+ by direct PDF render); cover + inside cover remain unnumbered; Ch1 confirmed to start at arabic 1 |
 | Tables | Numbered, caption ON TOP, title starts "Table" | ✅ captions on top |
 | Figures | ALL images/graphs/diagrams called "Diagram", numbered, caption AT BOTTOM, source cited beneath if adapted | ⚠️ LaTeX default label is "Figure" — decide: rename via `\renewcommand{\figurename}{Diagram}` or keep Figure (common in CS; confirm with supervisor) |
 | Lists | List of tables + list of diagrams/figures required | ✅ `\listoffigures`, `\listoftables` |
-| Abbreviations table | Recommended (relieves repetition: DORA, OSS, ITS, PSM…) | ⚠️ present? verify section exists |
+| Abbreviations table | Recommended (relieves repetition: DORA, OSS, ITS, PSM…) | ✅ verified 2026-09-06: present, alphabetised, 23 entries incl. DORA/OSS/ITS/PSM |
 | Long quotes >40 words | New line, 1.2 cm left indent, page number cited | ❔ audit usage |
 
 ## Structure (guide §19, Appendix C)

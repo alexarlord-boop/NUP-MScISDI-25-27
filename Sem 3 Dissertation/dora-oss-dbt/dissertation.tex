@@ -108,11 +108,18 @@
   {\large Pafos, July 2026}
 \end{center}
 
+% Preliminary pages from here on are numbered consecutively in lowercase roman
+% (i, ii, ...), per the guide's pagination requirement. Only the cover and
+% inside cover pages are excluded (not numbered, not counted). The counter
+% reset must happen after \newpage starts the Copyright page, not before —
+% \pagenumbering resets the count for the CURRENT page, so issuing it while
+% still on the inside cover page makes the inside cover silently consume "i".
+
 % ============================================================
 % COPYRIGHT PAGE
 % ============================================================
 \newpage
-\thispagestyle{empty}
+\pagenumbering{roman}
 \vspace*{\fill}
 \begin{center}
   \textcopyright\ Aleksandr Petrunin, 2026\\[0.5em]
@@ -126,7 +133,6 @@
 % VALIDITY PAGE
 % ============================================================
 \newpage
-\thispagestyle{empty}
 \begin{center}
   \vspace*{1cm}
   {\large\bfseries Examiners Committee Approval}\\[2cm]
@@ -157,7 +163,6 @@ Pafos for acceptance.\\[2cm]
 % DECLARATION
 % ============================================================
 \newpage
-\thispagestyle{empty}
 \begin{center}
   {\large\bfseries Declaration of Originality}\\[1.5cm]
 \end{center}
@@ -187,7 +192,6 @@ in the preparation of this dissertation.
 % ACKNOWLEDGMENTS
 % ============================================================
 \newpage
-\thispagestyle{empty}
 \begin{center}
   {\large\bfseries Acknowledgments}\\[1.5cm]
 \end{center}
@@ -207,10 +211,9 @@ maintainers of these tools, and to the open-source communities whose public deve
 activity forms the empirical basis of this study.
 
 % ============================================================
-% ENGLISH ABSTRACT (Roman numerals begin)
+% ENGLISH ABSTRACT
 % ============================================================
 \newpage
-\pagenumbering{roman}
 \begin{center}
   {\large\bfseries Abstract}\\[1cm]
 \end{center}

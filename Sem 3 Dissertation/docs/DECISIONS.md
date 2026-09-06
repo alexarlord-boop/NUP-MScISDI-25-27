@@ -870,3 +870,43 @@ unchanged, not touched this pass). Visually spot-checked Table 4.1, Table 4.2,
 the ecosystem table, and the new §3.4/§3.6/§3.7 passages via direct PDF
 rendering — all cross-references resolve correctly. PROGRESS.md open item 11
 closed.
+
+---
+
+**D-27 · Fixed front-matter pagination gap; verified abbreviations table
+(REQUIREMENTS.md guide-compliance items) (2026-09-06)**
+
+*Pagination.* The guide requires preliminary pages numbered consecutively in
+lowercase roman, with only the inside cover excluded. `\pagenumbering{roman}`
+was issued right before the Abstract, leaving six earlier pages (Cover, Inside
+Cover, Copyright, Validity/Examiners-Committee-Approval, Declaration of
+Originality, Acknowledgments) all `\thispagestyle{empty}` — unnumbered.
+Moved the roman reset to the start of the Copyright page (immediately after
+Inside Cover) and removed `\thispagestyle{empty}` from Copyright/Validity/
+Declaration/Acknowledgments so they display their number via the existing
+`fancy` style. One placement bug caught before committing: issuing
+`\pagenumbering{roman}` while still on the Inside Cover page (before its own
+`\newpage`) silently consumed "i" on that unnumbered page, making Copyright
+show "ii" — fixed by moving the reset to after the `\newpage`. Verified by
+direct PDF rendering: Copyright=i, Validity=ii, Declaration=iii,
+Acknowledgments=iv, Abstract=v, ... through List of Abbreviations, with
+Chapter 1 confirmed starting at arabic page 1 via the compiled Table of
+Contents ("1 Introduction 1"). Cover and Inside Cover remain unnumbered, per
+the guide's explicit exception.
+
+*Abbreviations table.* REQUIREMENTS.md had this flagged as "present? verify
+section exists." It exists, in full: 23 alphabetised entries including all of
+DORA/OSS/ITS/PSM the guide names as examples. No fix needed, just closed the
+open verification.
+
+*Left open, blocked on supervisor input (not a decision this session can
+make).* Two other REQUIREMENTS.md gaps are explicitly marked "decide with
+supervisor" in the guide itself: whether figures should be relabelled
+"Diagram" (LaTeX default is "Figure," common and defensible in CS but a guide
+mismatch), and whether Greek-language bibliography sources are required for
+the Greek abstract. Neither has a supervisor assigned yet (placeholder); left
+as-is rather than guessing.
+
+`check_thesis.py all`: 36/36 claims (unchanged), clean build (64pp, page count
+unaffected by the pagination fix since it only changes numbering, not content),
+clean notebook.

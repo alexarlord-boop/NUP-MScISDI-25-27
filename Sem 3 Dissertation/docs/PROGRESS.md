@@ -75,9 +75,13 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 
 1. **Placeholders**: Supervisor name, Examiners Committee names, approval date on
    validity page — blocked on university assignment. NEVER invent these.
-2. **Guide compliance gaps** (see REQUIREMENTS.md ⚠️ rows): preliminary-page roman
-   numbering; Figure-vs-"Diagram" naming; abbreviations table; word-count check;
-   Greek bibliography question → ask supervisor.
+2. **Guide compliance gaps** (see REQUIREMENTS.md ⚠️ rows) — **2 of 4 fixed
+   2026-09-06 (D-27)**: preliminary-page roman numbering ✅ fixed (Copyright
+   through Abbreviations now numbered i–xi+, Ch1 confirmed at arabic 1);
+   abbreviations table ✅ verified present (23 entries). Still open, blocked on
+   supervisor assignment (the guide itself says "decide with supervisor"):
+   Figure-vs-"Diagram" naming; Greek bibliography question. Word-count check
+   still needs doing.
 3. **Claims macro migration**: abstract wired (2026-08-09); Results chapter still has
    literal numbers — migrate section by section, `mise run thesis-claims` after each.
 4. **Publication path** (required for 85+ band): draft EXISTS as of 2026-08-16 —
@@ -336,6 +340,24 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-09-06 (f)** — **D-27: fixed the front-matter pagination gap; verified
+  the abbreviations table.** `\pagenumbering{roman}` was issued right before
+  the Abstract, leaving 6 earlier preliminary pages (Cover, Inside Cover,
+  Copyright, Validity, Declaration, Acknowledgments) unnumbered when the guide
+  requires only Cover+Inside Cover excluded. Moved the reset to the start of
+  the Copyright page; caught and fixed a placement bug in the process (issuing
+  the reset one page too early silently consumed "i" on the unnumbered Inside
+  Cover page, making Copyright show "ii" instead of "i"). Verified the full
+  sequence by direct PDF render: i–iv through Acknowledgments, v at Abstract,
+  continuing through Abbreviations, with Chapter 1 confirmed starting at
+  arabic 1 via the compiled Table of Contents. Also verified the abbreviations
+  table (flagged "present? verify" in REQUIREMENTS.md) — it exists, 23
+  alphabetised entries, no fix needed. Two remaining REQUIREMENTS.md gaps
+  (Figure-vs-"Diagram" naming, Greek bibliography sources) are explicitly
+  "decide with supervisor" in the guide itself and left open, not silently
+  dropped. `check_thesis.py all`: 36/36 claims, clean build (64pp), clean
+  notebook. Full detail: DECISIONS.md D-27.
 
 - **2026-09-06 (e)** — **D-26: closed the 3 remaining Ch3/Ch4 examiner findings
   deferred out of D-25's scope (item 11).** All documentation/description
