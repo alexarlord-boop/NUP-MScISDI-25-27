@@ -507,3 +507,65 @@ interacts with the D-21 hardening or the deferred D-16 recompute.
 claims), clean build (13 cosmetic overfull hboxes, unchanged in kind from
 before), clean notebook. Dissertation rebuilt (60pp), defense deck rebuilt
 (unaffected, no-op).
+
+---
+
+**D-23 · Found and fixed 3 corrupted markdown cells in the notebook, present
+since before D-18 and undetected across 6 subsequent sessions (2026-09-06)**
+
+*Discovery.* While starting the tag-based DF sensitivity analysis (task #2),
+opened `dora_explorer.ipynb`'s §27 (ITS) section for reference and found three
+markdown cells rendering as unreadable single-character-per-line garbage —
+the exact "one-character-per-list-element" corruption pattern D-18's log
+claims was found and fixed ("two notebook cells (§27b/§27c) had corrupted
+JSON source... fixed, verified via ast.parse"). Checked `git show 99af08b:...`
+(the D-18 commit itself) and confirmed the corruption was **already present
+at that commit** — D-18's fix either targeted different cells, or the
+markdown-cell instances were never actually caught, because `ast.parse` only
+validates *code* cells; nothing in the verification harness (`check_thesis.py
+notebook` only checks for absent cell outputs) has ever inspected markdown
+cell source integrity. The bug survived D-18, D-19, D-20, D-21, and D-22
+undetected.
+
+*Scope.* A full-notebook scan (searching for cells where every non-blank line
+is ≤2 characters) found exactly 3 affected cells, all in §27 (ITS), likely
+corrupted together in one bad write during that section's original authoring
+(commits `da89cce`/`f70a17e`/`db71e83`, well before D-18):
+- `s27-interp` — the full §27 ITS/H5 findings summary (4,032 single-character
+  source elements): sample description, the cross-section-vs-ITS comparison
+  table, β₃ slope interpretation, the N=25→N=35 Lead Time sensitivity note,
+  and the overall H5 adjudication. The single most substantive interpretive
+  cell in the ITS section.
+- `6627b406` (§27b, Robustness Checks — Placebo Test + Threshold Sensitivity,
+  358 elements) and `3bc9732d` (§27c, Example Repository — ITS Visual,
+  272 elements).
+
+*Fix.* For each cell, reconstructed the intended text by joining all source
+fragments and stripping the erroneous per-character newlines (this recovers
+the correct character sequence, since the corruption only mis-placed
+newlines, it didn't drop or duplicate any content), then manually reinserted
+correct markdown structure (headers, blank-line paragraph breaks, the
+table's `|---|` syntax, numbered/bulleted lists) matching the style of
+uncorrupted neighboring cells. Verified via a byte-for-byte assertion
+(reconstructed-corrupted text with newlines stripped == fixed text with
+newlines stripped) *before* writing each cell, so the fix could not
+silently alter or drop any number or word — this was a pure structural
+repair, zero content change. Re-scanned the full notebook afterward (two
+different heuristics: >50% single-char lines, and the stricter all-non-blank-
+lines-≤2-chars signature) and found no further instances.
+
+*Why this matters for defense.* This is exactly the class of thing an
+examiner or supervisor could stumble onto if asked to inspect the notebook
+directly (a completely reasonable defense request, since the notebook is
+this project's claimed "reproducible source"), and it would have looked
+alarming — a supposedly rigorous, verified analysis with unreadable
+interpretation cells — even though no actual number or conclusion was ever
+wrong. Notebook file size dropped from 258,789 to 212,705 bytes after the
+fix (removing thousands of redundant single-character JSON array entries),
+consistent with the diagnosis.
+
+*Verification.* `check_thesis.py all`: 33/33 claims (unchanged — this touched
+only markdown prose, no computed values), clean build, clean notebook.
+Committed standalone, separate from the tag-sensitivity analysis (task #2)
+in progress in the same session, so this fix's diff is unambiguous: exactly
+one file, `dora_explorer.ipynb`, no other changes.

@@ -297,6 +297,22 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-09-06 (b)** — **D-23: found and fixed 3 corrupted notebook cells
+  (one-character-per-list-element JSON), present since before D-18 and
+  undetected across 6 subsequent sessions.** While starting the tag-based DF
+  sensitivity analysis (task #2), found §27's three markdown cells rendering
+  as unreadable garbage — including the full ITS/H5 findings summary
+  (`s27-interp`, 4,032 corrupted source elements). Checked the D-18 commit
+  itself and confirmed the corruption predates it; D-18's log claimed this
+  exact bug class was fixed, but verification only ran `ast.parse` on *code*
+  cells, never inspecting markdown cell integrity — these three slipped
+  through six sessions unnoticed. Reconstructed each cell's exact text
+  (byte-verified before writing, zero content change, pure structural
+  repair) and re-scanned the full notebook to confirm no further instances.
+  claims unchanged (33/33, this touched only prose); notebook file size
+  258,789→212,705 bytes. Full detail: DECISIONS.md D-23. Committed standalone
+  before continuing task #2.
+
 - **2026-09-06** — **D-22: closed item-10 (D-20's non-blocking findings);
   found and fixed a notebook interpretation cell that silently contradicted
   its own code.** Worked through all three remaining findings: (a) added
