@@ -569,3 +569,63 @@ only markdown prose, no computed values), clean build, clean notebook.
 Committed standalone, separate from the tag-sensitivity analysis (task #2)
 in progress in the same session, so this fix's diff is unambiguous: exactly
 one file, `dora_explorer.ipynb`, no other changes.
+
+---
+
+**D-24 · Tag-based DF sensitivity check (task #2, fetched 2026-08-16, run
+2026-09-06)**
+
+*What.* Computed an independent DF proxy from `data/tags_raw.csv` (168,859
+tag records, fetched 2026-08-16, 334/341 sample repos have $\geq$1 tag) and
+compared it against the existing GitHub-Releases-based `deployment_frequency`,
+as a construct-validity sensitivity check: does DF\_releases understate
+delivery frequency for repositories that version via tags without publishing
+GitHub Releases (the same failure mode the anchor validation found externally
+for microsoft/vscode, D-19)?
+
+*Methodological catch before trusting the numbers.* A naive raw tag-count
+badly overstates DF for monorepos with per-package tagging conventions:
+gradio-app/gradio fires one tag per sub-package per release (e.g.
+`gradio@6.24.0`, `@gradio/core@1.11.0`, `@gradio/client@2.5.0`, all at the
+identical timestamp) — 5,890 raw tag rows but only 356 distinct release
+events, a 16.5x inflation factor. Verified several other releases-blind
+candidates (django/django, netty/netty, rust-lang/cargo: ~1:1 tag-to-event
+ratio; apache/flink: 1.3x) were not similarly affected before concluding the
+fix (deduplicate on repo\_slug+timestamp) was necessary and sufficient, not
+an overcorrection. Uncorrected, Pearson r was 0.178 and gradio's rate was an
+implausible 130/month; corrected, r=0.418 and gradio is 7.3/month.
+
+*Result.* Spearman $\rho$=0.816 ($p<0.001$, $n$=341) between DF\_releases and
+the corrected tag-based proxy — strong rank agreement, supporting DF's
+construct validity overall. 26/341 repositories (7.6\%) are releases-blind
+but tag-active (DF\_releases=0 despite genuine ongoing versioning) —
+including django/django, netty/netty, rust-lang/cargo, apache/flink,
+eclipse-vertx/vert.x. A further 31/341 (9.1\%) show neither signal — genuinely
+no DF signal, not a proxy artefact. This is a positive result for the
+dissertation: it strengthens DF\_releases as a valid ordinal proxy while
+giving the pre-existing "GitHub Releases misses deployments" limitation
+(§6.6) a quantified scope (7.6\% of the sample, not the whole sample) instead
+of an unquantified caveat.
+
+*Implementation.* Added as a proper new notebook section (`s26b-md`/
+`s26b-code`/`s26b-interp`, immediately after the existing RQ5 proxy-stability
+work, §26) rather than a one-off script — matches the project's existing
+"every analysis lives in the notebook" convention. Two CSVs:
+`tag_df_sensitivity.csv` (per-repo) and `tag_df_summary.csv` (the 7
+summary statistics, added specifically so the correlation/count claims have
+a real row to check against — `check_thesis.py`'s check types don't support
+checking a computed statistic directly against a per-repo CSV). Three new
+checked claims (`tag_df_spearman`, `tag_df_releases_blind_n`,
+`tag_df_both_zero_n`). New dissertation subsection §5.19.1 ("Tag-Based
+Sensitivity Check") under RQ5, plus a quantified addition to the existing
+Proxy Validity limitations paragraph in §6.6. Added missing `\label{}`s to
+the Anchor Validation and RQ5 sections so both new cross-references resolve
+via `\ref{}` rather than a hardcoded section number.
+
+*Scope note.* This does not change any existing DF value, composite score,
+or tier — it is a sensitivity/validation check alongside the existing proxy,
+not a replacement for it. No interaction with the D-21 reproducibility
+hardening or the deferred D-16 recompute.
+
+`check_thesis.py all`: 36/36 claims (+3), clean build (61pp, was 60), clean
+notebook.

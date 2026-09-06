@@ -5,9 +5,9 @@ done — `mise run thesis-done` reminds you). New sessions: read this first.
 
 ## Current status (2026-09-06)
 
-Full 60-page dissertation + 4-page paper draft + new Beamer defense deck
+Full 61-page dissertation + 4-page paper draft + new Beamer defense deck
 (`defense-deck/`, sourced from the same claims.tex), all compile clean, all fed by
-one claims.yaml (zero-drift, 33/33 auto-checked). Pipeline complete (ingest → dbt →
+one claims.yaml (zero-drift, 36/36 auto-checked). Pipeline complete (ingest → dbt →
 detect → analyses, N=341; ITS N=35). **Primary-window methodology bug fixed (D-18,
 2026-08-19/26)**: RQ1–RQ4 headline results were being computed over the full
 unfiltered 2021–2026 range instead of the stated Jan2023–Dec2024 window; full
@@ -77,13 +77,14 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    #1–#4, mirrored here so it survives a context reset:
    - [x] **Rosenbaum sensitivity bounds for PSM** (D-17) — done, in both documents;
      re-run 2026-08-26 on D-18-corrected data (63→62 pairs), numbers updated.
-   - [~] **Tag-based DF sensitivity** — fetch COMPLETE: `data/tags_raw.csv` has
-     168,859 deduplicated tag records for 334/341 repos (7 repos have zero tags;
-     reconciles to 341). Survived one real incident: a duplicate concurrent-process
-     race produced 333,268 raw rows before dedup — see 2026-08-16 session log.
-     NOT YET DONE: compute DF\_tags, correlate with DF\_releases (now the corrected
-     D-18 version), re-run headline DF analyses as sensitivity, add to claims.yaml.
-     Construct-validity fix for repos that tag without GitHub Releases.
+   - [x] **Tag-based DF sensitivity** — **done 2026-09-06 (D-24)**. Spearman
+     $\rho$=0.816 (DF\_releases vs. an independent tag-based proxy, deduplicated
+     on repo+timestamp to correct for monorepo per-package tag inflation —
+     gradio-app/gradio fires 16.5 tags per actual release event uncorrected)
+     supports DF's construct validity; 26/341 repos (7.6\%) are releases-blind
+     but tag-active, quantifying the existing "GitHub-Releases-blind"
+     limitation for the first time. New dissertation §5.19.1, 3 new checked
+     claims. Full detail: DECISIONS.md D-24.
    - [ ] **Detection v5 + expanded ground truth** — 12 new channels added to
      `scripts/detect_ai_signals.py` (`.cursor/rules`, `AGENT.md`, `opencode.json`,
      `.goosehints`, `.roomodes`, `.github/instructions`, Greptile/Ellipsis reviewers,
@@ -296,6 +297,25 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-09-06 (c)** — **D-24: tag-based DF sensitivity check completed
+  (task #2, data fetched 2026-08-16).** Computed an independent DF proxy from
+  168,859 tag records and correlated with DF_releases: Spearman ρ=0.816
+  (p&lt;0.001, n=341) — strong construct-validity support. Caught a real
+  methodological trap before trusting the result: naive tag-row counting
+  overstates DF by up to 16.5x for monorepos with per-package tagging
+  (gradio-app/gradio fires one tag per sub-package per release, all at the
+  identical timestamp); deduplicating on (repo, timestamp) fixed it —
+  uncorrected Pearson r was 0.178, corrected 0.418. Found 26/341 repos (7.6%)
+  releases-blind but tag-active (django/django, netty/netty, rust-lang/cargo
+  among them), quantifying the existing "GitHub-Releases-blind" limitation
+  for the first time within the sample rather than only via the external
+  vscode anchor case. Added as a proper new notebook section (not a one-off
+  script), 2 new CSVs, 3 new checked claims, new dissertation §5.19.1, and a
+  quantified update to the §6.6 Proxy Validity paragraph. Does not change any
+  existing DF/composite/tier value — a sensitivity check alongside the
+  existing proxy. `check_thesis.py all`: 36/36 claims, clean build (61pp),
+  clean notebook. Full detail: DECISIONS.md D-24.
 
 - **2026-09-06 (b)** — **D-23: found and fixed 3 corrupted notebook cells
   (one-character-per-list-element JSON), present since before D-18 and

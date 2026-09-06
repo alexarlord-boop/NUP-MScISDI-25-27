@@ -517,3 +517,25 @@ claims:
     value: "69% (234/341)"
     statement: Repositories meeting >=5 releases for reliable DF. Was 77% pre-D-18.
     source: analyses/dora_explorer.ipynb (proxy stability, RQ5).
+
+  # ── Tag-based DF sensitivity (RQ5, task from 2026-08-16, added 2026-09-06) ──
+  - id: tag_df_spearman
+    macro: TagDfSpearman
+    value: "0.816"
+    statement: Spearman rho between DF_releases and an independent tag-based DF proxy (deduplicated on repo_slug+timestamp to avoid monorepo per-package tag inflation), n=341. Strong rank agreement supports DF_releases construct validity.
+    source: analyses/tag_df_summary.csv
+    check: {type: row_value, file: analyses/tag_df_summary.csv, col: spearman_rho}
+
+  - id: tag_df_releases_blind_n
+    macro: TagDfBlindN
+    value: "26"
+    statement: Sample repos with DF_releases=0 but genuine tag-based versioning activity (releases-blind but tag-active) — quantifies in-sample the same construct-validity gap the anchor validation found externally for vscode (D-19).
+    source: analyses/tag_df_summary.csv
+    check: {type: row_value, file: analyses/tag_df_summary.csv, col: releases_blind_tag_active_n}
+
+  - id: tag_df_both_zero_n
+    macro: TagDfBothZeroN
+    value: "31"
+    statement: Sample repos with neither DF_releases nor tag-based versioning activity in-window — no proxy artefact, genuinely no DF signal.
+    source: analyses/tag_df_summary.csv
+    check: {type: row_value, file: analyses/tag_df_summary.csv, col: both_zero_n}

@@ -965,6 +965,7 @@ conservative choice. All MTTR-inclusive analyses explicitly note the MNAR limita
 \section{RQ1: DORA Proxy Operationalisation}
 
 \section{Anchor Validation}
+\label{sec:anchor_validation}
 
 To validate the proxy operationalisation, four well-known repositories were ranked
 against the 341-repository sample distribution and compared to expert expectations.
@@ -1571,6 +1572,7 @@ for the 35 eligible repositories, partially addresses this, but many repositorie
 have relatively short post-adoption time series.
 
 \section{RQ5: Proxy Validity Boundaries}
+\label{sec:rq5}
 
 The proxy stability analysis (Table~\ref{tab:stability}) establishes that:
 
@@ -1599,6 +1601,32 @@ The proxy stability analysis (Table~\ref{tab:stability}) establishes that:
 These thresholds imply that a study targeting a specific DORA dimension should impose
 appropriate minimum activity filters. Composite-score analyses that combine all four
 proxies inherit the most restrictive constraint.
+
+\subsection{Tag-Based Sensitivity Check}
+
+Deployment Frequency is measured from GitHub Releases; a construct-validity concern is
+that some projects version via git tags without publishing a Release for every tag (this
+is exactly why microsoft/vscode was treated as an external anchor rather than a sample
+member, Section~\ref{sec:anchor_validation}). To assess whether this understates DF within the sample
+itself, an independent tag-based DF proxy was computed from 168,859 tag records
+(334/341 sample repositories have at least one tag) and compared against the
+Release-based measure. Tag events were deduplicated on (repository, timestamp) before
+counting: several monorepos fire one tag per sub-package per release
+(e.g.\ gradio-app/gradio: 5{,}890 raw tag rows but only 356 distinct release timestamps,
+a 16.5$\times$ inflation factor if uncorrected), which would otherwise overstate DF by
+an order of magnitude for those projects.
+
+The two independently-derived proxies agree strongly in rank: Spearman
+$\rho$\,=\,\TagDfSpearman\ ($p\,<\,0.001$, $n$\,=\,\SampleN), supporting DF\_releases as
+a valid ordinal proxy. \TagDfBlindN\ repositories (7.6\% of the sample), however, are
+releases-blind but tag-active---DF\_releases\,=\,0 despite genuine, ongoing tagged
+versioning---including well-known, actively maintained projects such as django/django,
+netty/netty, and rust-lang/cargo. A further \TagDfBothZeroN\ repositories (9.1\%) show
+neither signal in-window, which is not a proxy artefact but a genuine absence of
+versioning activity. This quantifies, for the first time within the sample rather than
+only via the external anchor case, the scope of the "GitHub-Releases-blind" limitation
+already noted in Section~\ref{sec:limitations}: a minority (7.6\%) of repositories may
+have understated DF, not the sample as a whole.
 
 % ============================================================
 % CHAPTER 6: DISCUSSION
@@ -1713,7 +1741,12 @@ change discontinuously at adoption (e.g., a major release coinciding with AI too
 adoption, or a change in project governance).
 
 \textbf{Proxy validity.} The four DORA proxies are approximations, not direct measures.
-GitHub Releases misses deployments that do not use this mechanism; PR cycle time measures
+GitHub Releases misses deployments that do not use this mechanism (quantified: an
+independent tag-based sensitivity check finds \TagDfBlindN\ of \SampleN\ sample
+repositories are releases-blind but tag-active, i.e.\ versioning without publishing
+GitHub Releases --- Spearman $\rho$\,=\,\TagDfSpearman\ between the two proxies overall,
+supporting DF's construct validity while quantifying this specific gap; see
+Section~\ref{sec:rq5}); PR cycle time measures
 time in the queue but conflates review latency with deliberate code maturation; hotfix
 PR rate depends on labelling discipline; bug issue resolution time excludes external-
 tracker projects. Measurement error in the outcomes attenuates estimated effects toward
