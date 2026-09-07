@@ -3,11 +3,18 @@
 Update this file at the END of every working session (it is part of the definition of
 done — `mise run thesis-done` reminds you). New sessions: read this first.
 
-## Current status (2026-09-06)
+## Current status (2026-09-07)
 
 Full 63-page dissertation + 4-page paper draft + new Beamer defense deck
 (`defense-deck/`, sourced from the same claims.tex), all compile clean, all fed by
-one claims.yaml (zero-drift, 38/38 auto-checked). **Confirming re-exam of Ch5/6
+one claims.yaml (zero-drift, 38/38 auto-checked). **Word/keyword-count guide
+checks run (D-29, 2026-09-07)**: abstract keyword count fixed (7→6, both
+languages, dropped "GitHub API"); abstract word count and the 1/3
+theoretical-section cap both confirmed already in range. **Body word count
+measured at ≈11,570 — short of the guide's 13,000–15,000 target by
+1,400–3,400 words; this is open, unfixed, and needs a decision (which
+chapter(s) to expand and with what content)** — see Open Item 2 and
+DECISIONS.md D-29. **Confirming re-exam of Ch5/6
 post-D-25 (D-28)**: chapters' own body prose verified clean; found and fixed 5
 residual errors just outside it (2 Appendix tables, 2 hypothesis-summary rows,
 1 stale claims.yaml entry) that the D-25/D-26 rewrite sessions missed because
@@ -86,8 +93,14 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    through Abbreviations now numbered i–xi+, Ch1 confirmed at arabic 1);
    abbreviations table ✅ verified present (23 entries). Still open, blocked on
    supervisor assignment (the guide itself says "decide with supervisor"):
-   Figure-vs-"Diagram" naming; Greek bibliography question. Word-count check
-   still needs doing.
+   Figure-vs-"Diagram" naming; Greek bibliography question. **Word/keyword
+   counts run 2026-09-07 (D-29)**: abstract keyword count fixed (7→6 both
+   languages), abstract word count confirmed in-range (no change needed),
+   theoretical-section 1/3 cap confirmed comfortably met (~19%) — but **body
+   word count measured at ≈11,570, short of the 13,000–15,000 target by
+   1,400–3,400 words**. This is a real open gap, not yet fixed: needs a
+   decision on which chapter(s) to expand with substantive (non-filler)
+   content — see DECISIONS.md D-29.
 3. **Claims macro migration**: abstract wired (2026-08-09); Results chapter still has
    literal numbers — migrate section by section, `mise run thesis-claims` after each.
 4. **Publication path** (required for 85+ band): draft EXISTS as of 2026-08-16 —

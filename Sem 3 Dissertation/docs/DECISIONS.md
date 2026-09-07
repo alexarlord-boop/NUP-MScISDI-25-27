@@ -1004,3 +1004,48 @@ Appendix A and Appendix E pages via direct PDF rendering — both now agree
 exactly with Ch5's body text. Defense deck and paper draft checked for the
 same stale values (both clean; one paper-draft false-positive match on "CFR
 and MTTR" was the DORA-metric names, not the finding, and needed no change).
+
+---
+
+**D-29 · Ran the two remaining REQUIREMENTS.md ❔ checks (word count, abstract
+keyword count); fixed the keyword-count overage, flagged the body-length
+shortfall for a decision (2026-09-07)**
+
+*Keyword count — fixed.* Both abstracts listed 7 keywords ("DORA metrics,
+open-source software, DevOps, AI coding tools, interrupted time series,
+propensity score matching, GitHub API" / its Greek translation), over the
+guide's 5–6 cap. Dropped "GitHub API" from both (an implementation detail,
+not a topical keyword — the other six are all direct RQ/method terms) to
+land at 6/6. Rebuilt: `check_thesis.py all` 38/38 claims, clean build
+(63pp unchanged), clean notebook.
+
+*Abstract word count — confirmed in range, no action needed.* Independently
+re-measured both abstracts (`texcount` for English, a stripped-LaTeX word
+split for Greek, since texcount doesn't parse `babel` Greek cleanly): EN
+≈354 words, GR ≈364 words, both within the guide's 250–400 band. Consistent
+with D-28's own 388-word EN measurement — the gap is measurement-method
+noise (texcount vs. direct PDF-text count), not drift since D-28.
+
+*Body word count — measured, NOT fixed, needs a decision.* Guide requires
+13,000–15,000 words for the body "incl. footnotes + bibliography" (guide
+also says "confirm ISDI-specific count with Programme Director" — no
+programme-specific figure has ever been confirmed; a placeholder-supervisor
+situation like Open Item 1). Measured via `texcount -inc -sub=chapter`
+against `dissertation.tex`: Introduction 646, Literature Review 1,518,
+Methodology 1,488, Data Collection 612, Results 4,043, Discussion 1,680,
+Conclusions 1,030 — chapters sum to **11,017 words**. Bibliography (28
+entries) adds roughly **550 words** by a separate stripped-text count
+(texcount's per-chapter subcounts don't attribute `thebibliography` content
+to any chapter bucket, so it has to be measured separately). **Total body
+≈11,570 words — 1,400–3,400 words short of the 13,000–15,000 band**,
+depending on exactly what "footnotes" contributes (this document has none
+of substance to count). This is a real, unfixed gap: the shortfall is
+sized enough that it should not be closed by unprompted padding — which
+chapter(s) to expand, and with what additional substantive content
+(methodology detail, related-work coverage, discussion depth) rather than
+filler, is a judgment call for the user/supervisor, not something to guess
+at silently. Logged here and in PROGRESS.md Open Items; left open pending
+that direction.
+
+*Verification.* `check_thesis.py all`: 38/38 claims, clean build (63pp),
+clean notebook.

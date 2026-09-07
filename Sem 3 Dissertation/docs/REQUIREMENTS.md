@@ -32,10 +32,17 @@ Status: ✅ all present in dissertation.tex (verify final page order matches exa
 ## Length and abstracts (guide §19)
 
 - Body incl. footnotes + bibliography: **13,000–15,000 words** (programme may vary —
-  confirm ISDI-specific count with Programme Director). ❔ run word count.
-- Abstract (each language): **250–400 words**; **5–6 keywords**. ❔ count both.
+  confirm ISDI-specific count with Programme Director). ❌ measured 2026-09-07 (D-29):
+  ≈11,570 words (chapters 11,017 + bibliography ≈550) — 1,400–3,400 words short.
+  Needs a decision on which chapter(s) to expand with substantive content; not fixed
+  by padding. See DECISIONS.md D-29, PROGRESS.md Open Item 2.
+- Abstract (each language): **250–400 words**; **5–6 keywords**. ✅ verified 2026-09-07
+  (D-29): EN ≈354w/6kw, GR ≈364w/6kw (keyword count trimmed 7→6, dropped "GitHub API"
+  from both languages).
 - Abstract must cover: objective, methodology, findings, conclusions. ✅
-- Theoretical/literature sections must not exceed **1/3 of the paper**. ❔ check.
+- Theoretical/literature sections must not exceed **1/3 of the paper**. ✅ verified
+  2026-09-07 (D-29): Introduction + Literature Review = 2,164 / 11,567 words ≈ 19%,
+  well under 1/3.
 
 ## Citations (guide Appendix B)
 
