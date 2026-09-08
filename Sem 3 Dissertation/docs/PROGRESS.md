@@ -5,9 +5,37 @@ done — `mise run thesis-done` reminds you). New sessions: read this first.
 
 ## Current status (2026-09-08)
 
-Full 71-page dissertation + 5-page paper draft + Beamer defense deck
+Full 73-page dissertation + 5-page paper draft + Beamer defense deck
 (`defense-deck/`, 24pp), all compile clean, all fed by one claims.yaml
-(zero-drift, 44/44 auto-checked). **Confirming Ch5/Ch6 examiner pass, post-D-30
+(zero-drift, 46/46 auto-checked). **Second confirming Ch5/Ch6 examiner pass,
+post-D-31 (D-32, 2026-09-08)**: found that this dissertation's single
+most-repeated RQ4 claim ("DF/CFR gaps survive matching") is significant only
+under an uncorrected threshold the chapter abandons two pages earlier
+(Bonferroni α=0.010 applied to the cross-sectional table but not disclosed as
+absent for the matched table) — fixed by adding an explicit uncorrected-vs-
+corrected disclosure, not by changing the underlying numbers. Also found the
+Rosenbaum sensitivity table never computed the bound that actually matters
+for an already-significant finding (how much hidden bias to **lose**
+significance, not "how much to reverse direction") — computed it
+(`psm_sensitivity.py` extended with a `gamma_lose` column): DF loses
+significance at Γ≈1.30, CFR at Γ≈1.55, i.e. both matched findings are
+**fragile**, not robust, to hidden bias. Neither finding weakens the
+dissertation's argument — fragility is exactly what "residual selection on
+trajectory" (Ch6's own preferred mechanism) predicts, and the ITS causal
+design still finds nothing on either dimension regardless. Also fixed: a
+within-chapter contradiction D-31 itself introduced (23 vs. 17 in-window AI
+adopters — true count 17); D-31's own "17 repositories qualify" figure for
+the ITS pre-registration disclosure was the wrong quantity (true feasible
+count within the primary window is **0**, making the deviation more honest,
+not less); the ITS observation count (10,968) was misattributed to the N=49
+estimation sample (true estimation sample: 2,756 repo-months); placebo
+values were mislabelled "percentile" (they're one-sided permutation
+p-values) and used to support a design-power claim a placebo test can't
+support; and Ch4's proxy-stability table directly contradicted Ch5's own
+CFR-degeneracy disclosure eight pages later. Mirrored the Bonferroni/
+Rosenbaum/placebo fixes in `paper-draft` and `defense-deck` (caught and fixed
+an unrelated `\gtrsim`/`\lesssim`-without-`amssymb` compile break introduced
+while doing so). Full detail: DECISIONS.md D-32. **Confirming Ch5/Ch6 examiner pass, post-D-30
 (D-31, 2026-09-08)**: graded both chapters back to C (from B at D-28) and found a
 real statistical bug plus two D-30-rewrite-introduced inconsistencies, all now
 fixed — see below and DECISIONS.md D-31. Most consequential: the Tier-1
@@ -124,8 +152,8 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
 | 3 Methodology | 2026-09-07 confirming exam (fresh agent, post-D-25/D-26) | C on #3 (confirmed at re-exam; found ~12 new blocking + 16 non-blocking findings the original pass missed) | 2 of ~28 findings fixed (B1/B2, both data bugs, via D-30); ~26 remain — see Open Item 12 |
 | 4 Data & Pipeline | 2026-09-07 confirming exam (fresh agent, post-D-25/D-26) | C on #3, C on #4 (confirmed at re-exam, same pass as above) | Same as Ch3 — 2 of ~28 findings fixed (D-30); ~26 remain — Open Item 12 |
-| 5 Results | 2026-09-08 confirming exam (D-31, post-D-30) | C on #4 (down from B at D-28 — found a real ordinal-regression bug + a rewrite-introduced table inconsistency; both fixed, confirming re-exam not yet re-run) | Fixed: Tier-1 bug, PSM table test-mixing, CFR degeneracy disclosure, ecosystem model exclusion disclosure, ITS pre-registration disclosure, DF sign, 2 stale literals, several minor items (D-31). Not fixed: stale notebook interpretive markdown, unused figures (Open Items 14/15) |
-| 6 Discussion | 2026-09-08 confirming exam (D-31, post-D-30) | C on #4 (down from B at D-28 — inherited the Rosenbaum self-contradiction + CFR/ecosystem disclosure gaps) | Fixed: Rosenbaum Γ\* contradiction, Rust-interaction inverted claim, ITS median window, CFR mechanism paragraph added (D-31) |
+| 5 Results | 2026-09-08 confirming exam #2 (D-32, post-D-31) | C on #4, C on #6 (found the central RQ4 claim fails its own multiplicity standard + a missing Rosenbaum bound; both fixed, confirming re-exam not yet re-run) | Fixed: Bonferroni disclosure, real Γ(lose) bounds computed, 23-vs-17 contradiction, wrong "17 qualify" figure, ITS obs-count misattribution, placebo mislabel+overreach, Ch4/Ch5 CFR-table contradiction, several minor items (D-32). #6 held at C by 19-section flat structure (only 2 subsections in the chapter) — not yet restructured. Not fixed: stale notebook interpretive markdown, unused figures (Open Items 14/15) |
+| 6 Discussion | 2026-09-08 confirming exam #2 (D-32, post-D-31) | B on #4 (unchanged — D-32's findings were mostly in Ch5; Ch6's D-31 fixes held up), B on #6 | No Ch6-specific fixes needed this round beyond mirroring the Rosenbaum fragility finding into mechanism (a)'s framing |
 | 7 Conclusions | — | — | checked post-D-18 (no changes needed then); D-28 found and fixed a stale MTTR/external-tracker % in Research Limitations (was never number-free — still never formally examined) |
 | Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
 
@@ -285,11 +313,14 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
     — deliberately not attempted alongside D-30 to keep that session's scope to
     the two data-correctness bugs it was chartered to fix.
 
-13. ~~Ch5/Ch6 confirming re-exam is due again~~ — **run 2026-09-08 (D-31)**, found
-    a real bug + fixed it, see above and DECISIONS.md D-31. A further confirming
-    pass (to check D-31's own fixes) would follow the established pattern but is
-    not separately queued — judgment call for the next session on whether the
-    fix volume here warrants it, same threshold question as after any fix session.
+13. ~~Ch5/Ch6 confirming re-exam is due again~~ — **run twice more, 2026-09-08
+    (D-31, D-32)**. D-31 found and fixed a real ordinal-regression bug; a second
+    confirming pass (D-32) then found the central RQ4 significance claim didn't
+    clear its own Bonferroni bar and a missing Rosenbaum bound, both now fixed.
+    A third confirming pass would follow the established pattern but is not
+    separately queued — same threshold judgment call as after any fix session,
+    though the fix volume in D-32 (8 blocking findings) suggests one is
+    warranted before treating Ch5/6 as stable.
 
 14. **Stale pre-D-30 interpretive markdown in ~6 notebook cells throughout the
     RQ4 sections** (found by D-31's confirming exam, not fixed — deferred,
@@ -309,6 +340,18 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
     cover the two analyses (PSM, ecosystem interaction) now carrying the central
     RQ4 finding. Including 1-2 of these would strengthen Ch5's presentation
     (rubric criterion #4).
+
+16. **Ch5's flat section structure caps it at C on criterion #6** (found by D-32,
+    not fixed — non-blocking but grade-relevant): 19 `\section`s at the same
+    level (§5.1–§5.19), with each RQ heading a peer of its own sub-analyses
+    rather than a parent — only 2 `\subsection`s exist in the whole chapter, so
+    the RQ groupings D-31's orientation paragraphs describe in prose are
+    invisible in the table of contents and in page-to-page navigation. A proper
+    fix means demoting each RQ's constituent sections to subsections under it,
+    which touches every cross-reference in Ch5 (and several in Ch6/Ch7/
+    Appendices that point into it) — judged too large to bundle into D-32's
+    scope. Do this as its own, careful pass, verifying every `\ref{}` still
+    resolves afterward.
 
 ## Tooling Assessment (2026-08-16)
 

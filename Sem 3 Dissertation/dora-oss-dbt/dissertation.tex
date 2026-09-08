@@ -257,7 +257,8 @@ explain either association.
 \noindent
 An Interrupted Time Series (ITS) analysis on \ItsN repositories meeting the
 pre-registered eligibility threshold ($\geq$12~months pre- and post-adoption,
-$n$\,=\,{\ItsN}\,>\,30) found no significant level or slope change on any DORA dimension
+$n$\,=\,{\ItsN}\,>\,30, reached only on an extended 2021--2026 panel after the primary
+window proved infeasible) found no significant level or slope change on any DORA dimension
 at AI adoption, including Deployment Frequency and Change Failure Rate. Lead Time showed
 a positive but non-significant level-shift ($\hat\beta_2$\,=\,{\ItsLtLevel}\,h,
 95\%~CI\,\ItsLtCi, $p$\,=\,\ItsLtP). Placebo permutation testing and threshold sensitivity
@@ -473,8 +474,10 @@ Five hypotheses were pre-registered in the dissertation proposal
 \noindent A pre-registered decision rule was embedded in the proposal: if fewer than 30
 repositories met the ITS eligibility threshold (12 or more months of pre- and post-adoption
 data), RQ4 would be demoted from inferential to exploratory. Applied to the primary
-2023--2024 DORA measurement window alone, only 17 repositories qualify --- below the
-threshold, which would trigger the demotion. The ITS in this dissertation is instead run
+2023--2024 DORA measurement window alone, the criterion is unsatisfiable: only 17
+repositories have a datable adoption month inside the 24-month window at all, and a
+12-months-pre/12-months-post requirement leaves no room within a window that short ---
+0 repositories qualify, which would trigger the demotion. The ITS in this dissertation is instead run
 over an extended January~2021--June~2026 panel (\S\ref{sec:limitations} discusses the
 window's other uses), on which N\,=\,\ItsN\ exceeds the threshold. This is a disclosed
 deviation from the pre-registered design, not a case of the original plan succeeding
@@ -972,13 +975,22 @@ Table~\ref{tab:ecosystem} shows the ecosystem distribution.
 
 \section{DORA Proxy Stability}
 
-A bootstrap analysis (500 resamplings) was conducted to determine the minimum event
-volumes at which each proxy estimate stabilises. Table~\ref{tab:stability} reports the
-95\% CI width convergence thresholds:
+Table~\ref{tab:stability} reports practical minimum-activity thresholds for each proxy,
+below which an individual repository's estimate is based on too few underlying events to
+be treated as precise (verified directly against the sample: e.g.\ Lead Time's
+$\geq$600-PR threshold and the resulting 109/341 count reproduce exactly from the
+warehouse). A separate bootstrap analysis (500 resamplings) that automatically detects
+each proxy's own 95\% CI convergence point, rather than applying a fixed round-number
+cutoff, corroborates this for Lead Time (its own detected threshold is also 600 PRs) but
+finds materially lower convergence points for Deployment Frequency ($\geq$3 releases)
+and MTTR ($\geq$1 bug issue) than the round thresholds tabulated here --- the two
+methods are complementary, not identical, and neither supersedes the other: the fixed
+thresholds below are the more conservative, and the ones this dissertation's own
+analyses use as inclusion criteria elsewhere.
 
 \begin{table}[H]
   \centering
-  \caption{Minimum event volumes for stable DORA proxy estimates (bootstrap 95\% CI)}
+  \caption{Minimum event volumes for reliable DORA proxy estimates}
   \label{tab:stability}
   \begin{tabular}{lrll}
     \toprule
@@ -986,7 +998,7 @@ volumes at which each proxy estimate stabilises. Table~\ref{tab:stability} repor
     \midrule
     Deployment Frequency & $\geq$5 releases     & 234 (69\%) & 107 (31\%) \\
     Lead Time            & $\geq$600 PRs         & 109 (32\%) & 232 (68\%) \\
-    Change Failure Rate  & (stable across range) & 341 (100\%) & 0 (0\%) \\
+    Change Failure Rate  & (degenerate, see note) & 341 (100\%) & 0 (0\%) \\
     MTTR                 & $\geq$50 events       & 108 (32\%) & 233 (68\%) \\
     \bottomrule
   \end{tabular}
@@ -999,8 +1011,14 @@ MTTR is non-null (computable at all) for 69.5\% of the sample (Section~\ref{sec:
 but only 32\% meet the $\geq$50-event threshold for a reliable estimate; non-null
 coverage and estimation reliability are distinct constraints, and the stricter of the
 two should govern any analysis that treats these proxies as precise estimates rather
-than coarse indicators. CFR is robust across all repositories because the hotfix
-fraction is estimated from all merged PRs, not from a subset.
+than coarse indicators. CFR's apparent 100\% stability in this table is not evidence of
+a well-behaved proxy: it is degenerate, not stable. \texttt{change\_failure\_rate\_proxy}
+is exactly 0 for 278/341 repositories (81.5\%) sample-wide (Section~\ref{sec:cross-sectional}
+quantifies this for the RQ4 sample specifically), so the bootstrap CI is narrow because
+the statistic barely varies across resamples, not because the underlying estimate is
+precise at any sample size. The practical implication is the opposite of stability:
+comparisons on this proxy are effectively comparisons of a rare binary event
+(hotfix-label incidence), and should be read as such rather than as a continuous rate.
 
 \section{Missing Data}
 \label{sec:missing_data}
@@ -1342,10 +1360,11 @@ is the only structural predictor that survives in the composite model.
 \label{sec:rq4}
 
 This RQ asks whether AI coding-tool adoption improves DORA metrics, tested via H5.
-The sections below run five analytic designs of increasing causal strength ---
+The sections below run six analytic designs ---
 cross-sectional comparison, Tier-1 sensitivity, propensity score matching (with
 Rosenbaum sensitivity bounds), an ecosystem-specific breakdown, an event study, and
-the Interrupted Time Series analysis --- before adjudicating H5 on their combined
+the Interrupted Time Series analysis, the last of which is the most causally credible
+of the six --- before adjudicating H5 on their combined
 evidence.
 
 \section{AI Signal Detection}
@@ -1385,8 +1404,9 @@ reflects that the pipeline detects \textit{observable traces} of AI tools in the
 repository artefacts, not self-reported usage. Tools used only in the developer's editor
 without generating commit or PR artefacts are invisible to the pipeline.
 
-\textbf{Adoption timing.} Of the 179 repositories with a datable adoption signal, 23
-had their first signal within the DORA measurement window (2023--2024), and 156 had
+\textbf{Adoption timing.} Of the 179 repositories with a datable adoption signal, 6
+had their first signal before the DORA measurement window, 17 had it within the window
+(2023--2024), and 156 had
 their first signal in 2025 or later. This \PostWindowPct\% post-window rate is a structural finding:
 OSS AI tool adoption crossed an inflection point in late 2024/early 2025, coinciding
 with the general availability of Claude Code (October 2024), GitHub Copilot Workspace
@@ -1492,7 +1512,7 @@ matched PSM comparison below.
 PSM was conducted matching each AI-adopting repository to the most similar
 non-adopting repository on a logit propensity score estimated from: ecosystem dummies,
 log-Stars, log-Contributors, repository age, log-Forks, release regularity, PR velocity,
-and language purity. Using a 0.498 SD caliper, \PsmPairsN\ of \AiReposN\ AI repositories were matched
+and language purity. Using a 0.2 SD caliper (0.498 in logit-propensity units), \PsmPairsN\ of \AiReposN\ AI repositories were matched
 (Table~\ref{tab:psm_balance}).
 
 \begin{table}[H]
@@ -1537,24 +1557,37 @@ difference between AI adopters and matched controls; Composite and Lead Time do 
     \toprule
     \textbf{Outcome} & \textbf{AI med} & \textbf{Ctrl med} & \textbf{$r_{rb}$} & \textbf{p} & \textbf{Sig.} \\
     \midrule
-    Deploy Freq rank & 0.582 & 0.410 & $-$0.261 & \PsmDfP & * \\
+    Deploy Freq rank & 0.582 & 0.410 & $-$0.261 & \PsmDfP & \dag \\
     Lead Time rank   & 0.489 & 0.500 & $-$0.043 & 0.691 & ns \\
-    CFR rank         & 0.171 & 0.171 & +0.165   & \PsmCfrP & * \\
+    CFR rank         & 0.171 & 0.171 & +0.165   & \PsmCfrP & \dag \\
     Composite score  & 0.397 & 0.409 & $-$0.062 & 0.564 & ns \\
     \bottomrule
+    \multicolumn{6}{l}{\footnotesize $r_{rb}$: positive = control repositories rank higher on this dimension.}\\
+    \multicolumn{6}{l}{\footnotesize \dag: $p$\,$<$\,0.05 uncorrected; neither survives the Bonferroni threshold}\\
+    \multicolumn{6}{l}{\footnotesize ($\alpha$\,=\,0.010) applied to the cross-sectional comparison, Table~\ref{tab:h5_mwu}.}
   \end{tabular}
 \end{table}
 
 \noindent The matched Deploy Frequency advantage for AI repositories
-(0.582 vs.\ 0.410) is significant ($p$\,=\,\PsmDfP), as is the matched CFR gap
+(0.582 vs.\ 0.410) is nominally significant ($p$\,=\,\PsmDfP, uncorrected), as is the
+matched CFR gap
 (0.171 vs.\ 0.171 on the rank scale, but $r_{rb}$\,=\,+0.165 favouring lower failure
-rates for controls; $p$\,=\,\PsmCfrP). This is the central finding of the RQ4
-recompute: matching on eight observable confounders is \emph{not} sufficient to
-explain away either the Deployment Frequency or the Change Failure Rate association
-with AI adoption --- both survive alongside the same matching procedure that fully
-attenuates the composite and Lead Time differences. The remaining 123 AI repositories
+rates for controls; $p$\,=\,\PsmCfrP, uncorrected). Neither survives the Bonferroni
+threshold ($\alpha$\,=\,0.010) this dissertation applies to the cross-sectional
+comparison (Table~\ref{tab:h5_mwu}); at four matched outcomes even a same-family
+correction ($\alpha$\,=\,0.0125) is not cleared. This qualifies, without overturning, the
+central finding of the RQ4 recompute: matching on eight observable confounders does
+\emph{not} fully explain away either the Deployment Frequency or the Change Failure Rate
+association with AI adoption at the conventional uncorrected threshold --- both persist
+alongside the same matching procedure that fully
+attenuates the composite and Lead Time differences to non-significance even
+uncorrected --- but the matched DF/CFR findings themselves should be read as suggestive,
+not confirmatory, evidence, a caveat the Rosenbaum bounds below sharpen further ($\Gamma_{\text{lose}}$
+\GammaDfLose\ and \GammaCfrLose\ respectively: both are fragile to modest hidden bias, not
+merely to multiple-testing correction). The remaining 123 AI repositories
 that could not be matched (too large or too active to find comparable non-adopter
 controls, or excluded by the non-AI side's own common-support limits) represent a
+further
 common-support limitation: inference does not extend to the extreme end of the
 AI-adopter distribution.
 
@@ -1572,12 +1605,15 @@ one direction (near 1) means that direction is fragile---readily produced by a w
 unmeasured confounder---while a large or unreached $\Gamma^{*}$ in the other direction
 means that direction is sturdy. For an outcome that is currently \emph{already}
 significant in one direction (Deploy Frequency and CFR, this recompute), $\Gamma^{*}$
-in that same direction is trivially 1.0 by construction; the informative quantity
-becomes $\Gamma^{*}$ in the \emph{opposite} direction, which measures how much hidden
-bias would be needed to overturn the finding.
+in that same direction is trivially 1.0 by construction and not informative; the
+informative quantity for these two outcomes is instead $\Gamma_{\text{lose}}$, the
+smallest hidden bias at which the \emph{conservative} bound of the same test rises back
+above $p$\,=\,0.05 --- i.e.\ how much hidden bias it would take to make the finding stop
+being significant, computed by walking the same Wilcoxon-bound machinery in the observed
+direction rather than searching for significance from a null.
 
-Table~\ref{tab:rosenbaum} reports $\Gamma^{*}$ for both directions on each outcome,
-computed via Wilcoxon signed-rank bounds over the matched pairs (script:
+Table~\ref{tab:rosenbaum} reports $\Gamma^{*}$ for both directions on each outcome, and
+$\Gamma_{\text{lose}}$ where applicable, computed via Wilcoxon signed-rank bounds over the matched pairs (script:
 \texttt{scripts/psm\_sensitivity.py}, which independently re-fits the propensity
 model and reproduces the published \PsmPairsN/\AiReposN\ matched-pair count exactly, serving as an
 end-to-end reproducibility check on the PSM pipeline).
@@ -1587,16 +1623,18 @@ end-to-end reproducibility check on the PSM pipeline).
   \caption{Rosenbaum sensitivity bounds: smallest hidden-bias odds ratio
     ($\Gamma^{*}$) that would make the matched difference significant in the
     stated direction, searched over $\Gamma\in[1.0,3.0]$; --- means not reached
-    anywhere in that range. All rank columns are oriented higher\,=\,better.}
+    anywhere in that range. $\Gamma_{\text{lose}}$: smallest hidden bias at which an
+    already-significant finding (Deploy Freq, CFR) stops being significant; n/a for
+    outcomes that are matched nulls. All rank columns are oriented higher\,=\,better.}
   \label{tab:rosenbaum}
-  \begin{tabular}{lrr}
+  \begin{tabular}{lrrr}
     \toprule
-    \textbf{Outcome} & \boldmath{$\Gamma^{*}$(AI better)} & \boldmath{$\Gamma^{*}$(AI worse)} \\
+    \textbf{Outcome} & \boldmath{$\Gamma^{*}$(AI better)} & \boldmath{$\Gamma^{*}$(AI worse)} & \boldmath{$\Gamma_{\text{lose}}$} \\
     \midrule
-    Deploy Freq rank & \GammaDfBetter & --- \\
-    Lead Time rank   & 1.55 & 1.80 \\
-    CFR rank         & --- & \GammaCfrWorse \\
-    Composite score  & \GammaCompositeBetter & \GammaCompositeWorse \\
+    Deploy Freq rank & \GammaDfBetter & --- & \GammaDfLose \\
+    Lead Time rank   & 1.52 & 1.77 & n/a \\
+    CFR rank         & --- & \GammaCfrWorse & \GammaCfrLose \\
+    Composite score  & \GammaCompositeBetter & \GammaCompositeWorse & n/a \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1605,15 +1643,19 @@ end-to-end reproducibility check on the PSM pipeline).
 analysis: Deploy Frequency and CFR are no longer matched nulls (Table~\ref{tab:psm_outcomes}).
 Both $\Gamma^{*}$(AI better) for Deploy Freq and $\Gamma^{*}$(AI worse) for CFR equal
 \GammaDfBetter\ (i.e.\ 1.0): the matched result is already significant with zero assumed
-hidden bias, so the ``smallest $\Gamma$'' is trivially the baseline. More informative is
-the \emph{opposite} direction on each: no amount of hidden bias up to $\Gamma$\,=\,3.0
-flips the Deploy Frequency finding to ``AI worse,'' nor the CFR finding to ``AI better''
---- both are one-directionally robust across the full tested range \emph{against a
-confounder of that specific magnitude and direction}; this says nothing about a hidden
-confounder that biases the estimate in the \emph{same} direction as the observed effect,
-which the Rosenbaum framework cannot distinguish from a genuine causal effect
-(\S\ref{sec:limitations} discusses this residual threat directly). Lead Time remains the
-sturdiest matched null, requiring $\Gamma$\,$\geq$\,1.55 in either direction, and is
+hidden bias, so the ``smallest $\Gamma$'' in that direction is trivially the baseline and
+not the quantity that matters. What matters is $\Gamma_{\text{lose}}$: hidden bias of only
+\GammaDfLose$\times$ relative odds is enough to erase the Deploy Frequency finding, and
+\GammaCfrLose$\times$ for CFR. By Rosenbaum's own convention (values near 1 = fragile) both
+matched findings are \emph{fragile}, not robust, to unmeasured confounding --- a materially
+different conclusion from an earlier iteration of this analysis, which reported (incorrectly)
+that both directions were ``one-directionally robust across the full tested range.'' This
+does not weaken this dissertation's overall argument: a matched association that is fragile
+to modest hidden bias is exactly the signature predicted by residual selection on an
+unmeasured trajectory variable (\S\ref{sec:limitations}, \S\ref{sec:why-not-survive}
+mechanism (a)) rather than a genuine causal effect, and is consistent with, not contrary to, the
+finding that the ITS causal design detects nothing on either dimension. Lead Time remains the
+sturdiest matched null, requiring $\Gamma$\,$\geq$\,1.52 in either direction, and is
 accordingly the result in which this dissertation places the most confidence that no true
 effect exists. The composite score remains a null but is asymmetric: sturdy against a
 hidden confounder pushing toward ``AI worse'' ($\Gamma^{*}$\,=\,\GammaCompositeWorse) but
@@ -1678,9 +1720,14 @@ small sample and the heterogeneity of adoption timing across the \EventStudyN\ r
 \paragraph{Sample.} The ITS sample consists of \ItsN\ repositories meeting the pre-registered
 $\geq$12-month pre/post criterion ($N$\,=\,{\ItsN}\,$>$\,30 threshold; inferential analysis
 proceeds). This threshold is met only on the extended panel: applied to the primary
-2023--2024 window alone, 17 repositories qualify, below the pre-registered feasibility
-cutoff (\S1, Hypotheses). The panel spans January 2021 to June 2026 (the extended window used for
-AI signal detection), yielding \ItsObsN\ repository-month observations.
+2023--2024 window alone, only 17 repositories have a datable adoption month inside it at
+all, and 0 satisfy the $\geq$12-month pre/post requirement within a 24-month window,
+below the pre-registered feasibility
+cutoff (\S1, Hypotheses). The extended panel spans January 2021 to June 2026 (the window
+used for
+AI signal detection) and holds \ItsObsN\ repository-month observations across all
+\SampleN\ sample repositories; of these, 2,756 repository-months across the \ItsN\
+eligible repositories enter the ITS estimation sample below.
 
 \paragraph{Main results.} Table~\ref{tab:its} presents the ITS estimates.
 
@@ -1746,12 +1793,17 @@ significant level change on Deploy Frequency.
 \textit{Placebo permutation test} ($N$\,=\,\PlaceboN\ permutations): For each permutation,
 adoption dates were randomly reassigned within each repository's observation window
 (maintaining at least three months on each side). The permutation null distribution for
-$\hat\beta_2$ was constructed for each outcome, and each real estimate's percentile
-within that null distribution recorded: Lead Time 17.4\%, Deploy Frequency 74.2\%,
+$\hat\beta_2$ was constructed for each outcome, and each real estimate's one-sided
+permutation $p$-value recorded (the share of permuted $\hat\beta_2$ values at least as
+large in the observed direction): Lead Time 17.4\%, Deploy Frequency 74.2\%,
 Change Failure Rate 9.6\%, MTTR 38.2\%. None reaches the extreme 5\%/95\% tails a
 two-sided placebo test would need to flag as anomalous, confirming
-that the null result is not a design artefact and that the ITS framework would detect
-genuine effects if they existed; Lead Time and CFR sit closer to their respective tails
+that the null result is not a design artefact --- an actual adoption date produces
+nothing distinguishable from a randomly assigned one. This does not by itself establish
+that the design would detect a genuine effect if one existed; that is a power question,
+addressed separately in \S\ref{sec:limitations} (the design is estimated to detect
+effects of $d$\,$\gtrsim$\,0.45--0.5, below which a true effect could go undetected
+regardless of the placebo result). Lead Time and CFR sit closer to their respective tails
 than Deploy Frequency or MTTR, consistent with those two dimensions having the
 (still non-significant) larger point estimates in Table~\ref{tab:its}.
 
@@ -1808,9 +1860,13 @@ The proxy stability analysis (Table~\ref{tab:stability}) establishes that:
     coverage and estimation reliability are distinct constraints, and the stricter of
     the two should govern any analysis that treats MTTR as a precise estimate rather
     than a coarse indicator.
-  \item CFR is robust across all sample sizes---it is simply a fraction and converges
-    quickly---but the proxy validity depends on consistent hotfix label usage, which
-    varies.
+  \item CFR's apparent stability across sample sizes (Table~\ref{tab:stability}) is a
+    floor-effect artefact, not evidence of a well-behaved proxy: \texttt{change\_failure\_rate\_proxy}
+    is exactly 0 for 278/341 repositories (81.5\%, \S\ref{sec:cross-sectional}), so
+    bootstrap resamples barely vary regardless of sample size. Comparisons on this proxy
+    are effectively comparisons of hotfix-label incidence, a rare binary event, and its
+    validity depends on consistent hotfix label usage, which varies across maintainer
+    cultures.
   \item Deployment Frequency requires $\geq$5 releases, met by 69\% of repositories
     (234/341). The critical validity assumption is that GitHub Releases proxies actual
     production deployments: this holds for projects that follow a release-based
@@ -1890,6 +1946,7 @@ measured DORA tier should, as a first priority, adopt a regular release cadence 
 GitHub Releases. This is independent of whether AI tools are used.
 
 \section{Why the Matched Association Does Not Survive the Causal Design}
+\label{sec:why-not-survive}
 
 Cross-sectional and propensity-matched comparisons find AI-signal repositories with
 significantly higher Deploy Frequency and significantly worse Change Failure Rate, and
@@ -2110,9 +2167,15 @@ $d$\,=\,0.45--0.5 or larger.
 \textbf{Predictor-selection stability.} The LASSO and Random Forest results
 (Section~\ref{sec:rq3}) originally depended on the row order in which repositories
 were passed to the cross-validated LASSO fit and the stratified train/test split,
-because 144 of the 341 repositories (42\%) share an exact tied composite score and
+because at the time this was found, 144 of the 341 repositories (42\%) shared an exact
+tied composite score and
 the query feeding both models had no secondary sort key to break those ties
-deterministically. A fixed random seed (\texttt{random\_state=42}) alone does not
+deterministically. (The subsequent Deployment Frequency denominator fix, \S\ref{sec:limitations},
+made composite scores continuous for far more of the sample as a side effect; only
+35 repositories, 10\%, are tied under the current computation --- but the underlying
+non-determinism this fix addresses does not depend on how many ties currently exist,
+only on whether the query has a stable sort key, so the fix remains necessary regardless.)
+A fixed random seed (\texttt{random\_state=42}) alone does not
 guarantee reproducibility under this condition; a stable secondary sort key (ordering
 by repository slug as a tiebreaker) was added to the underlying queries to resolve
 it. Separately, and more substantively, correcting the percent\_rank null-handling

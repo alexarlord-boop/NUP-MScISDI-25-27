@@ -198,8 +198,8 @@
         \emph{worse} for AI repos; LT/MTTR ns & mixed \\
       PSM (\PsmPairsN\ matched pairs) & DF, CFR still significant after
         matching; Composite/LT attenuate & mixed \\
-      Rosenbaum sensitivity & DF/CFR robust to hidden bias reversing them
-        ($\Gamma\in[1,3]$); LT sturdiest null ($\Gamma\geq$1.55) & robust \\
+      Rosenbaum sensitivity & DF/CFR matched findings are \emph{fragile}
+        ($\Gamma_{\text{lose}}$=1.28/1.55); LT sturdiest null ($\Gamma\geq$1.52) & fragile \\
       ITS (\ItsN\ repos, \ItsObsN\ obs.) & All 4 dimensions null,
         \emph{including DF and CFR}; LT
         \textbf{\ItsLtLevel\ h} ($p$=\ItsLtP, wrong direction) & null \\
@@ -216,16 +216,20 @@
 \begin{frame}{Why Trust the ITS Null?}
   \small
   \begin{itemize}
-    \item \textbf{Placebo test} (\PlaceboN\ permutations): real estimates
-      sit near the median of the randomised-date null distribution —
-      the design would detect a real effect if one existed.
+    \item \textbf{Placebo test} (\PlaceboN\ permutations): real estimates'
+      one-sided permutation $p$-values (LT 17\%, DF 74\%, CFR 10\%, MTTR 38\%)
+      stay clear of the 5--95\% tails — the real adoption date produces
+      nothing distinguishable from a random one. (Not by itself a power
+      claim — see below.)
     \item \textbf{Rosenbaum bounds} turn ``non-significant'' into a
       calibrated claim: Lead Time's null survives a hidden confounder up to
-      $\Gamma$=1.55--1.80 in either direction — the most robust null result
+      $\Gamma$=1.52--1.77 in either direction — the most robust null result
       in the dissertation; DF and CFR, by contrast, are already-significant
-      matched findings that don't reverse anywhere in the tested range.
+      matched findings that turn out to be \emph{fragile} ($\Gamma_{\text{lose}}$=1.28/1.55) —
+      consistent with, not contrary to, selection-on-trajectory explaining
+      the matched association.
     \item \textbf{Not} a claim that AI tools don't work — underpowered for
-      small effects, short post-adoption windows (median $\sim$18 months),
+      small effects (detects $d\,\approx\,0.45$--0.5 or larger only), short post-adoption windows (median 15 months),
       and residual observability gap (IDE-only usage leaves no artefact).
   \end{itemize}
 \end{frame}
@@ -328,7 +332,7 @@
 
 \begin{frame}{Backup: PSM Covariate Balance}
   \small
-  Caliper 0.498 SD; \PsmPairsN\ of \AiReposN\ AI repos matched.
+  Caliper 0.2 SD (0.498 in logit-propensity units); \PsmPairsN\ of \AiReposN\ AI repos matched.
   \begin{center}
     \begin{tabular}{lrr}
       \toprule
@@ -348,22 +352,25 @@
 
 \begin{frame}{Backup: Rosenbaum $\Gamma^{*}$ Sensitivity Bounds}
   \small
-  Smallest hidden-bias odds ratio that would overturn the matched result;
-  searched over $\Gamma\in[1,3]$, --- = not reached.
+  Smallest hidden-bias odds ratio that would make the matched difference
+  significant in the stated direction; searched over $\Gamma\in[1,3]$, --- = not reached.
   \begin{center}
-    \begin{tabular}{lrr}
+    \begin{tabular}{lrrr}
       \toprule
-      \textbf{Outcome} & \boldmath{$\Gamma^{*}$(AI better)} & \boldmath{$\Gamma^{*}$(AI worse)} \\
+      \textbf{Outcome} & \boldmath{$\Gamma^{*}$(better)} & \boldmath{$\Gamma^{*}$(worse)} & \boldmath{$\Gamma_{\text{lose}}$} \\
       \midrule
-      Deploy Freq rank & \GammaDfBetter & --- \\
-      Lead Time rank   & 1.55 & 1.80 \\
-      CFR rank         & --- & \GammaCfrWorse \\
-      Composite score  & 1.40 & 2.00 \\
+      Deploy Freq rank & \GammaDfBetter & --- & \GammaDfLose \\
+      Lead Time rank   & 1.52 & 1.77 & n/a \\
+      CFR rank         & --- & \GammaCfrWorse & \GammaCfrLose \\
+      Composite score  & 1.37 & 1.97 & n/a \\
       \bottomrule
     \end{tabular}
   \end{center}
-  \footnotesize DF/CFR are now already-significant matched findings ($\Gamma^*=1.0$
-  is the baseline, not a fragility signal); Composite/LT remain matched nulls.
+  \footnotesize DF/CFR are already-significant matched findings ($\Gamma^*=1.0$ is the
+  baseline, not informative); the informative bound is $\Gamma_{\text{lose}}$, the
+  hidden bias needed to \emph{lose} significance — both are LOW (fragile), not high,
+  consistent with residual selection-on-trajectory rather than a robust causal
+  association. Composite/LT remain matched nulls.
 \end{frame}
 
 \begin{frame}{Backup: Sample \& Pipeline Robustness}

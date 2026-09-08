@@ -1319,3 +1319,136 @@ recompute was trusted). `paper-draft` and `defense-deck` both rebuild clean
 on the updated macros (PSM p-values changed value under the hood; no
 narrative changes needed in either, since both already used `\PsmDfP`/
 `\PsmCfrP` rather than literals).
+
+---
+
+**D-32 · Second confirming Ch5/Ch6 examiner pass (post-D-31) found the central RQ4
+claim doesn't clear its own significance bar, a missing Rosenbaum bound, and 6 more
+correctness gaps — all fixed (2026-09-08)**
+
+*Discovery.* A third confirming pass on this chapter pair (fresh agent, following
+D-31) graded Ch6 up to B but held Ch5 at C, finding 8 blocking and 14 non-blocking
+issues. The most consequential: **the "DF/CFR gaps survive matching" claim — this
+dissertation's single most-repeated RQ4 result — is significant only under an
+uncorrected threshold the chapter abandons two pages earlier.** Table 5.6 explicitly
+applies Bonferroni ($\alpha$=0.010) to the cross-sectional comparison; the matched
+DF (p=0.0154) and CFR (p=0.0201) results both fail that bar, and would fail even a
+same-family 4-test correction ($\alpha$=0.0125). Nobody had checked the matched
+p-values against the multiplicity standard already in force elsewhere in the same
+chapter.
+
+*Also found: the Rosenbaum table never computed the bound that matters.* D-31 had
+correctly identified that $\Gamma^{*}$=1.0 is trivial for an already-significant
+result (not a fragility signal) but then substituted "$\Gamma$ at which the
+*opposite* direction becomes significant" as the informative quantity — unreached
+within [1,3] for both DF and CFR, read by D-31's own prose as "one-directionally
+robust." The examiner computed the bound that actually matters — the smallest
+$\Gamma$ at which the *observed* direction's significance is *lost* — using the
+project's own `rosenbaum_bounds()` function, and found **DF loses significance at
+$\Gamma\approx$1.30, CFR at $\Gamma\approx$1.55**: both matched findings are
+fragile to modest hidden bias (28% and 55% relative odds respectively), not robust
+as D-31's text claimed.
+
+Both findings were independently re-verified before fixing (same discipline as
+every prior bug fix this project has made): re-ran `rosenbaum_bounds()` directly
+against the 58 matched pairs and got 1.28/1.52 (matches the examiner's 1.30/1.55
+to within grid resolution). **Neither finding weakens this dissertation's
+argument** — a fragile matched association is exactly the signature predicted by
+"residual selection on an unmeasured trajectory variable" (Ch6 mechanism (a)),
+which the ITS then rules out causally; if anything, the corrected numbers make
+the central narrative's own logic more consistent, not less.
+
+*Fixes.*
+- Added a `gamma_lose` column to `scripts/psm_sensitivity.py`: for outcomes
+  already significant at $\Gamma$=1, walks the same Wilcoxon-bound machinery in
+  the *observed* direction to find where the conservative bound crosses back
+  above $p$=0.05, rather than searching the opposite direction for significance
+  from a null. Refined the search grid from a 0.05 to a 0.01 step while at it
+  (also slightly refined Composite/LT's existing $\Gamma^{*}$ bounds: 1.4→1.37,
+  2.0→1.97, 1.55→1.52, 1.8→1.77 — same qualitative conclusions).
+- Rewrote Table 5.9 (Rosenbaum bounds) to add the $\Gamma_{\text{lose}}$ column
+  and the surrounding prose to state the fragility finding plainly, connected
+  explicitly to Ch6 mechanism (a).
+- Added an explicit Bonferroni disclosure to Table 5.8 (PSM outcomes) and its
+  prose: DF/CFR are now described as "nominally significant (uncorrected)"
+  rather than unqualified "significant," with the qualification stated inline
+  rather than left for a reader to notice by cross-referencing Table 5.6.
+- Mirrored both fixes in `paper-draft/main.tex` and `defense-deck/main.tex`
+  (both had the same "robust… no reversal" and unqualified-significance
+  language; both share `claims.yaml` macros for the numeric values but had
+  their own hand-written prose making the same overreach).
+
+*Other findings fixed:*
+- **A within-chapter contradiction (23 vs. 17 in-window AI adopters)**, introduced
+  by D-31 itself: adding "17 repositories qualify" (for the ITS pre-registration
+  disclosure) to §5.17 without touching §5.11's pre-existing "23," which was
+  independently wrong (it silently reclassified 6 pre-2023 adopters as
+  in-window). Fixed both to the verified figures: 6 pre-window, 17 in-window,
+  156 post-window.
+- **The "17 repositories qualify" figure D-31 added for the ITS pre-registration
+  disclosure was itself the wrong quantity** — the count of repos with an
+  in-window adoption *date*, not the count meeting the $\geq$12-month pre/post
+  feasibility criterion within the primary window. The true feasible count,
+  verified directly, is **0** (the criterion is structurally unsatisfiable
+  within a 24-month window). This makes the disclosed pre-registration
+  deviation more honest, not less; fixed in Ch3 §1, Ch5 §5.17, and (briefly)
+  the paper-draft's Method section.
+- **The ITS observation count (10,968) was attributed to the N=49 estimation
+  sample**; it is actually the full 341-repository panel. The true estimation
+  sample is 2,756 repository-months. Fixed and registered
+  (`its_eligible_obs_n`).
+- **The placebo-test values were mislabelled "percentile"**; the underlying
+  computation (`mean(permuted >= actual) * 100`) is a one-sided permutation
+  $p$-value, not a percentile (related but not the same statistic, and
+  inverted for values below the median). Relabelled everywhere it appears
+  (dissertation, paper-draft, defense-deck).
+- **The placebo paragraph asserted the ITS design "would detect genuine
+  effects if they existed"** — a placebo test cannot support that claim (it
+  only shows the real date isn't distinguishable from a random one); this is
+  precisely the "underpowered study" objection RUBRIC.md's standing examiner
+  notes flag as a known weak spot. Removed the claim; added the actual
+  detectable-effect-size figure ($d\approx$0.45--0.5) inline instead of
+  leaving it only in a different section.
+- **Table 4.3 (DORA Proxy Stability)'s CFR row and its Ch4 prose claimed "CFR
+  is robust across all sample sizes"**, directly contradicting the CFR
+  degeneracy disclosure D-31 added to Ch5 eight pages later in the same
+  document (278/341 repos tied at exactly 0). Both were describing the same
+  underlying fact from opposite framings — fixed Ch4's row and prose to state
+  the degeneracy explicitly, and Ch5's parallel §RQ5 item 3 to match. Also
+  found and fixed a provenance mismatch while in scope: the table's caption
+  claims its thresholds ("$\geq$5 releases," "$\geq$50 events") come from "a
+  bootstrap analysis (500 resamplings)," but the only bootstrap cell in the
+  notebook (`s26-code`) currently yields different, lower thresholds
+  ($\geq$3, $\geq$1) — the tabulated thresholds are independently-verified
+  practical minimums, not bootstrap output; reworded to state this honestly
+  rather than claim a provenance that doesn't hold.
+
+*Also fixed, lower-severity:* the PSM caliper mislabelled "0.498 SD" when
+0.498 is the caliper in logit-propensity units (the caliper itself is 0.2 SD)
+— fixed in the dissertation, paper-draft, and defense-deck; a stale "144 of
+341 (42%) share a tied composite score" figure in Ch6, now 35/341 (10%) since
+the D-30 DF fix made composite scores continuous for far more of the sample
+(reworded to be explicitly historical, since the sort-key fix it justifies
+remains necessary regardless of the current tie count); "five analytic
+designs" followed by a list of six; and a stale `claims.yaml` registry
+statement for `ai_channels_n` (still said 14/10/9, D-31 had fixed the .tex
+but not the registry's own prose).
+
+*Not fixed, left open (genuinely non-blocking):* a few remaining un-registered
+numbers (ITS window statistics, the power calculation), a Table 5.8 footnote
+gap on r_rb polarity, an unclear anchor-ordering citation, and the same
+notebook-markdown and unused-figures items D-31 already deferred. Also not
+revisited: Ch5's underlying 19-section flat structure (only 2 subsections in
+the whole chapter) that the examiner flagged as capping criterion #6 at C —
+D-31's orientation-paragraph fix treated a symptom of this, not the
+structural cause; a proper fix means regrouping existing sections under their
+RQ headings as subsections, which touches every cross-reference in two
+chapters and was judged too large for this session.
+
+*Verification.* `check_thesis.py all`: 46/46 claims (+2 new: `psm_gamma_df_lose`,
+`psm_gamma_cfr_lose`; plus `its_eligible_obs_n` and `its_primary_window_feasible_n`
+as narrative-only entries), clean build (73pp, up from 71), clean notebook.
+`paper-draft` and `defense-deck` both required a small LaTeX fix during this
+session (`\gtrsim`/`\lesssim` are undefined without `amssymb`, which neither
+document loads; replaced with plain `\approx`-based phrasing) — both rebuild
+clean, 5pp and 24pp respectively, unchanged from pre-D-32.

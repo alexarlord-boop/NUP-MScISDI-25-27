@@ -49,8 +49,10 @@ repositories score significantly \emph{higher} on composite delivery performance
 \emph{worse} on Change Failure Rate ($p$\,=\,\MwuCfrP, Bonferroni-significant).
 Propensity score matching on structural confounders (\PsmPairsN pairs) attenuates the
 composite and Lead Time differences to non-significance, but the Deployment Frequency
-($p$\,=\,\PsmDfP) and Change Failure Rate ($p$\,=\,\PsmCfrP) gaps survive matching ---
-observable confounders do not fully explain either association. A pre-registered
+($p$\,=\,\PsmDfP) and Change Failure Rate ($p$\,=\,\PsmCfrP) gaps persist at $p<0.05$
+uncorrected (neither survives Bonferroni correction over the four matched outcomes) ---
+observable confounders alone do not explain away either association, though the matched
+findings are themselves only suggestive. A pre-registered
 interrupted time series analysis over
 \ItsObsN repository-months (\ItsN repositories with $\geq$12 months pre- and
 post-adoption) finds no significant level or slope change on \emph{any} DORA dimension
@@ -216,7 +218,7 @@ ordinal logistic regression with structural controls.
 
 \textbf{Propensity score matching.} Nearest-neighbour matching on logit propensity
 from ecosystem, log-stars, log-contributors, age, log-forks, release regularity, PR
-velocity, and language purity~\cite{rosenbaum1983,stuart2010}; caliper 0.498\,SD;
+velocity, and language purity~\cite{rosenbaum1983,stuart2010}; caliper 0.2\,SD (0.498 in logit-propensity units);
 balance criterion $|$SMD$|<$0.1 achieved on three of five covariates post-match
 (repository age and PR velocity remain at $|$SMD$|$\,=\,0.13 and 0.12 respectively).
 
@@ -224,12 +226,17 @@ balance criterion $|$SMD$|<$0.1 achieved on three of five covariates post-match
 for the \EventStudyN repositories with $\geq$3 months on each side of adoption.
 
 \textbf{Interrupted time series.} Segmented regression~\cite{bernal2017} with
-repository fixed effects and HC3 robust errors over the extended panel
-(\ItsObsN repository-months), estimating level ($\beta_2$) and slope ($\beta_3$)
+repository fixed effects and HC3 robust errors over an extended 2021--2026 panel
+(\ItsObsN repository-months across all sample repositories, 2,756 in the estimation
+sample), estimating level ($\beta_2$) and slope ($\beta_3$)
 changes at adoption for each DORA outcome. Eligibility: $\geq$12 months pre- and
-post-adoption (\ItsN repositories, clearing the pre-registered threshold; well above
+post-adoption (\ItsN repositories). The pre-registered $\geq$30-repository feasibility
+threshold is unreachable within the primary 2023--2024 window alone (only 17
+repositories have an in-window adoption date, and 0 have 12 months on both sides
+within a 24-month window); the panel was extended specifically to reach it, a disclosed
+deviation from the original design. \ItsN\ is well above
 the eight-observations-per-side minimum for reliable trend
-estimation~\cite{penfold2013}). Robustness: placebo permutation of adoption dates
+estimation~\cite{penfold2013}. Robustness: placebo permutation of adoption dates
 (\PlaceboN permutations per outcome) and threshold sensitivity ($\geq$6 months,
 $n$\,=\,65).
 
@@ -299,9 +306,11 @@ month. No dimension shows a significant level or slope change at $p<0.05$.}
 \subsection{Robustness}
 
 In placebo permutation tests (\PlaceboN random reassignments of adoption dates per
-outcome), all real estimates fall near the median of the permutation null
-(permutation $p\approx$\,0.5), confirming the design would detect genuine effects of
-plausible magnitude. Under the $\geq$6-month eligibility threshold ($n$\,=\,65), the
+outcome), each real estimate's one-sided permutation $p$-value (LT 17.4\%, DF 74.2\%,
+CFR 9.6\%, MTTR 38.2\%) stays within the 5--95\% range a two-sided test would flag as
+anomalous, confirming the real adoption date produces nothing distinguishable from a
+random one; this does not by itself establish the design's power to detect a true
+effect (estimated at $d$\,$\approx$\,0.45--0.5 or larger; see Threats to Validity below). Under the $\geq$6-month eligibility threshold ($n$\,=\,65), the
 LT level shift remains positive (+16.6\,h) and DF's direction is now stable across
 thresholds ($-$1.13 at $\geq$6 vs.\ $-$1.63 at $\geq$12, both negative), unlike an
 earlier iteration of this analysis in which DF's sign reversed across thresholds.
@@ -349,10 +358,14 @@ initially missed by detection entirely and, on backfilling, showed a 71\% adopti
 rate, confirming this gap under-counts rather than over-counts adoption. Unmeasured
 confounding survives PSM by construction~\cite{stuart2010}; a
 Rosenbaum sensitivity analysis~\cite{rosenbaum1983} quantifies rather than merely
-flags this: the already-significant matched DF and CFR results are robust to
-substantial hidden bias in the direction opposite their observed effect (no reversal
-within $\Gamma\in[1,3]$), while Lead Time and the composite score remain matched
-nulls requiring $\Gamma\geq1.55$ in either direction to overturn. \emph{External:}
+flags this: the already-significant matched DF and CFR results are in fact fragile,
+not robust, to hidden bias in the \emph{same} direction as their observed effect ---
+losing significance at $\Gamma$\,=\,1.28 and 1.55 respectively, i.e.\ a hidden
+confounder inflating AI-adoption odds by only 28--55\% would erase either finding ---
+which is consistent with, not contrary to, selection on an unmeasured trajectory
+variable as the explanation the ITS result then rules out causally. Lead Time and the
+composite score remain matched
+nulls requiring $\Gamma\geq1.52$ in either direction to overturn. \emph{External:}
 results generalise to active, release-using OSS repositories, not to enterprise
 settings where field experiments report gains~\cite{cui2025}. \emph{Statistical
 conclusion:} \PostWindowPct\% of adopters adopted after the primary window; many

@@ -21,6 +21,15 @@ gamma_star_worse is the analogous bound for "AI performs worse" turning
 significant, and is the more policy-relevant number when the raw/unmatched
 comparison already pointed toward AI being worse (as it does for CFR).
 
+D-32 (2026-09-08): for an outcome that is ALREADY significant at Gamma=1 (Deploy
+Freq and CFR, since the D-30/D-31 recompute), gamma_star_better/worse in the
+SAME direction as the observed effect are trivially 1.0 -- not informative. The
+informative quantity there is gamma_lose: the smallest Gamma at which the
+conservative (pessimistic) bound p_upper rises above 0.05 in the OBSERVED
+direction, i.e. how much hidden bias would be needed to make the finding stop
+being significant. Computed only for outcomes significant at Gamma=1; blank
+otherwise (gamma_star_better/worse already cover the null case).
+
 Output: analyses/psm_sensitivity.csv
 """
 import numpy as np
@@ -112,7 +121,7 @@ def main():
     print(f"Replication: caliper={caliper:.3f} (logit units, = 0.2 SD of logit PS); "
           f"matched pairs: {len(pairs)}/{n_treated}")
 
-    gammas = np.round(np.arange(1.0, 3.01, 0.05), 2)
+    gammas = np.round(np.arange(1.0, 3.01, 0.01), 2)
     rows = []
     for col, label in OUTCOMES:
         diffs = (t_m[col] - c_m[col]).dropna().values
@@ -136,14 +145,29 @@ def main():
                 g_worse = g
             if g_better and g_worse:
                 break
+
+        # D-32: if already significant at Gamma=1 in one direction, gamma_lose
+        # is the informative bound (see module docstring) -- find it by walking
+        # the SAME direction's conservative (upper) bound up until it exceeds 0.05.
+        g_lose = None
+        sig_at_1 = w is not None and w.pvalue < 0.05
+        if sig_at_1:
+            observed_diffs = diffs if np.median(nz) > 0 else -diffs
+            for g in gammas:
+                p_upper, _ = rosenbaum_bounds(observed_diffs, g)
+                if p_upper > 0.05:
+                    g_lose = g
+                    break
+
         rows.append({
             "outcome": label, "n_pairs": len(diffs),
             "wilcoxon_p_gamma1": round(float(w.pvalue), 4) if w else np.nan,
             "gamma_star_better": g_better,  # bias needed to make "AI better" significant
             "gamma_star_worse": g_worse,    # bias needed to make "AI worse" significant
+            "gamma_lose": g_lose,           # bias needed to LOSE significance (only if sig at Gamma=1)
         })
         print(f"{label:<12} n={len(diffs):>3}  p(Γ=1, two-sided)={rows[-1]['wilcoxon_p_gamma1']}"
-              f"  Γ*(better)={g_better}  Γ*(worse)={g_worse}")
+              f"  Γ*(better)={g_better}  Γ*(worse)={g_worse}  Γ(lose)={g_lose}")
 
     out = ROOT / "analyses" / "psm_sensitivity.csv"
     pd.DataFrame(rows).to_csv(out, index=False)

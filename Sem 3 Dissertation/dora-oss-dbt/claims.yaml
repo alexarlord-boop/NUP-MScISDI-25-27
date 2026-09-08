@@ -294,7 +294,7 @@ claims:
   - id: ai_channels_n
     macro: AiChannelsN
     value: "33"
-    statement: AI detection channels (14 file, 10 reviewer-bot, 9 co-authorship).
+    statement: AI detection channels (15 file, 10 reviewer-bot, 8 co-authorship). Was mis-stated as 14/10/9 pre-D-32; corrected to match detect_ai_signals.py's own docstring.
     source: scripts/detect_ai_signals.py (v4 signal list).
 
   - id: ai_repos_n
@@ -562,22 +562,51 @@ claims:
   # coverage. Added for consistency, matching the existing pattern.
   - id: psm_gamma_composite_better
     macro: GammaCompositeBetter
-    value: "1.4"
-    statement: Rosenbaum Gamma* for "AI better on Composite" turning significant post-match — fragile bound; Composite remains a matched null (p=0.554). Was 1.20 pre-D-30 (D-30 recompute).
+    value: "1.37"
+    statement: Rosenbaum Gamma* for "AI better on Composite" turning significant post-match — fragile bound; Composite remains a matched null (p=0.554). Was 1.4 pre-D-32 (0.05-step grid; D-32 refined the search to a 0.01 step, same qualitative bound). Was 1.20 pre-D-30.
     source: analyses/psm_sensitivity.csv
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Composite"}, col: gamma_star_better}
 
   - id: psm_gamma_composite_worse
     macro: GammaCompositeWorse
-    value: "2.0"
-    statement: Rosenbaum Gamma* for "AI worse on Composite" turning significant post-match — sturdy bound; Composite remains a matched null. Was 2.30 pre-D-30 (D-30 recompute). Was 2.20 pre-D-25.
+    value: "1.97"
+    statement: Rosenbaum Gamma* for "AI worse on Composite" turning significant post-match — sturdy bound; Composite remains a matched null. Was 2.0 pre-D-32 (0.05-step grid). Was 2.30 pre-D-30. Was 2.20 pre-D-25.
     source: analyses/psm_sensitivity.csv
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Composite"}, col: gamma_star_worse}
 
   - id: psm_gamma_lt_both
-    value: "better 1.55 / worse 1.8"
-    statement: Rosenbaum Gamma* for Lead Time, both directions — the sturdiest matched null (p=0.801 at Gamma=1; requires the most hidden bias to overturn either direction), unchanged qualitative role post-D-30. Was better 1.6/worse 1.7 pre-D-30. Was better 1.6/worse 1.75 pre-D-18, better 1.7/worse 1.65 pre-D-25.
+    value: "better 1.52 / worse 1.77"
+    statement: Rosenbaum Gamma* for Lead Time, both directions — the sturdiest matched null (p=0.801 at Gamma=1; requires the most hidden bias to overturn either direction), unchanged qualitative role post-D-30. Was better 1.55/worse 1.8 pre-D-32 (0.05-step grid). Was better 1.6/worse 1.7 pre-D-30.
     source: analyses/psm_sensitivity.csv
+
+  # 2026-09-08 (D-32): found by the second confirming Ch5/Ch6 examiner pass -- for
+  # an outcome already significant at Gamma=1 (DF, CFR since D-30), gamma_star_*
+  # in the SAME direction as the observed effect is trivially 1.0 and NOT the
+  # informative sensitivity quantity; the D-31 fix correctly identified this but
+  # then substituted "Gamma at which the OPPOSITE direction becomes significant"
+  # (unreached within [1,3] for both) as though it were the informative one. It
+  # isn't -- the actually-informative bound is how much hidden bias would be
+  # needed to LOSE significance in the observed direction. Computed via a new
+  # gamma_lose column in psm_sensitivity.py (search the conservative/pessimistic
+  # Rosenbaum bound for the point it crosses p=0.05). Both come out LOW --
+  # DF and CFR's matched significance is fragile, not robust, to hidden bias.
+  # This does not weaken the dissertation's argument -- a fragile matched
+  # association is consistent with, not contrary to, "residual selection on
+  # trajectory" (Ch6 mechanism a) being the explanation ITS then rules out
+  # causally.
+  - id: psm_gamma_df_lose
+    macro: GammaDfLose
+    value: "1.28"
+    statement: Rosenbaum Gamma at which the matched Deploy Freq finding (already significant at Gamma=1, p=0.0154) loses significance -- fragile to hidden bias of only 28% relative odds.
+    source: analyses/psm_sensitivity.csv
+    check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Deploy Freq"}, col: gamma_lose}
+
+  - id: psm_gamma_cfr_lose
+    macro: GammaCfrLose
+    value: "1.52"
+    statement: Rosenbaum Gamma at which the matched CFR finding (already significant at Gamma=1, p=0.0176) loses significance -- fragile to hidden bias of 52% relative odds, though sturdier than Deploy Freq's bound.
+    source: analyses/psm_sensitivity.csv
+    check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "CFR"}, col: gamma_lose}
 
   # ── Ecosystem-specific analysis (H5) ────────────────────────────────────
   # 2026-09-08 (D-30): recomputed with the fixed AI-adoption group (152->181)
@@ -643,8 +672,22 @@ claims:
   - id: its_obs_n
     macro: ItsObsN
     value: "10,968"
-    statement: Repository-month observations in the ITS panel (Jan 2021 - Jun 2026). Unaffected by D-30 (panel size depends on ingest window, not AI-adoption status).
+    statement: Repository-month observations in the full extended panel (Jan 2021 - Jun 2026), across all 341 sample repositories -- NOT the ITS estimation sample (see its_eligible_obs_n). Unaffected by D-30 (panel size depends on ingest window, not AI-adoption status).
     source: analyses/dora_explorer.ipynb (ITS section, §27).
+
+  # 2026-09-08 (D-32): found by the second confirming Ch5/Ch6 examiner pass -- the
+  # dissertation attributed the full 10,968-observation panel to the N=49 ITS
+  # estimation sample; the actual estimation sample (its_eligible=true rows) is
+  # this smaller figure.
+  - id: its_eligible_obs_n
+    value: "2,756"
+    statement: Repository-month observations actually entering the ITS estimation sample (its_eligible=true rows only, N=49 repositories) -- distinct from its_obs_n, the full panel.
+    source: direct query, mart_its_dataset WHERE its_eligible.
+
+  - id: its_primary_window_feasible_n
+    value: "0"
+    statement: Repositories satisfying the pre-registered >=12-month pre/post ITS eligibility criterion within the primary 2023-2024 window alone (as opposed to the extended 2021-2026 panel) -- structurally unsatisfiable in a 24-month window. 17 repositories have a datable adoption month inside the window at all, but none has >=12 months on both sides within it.
+    source: direct query, raw.repo_metadata.ai_adoption_month within primary window.
 
   - id: its_lt_level
     macro: ItsLtLevel
