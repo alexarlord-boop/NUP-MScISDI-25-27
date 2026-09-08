@@ -1510,7 +1510,7 @@ signals simply not among the top 11 shown for space).
   now-resolved "robustness" that never existed for the direction that
   matters), Ch7 (twice), and Appendix A's H5 row.
 - Rewrote Ch6 §6.3 mechanism (a) to state the actual $\Gamma_{\text{lose}}$
-  values (1.28 / 1.55) as the evidence for residual confounding, replacing
+  values (1.28 / 1.52) as the evidence for residual confounding, replacing
   the stale "says nothing about bias in the same direction" framing that
   §5.14.1 was contradicting.
 - Fixed the placebo paragraph to describe what the notebook cell actually
@@ -1579,3 +1579,102 @@ propagation through the document — were correct; this session's fixes are
 therefore expected to move Ch5 to B on #4 at confirmation and Ch6 to A,
 per that examiner's own stated recommendation, but per this project's own
 rule that has not been separately confirmed.
+
+---
+
+**D-34 · Verification-only pass on D-33's fixes: a fourth consecutive
+self-introduced hand-typed-number error, closed by macro registration
+instead of another one-off correction (2026-09-08)**
+
+*Discovery.* Per D-33's own recommendation, a verification-only agent
+(fresh session, not a full re-exam) checked specifically that the nine
+propagation sites, the placebo relabelling, and the channel-count fix from
+D-33 had landed correctly, rather than re-deriving the underlying
+statistics from scratch again. It found three defects, all introduced by
+D-33 itself while writing the fix, not pre-existing:
+
+1. Ch6 §6.3 mechanism (a) stated the $\Gamma_{\text{lose}}$ percentage
+   framing as "28--55\%". The correct figures, taken directly from
+   `analyses/psm_sensitivity.csv` (already stated correctly two entries
+   above in the same paragraph as $\Gamma_{\text{lose}}=1.28$/$1.52$), are
+   28\% and **52\%**, not 55\%. The wrong "1.55/55\%" had propagated into
+   three places: `dissertation.tex`, `paper-draft/main.tex`, and —
+   apparently the original source of the contamination —D-33's own log
+   entry above (now corrected in place, "(1.28 / 1.52)"). Likely cause: an
+   unrelated old Lead Time bound value of 1.55 sitting nearby in context
+   during editing. This is the fourth consecutive fix session (D-31, D-32,
+   D-33, now this pass) in which the session doing the fixing introduced
+   exactly one new small hand-typed-number error into the text it was
+   correcting — each time a different number, same failure mode: a literal
+   not backed by a `claims.yaml` macro drifting from its source.
+2. Abstract's PSM sentence had an awkward double-qualifier construction
+   from the D-33 propagation edit ("...gaps persisted uncorrected, but
+   fragile to hidden bias --- matching on observable confounders does not
+   fully explain either.") — grammatically fine but redundant, and a word
+   the Abstract could not spare (see Check 7 below).
+3. Two of the nine D-33 propagation sites still read as unqualified
+   significance claims: the §5.17 ITS lead-in ("survived propensity score
+   matching") and Ch6 §6.3's closing paragraph ("a matched association
+   that survives confounder control"); the §5.17 sentence also cited the
+   wrong cross-reference (`\S\ref{sec:cross-sectional}` instead of
+   `\S\ref{sec:psm}`).
+
+Also flagged: Check 7 (Abstract word count) had been signed off in D-33 at
+"exactly 400 words," but that count used `texcount -total`'s "Words in
+text" subcategory, which **excludes inline math** — the printed
+$p$-values and $r_{rb}$ values are real content the cap should count. Two
+more reliable methods (`texcount -inc -brief -sum`, and `detex | wc -w`,
+both of which count inline math as words) put it at 414--415 words, over
+the 400-word cap.
+
+*Fixes.*
+- Verified $\Gamma_{\text{lose}}$ = 1.28 (DF) / 1.52 (CFR) directly against
+  `analyses/psm_sensitivity.csv` before editing anything, given the
+  four-session error pattern. Rather than hand-typing the corrected
+  percentage range again (which is exactly how this happened four times
+  running), registered two new `claims.yaml` macros —
+  `gamma_df_lose_pct` = 28 (`\GammaDfLosePct`) and `gamma_cfr_lose_pct` =
+  52 (`\GammaCfrLosePct`) — with a comment recording the root cause, so
+  this specific derived percentage can never again be typed independently
+  of the CSV it comes from. This closes the *class* of error (per D-33's
+  own explicit recommendation), not just this instance.
+- Replaced the hardcoded "28--55\%" in `dissertation.tex` Ch6 §6.3 and the
+  mirrored "1.55...28--55\%" in `paper-draft/main.tex` with the new
+  macros. Corrected D-33's own log entry above.
+- Reworded the Abstract's PSM sentence to remove the redundant closing
+  clause ("gaps persisted at an uncorrected threshold, fragile to hidden
+  bias.") and trimmed an unrelated clause in the LASSO paragraph ("; the
+  Java-vs-Go ecosystem contrast did not survive regularisation.") — freed
+  space for the word-count fix below without changing the sentence's
+  claim.
+- Added "only nominally" and fixed the cross-reference at the §5.17 ITS
+  lead-in; added "only nominally" to Ch6 §6.3's closing paragraph — both
+  now consistent with the other seven D-33 propagation sites.
+- Re-measured the Abstract by `texcount -inc -brief -sum` (398 words) and
+  `detex | wc -w` (397 words) after the two trims above — both reliable
+  methods now under the 400-word cap, though by a narrow 2--3 word margin.
+
+*Not fixed, left open:* same list as D-33's "Not fixed" section
+(Table 5.7 covariate omission, `log_forks` imputation disclosure, Go's
+unflagged $p=0.042$, un-`\ref`'d tables, Figure 5.3's stale "N=300"
+subtitle, the 17-vs-25 ground-truth repository count, hand-typed-but-correct
+Tables 5.2/5.7/5.10, the undisclosed one-sided `rbounds::psens` convention)
+— none probed or touched by this pass.
+
+*Verification.* `scripts/gen_claims.py`: 74 macros regenerated cleanly.
+`check_thesis.py claims`: 46/46 verified, including
+`psm_gamma_df_lose`\,=\,1.28 and `psm_gamma_cfr_lose`\,=\,1.52 directly
+against `analyses/psm_sensitivity.csv`. `check_thesis.py all`: clean
+build (still 73pp, 12-cosmetic-overfull-hbox baseline unchanged, no
+undefined references/citations), clean notebook. `paper-draft/main.tex`
+rebuilds clean with `\GammaDfLosePct`/`\GammaCfrLosePct` resolving with no
+undefined-macro errors (5pp, unchanged). This was a verification-only
+pass, not a full re-exam — it checked that D-33's specific findings were
+correctly fixed, not a fresh re-derivation of the underlying statistics
+(that was already done independently in D-33's own examiner pass). Given
+the narrow, purely-textual nature of what changed here, this is a
+reasonable point to treat Ch5/Ch6 as stable pending the next full
+confirming pass, rather than immediately spawning a fifth one; the
+project's own rule still holds that Ch6's expected move to A on #4 (per
+D-33's examiner) is not independently re-confirmed until that next full
+pass happens.

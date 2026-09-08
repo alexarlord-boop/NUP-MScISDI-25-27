@@ -236,8 +236,7 @@ continuous spectrum rather than discrete elite/laggard bands. LASSO-penalised or
 logistic regression identified release discipline (whether a project uses GitHub Releases
 and how regularly) as the dominant structural predictor of composite tier
 (McFadden~$R^2$\,=\,\McFaddenR), with repository age and PR cycle-time variability as
-significant secondary predictors; the Java-vs-Go ecosystem contrast did not survive
-regularisation.
+significant secondary predictors.
 
 \vspace{0.5em}
 \noindent
@@ -250,8 +249,7 @@ AI-signal repositories ranking significantly higher on composite performance
 to Restore. After propensity score matching on observable confounders
 ($n$\,=\,\PsmPairsN matched pairs), the composite and Lead Time differences attenuated to
 non-significance, but the Deployment Frequency ($p$\,=\,\PsmDfP) and Change Failure Rate
-($p$\,=\,\PsmCfrP) gaps persisted uncorrected, but fragile to hidden bias ---
-matching on observable confounders does not fully explain either.
+($p$\,=\,\PsmCfrP) gaps persisted at an uncorrected threshold, fragile to hidden bias.
 
 \vspace{0.5em}
 \noindent
@@ -1762,7 +1760,7 @@ eligible repositories enter the ITS estimation sample below.
 
 \noindent All four outcomes are null at the 5\% significance level (Figure~\ref{fig:its_panel}),
 including Deploy Frequency and Change Failure Rate, the two dimensions whose matched
-cross-sectional differences survived propensity score matching (\S\ref{sec:cross-sectional};
+cross-sectional differences only nominally survived propensity score matching (\S\ref{sec:psm};
 Table~\ref{tab:psm_outcomes}). Deploy Frequency's point estimate is not merely
 non-significant, it runs \emph{opposite} in sign to the matched finding
 ($\hat\beta_2$\,=\,$-$1.628 rel/mo, 95\% CI [$-$4.552, +1.295], stable at $-$1.129 under
@@ -1981,7 +1979,7 @@ and DORA performance without appearing in any measured covariate. The Rosenbaum 
 CFR findings are themselves \emph{fragile} to hidden bias in the \emph{same} direction as
 their observed effect ($\Gamma_{\text{lose}}$\,=\,\GammaDfLose\ and \GammaCfrLose\
 respectively --- a hidden confounder inflating AI-adoption odds by as little as
-28--55\% would erase either finding), which is exactly the signature unmeasured
+\GammaDfLosePct--\GammaCfrLosePct\%\ would erase either finding), which is exactly the signature unmeasured
 selection-on-trajectory would produce. The ITS design removes this specific threat by
 comparing each repository only to its own past, which is the more credible explanation
 for why the matched associations disappear there.
@@ -2016,7 +2014,8 @@ never generate any detectable artefact, which would bias both the cross-sectiona
 ITS estimates toward the null, though not necessarily by the same amount in each design.
 
 The evidence does not allow discrimination among these four explanations, though (a) is
-the best fit to the specific pattern observed --- a matched association that survives
+the best fit to the specific pattern observed --- a matched association that only
+nominally survives
 confounder control but not a within-repository trend comparison is the signature of
 selection on trajectory, not of insufficient power or observation length alone. A
 well-powered longitudinal study with known adoption dates, longer observation windows,

@@ -612,6 +612,25 @@ claims:
     source: analyses/psm_sensitivity.csv
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "CFR"}, col: gamma_lose}
 
+  # 2026-09-08 (D-34): found by the D-33 verification pass -- the "28--55%" range
+  # hand-typed into dissertation.tex/paper-draft (and into D-33's own DECISIONS.md
+  # entry) was arithmetically wrong: 1.52 (CFR's actual gamma_lose, stated
+  # correctly two entries above) corresponds to 52%, not 55% -- an off-by-a-digit
+  # slip, likely from the OLD Lead Time gamma_star_better value (1.55, unrelated)
+  # sitting nearby in context. Registered as macros so this specific number can
+  # never again be hand-typed independently of the CSV it's derived from.
+  - id: gamma_df_lose_pct
+    macro: GammaDfLosePct
+    value: "28"
+    statement: (GammaDfLose - 1) * 100, i.e. the relative-odds percentage framing of psm_gamma_df_lose (1.28 -> 28%).
+    source: analyses/psm_sensitivity.csv (derived from gamma_lose, outcome=Deploy Freq).
+
+  - id: gamma_cfr_lose_pct
+    macro: GammaCfrLosePct
+    value: "52"
+    statement: (GammaCfrLose - 1) * 100, i.e. the relative-odds percentage framing of psm_gamma_cfr_lose (1.52 -> 52%).
+    source: analyses/psm_sensitivity.csv (derived from gamma_lose, outcome=CFR).
+
   # ── Ecosystem-specific analysis (H5) ────────────────────────────────────
   # 2026-09-08 (D-30): recomputed with the fixed AI-adoption group (152->181)
   # and fixed DF (see D-30). The raw per-ecosystem stratified comparisons got
