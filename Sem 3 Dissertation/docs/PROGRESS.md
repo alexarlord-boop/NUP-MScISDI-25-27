@@ -5,6 +5,26 @@ done — `mise run thesis-done` reminds you). New sessions: read this first.
 
 ## Current status (2026-09-08)
 
+**Third confirming Ch5/Ch6 examiner pass (D-33, 2026-09-08)**: independently
+re-derived every load-bearing D-32 number from the warehouse (PSM match, all
+covariate SMDs, both Rosenbaum Γ_lose bounds) and confirmed the underlying
+statistics are correct — Ch5 graded up to B on analysis. But found D-32's
+Bonferroni/fragility qualification had landed in only 1 of 9 places that
+repeat the same claim (most damaging: §5.18's own H5 verdict still said
+"persist as significant... survive substantial scrutiny," and Ch6 §6.3
+cited a since-superseded "robust" framing that §5.14.1 was simultaneously
+contradicting). Also found two defects D-32 itself introduced: the placebo
+relabelling was wrong for Deploy Frequency specifically (a fixed upper-tail
+share was described as "in the observed direction," which only holds for
+outcomes with a positive estimate), and "33 detection channels" had been
+"fixed" three fix-sessions running by matching a stale code **comment**
+rather than the actual signal-list lengths (true figure: 44). Propagated the
+qualification to all 9 sites, fixed both new bugs, and fixed a formatting
+defect (clipped text) D-32's own rewrite introduced. Full detail:
+DECISIONS.md D-33. **Not yet re-confirmed by a further pass** — the examiner
+who found this recommended Ch5→B, Ch6→A once fixed, but per this project's
+own discipline that grade is not real until a separate session verifies it.
+
 Full 73-page dissertation + 5-page paper draft + Beamer defense deck
 (`defense-deck/`, 24pp), all compile clean, all fed by one claims.yaml
 (zero-drift, 46/46 auto-checked). **Second confirming Ch5/Ch6 examiner pass,
@@ -152,8 +172,8 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
 | 3 Methodology | 2026-09-07 confirming exam (fresh agent, post-D-25/D-26) | C on #3 (confirmed at re-exam; found ~12 new blocking + 16 non-blocking findings the original pass missed) | 2 of ~28 findings fixed (B1/B2, both data bugs, via D-30); ~26 remain — see Open Item 12 |
 | 4 Data & Pipeline | 2026-09-07 confirming exam (fresh agent, post-D-25/D-26) | C on #3, C on #4 (confirmed at re-exam, same pass as above) | Same as Ch3 — 2 of ~28 findings fixed (D-30); ~26 remain — Open Item 12 |
-| 5 Results | 2026-09-08 confirming exam #2 (D-32, post-D-31) | C on #4, C on #6 (found the central RQ4 claim fails its own multiplicity standard + a missing Rosenbaum bound; both fixed, confirming re-exam not yet re-run) | Fixed: Bonferroni disclosure, real Γ(lose) bounds computed, 23-vs-17 contradiction, wrong "17 qualify" figure, ITS obs-count misattribution, placebo mislabel+overreach, Ch4/Ch5 CFR-table contradiction, several minor items (D-32). #6 held at C by 19-section flat structure (only 2 subsections in the chapter) — not yet restructured. Not fixed: stale notebook interpretive markdown, unused figures (Open Items 14/15) |
-| 6 Discussion | 2026-09-08 confirming exam #2 (D-32, post-D-31) | B on #4 (unchanged — D-32's findings were mostly in Ch5; Ch6's D-31 fixes held up), B on #6 | No Ch6-specific fixes needed this round beyond mirroring the Rosenbaum fragility finding into mechanism (a)'s framing |
+| 5 Results | 2026-09-08 confirming exam #3 (D-33, post-D-32) | B on #4 (up from C — examiner independently re-derived every load-bearing number from the warehouse and confirmed the computations correct), C on #6 (unchanged, structural) | Fixed: propagated Bonferroni/fragility qualification to 9 sites (was in 1), Ch6 §6.3 circular reference, DF placebo mislabel, "33 channels" corrected to 44 (traced to code, not a stale comment, 3rd attempt), a formatting defect D-32 introduced (D-33). #6 still held at C by the 19-section flat structure. Not fixed (non-blocking, Open Items 17-20 below): Table 5.7 covariate omission, log_forks disclosure, Go-stratum multiplicity note, uncited tables, stale Figure 5.3 title, ground-truth category count, Rosenbaum sidedness disclosure |
+| 6 Discussion | 2026-09-08 confirming exam #3 (D-33, post-D-32) | B on #4 (examiner's stated recommendation is A once D-33's fixes are confirmed — not yet re-checked), B on #6 | §6.3 mechanism (a) rewritten to lead with the actual Γ_lose fragility finding instead of a stale "robust" framing that a different section was simultaneously contradicting (D-33) |
 | 7 Conclusions | — | — | checked post-D-18 (no changes needed then); D-28 found and fixed a stale MTTR/external-tracker % in Research Limitations (was never number-free — still never formally examined) |
 | Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
 
@@ -313,14 +333,16 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
     — deliberately not attempted alongside D-30 to keep that session's scope to
     the two data-correctness bugs it was chartered to fix.
 
-13. ~~Ch5/Ch6 confirming re-exam is due again~~ — **run twice more, 2026-09-08
-    (D-31, D-32)**. D-31 found and fixed a real ordinal-regression bug; a second
-    confirming pass (D-32) then found the central RQ4 significance claim didn't
-    clear its own Bonferroni bar and a missing Rosenbaum bound, both now fixed.
-    A third confirming pass would follow the established pattern but is not
-    separately queued — same threshold judgment call as after any fix session,
-    though the fix volume in D-32 (8 blocking findings) suggests one is
-    warranted before treating Ch5/6 as stable.
+13. ~~Ch5/Ch6 confirming re-exam is due again~~ — **run three more times,
+    2026-09-08 (D-31, D-32, D-33)**. D-31 found and fixed a real
+    ordinal-regression bug; D-32 found the central RQ4 significance claim
+    didn't clear its own Bonferroni bar and a missing Rosenbaum bound; D-33
+    found D-32's fix had landed in only 1 of 9 places asserting the same
+    claim, plus two new small bugs D-32 itself introduced. Each pass has
+    found the previous pass's fix incomplete or introduced-a-new-issue —
+    a fourth confirming pass (verification-only, not another full
+    examination, per the D-33 examiner's own recommendation) is warranted
+    before treating Ch5/6 as stable, but is not separately queued yet.
 
 14. **Stale pre-D-30 interpretive markdown in ~6 notebook cells throughout the
     RQ4 sections** (found by D-31's confirming exam, not fixed — deferred,
@@ -352,6 +374,41 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
     Appendices that point into it) — judged too large to bundle into D-32's
     scope. Do this as its own, careful pass, verifying every `\ref{}` still
     resolves afterward.
+
+17. **Table 5.7 (PSM covariate balance) omits 7 of 12 matched covariates,
+    including the single worst residual imbalance** (found by D-33, not
+    fixed — non-blocking but touches Ch6 §6.5's Rust argument): the table
+    reports the 5 continuous covariates only; the 6 ecosystem dummies are
+    untabulated, and the worst matched imbalance among them (`eco_Rust`,
+    |SMD|\,=\,0.257) is exactly the covariate Ch6 §6.5 builds a theoretical
+    claim on. Report all 12, or state explicitly that ecosystem-dummy
+    balance isn't tabulated and give the worst value.
+
+18. **`log_forks` (48.1\% missing) and `release_regularity` (18.5\% missing)
+    are median-imputed into the PSM/RQ3 feature matrices with no
+    disclosure** (found by D-33, not fixed — non-blocking): only MTTR's
+    imputation is currently disclosed (§4.5, §6.6). One sentence each in
+    §5.14 and §5.6.
+
+19. **Several minor Ch5 provenance/consistency gaps** (found by D-33, not
+    fixed — non-blocking, bundle into a future pass): Go's ecosystem-AI-DF
+    stratum ($p$\,=\,0.042) is called "significant" without the same
+    multiplicity note the chapter applies everywhere else; Table 5.3 (GMM
+    profiles) and 4 of 5 Appendix tables are never `\ref`'d from the body;
+    Figure 5.3's embedded PNG title still reads "N=300" against its n=341
+    caption (stale `matplotlib` call in notebook cell 37); "manual
+    validation of 17 repositories across four confidence categories"
+    should be "17 across three categories" (`gt_results.json` has 25 repos
+    in 5 categories; 17\,=\,A+B+C); several correct-but-hand-typed
+    literal tables (5.2, 5.7, 5.10) aren't macro-backed; the Rosenbaum
+    $\Gamma_{\text{lose}}$ search's one-sided-vs-two-sided convention
+    (standard `rbounds::psens` practice, not wrong) isn't disclosed in
+    Table 5.9's caption.
+
+20. **A fourth confirming pass on Ch5/Ch6 is recommended before treating them
+    as stable** (per the D-33 examiner's own advice) — but as a
+    verification-only check against the specific fixes in D-33, not another
+    full re-examination. Not yet queued.
 
 ## Tooling Assessment (2026-08-16)
 

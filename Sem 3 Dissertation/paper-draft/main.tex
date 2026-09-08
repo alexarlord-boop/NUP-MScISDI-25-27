@@ -193,10 +193,10 @@ the sample; $\geq$5 releases for DF, met by 77\%; MTTR structurally missing for 
 
 \subsection{AI Adoption Detection}
 
-We detect adoption via \AiChannelsN channels in three families: (i)~14 file-based
+We detect adoption via \AiChannelsN channels in three families: (i)~21 file-based
 signals (assistant configuration files such as \texttt{AGENTS.md}, agent workflow
-definitions); (ii)~10 PR reviewer bots (CodeRabbit, Gemini Code Assist, Copilot
-reviews); (iii)~9 commit co-authorship trailer patterns (Claude, Copilot, Gemini).
+definitions); (ii)~12 PR reviewer bots (CodeRabbit, Gemini Code Assist, Copilot
+reviews); (iii)~11 commit co-authorship trailer patterns (Claude, Copilot, Gemini).
 \AiReposN repositories (\AiRatePct\%) show at least one signal; \TierOneN meet
 high-confidence (Tier-1) criteria. Manual validation of 17 repositories across
 confidence strata confirmed 82\% precision. Signals are dated, giving each adopter an
@@ -269,8 +269,8 @@ The event study (\EventStudyN repositories) finds no significant pre/post change
 (LT $\Delta$\,=\,$-$50.7\,h, $p$\,=\,0.893; releases $\Delta$\,=\,$-$0.21/month,
 $p$\,=\,0.794). The ITS estimates (Table~\ref{tab:its}, Fig.~\ref{fig:its}) are null
 on all four dimensions --- including Deployment Frequency and CFR, the two
-dimensions whose matched cross-sectional association survived confounder control
-above. Lead Time shows the most informative pattern: a positive
+dimensions whose matched cross-sectional association only nominally survived confounder
+control above (uncorrected, and fragile to hidden bias). Lead Time shows the most informative pattern: a positive
 level shift of \ItsLtLevel\,h (95\%~CI \ItsLtCi, $p$\,=\,\ItsLtP)---review cycles
 \emph{lengthening} at adoption---with a small negative slope suggesting gradual
 reversion. CFR shows a positive (worsening) level change (+0.008, $p$\,=\,0.108),
@@ -376,7 +376,8 @@ post-adoption series remain short.
 We provide the first repository-level, pre-registered evidence on whether AI coding
 assistant adoption changes DORA delivery metrics in open source. Matched
 cross-sectional comparisons find real-looking associations --- higher Deployment
-Frequency, worse Change Failure Rate --- that survive confounder control, but the
+Frequency, worse Change Failure Rate --- that persist nominally after matching (uncorrected;
+fragile to modest hidden bias), but the
 causal ITS design finds no effect on any dimension; lead time, if anything, lengthens
 at adoption. The gap between these two answers is itself the paper's central result:
 for AI coding tools in OSS, matching on observables is not a reliable substitute for

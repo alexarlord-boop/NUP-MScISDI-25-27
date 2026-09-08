@@ -291,11 +291,15 @@ claims:
     check: {type: row_value, file: analyses/rf_feature_importance.csv, where: {feature: release_to_pr_ratio}, col: imp_mean}
 
   # ── AI signal detection (RQ4) ──────────────────────────────────────────
+  # 2026-09-08 (D-33): D-32's "15/10/8=33" fix matched detect_ai_signals.py's own
+  # stale module docstring, not the actual FILE_SIGNALS/PR_SIGNALS/COMMIT_SIGNALS
+  # lists in the same file (21/12/11=44), nor raw.ai_signals' 44 distinct
+  # signal_keys. Corrected against the code and the warehouse, not a comment.
   - id: ai_channels_n
     macro: AiChannelsN
-    value: "33"
-    statement: AI detection channels (15 file, 10 reviewer-bot, 8 co-authorship). Was mis-stated as 14/10/9 pre-D-32; corrected to match detect_ai_signals.py's own docstring.
-    source: scripts/detect_ai_signals.py (v4 signal list).
+    value: "44"
+    statement: AI detection channels (21 file, 12 reviewer-bot, 11 co-authorship). Was mis-stated as 33 (15/10/8, then 14/10/9) through D-32 -- all three prior values matched a stale docstring comment, never the actual FILE_SIGNALS/PR_SIGNALS/COMMIT_SIGNALS lists or raw.ai_signals itself.
+    source: scripts/detect_ai_signals.py (FILE_SIGNALS/PR_SIGNALS/COMMIT_SIGNALS list lengths); verified against COUNT(DISTINCT signal_key) in raw.ai_signals.
 
   - id: ai_repos_n
     macro: AiReposN
@@ -713,24 +717,31 @@ claims:
     statement: Placebo permutations. D-30 fixed the placebo cell's "actual β2" markers, hardcoded as stale literals in the notebook code (not just display) -- pulled live from the regression cell instead. D-31 found the fix existed only in the un-executed source notebook and was never actually run (the executed artifact, and its_robustness.png, still reflected the stale comparison) -- re-executed. D-31 also found no permutation p-values were ever printed anywhere in the repository, so the "near 50%" prose claim had no checkable provenance at all; added a print statement and registered the real values below.
     source: analyses/dora_explorer.ipynb (ITS robustness, §27b); its_robustness.png.
 
-  - id: placebo_pctile_lt
+  # 2026-09-08 (D-33): renamed from "percentile" (D-31's label) -- the notebook cell
+  # computes np.mean(permuted_beta2 >= actual_beta2)*100, a fixed UPPER-TAIL share,
+  # not a percentile and not "the share in the observed direction" (D-32's label,
+  # also wrong for one outcome). For LT/CFR/MTTR (positive actual beta2) the
+  # upper-tail share equals the one-sided p in the observed direction; for DF
+  # (negative actual beta2) it does not -- DF's 74.2% upper-tail share is a
+  # ~25.8% lower-tail share in ITS OWN observed (negative) direction. See D-33.
+  - id: placebo_upper_tail_lt
     value: "17.4%"
-    statement: Lead Time's actual ITS beta2 percentile within its 500-permutation null distribution (D-31).
+    statement: Lead Time's actual ITS beta2 upper-tail share within its 500-permutation null distribution -- equals the one-sided p in LT's own (positive) observed direction.
     source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
 
-  - id: placebo_pctile_df
+  - id: placebo_upper_tail_df
     value: "74.2%"
-    statement: Deploy Frequency's actual ITS beta2 percentile within its 500-permutation null distribution (D-31).
+    statement: Deploy Frequency's actual ITS beta2 upper-tail share within its 500-permutation null distribution. DF's actual estimate is negative, so this corresponds to a ~25.8% LOWER-tail share in DF's own observed direction, not 74.2%.
     source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
 
-  - id: placebo_pctile_cfr
+  - id: placebo_upper_tail_cfr
     value: "9.6%"
-    statement: Change Failure Rate's actual ITS beta2 percentile within its 500-permutation null distribution (D-31).
+    statement: Change Failure Rate's actual ITS beta2 upper-tail share within its 500-permutation null distribution -- equals the one-sided p in CFR's own (positive) observed direction.
     source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
 
-  - id: placebo_pctile_mttr
+  - id: placebo_upper_tail_mttr
     value: "38.2%"
-    statement: MTTR's actual ITS beta2 percentile within its 500-permutation null distribution (D-31).
+    statement: MTTR's actual ITS beta2 upper-tail share within its 500-permutation null distribution -- equals the one-sided p in MTTR's own (positive) observed direction.
     source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
 
   - id: thresh6_n

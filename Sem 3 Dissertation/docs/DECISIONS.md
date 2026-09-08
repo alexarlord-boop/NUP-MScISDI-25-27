@@ -1452,3 +1452,130 @@ as narrative-only entries), clean build (73pp, up from 71), clean notebook.
 session (`\gtrsim`/`\lesssim` are undefined without `amssymb`, which neither
 document loads; replaced with plain `\approx`-based phrasing) — both rebuild
 clean, 5pp and 24pp respectively, unchanged from pre-D-32.
+
+---
+
+**D-33 · Third confirming Ch5/Ch6 examiner pass (post-D-32): fix propagated to
+one location out of nine, a mislabelled placebo statistic, and a channel count
+that traced to a stale code comment for three fix sessions running
+(2026-09-08)**
+
+*Discovery.* A fourth confirming pass (fresh agent) independently re-derived
+every load-bearing D-32 number from the warehouse from scratch (the 58/181
+PSM match, all five covariate SMDs, both Rosenbaum $\Gamma_{\text{lose}}$
+bounds) and confirmed the underlying statistics were computed correctly —
+**graded Ch5 up to B on criterion #4** on that basis. But it found the
+Bonferroni/fragility qualification D-32 added had landed in exactly one
+place (Table 5.8 and its immediate prose, §5.14) while **eight other
+locations throughout the document still asserted the unqualified claim**:
+the Abstract (twice), §5.12, §5.18 (the chapter's own H5 verdict — "persist
+as significant even among matched pairs... survive substantial scrutiny"),
+Ch6 §6.3, Ch7 (twice), and Appendix A. Worst among these: Ch6 §6.3
+mechanism (a) described the Rosenbaum bounds as showing the matched
+findings "robust... but that robustness says nothing about [same-direction
+bias]" — while §5.14.1 cited *this exact paragraph* as its own supporting
+authority for the opposite conclusion ("fragile"), a closed loop where each
+half pointed at the other for a conclusion neither actually held.
+
+Also found: two defects D-32 itself introduced while fixing other things.
+(1) The placebo-test relabelling described all four values as "one-sided
+$p$-values... in the observed direction," but the notebook cell computes a
+**fixed upper-tail share** regardless of sign; for three outcomes (positive
+$\hat\beta_2$) these coincide, but Deploy Frequency's estimate is negative,
+so its reported 74.2% is actually a $\sim$25.8% share in its own observed
+(negative) direction — the number was transcribed correctly, only the label
+was wrong, and only for that one outcome. (2) The "33 detection channels
+(15 file / 10 PR / 8 commit)" figure D-30 registered against
+`detect_ai_signals.py`'s own module **docstring** — which is itself a stale
+v4-era comment that also claims "300 repositories" and other superseded
+figures — rather than against the actual `FILE_SIGNALS`/`PR_SIGNALS`/
+`COMMIT_SIGNALS` list lengths in the same file (21/12/11\,=\,**44**) or
+`raw.ai_signals`' 44 distinct `signal_key` values. This one literal has now
+been "fixed" three times (D-30: 14/10/9→33; this pass's predecessor found
+it was still wrong at 33; corrected here to 44) without anyone checking it
+against the code that actually produces the number, only against a comment
+describing an earlier version of that code. Appendix D's table footnote
+compounded this: it claimed "22 additional signals... omitted" when the
+correct figure is 33, of which 14 (not 0) have nonzero matches
+(`greptile_review`, `ellipsis_review`, `devin_coauth`, etc. — legitimate
+signals simply not among the top 11 shown for space).
+
+*Fixes.*
+- Propagated the multiplicity/fragility qualification to all nine sites:
+  Abstract (kept to the 400-word cap by trimming an unrelated clause
+  elsewhere in the same paragraph), §5.12, §5.18 (rewritten to state the
+  $\Gamma_{\text{lose}}$ values directly rather than asserting unqualified
+  significance), Ch6 §6.3's lead-in and its mechanism (a) paragraph
+  (rewritten to lead with the fragility finding instead of citing a
+  now-resolved "robustness" that never existed for the direction that
+  matters), Ch7 (twice), and Appendix A's H5 row.
+- Rewrote Ch6 §6.3 mechanism (a) to state the actual $\Gamma_{\text{lose}}$
+  values (1.28 / 1.55) as the evidence for residual confounding, replacing
+  the stale "says nothing about bias in the same direction" framing that
+  §5.14.1 was contradicting.
+- Fixed the placebo paragraph to describe what the notebook cell actually
+  computes (a fixed upper-tail share) rather than a claim about observed
+  direction, and to state Deploy Frequency's own-direction figure
+  ($\sim$25.8%) explicitly rather than leaving the reader to work it out.
+  Relabelled the corresponding `claims.yaml` entries from `placebo_pctile_*`
+  to `placebo_upper_tail_*` with statements that say what they are.
+  Mirrored in `paper-draft`.
+- Re-registered `ai_channels_n` = 44 (21/12/11) against
+  `FILE_SIGNALS`/`PR_SIGNALS`/`COMMIT_SIGNALS`'s actual list lengths and an
+  independent `COUNT(DISTINCT signal_key)` query, not the docstring.
+  Propagated to all four dissertation.tex sites (two now use the
+  `\AiChannelsN` macro instead of a hand-typed literal, closing a
+  hard-constraint-#1 gap at the same time) and Appendix D's caption and
+  footnote (corrected omitted-count and matched-vs-unmatched split).
+  Mirrored the 21/12/11 breakdown in `paper-draft`.
+- Also fixed while in scope: reworded the Rosenbaum-bounds sentence in
+  §5.14.1 that was overflowing into the right margin (a genuine
+  D-32-introduced formatting defect, 71.9pt overfull hbox clipping
+  `scripts/psm_sensitivity.py`'s filename on the page); reconciled "five
+  analytic approaches" (§5.18) against "six analytic designs" (§5.10) by
+  naming the ecosystem breakdown as a moderator analysis excluded from the
+  five that directly adjudicate H5, rather than picking one number and
+  hoping the other page matches (repeats the exact defect class D-32's own
+  entry says it fixed, and hadn't).
+
+*Not fixed, left open (non-blocking; tracked as PROGRESS.md open items):*
+Table 5.7 reports 5 of 12 matched covariates and omits the worst residual
+imbalance (`eco_Rust`, |SMD|\,=\,0.257) — directly relevant to Ch6 §6.5's
+Rust theoretical argument; `log_forks` is 48.1% missing and
+median-imputed into the PSM/RQ3 feature matrices, undisclosed; Go's
+ecosystem-stratum $p$\,=\,0.042 is called "significant" without the same
+multiplicity note applied everywhere else in the chapter; Table 5.3 (GMM
+profiles) and four of five Appendix tables are never `\ref`'d from the
+body; Figure 5.3's own embedded PNG title still reads "N=300" against a
+n=341 caption (stale `matplotlib` `set\_title` call in notebook cell 37,
+not yet fixed); the ground-truth validation paragraph says "17
+repositories across four confidence categories" when `gt_results.json`
+holds 25 repositories across five categories (17 is A+B+C, three
+categories, with the arithmetic on precision itself unaffected); several
+hand-typed literal tables (5.10, 5.2, 5.7) are numerically correct but not
+macro-backed; and the Rosenbaum $\Gamma_{\text{lose}}$ search uses a
+one-sided 0.05 bound to walk from a two-sided significance test, which is
+the standard `rbounds::psens` convention and not wrong, but is undisclosed
+in the table caption. None of these change any conclusion; all are
+provenance/completeness gaps an examiner could still probe.
+
+*Verification.* `check_thesis.py all`: 46/46 claims (registry additions:
+`ai_channels_n` corrected in place; `placebo_pctile_*` renamed to
+`placebo_upper_tail_*` with corrected statements), clean build (still
+73pp), clean notebook, overfull-hbox count back to the 12-cosmetic
+baseline (was briefly 13 after D-32's own Rosenbaum rewrite introduced the
+71.9pt clipping box this session fixed). Abstract re-measured at exactly
+400 words after the propagation edits (was 385 before this session's
+additions; trimmed elsewhere in the same paragraphs to stay at the cap
+rather than exceed it). `paper-draft` mirrors the propagation and channel-count
+fixes (5pp, unchanged); `defense-deck` needed no text changes (its RQ4
+table already stated the fragility finding from D-32, and it has no
+hand-typed channel-count breakdown, only the auto-updating
+`\AiChannelsN` macro) but was rebuilt to pick up the new macro value (24pp,
+unchanged). The examiner who found these issues independently re-derived
+every number in Findings 1 (the propagation gap) and graded Ch5 up to B
+specifically because the underlying computations — as opposed to their
+propagation through the document — were correct; this session's fixes are
+therefore expected to move Ch5 to B on #4 at confirmation and Ch6 to A,
+per that examiner's own stated recommendation, but per this project's own
+rule that has not been separately confirmed.
