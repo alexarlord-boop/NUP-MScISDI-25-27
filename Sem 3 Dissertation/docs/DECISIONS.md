@@ -1187,3 +1187,135 @@ that round to zero at the source CSV's own decimal precision (e.g. CFR's
 p=9.0e-07), so claims can honestly state "$p<0.0001$" with an automated
 check rather than a false-precision point estimate. `paper-draft` (5pp,
 was 4pp) and `defense-deck` (24pp) both rebuild clean.
+
+---
+
+**D-31 · Confirming Ch5/Ch6 examiner pass (post-D-30) found a real statistical bug,
+two rewrite-introduced inconsistencies, and 6 more disclosure gaps — all fixed
+(2026-09-08)**
+
+*Discovery.* A confirming examiner re-exam of Ch5/Ch6 (fresh-agent session,
+following D-30's rewrite) graded both back down to C (from B at D-28) and
+found 9 blocking findings plus 14 non-blocking ones. Three were genuinely new
+defects this session introduced or missed, not pre-existing issues the
+confirming pass merely surfaced:
+
+- **A real code bug in the Tier-1 Sensitivity ordinal regression**, predating
+  D-30 but never caught: `df15["is_tier1"] = df15["ai_tier"] == 1` compares a
+  nullable-Int DuckDB column to 1, which returns `<NA>` (not `False`) for the
+  160 non-adopters. `is_tier1_f = is_tier1.astype(float)` then turns those
+  into `NaN`; `dropna()` in `run_olr15` silently drops the entire non-AI
+  comparison group, leaving 100 Tier-1-only rows on which the (now-constant)
+  AI predictor gets removed by the `std()>1e-8` filter — so the reported
+  "OR=0.149 univariate / 0.993 controlled" was actually `exp()` of the
+  model's first cutpoint and the `repo_age_months` coefficient respectively,
+  neither of which is the AI effect. The resulting prose ("pure confounding
+  … no independent effect") directly contradicted the next sentence (Tier-1
+  adopters rank significantly *higher* on composite, same paragraph).
+  **Fixed**: `(df15["ai_tier"] == 1).fillna(False)` in notebook cell
+  `s15a-code`. Corrected values: univariate OR=2.150 (p=0.0009) → controlled
+  OR=1.410 (p=0.266) — the same selection-attenuation shape as the all-AI
+  result, not a contradiction of it.
+- **The PSM outcomes table silently mixed two different statistical tests
+  in one p-value column** — a defect D-30 itself introduced by pointing
+  `\PsmDfP`/`\PsmCfrP` at `psm_sensitivity.csv` (a paired Wilcoxon
+  signed-rank test) while the table's other two rows and all four medians/
+  r_rb values came from the notebook's own `s23-code` cell (an
+  independent-samples Mann-Whitney U test on the matched groups) — two
+  different, not-expected-to-agree computations. **Fixed**: added a
+  `psm_outcomes.csv` export to `s23-code` itself and re-pointed
+  `psm_df_p`/`psm_cfr_p` at it, so the whole table is now one consistent
+  test (DF p=0.0154, CFR p=0.0201, both still significant); the caption now
+  states which test is used and why the Rosenbaum table's numbers legitimately differ.
+- **The D-30 Rosenbaum-sensitivity rewrite contained two incompatible
+  definitions of Γ\* in adjacent sentences** — one claiming it now measures
+  hidden bias needed to *overturn* an already-significant finding, the next
+  correctly reverting to the original *make-significant* definition (from
+  which Γ\*=1.0 being "trivially the baseline" actually follows). **Fixed**:
+  removed the contradictory sentence; added an explicit caveat that
+  Rosenbaum bounds say nothing about hidden bias in the *same* direction as
+  the observed effect, cross-referenced to Ch6's mechanism (a).
+
+*Also found and fixed (real disclosure/correctness gaps, some pre-existing,
+some D-30-introduced):*
+- **CFR proxy degeneracy, never disclosed where the headline CFR result is
+  argued.** `change_failure_rate_proxy` is exactly 0 for 278/341 repos
+  (81.5%); the entire CFR finding decodes to hotfix-labelling *incidence*
+  (46/181 AI adopters vs. 11/160 non-adopters have ≥1 hotfix-labelled PR),
+  not a failure-rate magnitude difference. Added the decode to
+  §5.12/§6.3/§5.18 and downgraded CFR from co-equal to a caveated
+  corroborator of the Deploy Frequency finding throughout.
+- **"No significant interaction for any of the six ecosystems" was wrong**
+  (the interaction model has five terms; Go is the omitted reference), and
+  **the 41 D-30-backfilled repos are silently excluded** from both the
+  per-ecosystem strata and the interaction model (folded into no group at
+  all) — the single most AI-dense stratum in the sample, which D-30's own
+  "splitting 181 adopters six ways" explanation for the raw-vs-interaction
+  disagreement doesn't account for (only 152 are actually in that model).
+  Fixed the count, disclosed the exclusion, and added it as a third
+  candidate explanation.
+- **The ITS's pre-registered feasibility rule (≥30 eligible repos) fails on
+  the window it was written for** — 17 qualify on the primary 2023–24
+  window, which the notebook's own earlier check already flags as
+  "NOT feasible → fallback". N=49 is reached only via the extended
+  2021–2026 panel. This was stated as fact (panel spans 2021–2026) but
+  never connected to the pre-registration claim, which previously read as
+  "the achieved N exceeds the threshold and proceeds as planned." Rewrote
+  both the Methodology (§1) and Results (§5.17) mentions to disclose this
+  as a deviation, not an unmodified success.
+- **The ITS placebo-test fix from D-30 existed only in the source notebook
+  and was never actually re-executed** — the committed executed notebook
+  (and `its_robustness.png`) still reflected the pre-D-30 hardcoded
+  literals D-30 believed it had fixed. Also, no permutation p-values were
+  ever printed anywhere in the repository, so the prose's "near 50%" claim
+  had no checkable provenance. Added a print statement, re-executed, and
+  replaced "near 50%" with the real per-outcome percentiles (LT 17.4%, DF
+  74.2%, CFR 9.6%, MTTR 38.2%).
+- **The ITS Deploy Frequency point estimate is negative** ($\hat\beta_2$=−1.628,
+  stable at −1.129 under the ≥6-month threshold), opposite in sign to the
+  matched cross-sectional finding it is meant to contrast with — stronger
+  evidence against the matched association reflecting a causal effect than
+  a same-signed null, and previously never stated. Added to §5.17 and §6.3.
+- **Two stale literals D-30's own sweep missed**: H1's Java-vs-Go DF p-value
+  (still said 0.778 at one call site; `claims.yaml` itself recorded "Was
+  0.778 pre-D-30" — the macro existed and was used elsewhere, just not
+  here) and the DF log-Contributors coefficient (still said the pre-D-30
+  β=0.095/p=0.002 in both Ch5 prose and the Appendix A table). Fixed all
+  three sites.
+
+*Also fixed, lower-severity:* an inverted claim about Rust's ecosystem
+interaction coefficient (stated as "smallest effect"; it is actually the
+largest in magnitude and the only negative one); "approximately normal with
+slight right skew" when the distribution's skewness is −0.06 (essentially
+symmetric); "false negatives" mislabelling 3 unconfirmed ground-truth
+positives; a signal-channel category split that didn't match
+`detect_ai_signals.py`'s own docstring (14/10/9 → 15/10/8); a GMM
+cluster-profile discussion that never remarked on the "Higher" cluster
+having *lower* median Deploy Frequency than "Lower"; six `\S\ref{}`
+cross-references pointing at the wrong section (added `\label`s for
+`sec:psm`, `sec:ecosystem`, `sec:its` to fix them); and orientation
+paragraphs added under three previously-empty RQ section headings (§5.1,
+§5.6, §5.10) that had no content of their own before their first
+subsection, hurting the chapter's RQ-grouping structure.
+
+*Not fixed, left open (genuinely non-blocking, deferred for time):*
+stale pre-D-30 interpretive markdown in ~6 other notebook cells throughout
+the RQ4 sections (`s23-interp`, `s15-interp`, `h5-interp`, `h5-cross-md`,
+`f2232b55`, `rq-map`) that contradict the current dissertation text if read
+directly — a reproducibility-artifact liability, not a thesis-text defect;
+and several generated-but-unused figures (`psm_results.png`,
+`its_robustness.png`, `ecosystem_ai_interaction.png` etc.) that could
+strengthen the chapter but aren't required. Tracked as new PROGRESS.md open
+items.
+
+*Verification.* `check_thesis.py all`: 44/44 claims (registry grew from 44
+to 50-plus checkable+narrative entries — new `tier1_or_*` ×4, `psm_outcomes.csv`-
+backed `psm_df_p`/`psm_cfr_p`, `cfr_tied_zero_n` and its two incidence
+siblings, `placebo_pctile_*` ×4), clean build (71pp, up from 68), clean
+notebook (re-executed twice more this session: once to apply B1+B7's source
+fixes, once more after a syntax bug in the first patch — an unescaped
+apostrophe broke a Python comment — was caught and fixed before the
+recompute was trusted). `paper-draft` and `defense-deck` both rebuild clean
+on the updated macros (PSM p-values changed value under the hood; no
+narrative changes needed in either, since both already used `\PsmDfP`/
+`\PsmCfrP` rather than literals).

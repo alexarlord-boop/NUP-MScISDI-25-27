@@ -411,6 +411,29 @@ claims:
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Change Failure rank}, col: r_rb}
 
+  # 2026-09-08 (D-31): CFR proxy degeneracy, found by the confirming Ch5/Ch6 examiner
+  # pass -- change_failure_rate_proxy is exactly 0 for the great majority of the
+  # sample, so cfr_rank is effectively 3-valued and the whole CFR headline result
+  # reduces to hotfix-labelling incidence. No existing CSV export carries these
+  # figures (they're a direct property of mart_dora_proxies, not any analysis
+  # output), so no automated check -- verified 2026-09-08 by direct warehouse query
+  # against the live raw.repo_metadata/mart_dora_proxies join, same convention as
+  # gt_precision/lt_min_prs below.
+  - id: cfr_tied_zero_n
+    value: "278/341 (81.5%)"
+    statement: Sample repositories with change_failure_rate_proxy exactly 0 -- cfr_rank is effectively three-valued (0.5 neutral-coalesced / ~0.171 tied-zero / <0.171), not continuous.
+    source: direct query, mart_dora_proxies.change_failure_rate_proxy.
+
+  - id: cfr_ai_hotfix_incidence
+    value: "46/181 (25.4%)"
+    statement: AI-signal repositories with at least one hotfix-labelled merged PR (change_failure_rate_proxy > 0). The CFR headline result decodes to a difference in labelling incidence, not failure-rate magnitude.
+    source: direct query, mart_dora_proxies.change_failure_rate_proxy > 0, joined to raw.repo_metadata.ai_tier.
+
+  - id: cfr_nonai_hotfix_incidence
+    value: "11/160 (6.9%)"
+    statement: Non-AI repositories with at least one hotfix-labelled merged PR.
+    source: direct query, mart_dora_proxies.change_failure_rate_proxy > 0, joined to raw.repo_metadata.ai_tier.
+
   - id: mwu_mttr_p
     macro: MwuMttrP
     value: "0.4981"
@@ -427,6 +450,41 @@ claims:
     value: "0.970 (p=0.900)"
     statement: AI ordinal OR after confounder control (+ repo controls + ecosystem FE) — attenuates fully to null, more cleanly than pre-D-30 (was borderline at p=0.064; now p=0.900). Sharpens the selection-effect reading. Was 0.640 (p=0.064) pre-D-30. Was 0.631 (p=0.057) pre-D-18, 0.722 (p=0.171) pre-D-25.
     source: analyses/dora_explorer.ipynb (H5 ordinal regression section).
+
+  # 2026-09-08 (D-31): found by the confirming Ch5/Ch6 examiner pass. Notebook cell
+  # s15a-code computed ai_tier == 1 on a nullable-Int column, which returns <NA> (not
+  # False) for the 160 non-adopters; is_tier1_f = is_tier1.astype(float) then silently
+  # turned those into NaN, dropna() dropped the whole non-AI comparison group, and the
+  # is_tier1_f predictor (now constant across the remaining 100 Tier-1-only rows) was
+  # removed by the std()>1e-8 filter -- so the reported OR was actually the FIRST
+  # SURVIVING CONTROL's coefficient, not the AI indicator. Fixed with
+  # `(df15["ai_tier"] == 1).fillna(False)`. Both entries below are the correct,
+  # recomputed values; pre-fix values were 0.149 (p<0.001) and 0.993 (p=0.189) and are
+  # not carried forward as "was" values since they were never a real prior estimate of
+  # the same quantity, just a bug.
+  - id: tier1_or_univariate
+    macro: TierOneOrUni
+    value: "2.150"
+    statement: Tier-1 ordinal OR, univariate (is_tier1 only, no controls) — significant, positive, mirrors the all-AI univariate result (1.712).
+    source: analyses/dora_explorer.ipynb (Tier-1 sensitivity section).
+
+  - id: tier1_or_univariate_p
+    macro: TierOneOrUniP
+    value: "0.0009"
+    statement: p-value for tier1_or_univariate.
+    source: analyses/dora_explorer.ipynb (Tier-1 sensitivity section).
+
+  - id: tier1_or_controlled
+    macro: TierOneOrCtrl
+    value: "1.410"
+    statement: Tier-1 ordinal OR after confounder control — attenuates to ns, mirrors the all-AI controlled result (0.970).
+    source: analyses/dora_explorer.ipynb (Tier-1 sensitivity section).
+
+  - id: tier1_or_controlled_p
+    macro: TierOneOrCtrlP
+    value: "0.266"
+    statement: p-value for tier1_or_controlled.
+    source: analyses/dora_explorer.ipynb (Tier-1 sensitivity section).
 
   # ── PSM (H5) ───────────────────────────────────────────────────────────
   # 2026-09-08 (D-30): re-run after the AI-signal coverage fix and the
@@ -445,19 +503,30 @@ claims:
     source: analyses/dora_explorer.ipynb (PSM section); psm_results.png.
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: Composite}, col: n_pairs}
 
+  # 2026-09-08 (D-31): found by the confirming Ch5/Ch6 examiner pass -- Table
+  # "tab:psm_outcomes" was mixing two DIFFERENT statistical tests in one p column:
+  # LT/Composite came from the notebook's own s23-code cell (independent-samples MWU
+  # comparing the matched groups), while DF/CFR came from psm_sensitivity.py (a paired
+  # Wilcoxon signed-rank test on the matched differences -- methodologically the more
+  # defensible test for 1:1 matched-pairs data, but a DIFFERENT computation, not a
+  # reproducibility check of the same number). Re-pointed psm_df_p/psm_cfr_p at a new
+  # checkable CSV export added to s23-code itself (psm_outcomes.csv), so the whole
+  # table (medians, r_rb, p, for all four outcomes) now sources from one consistent
+  # test. psm_sensitivity.csv / the paired Wilcoxon test remains the correct, and
+  # unchanged, source for the separate Rosenbaum-bounds table (tab:rosenbaum).
   - id: psm_df_p
     macro: PsmDfP
-    value: "0.0157"
-    statement: Wilcoxon signed-rank p, matched Deploy Freq (AI vs matched control) — NOW SIGNIFICANT after matching. Was ns (p=0.108) pre-D-30.
-    source: analyses/psm_sensitivity.csv
-    check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Deploy Freq"}, col: wilcoxon_p_gamma1}
+    value: "0.0154"
+    statement: Mann-Whitney U p (independent-samples, matched groups), Deploy Freq (AI vs matched control) — NOW SIGNIFICANT after matching. Was ns (p=0.108) pre-D-30. Was 0.0157 (a different test, paired Wilcoxon signed-rank) pre-D-31 -- see D-31 note above.
+    source: analyses/psm_outcomes.csv
+    check: {type: row_value, file: analyses/psm_outcomes.csv, where: {outcome: "Deploy Freq"}, col: p}
 
   - id: psm_cfr_p
     macro: PsmCfrP
-    value: "0.0176"
-    statement: Wilcoxon signed-rank p, matched CFR (AI vs matched control) — NOW SIGNIFICANT after matching (AI worse). Was ns (p=0.157) pre-D-30.
-    source: analyses/psm_sensitivity.csv
-    check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "CFR"}, col: wilcoxon_p_gamma1}
+    value: "0.0201"
+    statement: Mann-Whitney U p (independent-samples, matched groups), CFR (AI vs matched control) — NOW SIGNIFICANT after matching (AI worse). Was ns (p=0.157) pre-D-30. Was 0.0176 (a different test, paired Wilcoxon signed-rank) pre-D-31 -- see D-31 note above.
+    source: analyses/psm_outcomes.csv
+    check: {type: row_value, file: analyses/psm_outcomes.csv, where: {outcome: "CFR"}, col: p}
 
   # ── PSM Rosenbaum sensitivity (D-17, added 2026-08-16) ────────────────
   # gamma_star = smallest hidden-bias odds ratio (Gamma) that would flip the
@@ -598,8 +667,28 @@ claims:
   - id: placebo_n
     macro: PlaceboN
     value: "500"
-    statement: Placebo permutations; real estimates near permutation median. Unaffected by D-30's macro-level values, but the placebo cell's own "actual β2" markers were found hardcoded as stale literals in the notebook code (not just display) — fixed to pull live from the regression cell, D-30.
+    statement: Placebo permutations. D-30 fixed the placebo cell's "actual β2" markers, hardcoded as stale literals in the notebook code (not just display) -- pulled live from the regression cell instead. D-31 found the fix existed only in the un-executed source notebook and was never actually run (the executed artifact, and its_robustness.png, still reflected the stale comparison) -- re-executed. D-31 also found no permutation p-values were ever printed anywhere in the repository, so the "near 50%" prose claim had no checkable provenance at all; added a print statement and registered the real values below.
     source: analyses/dora_explorer.ipynb (ITS robustness, §27b); its_robustness.png.
+
+  - id: placebo_pctile_lt
+    value: "17.4%"
+    statement: Lead Time's actual ITS beta2 percentile within its 500-permutation null distribution (D-31).
+    source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
+
+  - id: placebo_pctile_df
+    value: "74.2%"
+    statement: Deploy Frequency's actual ITS beta2 percentile within its 500-permutation null distribution (D-31).
+    source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
+
+  - id: placebo_pctile_cfr
+    value: "9.6%"
+    statement: Change Failure Rate's actual ITS beta2 percentile within its 500-permutation null distribution (D-31).
+    source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
+
+  - id: placebo_pctile_mttr
+    value: "38.2%"
+    statement: MTTR's actual ITS beta2 percentile within its 500-permutation null distribution (D-31).
+    source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
 
   - id: thresh6_n
     value: "65"

@@ -5,9 +5,34 @@ done — `mise run thesis-done` reminds you). New sessions: read this first.
 
 ## Current status (2026-09-08)
 
-Full 68-page dissertation + 5-page paper draft + Beamer defense deck
+Full 71-page dissertation + 5-page paper draft + Beamer defense deck
 (`defense-deck/`, 24pp), all compile clean, all fed by one claims.yaml
-(zero-drift, 44/44 auto-checked). **Two result-changing pipeline bugs found by the
+(zero-drift, 44/44 auto-checked). **Confirming Ch5/Ch6 examiner pass, post-D-30
+(D-31, 2026-09-08)**: graded both chapters back to C (from B at D-28) and found a
+real statistical bug plus two D-30-rewrite-introduced inconsistencies, all now
+fixed — see below and DECISIONS.md D-31. Most consequential: the Tier-1
+Sensitivity ordinal regression had a nullable-Int comparison bug that silently
+dropped the entire non-AI comparison group and reported the wrong model
+coefficient as the AI effect (corrected: OR 2.150→1.410, same shape as the
+all-AI result, not the "pure confounding, no effect" story the buggy numbers
+implied); the PSM outcomes table mixed two different statistical tests in one
+p-value column (now consistently one test throughout, with a new checkable CSV
+export); and the Rosenbaum-sensitivity rewrite contained two contradictory
+definitions of Γ\* in adjacent sentences (now one, correct, definition). Also
+disclosed for the first time: the CFR headline finding rests on a proxy tied at
+one value for 81.5% of the sample (decodes to a 46/181-vs-11/160 labelling-
+incidence difference, not a failure-rate difference — downgraded from co-equal
+to a caveated corroborator of the DF finding throughout); the ecosystem
+interaction model silently excludes the 41 D-30-backfilled repos and only has
+5 terms, not 6; the ITS's pre-registered N≥30 feasibility rule actually fails
+on the primary 2023-24 window (17 qualify) and only passes via the extended
+panel, previously stated as an unmodified success; and the ITS Deploy Frequency
+point estimate is negative (not just null), which is stronger evidence for the
+dissertation's argument and was previously omitted. Document grew 68→71pp.
+**Two lower-priority items deferred, not fixed**: ~6 notebook cells with stale
+pre-D-30 interpretive markdown throughout the RQ4 sections (reproducibility-
+artifact liability, not a thesis-text defect), and several generated-but-unused
+figures. Tracked as new Open Items 14/15 below. **Two result-changing pipeline bugs found by the
 confirming Ch3/Ch4 examiner pass, quantified, fixed, and fully recomputed
 (D-30, 2026-09-08)**: (a) 41/341 sample repos were never scanned for AI signals at
 all (silently coded as non-adopters instead of "not scanned" — backfilling found a
@@ -99,8 +124,8 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
 | 3 Methodology | 2026-09-07 confirming exam (fresh agent, post-D-25/D-26) | C on #3 (confirmed at re-exam; found ~12 new blocking + 16 non-blocking findings the original pass missed) | 2 of ~28 findings fixed (B1/B2, both data bugs, via D-30); ~26 remain — see Open Item 12 |
 | 4 Data & Pipeline | 2026-09-07 confirming exam (fresh agent, post-D-25/D-26) | C on #3, C on #4 (confirmed at re-exam, same pass as above) | Same as Ch3 — 2 of ~28 findings fixed (D-30); ~26 remain — Open Item 12 |
-| 5 Results | 2026-09-06 confirming exam (D-28, post-recompute); **not re-examined since D-30's RQ4 rewrite** | B on #4, B on #6 (grade as of D-28, now stale) | D-30 (2026-09-08) substantially rewrote §RQ4 (Cross-Sectional, PSM, Ecosystem, ITS, H5 Adjudication) and touched RQ2/RQ3 tables — a fresh confirming exam of Ch5 is now due, same pattern as after D-25 |
-| 6 Discussion | 2026-09-06 confirming exam (D-28, post-recompute); **not re-examined since D-30's RQ4 rewrite** | B on #4 (grade as of D-28, now stale) | D-30 renamed/rewrote the "Why the AI Adoption Effect Is Null" section and added 2 new Methodological Limitations paragraphs — a fresh confirming exam of Ch6 is now due |
+| 5 Results | 2026-09-08 confirming exam (D-31, post-D-30) | C on #4 (down from B at D-28 — found a real ordinal-regression bug + a rewrite-introduced table inconsistency; both fixed, confirming re-exam not yet re-run) | Fixed: Tier-1 bug, PSM table test-mixing, CFR degeneracy disclosure, ecosystem model exclusion disclosure, ITS pre-registration disclosure, DF sign, 2 stale literals, several minor items (D-31). Not fixed: stale notebook interpretive markdown, unused figures (Open Items 14/15) |
+| 6 Discussion | 2026-09-08 confirming exam (D-31, post-D-30) | C on #4 (down from B at D-28 — inherited the Rosenbaum self-contradiction + CFR/ecosystem disclosure gaps) | Fixed: Rosenbaum Γ\* contradiction, Rust-interaction inverted claim, ITS median window, CFR mechanism paragraph added (D-31) |
 | 7 Conclusions | — | — | checked post-D-18 (no changes needed then); D-28 found and fixed a stale MTTR/external-tracker % in Research Limitations (was never number-free — still never formally examined) |
 | Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
 
@@ -260,11 +285,30 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
     — deliberately not attempted alongside D-30 to keep that session's scope to
     the two data-correctness bugs it was chartered to fix.
 
-13. **Ch5/Ch6 confirming re-exam is due again** (last done 2026-09-06, D-28) —
-    D-30 (2026-09-08) substantially rewrote §RQ4 in Ch5 (Cross-Sectional, PSM,
-    Ecosystem-Specific, ITS, H5 Adjudication) and Ch6's "why the effect is null"
-    section, following the same "recompute → confirming re-exam" pattern this
-    project has used since D-18. Not yet run.
+13. ~~Ch5/Ch6 confirming re-exam is due again~~ — **run 2026-09-08 (D-31)**, found
+    a real bug + fixed it, see above and DECISIONS.md D-31. A further confirming
+    pass (to check D-31's own fixes) would follow the established pattern but is
+    not separately queued — judgment call for the next session on whether the
+    fix volume here warrants it, same threshold question as after any fix session.
+
+14. **Stale pre-D-30 interpretive markdown in ~6 notebook cells throughout the
+    RQ4 sections** (found by D-31's confirming exam, not fixed — deferred,
+    non-blocking): `s23-interp`, `s15-interp`, `h5-interp`, `h5-cross-md`,
+    `f2232b55`, `rq-map` in `analyses/dora_explorer.ipynb` all narrate pre-D-18/
+    pre-D-30 sample sizes and findings (e.g. "n=300", "H5 not rejected",
+    "**non-differential** misclassification bias" — the exact claim Ch6 now
+    corrects) that contradict the current dissertation text if a reader opens
+    the notebook directly. Not a thesis-text defect, but a reproducibility-
+    artifact liability worth a cleanup pass before submission.
+
+15. **Several generated analyses figures are never included in the dissertation**
+    (found by D-31, not fixed — non-blocking): `psm_results.png`,
+    `its_robustness.png`, `ecosystem_ai_interaction.png`, `event_study_dora.png`,
+    `h5_cross_sectional.png`, `rq5_proxy_stability.png` are all committed and
+    up to date but absent from Ch5, which currently has 5 figures none of which
+    cover the two analyses (PSM, ecosystem interaction) now carrying the central
+    RQ4 finding. Including 1-2 of these would strengthen Ch5's presentation
+    (rubric criterion #4).
 
 ## Tooling Assessment (2026-08-16)
 

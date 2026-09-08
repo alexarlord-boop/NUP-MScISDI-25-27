@@ -1,0 +1,5 @@
+outcome,ai_med,ctrl_med,r_rb,p,sig
+Deploy Freq,0.582,0.41,-0.261,0.0154,*
+Lead Time,0.489,0.5,-0.043,0.6907,ns
+CFR,0.171,0.171,0.165,0.0201,*
+Composite,0.397,0.409,-0.062,0.5639,ns
