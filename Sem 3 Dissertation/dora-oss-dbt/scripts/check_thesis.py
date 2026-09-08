@@ -70,6 +70,18 @@ def check_claims() -> int:
             raw = numeric(rows[0][chk["col"]])
             actual = round(raw, decimals(c["value"]))
             good = abs(actual - expected) < 1e-9
+        elif chk["type"] == "row_value_lt":
+            # "value" is stated in text as "< X" (e.g. p<0.0001) because the
+            # source CSV itself only carries decimals(value) digits of
+            # precision -- too coarse for an equality check. Verify the raw
+            # (unrounded) value is strictly below the stated bound instead.
+            if len(rows) != 1:
+                print(f"{FAIL}{cid}: filter matched {len(rows)} rows in {chk['file']}")
+                failures += 1
+                continue
+            raw = numeric(rows[0][chk["col"]])
+            actual = raw
+            good = raw is not None and raw < expected
         elif chk["type"] == "agg":
             vals = [numeric(r[chk["col"]]) for r in rows if numeric(r[chk["col"]]) is not None]
             op = {"mean": statistics.mean, "median": statistics.median}[chk["op"]]

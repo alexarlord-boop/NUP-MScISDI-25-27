@@ -187,27 +187,29 @@
   \small
   Detection: \AiChannelsN signal channels, \AiReposN/\SampleN repos flagged
   (\AiRatePct\%) — but \textbf{\PostWindowPct\% of adoptions post-date} the
-  primary DORA window. Four analytic approaches, converging on one answer:
+  primary DORA window. Four analytic approaches, diverging by design:
   \begin{center}
     \footnotesize
     \begin{tabularx}{\textwidth}{lXr}
       \toprule
       \textbf{Design} & \textbf{Result} & \textbf{Verdict} \\
       \midrule
-      Cross-sectional MWU ($n$=341) & Composite/MTTR ns; CFR \emph{worse}
-        for AI repos (selection artefact) & null \\
-      PSM (\PsmPairsN\ matched pairs) & No outcome significant after
-        matching & null \\
-      Rosenbaum sensitivity & DF-better fragile ($\Gamma^*$=\GammaDfBetter);
-        LT sturdiest ($\Gamma\geq$1.60) & mixed \\
-      ITS (\ItsN\ repos, \ItsObsN\ obs.) & All 4 dimensions null; LT
+      Cross-sectional MWU ($n$=341) & Composite/DF \emph{higher}, CFR
+        \emph{worse} for AI repos; LT/MTTR ns & mixed \\
+      PSM (\PsmPairsN\ matched pairs) & DF, CFR still significant after
+        matching; Composite/LT attenuate & mixed \\
+      Rosenbaum sensitivity & DF/CFR robust to hidden bias reversing them
+        ($\Gamma\in[1,3]$); LT sturdiest null ($\Gamma\geq$1.55) & robust \\
+      ITS (\ItsN\ repos, \ItsObsN\ obs.) & All 4 dimensions null,
+        \emph{including DF and CFR}; LT
         \textbf{\ItsLtLevel\ h} ($p$=\ItsLtP, wrong direction) & null \\
       \bottomrule
     \end{tabularx}
   \end{center}
-  \begin{alertblock}{H5: Not supported}
-    No DORA dimension shows a significant \emph{improvement} from AI tool
-    adoption across cross-sectional, matched, or quasi-experimental designs.
+  \begin{alertblock}{H5: Not supported by the causal design}
+    Matching does not fully explain the DF/CFR association — but the causal
+    ITS design, controlling for each repo's own trend, finds nothing on any
+    dimension. That dissociation is the finding.
   \end{alertblock}
 \end{frame}
 
@@ -219,31 +221,38 @@
       the design would detect a real effect if one existed.
     \item \textbf{Rosenbaum bounds} turn ``non-significant'' into a
       calibrated claim: Lead Time's null survives a hidden confounder up to
-      $\Gamma$=1.65 in either direction — the most robust result in the
-      dissertation.
+      $\Gamma$=1.55--1.80 in either direction — the most robust null result
+      in the dissertation; DF and CFR, by contrast, are already-significant
+      matched findings that don't reverse anywhere in the tested range.
     \item \textbf{Not} a claim that AI tools don't work — underpowered for
       small effects, short post-adoption windows (median $\sim$18 months),
-      and an observability gap (IDE-only usage leaves no artefact).
+      and residual observability gap (IDE-only usage leaves no artefact).
   \end{itemize}
 \end{frame}
 
 % ----------------------------------------------------------------
 \section{Discussion}
 
-\begin{frame}{Why the Null? Four Candidate Mechanisms}
+\begin{frame}{Why Doesn't the Matched Association Survive ITS? Four Mechanisms}
   \begin{enumerate}
-    \item \textbf{Too early to observe} — benefits take longer than the
-      post-adoption window to show up in release velocity.
-    \item \textbf{Heterogeneity} — real effects average out across 35
+    \item \textbf{Residual selection on trajectory} — PSM controls only
+      measured covariates; a repo's growth trajectory could jointly predict
+      AI adoption and DORA performance without appearing in any of them.
+      ITS removes this by comparing each repo only to its own past.
+    \item \textbf{Too early to observe (ITS-specific)} — a causal effect may
+      take longer than the post-adoption window to show up, even though a
+      cross-sectional association, built over each adopter's whole history,
+      is already visible.
+    \item \textbf{Heterogeneity} — real effects average out across \ItsN\
       diverse repositories.
-    \item \textbf{Observability gap} — invisible IDE-only adopters dilute
-      the treatment group.
-    \item \textbf{Genuine null} — AI tools help individual developer
-      experience without moving aggregate delivery metrics (yet).
+    \item \textbf{Observability gap} — some IDE-only adopters remain
+      undetected even after backfilling the 41-repo coverage gap found in
+      this pipeline; this dilutes both designs, not just one.
   \end{enumerate}
   \vfill
-  \footnotesize The data cannot discriminate among these — that itself is
-  a finding about what a well-powered follow-up needs.
+  \footnotesize (1) best fits the observed pattern — a matched association
+  that survives confounder control but not within-repo trend control is the
+  signature of selection on trajectory, not just low power.
 \end{frame}
 
 \begin{frame}{Threats to Validity}
@@ -271,8 +280,9 @@
       ecosystems, incl.\ the first proxy stability analysis (RQ5).
     \item A multi-method causal analysis of AI adoption on DORA metrics
       (cross-sectional, PSM+sensitivity, event study, ITS).
-    \item A grounded null counterpoint to vendor productivity claims —
-      as of 2025--2026, AI adoption does not move OSS delivery metrics.
+    \item A methodological counterpoint on causal inference for AI-tool
+      studies — as of 2025--2026, matched cross-sectional associations for
+      AI adoption do not survive a within-repository causal design.
   \end{enumerate}
 \end{frame}
 
@@ -283,9 +293,9 @@
     \item RQ2/H3: Continuous spectrum, not elite/laggard tiers.
     \item RQ3: \textbf{Release discipline}, not ecosystem or PR cycle time,
       is the dominant predictor of tier.
-    \item RQ4/H5: No significant DORA improvement from AI adoption, across
-      four converging analytic designs — a cautionary, not a dismissive,
-      null.
+    \item RQ4/H5: Matched associations (higher DF, worse CFR) survive
+      confounder control but not the causal ITS design — no dimension shows
+      a significant effect once each repo's own trend is accounted for.
     \item RQ5: Proxies are stable above a minimum event-volume threshold
       (see backup slides).
   \end{itemize}
@@ -311,44 +321,49 @@
     H2 (PR cycle time = primary predictor) & Refuted \\
     H3 (distinct tiers)                   & Partially supported \\
     H4 (structural predictors)            & Partially supported \\
-    H5 (AI adoption improves DORA)        & Not supported \\
+    H5 (AI adoption improves DORA)        & Not supported by causal design \\
     \bottomrule
   \end{tabular}
 \end{frame}
 
 \begin{frame}{Backup: PSM Covariate Balance}
   \small
-  Caliper 0.464 SD; \PsmPairsN\ of \AiReposN\ AI repos matched.
+  Caliper 0.498 SD; \PsmPairsN\ of \AiReposN\ AI repos matched.
   \begin{center}
     \begin{tabular}{lrr}
       \toprule
       \textbf{Covariate} & \textbf{|SMD| raw} & \textbf{|SMD| matched} \\
       \midrule
-      log(Stars)          & 0.490 & 0.093 \\
-      log(Contributors)   & 0.872 & 0.077 \\
-      Repo age (months)   & 0.296 & 0.038 \\
-      Release regularity  & 0.421 & 0.048 \\
-      PR velocity         & 0.672 & 0.000 \\
+      log(Stars)          & 0.608 & 0.012 \\
+      log(Contributors)   & 0.926 & 0.023 \\
+      Repo age (months)   & 0.017 & 0.134 \\
+      Release regularity  & 0.279 & 0.072 \\
+      PR velocity         & 0.679 & 0.120 \\
       \bottomrule
     \end{tabular}
   \end{center}
+  \footnotesize Repo age and PR velocity exceed the $|$SMD$|<0.1$ balance target
+  post-match; see dissertation \S5.17 for discussion.
 \end{frame}
 
 \begin{frame}{Backup: Rosenbaum $\Gamma^{*}$ Sensitivity Bounds}
   \small
-  Smallest hidden-bias odds ratio that would overturn the matched null.
+  Smallest hidden-bias odds ratio that would overturn the matched result;
+  searched over $\Gamma\in[1,3]$, --- = not reached.
   \begin{center}
     \begin{tabular}{lrr}
       \toprule
       \textbf{Outcome} & \boldmath{$\Gamma^{*}$(AI better)} & \boldmath{$\Gamma^{*}$(AI worse)} \\
       \midrule
-      Deploy Freq rank & \GammaDfBetter & 2.70 \\
-      Lead Time rank   & 1.60 & 1.70 \\
+      Deploy Freq rank & \GammaDfBetter & --- \\
+      Lead Time rank   & 1.55 & 1.80 \\
       CFR rank         & --- & \GammaCfrWorse \\
-      Composite score  & 1.20 & 2.30 \\
+      Composite score  & 1.40 & 2.00 \\
       \bottomrule
     \end{tabular}
   \end{center}
+  \footnotesize DF/CFR are now already-significant matched findings ($\Gamma^*=1.0$
+  is the baseline, not a fragility signal); Composite/LT remain matched nulls.
 \end{frame}
 
 \begin{frame}{Backup: Sample \& Pipeline Robustness}

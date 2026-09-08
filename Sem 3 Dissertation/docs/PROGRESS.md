@@ -3,18 +3,38 @@
 Update this file at the END of every working session (it is part of the definition of
 done — `mise run thesis-done` reminds you). New sessions: read this first.
 
-## Current status (2026-09-07)
+## Current status (2026-09-08)
 
-Full 63-page dissertation + 4-page paper draft + new Beamer defense deck
-(`defense-deck/`, sourced from the same claims.tex), all compile clean, all fed by
-one claims.yaml (zero-drift, 38/38 auto-checked). **Word/keyword-count guide
+Full 68-page dissertation + 5-page paper draft + Beamer defense deck
+(`defense-deck/`, 24pp), all compile clean, all fed by one claims.yaml
+(zero-drift, 44/44 auto-checked). **Two result-changing pipeline bugs found by the
+confirming Ch3/Ch4 examiner pass, quantified, fixed, and fully recomputed
+(D-30, 2026-09-08)**: (a) 41/341 sample repos were never scanned for AI signals at
+all (silently coded as non-adopters instead of "not scanned" — backfilling found a
+71% adoption rate among them, confirming the gap was differential, not random);
+(b) Deployment Frequency was computed per release-active month instead of per
+calendar month as documented, inflating DF for the 96% of repos with sparse/bursty
+releases. Both were quantified for impact and explicitly signed off before fixing,
+same discipline as D-25. **This is the largest recompute since D-18**: cross-sectional
+and PSM-matched comparisons now show AI-adopters with significantly HIGHER Deploy
+Frequency and composite performance (previously null) alongside significantly WORSE
+CFR (unchanged direction) — and the DF/CFR gaps *survive* matching on 8 observable
+confounders, where previously all differences attenuated. The causally-credible ITS
+design (N grew 35→49 with the backfill) still finds no effect on any dimension,
+including DF/CFR — so the new headline finding is a matched association that does
+NOT survive a within-repository causal design, reframed as the dissertation's central
+methodological point per explicit user direction. Full before/after table and scope
+in DECISIONS.md D-30. **Body word count, flagged short in D-29, is now resolved as a
+side effect**: ≈13,730 words (was ≈11,570), within the 13,000–15,000 guide target —
+no further action needed on Open Item 2's word-count sub-point.
+**26 more findings (10 blocking, 16 non-blocking) from the same Ch3/Ch4 examiner
+pass remain unaddressed** — CFR label-set mismatch, a 41-repo inclusion-window
+violation, a table mixing 341/345 populations, missing RQ1/RQ5 methodology text,
+zero macro usage in Ch3/Ch4, and others; tracked as new Open Item 12 below,
+unrelated to the two bugs just fixed. **Word/keyword-count guide
 checks run (D-29, 2026-09-07)**: abstract keyword count fixed (7→6, both
 languages, dropped "GitHub API"); abstract word count and the 1/3
-theoretical-section cap both confirmed already in range. **Body word count
-measured at ≈11,570 — short of the guide's 13,000–15,000 target by
-1,400–3,400 words; this is open, unfixed, and needs a decision (which
-chapter(s) to expand and with what content)** — see Open Item 2 and
-DECISIONS.md D-29. **Confirming re-exam of Ch5/6
+theoretical-section cap both confirmed already in range. **Confirming re-exam of Ch5/6
 post-D-25 (D-28)**: chapters' own body prose verified clean; found and fixed 5
 residual errors just outside it (2 Appendix tables, 2 hypothesis-summary rows,
 1 stale claims.yaml entry) that the D-25/D-26 rewrite sessions missed because
@@ -77,10 +97,10 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
 | 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
-| 3 Methodology | 2026-09-06 exam, 2026-09-06 fixes (D-25/D-26) | C on #3 (pre-fix grade; all 5 findings from that pass now fixed, confirming re-exam recommended) | All blocking + cheap non-blocking findings closed (D-25/D-26); ecosystem-allocation deviation from target still unexplained |
-| 4 Data & Pipeline | 2026-09-06 exam, 2026-09-06 fixes (D-25/D-26) | C on #3, C on #4 (pre-fix grade, same caveat) | Tables 4.1-4.3 regenerated + claims-verified live; ingestion-layer description complete; confirming re-exam recommended |
-| 5 Results | 2026-09-06 confirming exam (D-28, post-recompute) | B on #4, B on #6 (unchanged from pre-D-25 — body prose confirmed internally consistent, 15+ numbers re-verified against source) | Chapter's own body prose is clean; 5 residual errors found just outside it (Appendices A/E, claims.yaml) all fixed (D-28) |
-| 6 Discussion | 2026-09-06 confirming exam (D-28, post-recompute) | B on #4 (unchanged, same confirmation) | Body prose clean; contributed 0 of the 5 D-28 findings (all were in Appendices/Ch7/registry, not Ch6 itself) |
+| 3 Methodology | 2026-09-07 confirming exam (fresh agent, post-D-25/D-26) | C on #3 (confirmed at re-exam; found ~12 new blocking + 16 non-blocking findings the original pass missed) | 2 of ~28 findings fixed (B1/B2, both data bugs, via D-30); ~26 remain — see Open Item 12 |
+| 4 Data & Pipeline | 2026-09-07 confirming exam (fresh agent, post-D-25/D-26) | C on #3, C on #4 (confirmed at re-exam, same pass as above) | Same as Ch3 — 2 of ~28 findings fixed (D-30); ~26 remain — Open Item 12 |
+| 5 Results | 2026-09-06 confirming exam (D-28, post-recompute); **not re-examined since D-30's RQ4 rewrite** | B on #4, B on #6 (grade as of D-28, now stale) | D-30 (2026-09-08) substantially rewrote §RQ4 (Cross-Sectional, PSM, Ecosystem, ITS, H5 Adjudication) and touched RQ2/RQ3 tables — a fresh confirming exam of Ch5 is now due, same pattern as after D-25 |
+| 6 Discussion | 2026-09-06 confirming exam (D-28, post-recompute); **not re-examined since D-30's RQ4 rewrite** | B on #4 (grade as of D-28, now stale) | D-30 renamed/rewrote the "Why the AI Adoption Effect Is Null" section and added 2 new Methodological Limitations paragraphs — a fresh confirming exam of Ch6 is now due |
 | 7 Conclusions | — | — | checked post-D-18 (no changes needed then); D-28 found and fixed a stale MTTR/external-tracker % in Research Limitations (was never number-free — still never formally examined) |
 | Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
 
@@ -135,10 +155,10 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    - [ ] **Final pre-submission refresh** (D-16) — deliberately NOT run yet; scheduled
      4–6 weeks before submission to maximize added ITS-eligible repos. Also add
      `title` column to `raw.pull_requests` ingest for a revert-rate CFR proxy.
-     **Now also carries the item-9 recompute** (D-21, 2026-09-05): the pipeline
-     was hardened for reproducibility but not recomputed; this refresh must
-     re-run LASSO/RF/GMM/PSM on the newly-deterministic row order, update
-     claims.yaml, and re-verify/rewrite §5 RQ3 + the affected §6.6 paragraph.
+     The item-9 deterministic-recompute component D-16 was carrying is now DONE —
+     D-30 (2026-09-08) ran the full notebook top-to-bottom on the D-21-hardened
+     sort keys as part of its own unrelated recompute, so this refresh is back to
+     just its original scope (new data, ground-truth expansion, revert-rate CFR).
 7. **Tooling health** (raised 2026-08-16, see "Tooling assessment" below): add a
    `.env.example`-driven CI-less smoke test; consider parallelizing `fetch_tags.py`
    against GitHub's real rate limits (see assessment for the actual bottleneck — it
@@ -150,8 +170,14 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    re-ingested, excluded from the N=341 sample at the dbt staging layer, ranked as
    external probes against the fixed sample distribution, routed through
    claims.yaml, notebook cell rewritten to match. See DECISIONS.md D-19.
-9. **LASSO/RF/GMM/PSM reproducibility gap** — **hardened 2026-09-05 (D-21);
-   recompute deferred to D-16.** Found 2026-08-30 (D-19), broadened 2026-09-05
+9. ~~LASSO/RF/GMM/PSM reproducibility gap~~ — **hardened 2026-09-05 (D-21); recompute
+   done 2026-09-08 as a side effect of D-30's own full notebook re-execution** (D-30
+   was recomputing for unrelated reasons — the AI-detection and DF-denominator
+   fixes — but that recompute necessarily also exercised the now-deterministic sort
+   keys, so the deferred item-9 recompute happened for free). §5 RQ3 was already
+   being rewritten by D-30 for its own reasons, so the "affected §6.6 paragraph"
+   this item flagged is covered too. Original finding, for the record: Found
+   2026-08-30 (D-19), broadened 2026-09-05
    (D-20 disclosed it in-text; also found PSM shares the same class of bug via a
    missing `ORDER BY`, not just LASSO/RF/GMM). Root cause: several queries
    feeding order-sensitive algorithms (`LassoCV`'s unshuffled CV,
@@ -212,6 +238,33 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
     value): the sample's ecosystem-allocation deviation from target, and GMM/RF
     citations (no existing bibliography entry covers either). Full detail:
     DECISIONS.md D-26.
+
+12. **~26 findings from the 2026-09-07 confirming Ch3/Ch4 examiner pass, not yet
+    addressed** (2 of ~28 total were fixed via D-30 — see above and DECISIONS.md
+    D-30). A fresh independent agent re-examined Ch3/Ch4 after D-25/D-26's fixes
+    and confirmed the grade stays C on both, finding a longer list the original
+    pass missed. Blocking, still open: CFR label-set mismatch (§3.5 says
+    `fix/bug/hotfix/patch`, code matches `hotfix/fix/bug/regression`); 41 sample
+    repos (12%) violate the stated "publicly available as of January 2023"
+    inclusion criterion; §3.7 misdescribes the RQ3 estimator as single-stage
+    penalised ordinal logistic when it's actually a two-stage LassoCV-then-
+    unpenalised-OrderedModel, with no disclosure of the resulting post-selection
+    inference issue; no analysis-plan text exists for RQ1 or RQ5 anywhere in §3.7;
+    Table 4.1 mixes the 341-repo sample with the 345-repo full ingest (a defect
+    D-26's own fix introduced); Table 4.3's CFR "stability" row is a floor-effect
+    artefact (278/341 repos have CFR exactly 0.0) misdescribed as a strength; the
+    per-dimension OLS's median-imputation for MTTR nulls is never disclosed in
+    §3.7. Non-blocking: zero claims.yaml macro usage anywhere in Ch3/Ch4 (the only
+    chapters in the document with none); several coverage gaps; a thin ethics
+    section; zero diagrams in the pipeline chapter. Needs a dedicated fix session
+    — deliberately not attempted alongside D-30 to keep that session's scope to
+    the two data-correctness bugs it was chartered to fix.
+
+13. **Ch5/Ch6 confirming re-exam is due again** (last done 2026-09-06, D-28) —
+    D-30 (2026-09-08) substantially rewrote §RQ4 in Ch5 (Cross-Sectional, PSM,
+    Ecosystem-Specific, ITS, H5 Adjudication) and Ch6's "why the effect is null"
+    section, following the same "recompute → confirming re-exam" pattern this
+    project has used since D-18. Not yet run.
 
 ## Tooling Assessment (2026-08-16)
 

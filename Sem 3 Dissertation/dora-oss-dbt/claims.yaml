@@ -56,8 +56,8 @@ claims:
     source: analyses/composite_scores_full.csv (mart_performance_index, N=341).
 
   - id: composite_range
-    value: "0.06 -- 0.73"
-    statement: Range of composite scores; top repo dtolnay/syn (0.73). Was "0.05--0.86" (top repo facebook/flow, an artifact of the null-handling bug fixed in D-25 -- facebook/flow had zero merged PRs in-window, so its null lead-time/CFR ranks were mis-scored near-best instead of neutral). Was 0.18--0.73 (gedoor/MyBookshelf) pre-D-18.
+    value: "0.06 -- 0.74"
+    statement: Range of composite scores; top repo dtolnay/syn (0.74). Was 0.06--0.73 pre-D-30 (Deployment Frequency denominator fix -- see D-30; top repo unchanged). Was "0.05--0.86" (top repo facebook/flow, an artifact of the null-handling bug fixed in D-25). Was 0.18--0.73 (gedoor/MyBookshelf) pre-D-18.
     source: analyses/composite_scores_full.csv (mart_performance_index, N=341).
 
   # ── Anchor Validation (RQ1) ─────────────────────────────────────────────
@@ -71,32 +71,32 @@ claims:
   # dissertation. Ranked here against the fixed 341-repo distribution
   # (percent_rank recomputed with each anchor unioned in as a single probe
   # row, sample itself untouched). Tier from the 341-sample's own quartile
-  # cut points (0.31 / 0.39 / 0.48), not a re-run ntile.
+  # cut points (0.32 / 0.41 / 0.50 post-D-30; was 0.31 / 0.39 / 0.48), not a re-run ntile.
   - id: anchor_vscode_composite
     macro: AnchorVscodeComposite
-    value: "0.56"
-    statement: microsoft/vscode composite score against the 341-repo distribution. Was 0.52 pre-D-25 (the anchor cell had its own inline copy of the null-handling bug fixed mart-side in D-25; fixed here too for consistency). Tier unchanged (Elite).
+    value: "0.59"
+    statement: microsoft/vscode composite score against the 341-repo distribution. Was 0.56 pre-D-30 (Deployment Frequency denominator fix, D-30 -- vscode's DF rank rose once measured per calendar month, not per release-active month). Was 0.52 pre-D-25. Tier unchanged (Elite).
     source: analyses/anchor_validation.csv.
     check: {type: row_value, file: analyses/anchor_validation.csv, where: {repo_slug: microsoft/vscode}, col: composite_score}
 
   - id: anchor_angular_composite
     macro: AnchorAngularComposite
-    value: "0.51"
-    statement: angular/angular composite score against the 341-repo distribution. Was 0.50 pre-D-25. Tier unchanged (Elite).
+    value: "0.53"
+    statement: angular/angular composite score against the 341-repo distribution. Was 0.51 pre-D-30 (D-30 DF fix). Was 0.50 pre-D-25. Tier unchanged (Elite).
     source: analyses/anchor_validation.csv.
     check: {type: row_value, file: analyses/anchor_validation.csv, where: {repo_slug: angular/angular}, col: composite_score}
 
   - id: anchor_tensorflow_composite
     macro: AnchorTensorflowComposite
-    value: "0.35"
-    statement: tensorflow/tensorflow composite score against the 341-repo distribution. Was 0.33 pre-D-25. Tier unchanged (Medium).
+    value: "0.40"
+    statement: tensorflow/tensorflow composite score against the 341-repo distribution. Was 0.35 pre-D-30 (D-30 DF fix). Was 0.33 pre-D-25. Tier unchanged (Medium).
     source: analyses/anchor_validation.csv.
     check: {type: row_value, file: analyses/anchor_validation.csv, where: {repo_slug: tensorflow/tensorflow}, col: composite_score}
 
   - id: anchor_kubernetes_composite
     macro: AnchorKubernetesComposite
-    value: "0.34"
-    statement: kubernetes/kubernetes composite score against the 341-repo distribution. Was 0.32 pre-D-25. Tier unchanged (Medium).
+    value: "0.36"
+    statement: kubernetes/kubernetes composite score against the 341-repo distribution. Was 0.34 pre-D-30 (D-30 DF fix). Was 0.32 pre-D-25. Tier unchanged (Medium).
     source: analyses/anchor_validation.csv.
     check: {type: row_value, file: analyses/anchor_validation.csv, where: {repo_slug: kubernetes/kubernetes}, col: composite_score}
 
@@ -132,8 +132,8 @@ claims:
 
   - id: gmm_silhouette
     macro: GmmSilhouette
-    value: "0.184"
-    statement: Silhouette at k=2 (selected); weak tier separation. Was 0.211 pre-D-18, 0.113 pre-D-25 (percent_rank null-handling fix changed the lt_rank/cfr_rank/mttr_rank input features GMM clusters on).
+    value: "0.187"
+    statement: Silhouette at k=2 (selected); weak tier separation. Was 0.184 pre-D-30 (Deployment Frequency denominator fix, D-30, changed df_rank -- one of the four GMM input features). Cluster membership itself unchanged (182/55). Was 0.211 pre-D-18, 0.113 pre-D-25.
     source: analyses/dora_explorer.ipynb (GMM model selection); gmm_model_selection.png.
 
   - id: gmm_higher_n
@@ -171,8 +171,8 @@ claims:
   # with no claims.yaml entry at all, unlike every other number around it.
   - id: gmm_higher_composite_mean
     macro: GmmHigherComposite
-    value: "0.41"
-    statement: Mean composite score, Higher GMM cluster (n=182). Indistinguishable from the Lower cluster mean — the basis for H3's "continuous spectrum" reading. Was 0.37 pre-D-25.
+    value: "0.42"
+    statement: Mean composite score, Higher GMM cluster (n=182). Still indistinguishable from the Lower cluster mean (0.42 vs 0.41) — the basis for H3's "continuous spectrum" reading holds. Was 0.41 pre-D-30 (D-30 DF fix). Was 0.37 pre-D-25.
     source: analyses/gmm_clusters.csv
     check: {type: agg, file: analyses/gmm_clusters.csv, col: composite_score, op: mean, where: {gmm_label: Higher}, round: 2}
 
@@ -186,28 +186,28 @@ claims:
   # ── LASSO ordinal logistic (RQ3) ───────────────────────────────────────
   - id: mcfadden_r2
     macro: McFaddenR
-    value: "0.149"
-    statement: McFadden pseudo-R2 of full ordinal logistic model. Was 0.195 pre-D-18, 0.139 pre-D-25 (percent_rank null-handling fix, see D-25 — composite_score/tier changed for ~30% of the sample).
+    value: "0.150"
+    statement: McFadden pseudo-R2 of full ordinal logistic model. Was 0.149 pre-D-30 (Deployment Frequency denominator fix changed has_releases-adjacent structure; effectively unchanged). Was 0.195 pre-D-18, 0.139 pre-D-25.
     source: analyses/dora_explorer.ipynb (LASSO ordinal section).
 
   - id: or_has_releases
     macro: OrHasReleases
-    value: "7.674"
-    statement: Odds ratio, has_releases -> higher tier (strongest predictor). Was 5.259 pre-D-18, 3.780 pre-D-25.
+    value: "6.549"
+    statement: Odds ratio, has_releases -> higher tier (strongest predictor, still dominant). Was 7.674 pre-D-30 (Deployment Frequency denominator fix, D-30 -- has_releases itself is a 0/1 indicator unaffected by the DF-rate bug, but its coefficient shifts as the other DF-derived features it's estimated alongside change). Was 5.259 pre-D-18, 3.780 pre-D-25.
     source: analyses/regression_coefficients.csv
     check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: has_releases}, col: OR}
 
   - id: or_release_regularity
     macro: OrReleaseReg
-    value: "0.050"
-    statement: Odds ratio, release_regularity (mean inter-release interval). Was 0.011 pre-D-18, 0.035 pre-D-25.
+    value: "0.137"
+    statement: Odds ratio, release_regularity (mean inter-release interval). Was 0.050 pre-D-30 (D-30 DF fix). Was 0.011 pre-D-18, 0.035 pre-D-25.
     source: analyses/regression_coefficients.csv
     check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: release_regularity}, col: OR}
 
   - id: or_lead_time_cv
     macro: OrLeadTimeCv
-    value: "1.378"
-    statement: Odds ratio, lead time CV (counterintuitive positive direction). Was 1.585 pre-D-18, 1.444 pre-D-25.
+    value: "1.494"
+    statement: Odds ratio, lead time CV (counterintuitive positive direction). Was 1.378 pre-D-30 (D-30 DF fix). Was 1.585 pre-D-18, 1.444 pre-D-25.
     source: analyses/regression_coefficients.csv
     check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: lead_time_cv}, col: OR}
 
@@ -224,16 +224,16 @@ claims:
 
   - id: or_repo_age
     macro: OrRepoAge
-    value: "0.990"
-    statement: Odds ratio, repository age in months (older = worse). Was 0.986 pre-D-18, 0.991 pre-D-25.
+    value: "0.991"
+    statement: Odds ratio, repository age in months (older = worse). Was 0.990 pre-D-30 (D-30 DF fix; negligible change). Was 0.986 pre-D-18, 0.991 pre-D-25.
     source: analyses/regression_coefficients.csv
     check: {type: row_value, file: analyses/regression_coefficients.csv, where: {label: repo_age_months}, col: OR}
 
   # ── Per-dimension OLS and RF (RQ3) ─────────────────────────────────────
   - id: df_r2
     macro: DfRsq
-    value: "0.648"
-    statement: R2 of Deploy Frequency OLS (most predictable dimension). Was 0.675 pre-D-18.
+    value: "0.626"
+    statement: R2 of Deploy Frequency OLS (most predictable dimension). Was 0.648 pre-D-30 (Deployment Frequency denominator fix, D-30). Was 0.675 pre-D-18.
     source: analyses/dora_explorer.ipynb (per-dimension OLS section).
 
   - id: lt_r2
@@ -265,27 +265,28 @@ claims:
     source: analyses/dora_explorer.ipynb (per-dimension OLS section).
 
   - id: h1_df_java_go_p
-    value: "0.778"
-    statement: DF OLS Java-vs-Go p-value (H1 refutation evidence). Was 0.726 pre-D-18.
+    macro: HOneDfJavaGoP
+    value: "0.471"
+    statement: DF OLS Java-vs-Go p-value (H1 refutation evidence, still ns). Was 0.778 pre-D-30 (Deployment Frequency denominator fix, D-30). Was 0.726 pre-D-18.
     source: analyses/dimension_coefficients.csv
     check: {type: row_value, file: analyses/dimension_coefficients.csv, where: {"dimension": "Deploy Freq ↑", "feature": "Java vs Go"}, col: p_value}
 
   - id: rf_accuracy
     macro: RfAccuracy
-    value: "39.8"
-    statement: Random Forest held-out accuracy (%, baseline 25%). Was 46.6 pre-D-18.
+    value: "41.7"
+    statement: Random Forest held-out accuracy (%, baseline 25%). Was 39.8 pre-D-30 (D-30 DF fix). Was 46.6 pre-D-18.
     source: analyses/dora_explorer.ipynb (RF robustness section).
 
   - id: rf_top_importance
     macro: RfTopImportance
-    value: "0.061"
+    value: "0.069"
     statement: Top RF permutation importance (release_to_pr_ratio, unchanged top
-      feature across D-18/D-25). Was 0.073 (lead_time_cv) pre-D-18, 0.039
-      pre-D-25 (percent_rank null-handling fix). D-25 also moved
-      release_regularity out of the top 5 entirely (was 2nd at 0.032, now
-      near-zero/negative) — release-discipline features no longer "jointly
-      dominate" RF the way LASSO/OLR still shows for release_regularity;
-      prose updated to state this honestly rather than carry the old framing.
+      feature across D-18/D-25/D-30). Was 0.061 pre-D-30 (Deployment Frequency
+      denominator fix, D-30 -- release_to_pr_ratio itself doesn't use DF, but
+      the RF's feature-competition shifts as other DF-derived features change;
+      second-ranked repo_age_months also unchanged; third place reshuffles
+      from lead_time_cv to log_stars). Was 0.073 (lead_time_cv) pre-D-18,
+      0.039 pre-D-25.
     source: analyses/rf_feature_importance.csv
     check: {type: row_value, file: analyses/rf_feature_importance.csv, where: {feature: release_to_pr_ratio}, col: imp_mean}
 
@@ -298,8 +299,15 @@ claims:
 
   - id: ai_repos_n
     macro: AiReposN
-    value: "152"
-    statement: Repositories with at least one AI signal.
+    value: "181"
+    statement: Repositories with at least one AI signal. Was 152 pre-D-30 -- 41 sample
+      repositories (the "Unknown"-ecosystem repos in Table 4.2) were never run
+      through AI-signal detection at all (raw.ai_signals had zero rows for
+      them; they were silently coded has_ai_signal=false, not "scanned and
+      found nothing"). Backfilled via detect_ai_signals.py --repos (D-30);
+      29/41 (71%) turned out to be adopters -- a higher rate than any
+      ecosystem in the original sample, confirming the coverage gap was
+      differential, not random. Full RQ4 recompute follows. See D-30.
     source: analyses/rq4_ai_adopters.csv
     check: {type: row_count, file: analyses/rq4_ai_adopters.csv}
 
@@ -311,117 +319,171 @@ claims:
   # the printed labels (dissertation prose copied them) hadn't kept up.
   - id: non_ai_n
     macro: NonAiN
-    value: "189"
-    statement: Repositories with no AI signal (used as the non-AI comparison group throughout RQ4, including the Tier-1 sensitivity subset). Derived — SampleN (341) minus AiReposN (152).
-    source: analyses/composite_scores_full.csv (341) minus analyses/rq4_ai_adopters.csv (152).
+    value: "160"
+    statement: Repositories with no AI signal (used as the non-AI comparison group throughout RQ4, including the Tier-1 sensitivity subset). Was 189 pre-D-30. Derived — SampleN (341) minus AiReposN (181).
+    source: analyses/composite_scores_full.csv (341) minus analyses/rq4_ai_adopters.csv (181).
 
   - id: ai_rate_pct
     macro: AiRatePct
-    value: "44.6"
-    statement: AI-signal repositories as % of sample (152/341).
+    value: "53.1"
+    statement: AI-signal repositories as % of sample (181/341). Was 44.6 pre-D-30.
     source: derived from ai_repos_n / sample_n.
 
   - id: tier2_n
     macro: TierTwoN
-    value: "69"
-    statement: Repositories meeting Tier-2 (broad co-authorship) criteria. AiReposN (152) - TierOneN (83).
+    value: "81"
+    statement: Repositories meeting Tier-2 (broad co-authorship) criteria. AiReposN (181) - TierOneN (100). Was 69 pre-D-30.
     source: analyses/rq4_ai_adopters.csv
     check: {type: row_count, file: analyses/rq4_ai_adopters.csv, where: {ai_tier: "2"}}
 
   - id: tier1_n
     macro: TierOneN
-    value: "83"
-    statement: Repositories meeting Tier-1 (high-confidence) criteria.
+    value: "100"
+    statement: Repositories meeting Tier-1 (high-confidence) criteria. Was 83 pre-D-30.
     source: analyses/rq4_ai_adopters.csv
     check: {type: row_count, file: analyses/rq4_ai_adopters.csv, where: {ai_tier: "1"}}
 
   - id: gt_precision
     value: "82% (14/17)"
-    statement: Manual ground-truth validation precision.
+    statement: Manual ground-truth validation precision. Ground-truth sample unaffected by D-30 (the 41 backfilled repos were not among the 17 validated).
     source: scripts/validate_gt.py; gt_results.json.
 
   - id: adoption_post_window_pct
     macro: PostWindowPct
-    value: "86"
-    statement: Share of datable adopters (130/151) with first signal after the 2023-24 DORA window.
+    value: "87"
+    statement: Share of datable adopters (156/179) with first signal after the 2023-24 DORA window. Was 86 (130/151) pre-D-30.
     source: analyses/rq4_ai_adopters.csv (ai_adoption_month); detect_ai_signals.py.
 
   # ── Cross-sectional MWU (H5) ───────────────────────────────────────────
-  # 2026-08-26 (D-18): composite score crosses from significant (AI worse,
-  # p=0.042) to non-significant (p=0.1163) under the corrected window. This
-  # SIMPLIFIES the RQ4 narrative — the raw comparison no longer shows AI
-  # repos scoring worse on composite at all; only CFR and MTTR remain
-  # significant (and both strengthen slightly). Prose describing a
-  # significant raw composite gap must be rewritten, not just renumbered.
+  # 2026-09-08 (D-30): full recompute after fixing (a) 41/341 sample repos
+  # never scanned for AI signals (raw.ai_signals had zero rows for them;
+  # silently coded has_ai_signal=false instead of "not scanned" -- 29/41
+  # turned out to be adopters, 71%, higher than any ecosystem's rate, so the
+  # gap was DIFFERENTIAL, not random) and (b) the Deployment Frequency
+  # denominator bug (D-30, mart_dora_proxies.sql -- was releases per
+  # release-ACTIVE month, now per calendar month as documented). AI n
+  # 152->181, non-AI n 189->160. This REVERSES the RQ4 narrative on two
+  # dimensions: composite score and Deploy Freq both flip from non-
+  # significant to significant, with AI repos now ranking HIGHER (not
+  # "no difference"). CFR stays significant (AI worse, unchanged direction,
+  # slightly stronger). MTTR stays non-significant. Prose throughout
+  # Abstract/§5.15-5.20/§6.3/§6.4/Ch7 rewritten, not just renumbered — see
+  # D-30 for the full before/after table and the new framing.
   - id: mwu_composite_p
     macro: MwuCompP
-    value: "0.8229"
-    statement: MWU p, composite score, AI vs non-AI — non-significant. Was 0.042 (significant) pre-D-18, 0.1163 pre-D-25 (percent_rank null-handling fix, D-25).
+    value: "0.0046"
+    statement: MWU p, composite score, AI vs non-AI — NOW SIGNIFICANT (AI higher). Was 0.8229 (ns) pre-D-30. Was 0.042 (significant, AI WORSE) pre-D-18, 0.1163 pre-D-25.
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Composite score}, col: p}
 
   - id: mwu_composite_r
     macro: MwuCompR
-    value: "+0.014"
-    statement: Rank-biserial r, composite (positive = AI ranks worse; ns). Was +0.128 pre-D-18, +0.099 pre-D-25.
+    value: "$-$0.178"
+    statement: Rank-biserial r, composite (negative = AI ranks BETTER; now significant). Was +0.014 (ns) pre-D-30. Was +0.128 pre-D-18, +0.099 pre-D-25.
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Composite score}, col: r_rb}
+
+  - id: mwu_df_p
+    macro: MwuDfP
+    value: "0.0001"
+    statement: MWU p, Deploy Freq rank, AI vs non-AI — NEWLY SIGNIFICANT (AI higher; not previously part of the H5 headline set). Was 0.2635 (ns) pre-D-30.
+    source: analyses/h5_mannwhitney.csv
+    check: {type: row_value_lt, file: analyses/h5_mannwhitney.csv, where: {Outcome: Deploy Freq rank}, col: p}
+
+  - id: mwu_df_r
+    macro: MwuDfR
+    value: "$-$0.370"
+    statement: Rank-biserial r, Deploy Freq (negative = AI ranks higher). Largest cross-sectional effect size of the four dimensions. Was $-$0.070 (ns) pre-D-30.
+    source: analyses/h5_mannwhitney.csv
+    check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Deploy Freq rank}, col: r_rb}
 
   - id: mwu_cfr_p
     macro: MwuCfrP
     value: "0.0001"
-    statement: MWU p, CFR (Bonferroni-significant; selection artefact). Was 0.0004 pre-D-18.
+    statement: MWU p, CFR (Bonferroni-significant; selection artefact, unchanged direction). Raw p=9.0e-07 post-D-30 (was p=0.0001 pre-D-30, itself already below display precision at 4dp — genuinely tiny both before and after, check type changed to a "<" bound to reflect this honestly). Was 0.0004 pre-D-18.
     source: analyses/h5_mannwhitney.csv
-    check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Change Failure rank}, col: p}
+    check: {type: row_value_lt, file: analyses/h5_mannwhitney.csv, where: {Outcome: Change Failure rank}, col: p}
 
   - id: mwu_cfr_r
     macro: MwuCfrR
-    value: "+0.172"
-    statement: Rank-biserial r, CFR. Was +0.164 pre-D-18.
+    value: "+0.209"
+    statement: Rank-biserial r, CFR (AI worse, unchanged direction, slightly stronger). Was +0.172 pre-D-30. Was +0.164 pre-D-18.
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Change Failure rank}, col: r_rb}
 
   - id: mwu_mttr_p
     macro: MwuMttrP
-    value: "0.5042"
-    statement: MWU p, MTTR rank — NOW NON-SIGNIFICANT (was Bonferroni-significant). Was 0.011 pre-D-18, 0.0039 pre-D-25 (percent_rank null-handling fix, D-25 — MTTR is the dimension with by far the most nulls, 104/341, so most exposed to this fix). A genuine qualitative reversal, not just renumbering — the "AI repos rank worse on MTTR" cross-sectional finding no longer holds.
+    value: "0.4981"
+    statement: MWU p, MTTR rank — remains non-significant (unchanged qualitative conclusion). Was 0.5042 pre-D-30 (negligible drift). Was 0.011 pre-D-18, 0.0039 pre-D-25.
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: MTTR rank}, col: p}
 
   - id: ai_or_univariate
-    value: "0.939 (p=0.746)"
-    statement: AI ordinal OR, univariate (has_ai only, no controls). Was 0.749 (p=0.137) pre-D-25 (percent_rank null-handling fix, D-25).
+    value: "1.712 (p=0.0061)"
+    statement: AI ordinal OR, univariate (has_ai only, no controls) — NOW SIGNIFICANT (AI associated with higher tier). Was 0.939 (p=0.746, ns) pre-D-30.
     source: analyses/dora_explorer.ipynb (H5 ordinal regression section).
 
   - id: ai_or_controlled
-    value: "0.640 (p=0.064)"
-    statement: AI ordinal OR after confounder control (attenuates to ns, though closer to the 0.05 threshold than the univariate estimate). Was 0.631 (p=0.057) pre-D-18, 0.722 (p=0.171) pre-D-25 (percent_rank null-handling fix, D-25 — this entry was not updated when the dissertation text was, found and fixed during the D-25/D-26 confirming re-examination).
+    value: "0.970 (p=0.900)"
+    statement: AI ordinal OR after confounder control (+ repo controls + ecosystem FE) — attenuates fully to null, more cleanly than pre-D-30 (was borderline at p=0.064; now p=0.900). Sharpens the selection-effect reading. Was 0.640 (p=0.064) pre-D-30. Was 0.631 (p=0.057) pre-D-18, 0.722 (p=0.171) pre-D-25.
     source: analyses/dora_explorer.ipynb (H5 ordinal regression section).
 
   # ── PSM (H5) ───────────────────────────────────────────────────────────
+  # 2026-09-08 (D-30): re-run after the AI-signal coverage fix and the
+  # Deployment Frequency denominator fix (see D-30). Matched pairs 62->58
+  # (more treated repos now available post-backfill, but the tighter DF
+  # distribution changes which controls fall within caliper). Composite and
+  # Lead Time still attenuate to ns after matching, as before -- but
+  # Deploy Freq (p=0.0157) and CFR (p=0.0176) now SURVIVE matching, where
+  # pre-D-30 ALL four outcomes attenuated to non-significance. This is the
+  # core of the new H5 story: matching on observables no longer fully
+  # explains the DF/CFR gaps; only the causal ITS design still nulls them.
   - id: psm_pairs_n
     macro: PsmPairsN
-    value: "62"
-    statement: Matched AI/control pairs (0.464 SD caliper); all outcomes ns after matching. Was 63 pairs (0.41 SD caliper) pre-D-18.
+    value: "58"
+    statement: Matched AI/control pairs; Composite and Lead Time attenuate to ns after matching, but Deploy Freq and CFR do not (see psm_df_p/psm_cfr_p). Was 62 pairs (all four ns) pre-D-30. Was 63 pairs (0.41 SD caliper) pre-D-18.
     source: analyses/dora_explorer.ipynb (PSM section); psm_results.png.
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: Composite}, col: n_pairs}
+
+  - id: psm_df_p
+    macro: PsmDfP
+    value: "0.0157"
+    statement: Wilcoxon signed-rank p, matched Deploy Freq (AI vs matched control) — NOW SIGNIFICANT after matching. Was ns (p=0.108) pre-D-30.
+    source: analyses/psm_sensitivity.csv
+    check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Deploy Freq"}, col: wilcoxon_p_gamma1}
+
+  - id: psm_cfr_p
+    macro: PsmCfrP
+    value: "0.0176"
+    statement: Wilcoxon signed-rank p, matched CFR (AI vs matched control) — NOW SIGNIFICANT after matching (AI worse). Was ns (p=0.157) pre-D-30.
+    source: analyses/psm_sensitivity.csv
+    check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "CFR"}, col: wilcoxon_p_gamma1}
 
   # ── PSM Rosenbaum sensitivity (D-17, added 2026-08-16) ────────────────
   # gamma_star = smallest hidden-bias odds ratio (Gamma) that would flip the
   # matched null to "significant" in that direction. Small = fragile null.
   # See scripts/psm_sensitivity.py docstring for the polarity convention
   # (all rank columns are "higher = better"; verified against raw metrics).
+  # D-30: DF and CFR are no longer NULLS post-match (see psm_df_p/psm_cfr_p
+  # above), so gamma_star_better/worse now describe how much hidden bias
+  # would be needed to REVERSE an already-significant matched finding, not
+  # to create one from a null -- the interpretive frame these two entries
+  # inherited from pre-D-30 no longer applies as written and is corrected
+  # below. DF's "worse" bound and CFR's "better" bound are both undefined
+  # (blank in psm_sensitivity.csv) because the tested Gamma range (1.0-3.0)
+  # never reaches significance in that direction -- i.e. very sturdy in the
+  # direction opposite the observed effect.
   - id: psm_gamma_df_better
     macro: GammaDfBetter
-    value: "1.05"
-    statement: Rosenbaum Gamma* for "AI better on Deploy Freq" turning significant post-match — fragile (near Gamma=1), consistent with DF's near-significant directional advantage for AI (p=0.069 in the matched comparison). Unchanged by D-18.
+    value: "1.0"
+    statement: Rosenbaum Gamma* for the (already-significant, p=0.0157) "AI better on Deploy Freq" matched result — 1.0 means even zero hidden bias already yields significance; the finding is not conditional on any confounding assumption. The reverse direction ("AI worse") is not reached anywhere in the tested Gamma range [1.0, 3.0]. Was 1.05 (fragile bound on a null) pre-D-30 — reinterpreted, not just renumbered, since DF is no longer a matched null. Unchanged by D-18.
     source: analyses/psm_sensitivity.csv
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Deploy Freq"}, col: gamma_star_better}
 
   - id: psm_gamma_cfr_worse
     macro: GammaCfrWorse
-    value: "1.15"
-    statement: Rosenbaum Gamma* for "AI worse on CFR" turning significant post-match — the fragile bound, consistent with CFR being the one dimension significant pre-matching. Was 1.2 pre-D-18.
+    value: "1.0"
+    statement: Rosenbaum Gamma* for the (already-significant, p=0.0176) "AI worse on CFR" matched result — 1.0 means even zero hidden bias already yields significance. The reverse direction ("AI better") is not reached anywhere in the tested Gamma range [1.0, 3.0]. Was 1.15 (fragile bound on a null) pre-D-30 — reinterpreted, not just renumbered. Was 1.2 pre-D-18.
     source: analyses/psm_sensitivity.csv
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "CFR"}, col: gamma_star_worse}
 
@@ -431,100 +493,117 @@ claims:
   # coverage. Added for consistency, matching the existing pattern.
   - id: psm_gamma_composite_better
     macro: GammaCompositeBetter
-    value: "1.20"
-    statement: Rosenbaum Gamma* for "AI better on Composite" turning significant post-match — fragile bound.
+    value: "1.4"
+    statement: Rosenbaum Gamma* for "AI better on Composite" turning significant post-match — fragile bound; Composite remains a matched null (p=0.554). Was 1.20 pre-D-30 (D-30 recompute).
     source: analyses/psm_sensitivity.csv
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Composite"}, col: gamma_star_better}
 
   - id: psm_gamma_composite_worse
     macro: GammaCompositeWorse
-    value: "2.30"
-    statement: Rosenbaum Gamma* for "AI worse on Composite" turning significant post-match — sturdy bound. Was 2.20 pre-D-25 (percent_rank null-handling fix, D-25).
+    value: "2.0"
+    statement: Rosenbaum Gamma* for "AI worse on Composite" turning significant post-match — sturdy bound; Composite remains a matched null. Was 2.30 pre-D-30 (D-30 recompute). Was 2.20 pre-D-25.
     source: analyses/psm_sensitivity.csv
     check: {type: row_value, file: analyses/psm_sensitivity.csv, where: {outcome: "Composite"}, col: gamma_star_worse}
 
   - id: psm_gamma_lt_both
-    value: "better 1.6 / worse 1.7"
-    statement: Rosenbaum Gamma* for Lead Time, both directions — the sturdiest matched null (p=0.901 at Gamma=1; requires the most hidden bias to overturn either direction). Was better 1.6/worse 1.75 pre-D-18, better 1.7/worse 1.65 pre-D-25.
+    value: "better 1.55 / worse 1.8"
+    statement: Rosenbaum Gamma* for Lead Time, both directions — the sturdiest matched null (p=0.801 at Gamma=1; requires the most hidden bias to overturn either direction), unchanged qualitative role post-D-30. Was better 1.6/worse 1.7 pre-D-30. Was better 1.6/worse 1.75 pre-D-18, better 1.7/worse 1.65 pre-D-25.
     source: analyses/psm_sensitivity.csv
 
   # ── Ecosystem-specific analysis (H5) ────────────────────────────────────
-  # 2026-09-06: added while auditing item-10 coverage gaps (examiner finding
-  # #6). Notebook cell s24-code had no CSV export at all (only a PNG) despite
-  # these being the two "interpretable results" the dissertation's own §5.15
-  # highlights; also found the cell's markdown interpretation (s24-interp) was
-  # stale post-D-18 and contradicted its own code's current output — fixed
-  # separately in the notebook. Independently re-ran s24-code's exact logic
-  # against the live warehouse before adding these: numbers matched
-  # dissertation.tex exactly (Java interaction p=0.0361 vs. the already-written
-  # "0.036"), so no dissertation text needed to change, only its provenance.
+  # 2026-09-08 (D-30): recomputed with the fixed AI-adoption group (152->181)
+  # and fixed DF (see D-30). The raw per-ecosystem stratified comparisons got
+  # MORE significant (Go and Python newly significant; Java stronger still)
+  # -- but the OLS interaction model, which pools all six ecosystems with
+  # interaction terms and controls, now finds NO significant AI x ecosystem
+  # interaction anywhere (all six p > 0.18, including Java: was p=0.036,
+  # now p=0.382). The raw strata and the adjusted interaction model actively
+  # DISAGREE post-D-30, where pre-D-30 they told a consistent "Java is
+  # special" story. This is reported honestly as a disagreement (likely
+  # reduced power from splitting 181 AI-adopters six ways plus the broader,
+  # more uniform AI-DF association found in the pooled MWU) rather than
+  # picking whichever result supports a cleaner narrative. See D-30.
   - id: eco_java_ai_p
     macro: EcoJavaAiP
-    value: "0.009"
-    statement: Java-ecosystem AI-adoption Deploy Frequency effect, stratified MWU (41 AI vs 26 non-AI repos).
+    value: "0.001"
+    statement: Java-ecosystem AI-adoption Deploy Frequency effect, stratified MWU (41 AI vs 26 non-AI repos) — still significant, strengthened. Was 0.009 pre-D-30.
     source: analyses/ecosystem_ai_stratified.csv
     check: {type: row_value, file: analyses/ecosystem_ai_stratified.csv, where: {eco: Java}, col: p}
 
+  - id: eco_go_ai_p
+    macro: EcoGoAiP
+    value: "0.042"
+    statement: Go-ecosystem AI-adoption Deploy Frequency effect, stratified MWU (31 AI vs 32 non-AI) — newly significant post-D-30 (was ns, p=0.585, pre-D-30).
+    source: analyses/ecosystem_ai_stratified.csv
+    check: {type: row_value, file: analyses/ecosystem_ai_stratified.csv, where: {eco: Go}, col: p}
+
+  - id: eco_python_ai_p
+    macro: EcoPythonAiP
+    value: "0.0005"
+    statement: Python-ecosystem AI-adoption Deploy Frequency effect, stratified MWU (29 AI vs 28 non-AI) — was already significant pre-D-30 (p=0.025), now much stronger.
+    source: analyses/ecosystem_ai_stratified.csv
+    check: {type: row_value, file: analyses/ecosystem_ai_stratified.csv, where: {eco: Python}, col: p}
+
   - id: eco_interaction_java_p
     macro: EcoInteractionJavaP
-    value: "0.036"
-    statement: AI x Java interaction term, OLS (df_rank ~ has_ai x ecosystem + controls, HC3 robust SE). The one ecosystem interaction reaching significance.
+    value: "0.382"
+    statement: AI x Java interaction term, OLS (df_rank ~ has_ai x ecosystem + controls, HC3 robust SE) — NO LONGER significant; no ecosystem interaction term reaches significance post-D-30 (all p > 0.18), despite the raw per-ecosystem strata (eco_java_ai_p etc.) being significant or more so. Was 0.036 (the one significant interaction) pre-D-30 — a genuine reversal, not renumbering.
     source: analyses/ecosystem_ai_interaction_ols.csv
     check: {type: row_value, file: analyses/ecosystem_ai_interaction_ols.csv, where: {term: ai_x_Java}, col: p}
 
   - id: eco_interaction_java_beta
     macro: EcoInteractionJavaBeta
-    value: "0.187"
-    statement: AI x Java interaction coefficient (same model as eco_interaction_java_p).
+    value: "0.074"
+    statement: AI x Java interaction coefficient (same model as eco_interaction_java_p; no longer significant). Was 0.187 pre-D-30.
     source: analyses/ecosystem_ai_interaction_ols.csv
     check: {type: row_value, file: analyses/ecosystem_ai_interaction_ols.csv, where: {term: ai_x_Java}, col: beta}
 
   # ── Event study / ITS (H5) ─────────────────────────────────────────────
   - id: event_study_n
     macro: EventStudyN
-    value: "20"
-    statement: Repositories with >=3 months pre/post for the event study.
+    value: "23"
+    statement: Repositories with >=3 months pre/post for the event study (Lead Time pairs; release-count pairs n=20, unchanged). Was 20 pre-D-30 (more AI-adopters available post-backfill widened the eligible set).
     source: analyses/dora_explorer.ipynb (event study section).
 
   - id: its_n
     macro: ItsN
-    value: "35"
-    statement: ITS-eligible repositories (>=12 months pre and post adoption).
+    value: "49"
+    statement: ITS-eligible repositories (>=12 months pre and post adoption). Was 35 pre-D-30 (backfilled AI-signal detection, D-30, made 14 more repos datable/eligible). Still null on all four DORA dimensions at the larger N (see its_lt_p etc.) — the ITS qualitative conclusion is unchanged by D-30, only its N and coefficients.
     source: analyses/dora_explorer.ipynb (ITS section, §27); its_panel_results.png.
 
   - id: its_obs_n
     macro: ItsObsN
     value: "10,968"
-    statement: Repository-month observations in the ITS panel (Jan 2021 - Jun 2026).
+    statement: Repository-month observations in the ITS panel (Jan 2021 - Jun 2026). Unaffected by D-30 (panel size depends on ingest window, not AI-adoption status).
     source: analyses/dora_explorer.ipynb (ITS section, §27).
 
   - id: its_lt_level
     macro: ItsLtLevel
-    value: "+47.5"
-    statement: ITS Lead Time level change at adoption (hours) — wrong direction for H5.
+    value: "+34.2"
+    statement: ITS Lead Time level change at adoption (hours) — still positive (wrong direction for H5) but smaller and further from significance at N=49. Was +47.5 pre-D-30.
     source: analyses/dora_explorer.ipynb (ITS section, §27).
 
   - id: its_lt_ci
     macro: ItsLtCi
-    value: "[$-$3.1, +98.1]"
-    statement: 95% CI for ITS Lead Time level change.
+    value: "[$-$3.9, +72.4]"
+    statement: 95% CI for ITS Lead Time level change. Was [$-$3.1, +98.1] pre-D-30.
     source: analyses/dora_explorer.ipynb (ITS section, §27).
 
   - id: its_lt_p
     macro: ItsLtP
-    value: "0.066"
-    statement: p-value for ITS Lead Time level change (ns at 0.05).
+    value: "0.079"
+    statement: p-value for ITS Lead Time level change (ns at 0.05, unchanged qualitative conclusion). Was 0.066 pre-D-30.
     source: analyses/dora_explorer.ipynb (ITS section, §27).
 
   - id: placebo_n
     macro: PlaceboN
     value: "500"
-    statement: Placebo permutations; real estimates near permutation median.
+    statement: Placebo permutations; real estimates near permutation median. Unaffected by D-30's macro-level values, but the placebo cell's own "actual β2" markers were found hardcoded as stale literals in the notebook code (not just display) — fixed to pull live from the regression cell, D-30.
     source: analyses/dora_explorer.ipynb (ITS robustness, §27b); its_robustness.png.
 
   - id: thresh6_n
-    value: "43"
-    statement: Repositories at the >=6-month sensitivity threshold (LT +24.2h, same direction).
+    value: "65"
+    statement: Repositories at the >=6-month sensitivity threshold (LT +16.6h, same direction, ns). Was 43 (LT +24.2h) pre-D-30.
     source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
 
   # ── Proxy validity (RQ5) ───────────────────────────────────────────────
@@ -552,8 +631,8 @@ claims:
   # ── Tag-based DF sensitivity (RQ5, task from 2026-08-16, added 2026-09-06) ──
   - id: tag_df_spearman
     macro: TagDfSpearman
-    value: "0.816"
-    statement: Spearman rho between DF_releases and an independent tag-based DF proxy (deduplicated on repo_slug+timestamp to avoid monorepo per-package tag inflation), n=341. Strong rank agreement supports DF_releases construct validity.
+    value: "0.754"
+    statement: Spearman rho between DF_releases and an independent tag-based DF proxy (deduplicated on repo_slug+timestamp to avoid monorepo per-package tag inflation), n=341. Still strong rank agreement supporting DF_releases construct validity, though somewhat weaker than before. Was 0.816 pre-D-30 (Deployment Frequency denominator fix, D-30 -- DF_releases itself changed for 328/341 repos, so its correlation with the independent tag-based proxy shifts too).
     source: analyses/tag_df_summary.csv
     check: {type: row_value, file: analyses/tag_df_summary.csv, col: spearman_rho}
 

@@ -1,22 +1,22 @@
 dimension,feature,coef,p_value,sig
-Deploy Freq ↑,Java vs Go,-0.0103,0.7778,
-Deploy Freq ↑,JavaScript vs Go,-0.0068,0.8762,
-Deploy Freq ↑,Python vs Go,-0.0238,0.4794,
-Deploy Freq ↑,Rust vs Go,-0.0002,0.9956,
-Deploy Freq ↑,TypeScript vs Go,0.0252,0.5951,
-Deploy Freq ↑,log_contributors,0.0948,0.0018,**
-Deploy Freq ↑,repo_age_months,-0.0013,0.0,***
-Deploy Freq ↑,log(Stars),-0.0455,0.1253,
-Deploy Freq ↑,log(Forks),-0.0067,0.8438,
-Deploy Freq ↑,lang_purity,-0.0001,0.8707,
-Deploy Freq ↑,pr_velocity,0.0005,0.0149,*
-Deploy Freq ↑,lead_time_cv,0.0037,0.5549,
-Deploy Freq ↑,release_regularity,-0.5942,0.0,***
-Deploy Freq ↑,bug_rate,0.0001,0.892,
-Deploy Freq ↑,has_releases,0.4875,0.0,***
-Deploy Freq ↑,pr_volume_cv,-0.1101,0.0113,*
-Deploy Freq ↑,release_to_pr_ratio,0.0262,0.0029,**
-Deploy Freq ↑,External tracker,-0.0626,0.4777,
+Deploy Freq ↑,Java vs Go,-0.0265,0.4711,
+Deploy Freq ↑,JavaScript vs Go,-0.0439,0.3168,
+Deploy Freq ↑,Python vs Go,-0.046,0.1768,
+Deploy Freq ↑,Rust vs Go,-0.0301,0.3688,
+Deploy Freq ↑,TypeScript vs Go,0.0502,0.2964,
+Deploy Freq ↑,log_contributors,0.1401,0.0,***
+Deploy Freq ↑,repo_age_months,-0.0009,0.0012,**
+Deploy Freq ↑,log(Stars),-0.0195,0.515,
+Deploy Freq ↑,log(Forks),-0.0418,0.228,
+Deploy Freq ↑,lang_purity,0.0008,0.2372,
+Deploy Freq ↑,pr_velocity,0.0006,0.0013,**
+Deploy Freq ↑,lead_time_cv,0.009,0.1586,
+Deploy Freq ↑,release_regularity,-0.3281,0.0,***
+Deploy Freq ↑,bug_rate,0.0001,0.8657,
+Deploy Freq ↑,has_releases,0.4754,0.0,***
+Deploy Freq ↑,pr_volume_cv,-0.095,0.0305,*
+Deploy Freq ↑,release_to_pr_ratio,0.0177,0.0466,*
+Deploy Freq ↑,External tracker,-0.1415,0.113,
 Lead Time ↓,Java vs Go,0.0068,0.8772,
 Lead Time ↓,JavaScript vs Go,-0.0532,0.3103,
 Lead Time ↓,Python vs Go,0.034,0.4042,

@@ -1049,3 +1049,141 @@ that direction.
 
 *Verification.* `check_thesis.py all`: 38/38 claims, clean build (63pp),
 clean notebook.
+
+---
+
+**D-30 · Two result-changing pipeline bugs found by the confirming Ch3/Ch4 examiner
+pass, quantified, fixed, and fully recomputed: 41 sample repos never scanned for AI
+signals, and Deployment Frequency computed per release-active month instead of per
+calendar month (2026-09-08)**
+
+*Discovery.* A confirming examiner re-exam of Ch3/Ch4 (independent fresh-agent
+session, following D-25/D-26's fixes) flagged two findings among many as
+potentially result-changing rather than merely descriptive, and this session
+investigated both before touching anything:
+
+- **B1 — AI-signal detection coverage gap.** `raw.ai_signals` had zero rows for 41
+  of the 341 sample repositories (all the "Unknown"-ecosystem repos from Table
+  4.2) — not a design exclusion, a silent gap: `detect_ai_signals.py` always
+  queried `raw.repo_metadata` for its repo list, so these 41 must simply have been
+  added to the sample after the last full detection run. Downstream, `has_ai_signal
+  = false` is indistinguishable from "never scanned," so all 41 were silently
+  counted as non-adopters in every RQ4 analysis.
+- **B2 — Deployment Frequency denominator bug.** §3.5/§5 document DF as "releases
+  per calendar month," but `mart_dora_proxies.sql` computed
+  `avg(release_count)` over `int_release_cadence`, which has no zero-fill for
+  release-inactive months — i.e. the actual denominator was release-*active*
+  months, not the fixed 24-month primary window. 328/341 repos (96%) have fewer
+  than 24 active months, so bursty, sparse releasers were systematically
+  inflated (one repo: 17 releases in a single month scored DF=17.0 instead of
+  17/24≈0.71).
+
+*Quantified impact before fixing (mirroring D-25's discipline).* Re-ran the
+published Mann-Whitney comparison under bounding scenarios for B1 using the 41
+repos' already-computed composite/DF/CFR data (independent of AI status), and
+recomputed DF with a corrected calendar-month denominator for B2. Both showed
+the DF null was fragile — flipping to significant under every alternative
+tested — and DF-corrected composite scores shifted materially (Spearman
+ρ=0.954 vs. published, 17.3% of repos changing tier — comparable magnitude to
+D-25's MTTR-flipping bug). Reported both to the user with a recommendation to
+fix; got explicit sign-off before proceeding, same discipline as D-25.
+
+*B2 fix.* `models/marts/mart_dora_proxies.sql`: replaced `avg(release_count)`
+(implicit denominator = release-active months) with
+`total_releases / date_diff('month', primary_window_start, primary_window_end)`
+(explicit 24-month denominator via a new `window_length` CTE). `dbt run` clean.
+
+*B1 fix.* Added a `--repos` flag to `scripts/detect_ai_signals.py` (previously
+only supported a full 345-repo run that did a destructive `DROP TABLE
+raw.ai_signals` — unsafe to run partially). The flag does a scoped
+DELETE+INSERT and a scoped `ai_tier`/`ai_adoption_month` reset, using
+`= ANY(?)` parameterised queries throughout rather than string-built `IN (...)`
+clauses. Ran live detection for exactly the 41 missing repos (real GitHub API
+calls, ~2 hours wall-clock including a mid-run stall — the process appears to
+have been throttled by macOS during a long idle gap between tool calls, with no
+progress or CPU movement for over an hour despite an open TCP connection;
+attaching `caffeinate -i -w <pid>` to the already-running process visibly
+restored progress). 29/41 backfilled repos (71%) turned out to be adopters —
+higher than any ecosystem's rate in the original scan, and the unscanned set
+was dominated by AI-tooling repos themselves (`anthropic-sdk-python`,
+`openai-python`, `cline`, `langgraph`, `pydantic-ai`, ...), confirming the gap
+was differential, not random, and biased *toward* undercounting adoption.
+`raw.ai_signals` now covers all 341 sample repos (345 with anchors still
+excluded by design, unaffected by this fix). `dbt run` clean;
+`mart_ai_adoption`/`mart_its_dataset` picked up the new signals automatically.
+
+*Full recompute.* Re-ran the full notebook top-to-bottom
+(`jupyter nbconvert --execute`, ~1 min, zero errors) with both fixes applied
+together. This is the single largest number-changing session since D-18: 28 of
+38 previously-checked claims changed, plus several newly-added ones. Headline
+before/after:
+
+| Result | Pre-D-30 | Post-D-30 |
+|---|---|---|
+| AI-adopter n / rate | 152 / 44.6% | 181 / 53.1% |
+| Cross-sectional composite (MWU) | ns (p=0.82) | **AI higher**, p=0.0046 |
+| Cross-sectional Deploy Freq (MWU) | ns (p=0.26) | **AI higher**, p<0.0001 |
+| Cross-sectional CFR (MWU) | AI worse, p=0.0001 | AI worse, unchanged direction, p<0.0001 |
+| PSM matched pairs | 62 | 58 |
+| PSM Deploy Freq | ns (p=0.11) | **significant**, p=0.0157 |
+| PSM CFR | ns (p=0.16) | **significant**, p=0.0176 |
+| PSM Composite / Lead Time | ns | ns (unchanged) |
+| Ecosystem×AI interaction (Java) | significant, p=0.036 | **null**, p=0.382 (raw per-ecosystem strata got *more* significant instead — reported as a genuine disagreement, not resolved either way) |
+| ITS N (causal design) | 35 | 49 |
+| ITS: all 4 dimensions | null | null (unchanged conclusion, incl. DF/CFR) |
+| RQ3 LASSO predictors selected | 10/18 | 13/18 (`release_regularity` re-enters RF's top 5, reversing a D-25-era divergence note) |
+| Document body word count | ≈11,570 (short of 13k target, D-29) | ≈13,730 (within target) |
+
+The new headline story: cross-sectional and PSM-matched comparisons show
+AI-adopters with significantly higher Deploy Frequency and worse Change
+Failure Rate, and these two associations *survive* matching on eight
+observable confounders — but the causally-credible ITS design still finds no
+effect on any dimension, including DF and CFR. This is reported as the
+dissertation's central methodological finding (a matched association is not
+a safe substitute for within-repository trend control), per explicit user
+direction on how to frame the reversal, rather than forcing it back into the
+prior "cautionary null" framing or overselling the cross-sectional signal.
+
+*Prose rewrite scope.* Abstract (EN+GR), Ch5 §RQ2 (GMM BIC table — now
+genuinely monotone-decreasing post-fix, resolving in passing the same
+BIC-dismissal issue the Ch3/Ch4 examiner separately flagged in Methodology,
+though that instance remains open), §RQ3 (LASSO/OLS/RF tables and prose, H1
+adjudication), §RQ4 in full (AI Signal Detection, Cross-Sectional, Tier-1
+Sensitivity, PSM, Rosenbaum sensitivity — reinterpreted since DF/CFR are no
+longer matched nulls, Ecosystem-Specific — new honest disagreement framing,
+Event Study, ITS, H5 Adjudication), Ch6 Discussion (renamed and rewrote "Why
+the AI Adoption Effect Is Null" → "Why the Matched Association Does Not
+Survive the Causal Design"; added two new Methodological Limitations
+paragraphs disclosing both bugs; corrected a "non-differential
+misclassification" claim that D-30's own findings contradict), Ch7 (Summary
+of Findings, Research Limitations), Appendices A/B/D/E, `paper-draft/main.tex`
+and `defense-deck/main.tex` (both share `claims.tex` but had their own
+hand-written narrative prose requiring the same reframing, plus a
+paper-draft PSM caliper that was already stale pre-D-30 and got corrected as
+a side effect).
+
+*Also found and fixed along the way (not part of B1/B2, discovered while
+gathering comparison data):* the ITS placebo-test notebook cell
+(`997474c2`) had the "actual" β₂ values for its permutation-percentile
+calculation **hardcoded as literals from a prior run**, not read live from
+the regression cell above it — a real bug (not just a stale markdown
+display, the kind D-22 found), since it meant the placebo test's percentile
+would silently compare against outdated numbers on every re-execution.
+Fixed to pull from the live `results` dict.
+
+*Not in scope, left open.* The other ~26 findings (10 more blocking, 16
+non-blocking) from the same confirming Ch3/Ch4 examiner pass — CFR label-set
+mismatch, 41-repo inclusion-window violation, a table mixing 341/345
+populations, missing RQ1/RQ5 analysis-plan text, zero macro usage in
+Ch3/Ch4, and others — are unrelated to B1/B2 and were not addressed this
+session; tracked as a new PROGRESS.md open item for a dedicated fix
+session.
+
+*Verification.* `check_thesis.py all`: 44/44 claims (+6 new: `mwu_df_p`,
+`mwu_df_r`, `psm_df_p`, `psm_cfr_p`, `eco_go_ai_p`, `eco_python_ai_p`, plus a
+new `h1_df_java_go_p` macro), clean build (68pp, up from 63), clean
+notebook. Added a `row_value_lt` check type to `check_thesis.py` for p-values
+that round to zero at the source CSV's own decimal precision (e.g. CFR's
+p=9.0e-07), so claims can honestly state "$p<0.0001$" with an automated
+check rather than a false-precision point estimate. `paper-draft` (5pp,
+was 4pp) and `defense-deck` (24pp) both rebuild clean.

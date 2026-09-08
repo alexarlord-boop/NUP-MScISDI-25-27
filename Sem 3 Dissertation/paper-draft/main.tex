@@ -44,21 +44,28 @@ proxies computed from public GitHub artefacts for \SampleN repositories across s
 language ecosystems, and detect AI tool adoption through \AiChannelsN observable
 channels (configuration files, reviewer bots, commit co-authorship trailers),
 identifying \AiReposN adopting repositories (\AiRatePct\%). Cross-sectionally, AI-signal
-repositories score \emph{worse} on composite delivery performance
-($p$\,=\,\MwuCompP) and Change Failure Rate ($p$\,=\,\MwuCfrP,
-Bonferroni-significant), but propensity score matching on structural confounders
-(\PsmPairsN pairs) attenuates all differences to non-significance, identifying the raw
-gaps as selection artefacts. A pre-registered interrupted time series analysis over
+repositories score significantly \emph{higher} on composite delivery performance
+($p$\,=\,\MwuCompP) and Deployment Frequency ($p$\,=\,\MwuDfP), and significantly
+\emph{worse} on Change Failure Rate ($p$\,=\,\MwuCfrP, Bonferroni-significant).
+Propensity score matching on structural confounders (\PsmPairsN pairs) attenuates the
+composite and Lead Time differences to non-significance, but the Deployment Frequency
+($p$\,=\,\PsmDfP) and Change Failure Rate ($p$\,=\,\PsmCfrP) gaps survive matching ---
+observable confounders do not fully explain either association. A pre-registered
+interrupted time series analysis over
 \ItsObsN repository-months (\ItsN repositories with $\geq$12 months pre- and
-post-adoption) finds no significant level or slope change on any DORA dimension at
-adoption. Lead Time shows a positive, non-significant level shift
+post-adoption) finds no significant level or slope change on \emph{any} DORA dimension
+at adoption, including Deployment Frequency and Change Failure Rate. Lead Time shows a
+positive, non-significant level shift
 (\ItsLtLevel\,h, 95\%~CI \ItsLtCi, $p$\,=\,\ItsLtP)---directionally opposite to
 vendor claims and consistent with recent experimental evidence that AI assistance
 slows experienced maintainers. Placebo permutation tests (\PlaceboN permutations) and
 eligibility-threshold sensitivity checks confirm the null is not a design artefact.
-Our results provide a cautionary null for the claim that AI coding tools improve
-open-source delivery performance, and an open, reproducible DORA proxy pipeline for
-replication.
+Our results show that matching on observable confounders is not a reliable substitute
+for a design that also accounts for each repository's own pre-adoption trend: two
+associations that survive matching disappear entirely once we control for trend, a
+cautionary methodological finding for observational studies of AI coding tools'
+effect on open-source delivery performance, alongside an open, reproducible DORA proxy
+pipeline for replication.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -209,8 +216,9 @@ ordinal logistic regression with structural controls.
 
 \textbf{Propensity score matching.} Nearest-neighbour matching on logit propensity
 from ecosystem, log-stars, log-contributors, age, log-forks, release regularity, PR
-velocity, and language purity~\cite{rosenbaum1983,stuart2010}; caliper 0.41\,SD;
-balance criterion $|$SMD$|<$0.1 achieved on all covariates post-match.
+velocity, and language purity~\cite{rosenbaum1983,stuart2010}; caliper 0.498\,SD;
+balance criterion $|$SMD$|<$0.1 achieved on three of five covariates post-match
+(repository age and PR velocity remain at $|$SMD$|$\,=\,0.13 and 0.12 respectively).
 
 \textbf{Event study.} Wilcoxon signed-rank tests on within-repository pre/post means
 for the \EventStudyN repositories with $\geq$3 months on each side of adoption.
@@ -223,36 +231,44 @@ post-adoption (\ItsN repositories, clearing the pre-registered threshold; well a
 the eight-observations-per-side minimum for reliable trend
 estimation~\cite{penfold2013}). Robustness: placebo permutation of adoption dates
 (\PlaceboN permutations per outcome) and threshold sensitivity ($\geq$6 months,
-$n$\,=\,43).
+$n$\,=\,65).
 
 \section{Results}
 
-\subsection{Raw Gaps Are Selection Artefacts}
+\subsection{Matched Associations Survive Confounder Control}
 
-Cross-sectionally, AI-signal repositories score \emph{lower} on composite delivery
-performance ($r_{rb}$\,=\,\MwuCompR, $p$\,=\,\MwuCompP) and significantly worse on
-CFR ($r_{rb}$\,=\,\MwuCfrR, $p$\,=\,\MwuCfrP; the only Bonferroni-survivor) and MTTR
-($p$\,=\,\MwuMttrP). The direction is the opposite of vendor claims---but AI tools
+Cross-sectionally, AI-signal repositories score significantly \emph{higher} on
+composite delivery performance ($r_{rb}$\,=\,\MwuCompR, $p$\,=\,\MwuCompP) and
+Deployment Frequency ($r_{rb}$\,=\,\MwuDfR, $p$\,=\,\MwuDfP), and significantly
+\emph{worse} on CFR ($r_{rb}$\,=\,\MwuCfrR, $p$\,=\,\MwuCfrP; both Bonferroni
+survivors), with no difference on Lead Time or MTTR ($p$\,=\,\MwuMttrP). AI tools
 are disproportionately adopted by large, high-velocity projects
-($r$(AI, log-contributors)\,=\,+0.399), which mechanically expose more failures.
-Consistent with confounding, the ordinal-logistic AI coefficient attenuates from
-OR\,=\,0.666 ($p$\,=\,0.038) univariate to OR\,=\,0.631 ($p$\,=\,0.057) controlled,
-and restricting to high-confidence adopters attenuates it to OR\,=\,0.989
-($p$\,=\,0.083). After matching (\PsmPairsN pairs), \emph{no} outcome differs
-significantly (composite $p$\,=\,0.442; DF $p$\,=\,0.328; LT $p$\,=\,0.887; CFR
-$p$\,=\,0.140). The raw cross-sectional gaps are selection, not treatment.
+($r$(AI, log-contributors)\,=\,+0.421), which mechanically both file more releases
+and expose more failures, a plausible confound for both effects. Consistent with
+that reading, the ordinal-logistic AI coefficient on overall performance tier
+attenuates from OR\,=\,1.712 ($p$\,=\,0.0061) univariate to OR\,=\,0.970
+($p$\,=\,0.900) controlled: once ecosystem, size, age, and release discipline are
+accounted for, AI adoption carries no independent association with tier. But
+matching directly on those same confounders (\PsmPairsN pairs) does \emph{not}
+fully repeat this attenuation dimension-by-dimension: Composite ($p$\,=\,0.564) and
+Lead Time ($p$\,=\,0.691) attenuate to non-significance, while Deployment Frequency
+($p$\,=\,\PsmDfP) and CFR ($p$\,=\,\PsmCfrP) remain significant even among matched
+pairs. Observable confounders explain the composite-tier association but not the
+component-level DF and CFR associations.
 
-\subsection{No Detectable Adoption Effect}
+\subsection{No Detectable Effect in the Causal Design}
 
 The event study (\EventStudyN repositories) finds no significant pre/post change
-(LT $\Delta$\,=\,$-$58.8\,h, $p$\,=\,0.648; releases $\Delta$\,=\,$-$0.25/month,
-$p$\,=\,0.670). The ITS estimates (Table~\ref{tab:its}, Fig.~\ref{fig:its}) are null
-on all four dimensions. Lead Time shows the most informative pattern: a positive
+(LT $\Delta$\,=\,$-$50.7\,h, $p$\,=\,0.893; releases $\Delta$\,=\,$-$0.21/month,
+$p$\,=\,0.794). The ITS estimates (Table~\ref{tab:its}, Fig.~\ref{fig:its}) are null
+on all four dimensions --- including Deployment Frequency and CFR, the two
+dimensions whose matched cross-sectional association survived confounder control
+above. Lead Time shows the most informative pattern: a positive
 level shift of \ItsLtLevel\,h (95\%~CI \ItsLtCi, $p$\,=\,\ItsLtP)---review cycles
 \emph{lengthening} at adoption---with a small negative slope suggesting gradual
-reversion. CFR shows a positive (worsening) level change (+0.012, $p$\,=\,0.077),
-consistent in direction with the cross-sectional CFR finding and with industry
-code-churn reports~\cite{gitclear2024}.
+reversion. CFR shows a positive (worsening) level change (+0.008, $p$\,=\,0.108),
+directionally consistent with the cross-sectional and matched CFR findings and with
+industry code-churn reports~\cite{gitclear2024}, though not itself significant.
 
 \begin{table}[t]
 \centering
@@ -264,10 +280,10 @@ effects, HC3 errors.}
 \toprule
 \textbf{Outcome} & \textbf{$\hat\beta_2$} & \textbf{95\% CI} & \textbf{$\hat\beta_3$} & \textbf{p} \\
 \midrule
-DF (rel/mo) & +0.047 & [$-$0.255, +0.349] & $-$0.020 & 0.761 \\
-LT (h)      & \ItsLtLevel & \ItsLtCi & $-$1.283 & \ItsLtP \\
-CFR         & +0.012 & [$-$0.001, +0.025] & +0.000 & 0.077 \\
-MTTR (h)    & +277.2 & [$-$1332, +1886] & +94.40 & 0.736 \\
+DF (rel/mo) & $-$1.628 & [$-$4.552, +1.295] & $-$0.140 & 0.275 \\
+LT (h)      & \ItsLtLevel & \ItsLtCi & $-$1.584 & \ItsLtP \\
+CFR         & +0.008 & [$-$0.002, +0.017] & +0.000 & 0.108 \\
+MTTR (h)    & +173.8 & [$-$1152.3, +1499.9] & +91.98 & 0.797 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -285,41 +301,58 @@ month. No dimension shows a significant level or slope change at $p<0.05$.}
 In placebo permutation tests (\PlaceboN random reassignments of adoption dates per
 outcome), all real estimates fall near the median of the permutation null
 (permutation $p\approx$\,0.5), confirming the design would detect genuine effects of
-plausible magnitude. Under the $\geq$6-month eligibility threshold ($n$\,=\,43), the
-LT level shift remains positive (+24.2\,h) while DF reverses sign, indicating
-cross-threshold heterogeneity rather than a stable effect.
+plausible magnitude. Under the $\geq$6-month eligibility threshold ($n$\,=\,65), the
+LT level shift remains positive (+16.6\,h) and DF's direction is now stable across
+thresholds ($-$1.13 at $\geq$6 vs.\ $-$1.63 at $\geq$12, both negative), unlike an
+earlier iteration of this analysis in which DF's sign reversed across thresholds.
 
 \section{Discussion}
 
-\textbf{A cautionary null, not proof of absence.} Across four designs of increasing
-causal credibility, no analysis finds a significant improvement on any DORA dimension
-attributable to AI adoption. The study cannot confirm the null with high power---%
-heterogeneous OSS repositories and short post-adoption windows limit
-sensitivity---but it supplies no evidence for vendor productivity claims at the
-delivery level, and its strongest point estimate runs the other way.
+\textbf{Matching is not enough; causal design still finds nothing.} The central
+methodological finding of this paper is the dissociation between the matched
+cross-sectional estimate and the causal ITS estimate. Deployment Frequency and CFR
+gaps between AI-signal and non-AI repositories survive matching on eight observable
+confounders --- yet the ITS, which additionally compares each repository only to its
+own pre-adoption trend, finds no significant effect on either dimension, or on any
+DORA dimension. A design that stopped at propensity score matching would have
+reported two real-looking associations; only the addition of within-repository trend
+control reveals they do not survive as causal effects. The study cannot confirm the
+ITS null with high power---heterogeneous OSS repositories and short post-adoption
+windows limit sensitivity---but it supplies no causal evidence for vendor
+productivity claims at the delivery level, and its strongest ITS point estimate runs
+the other way.
 
 \textbf{The volume mechanism.} The positive LT shift is theoretically coherent: AI
 tools raise contribution volume while human review capacity is fixed, so queues
 lengthen---the same mechanism by which CI adoption failed to speed delivery for half
 of the projects studied by Bernardo et al.~\cite{bernardo2018}, and consistent with
 experienced maintainers being slowed in the METR trial~\cite{becker2025} and with
-practitioners' reported review burden~\cite{liang2024}.
+practitioners' reported review burden~\cite{liang2024}. It is also consistent with
+the significantly higher Deployment Frequency found both cross-sectionally and after
+matching: more PRs filed against the same review capacity would raise cycle time,
+even though the ITS itself finds no significant DF level change.
 
-\textbf{Selection dominates observational comparisons.} Raw AI-vs-non-AI gaps
-reversed sign under matching. Studies comparing adopters and non-adopters without
-structural controls will systematically misattribute selection to treatment.
+\textbf{Matching alone can be misleading in this setting.} Raw AI-vs-non-AI gaps on
+Composite and Lead Time are explained away by matching, as a simple selection story
+would predict --- but the DF and CFR gaps are not, and only disappear under the
+stricter within-repository ITS design. Studies that stop at matching without a
+within-subject or panel design risk reporting a real-looking but non-causal
+association for exactly the dimensions where it matters most.
 
 \textbf{Threats to validity.} \emph{Construct:} proxies measure release-mediated
 delivery; projects deploying outside GitHub Releases (e.g., vscode) are invisible to
 DF, and CFR depends on hotfix-labelling discipline. \emph{Internal:} the
 observability gap (detected \AiRatePct\% vs.\ $\sim$62\% self-reported
 use~\cite{stackoverflow2024}) biases the treatment group toward artefact-producing
-adopters. Unmeasured confounding survives PSM by construction~\cite{stuart2010}; a
+adopters --- and this is not merely hypothetical: 41 sample repositories were
+initially missed by detection entirely and, on backfilling, showed a 71\% adoption
+rate, confirming this gap under-counts rather than over-counts adoption. Unmeasured
+confounding survives PSM by construction~\cite{stuart2010}; a
 Rosenbaum sensitivity analysis~\cite{rosenbaum1983} quantifies rather than merely
-flags this: the matched CFR result would flip to significant under a hidden
-confounder of odds $\Gamma^{*}$\,=\,\GammaCfrWorse, the most fragile of the four
-outcomes, while Lead Time and the composite score require $\Gamma\geq1.6$ in either
-direction. \emph{External:}
+flags this: the already-significant matched DF and CFR results are robust to
+substantial hidden bias in the direction opposite their observed effect (no reversal
+within $\Gamma\in[1,3]$), while Lead Time and the composite score remain matched
+nulls requiring $\Gamma\geq1.55$ in either direction to overturn. \emph{External:}
 results generalise to active, release-using OSS repositories, not to enterprise
 settings where field experiments report gains~\cite{cui2025}. \emph{Statistical
 conclusion:} \PostWindowPct\% of adopters adopted after the primary window; many
@@ -328,8 +361,13 @@ post-adoption series remain short.
 \section{Conclusion}
 
 We provide the first repository-level, pre-registered evidence on whether AI coding
-assistant adoption changes DORA delivery metrics in open source. It does not
-detectably improve them; lead time, if anything, lengthens at adoption. As AI
+assistant adoption changes DORA delivery metrics in open source. Matched
+cross-sectional comparisons find real-looking associations --- higher Deployment
+Frequency, worse Change Failure Rate --- that survive confounder control, but the
+causal ITS design finds no effect on any dimension; lead time, if anything, lengthens
+at adoption. The gap between these two answers is itself the paper's central result:
+for AI coding tools in OSS, matching on observables is not a reliable substitute for
+a design that also accounts for each repository's own trajectory. As AI
 adoption matures and post-adoption windows lengthen, the open pipeline released with
 this paper enables the community to re-estimate these models on growing panels.
 

@@ -468,31 +468,40 @@ def ensure_schema(conn: duckdb.DuckDBPyConnection, incremental: bool = False):
         conn.execute("ALTER TABLE raw.repo_metadata ADD COLUMN ai_adoption_month VARCHAR DEFAULT NULL")
 
 
-def write_results(all_rows: list, signal_filter: set | None = None):
+def write_results(all_rows: list, signal_filter: set | None = None, repo_filter: list | None = None):
     kill_lock_holders()
     time.sleep(0.5)
     conn = duckdb.connect(str(DB_PATH))
-    ensure_schema(conn, incremental=signal_filter is not None)
+    ensure_schema(conn, incremental=(signal_filter is not None or repo_filter is not None))
 
     df = pd.DataFrame(all_rows)
     if signal_filter:
         keys = ",".join(f"'{k}'" for k in signal_filter)
         conn.execute(f"DELETE FROM raw.ai_signals WHERE signal_key IN ({keys})")
         print(f"  incremental: replaced rows for {len(signal_filter)} signal keys", flush=True)
+    if repo_filter:
+        conn.execute("DELETE FROM raw.ai_signals WHERE repo_slug = ANY(?)", [repo_filter])
+        print(f"  targeted: replaced rows for {len(repo_filter)} repos", flush=True)
     conn.execute("INSERT INTO raw.ai_signals SELECT * FROM df")
     print(f"  raw.ai_signals: {len(df)} rows inserted", flush=True)
 
     # Aggregate to repo level: ai_tier = min tier with any match; adoption = earliest date
-    agg = conn.execute("""
+    agg_scope = "WHERE repo_slug = ANY(?)" if repo_filter else ""
+    agg = conn.execute(f"""
         SELECT repo_slug,
                MIN(CASE WHEN match_count > 0 THEN tier END)            AS ai_tier,
                MIN(CASE WHEN match_count > 0 THEN adoption_month END)   AS ai_adoption_month
         FROM raw.ai_signals
+        {agg_scope}
         GROUP BY repo_slug
-    """).df()
+    """, [repo_filter] if repo_filter else []).df()
 
-    # Reset all repos first, then update
-    conn.execute("UPDATE raw.repo_metadata SET ai_tier = NULL, ai_adoption_month = NULL")
+    # Reset only the repos in scope (all of them in a full run), then update
+    reset_scope = "WHERE repo_slug = ANY(?)" if repo_filter else ""
+    conn.execute(
+        f"UPDATE raw.repo_metadata SET ai_tier = NULL, ai_adoption_month = NULL {reset_scope}",
+        [repo_filter] if repo_filter else [],
+    )
     for _, row in agg.iterrows():
         conn.execute(
             "UPDATE raw.repo_metadata SET ai_tier=?, ai_adoption_month=? WHERE repo_slug=?",
@@ -511,7 +520,8 @@ def write_results(all_rows: list, signal_filter: set | None = None):
         "SELECT COUNT(*) FROM raw.repo_metadata WHERE ai_tier = 2 OR (ai_tier IS NULL AND ai_adoption_month IS NOT NULL)"
     ).fetchone()[0]
 
-    print(f"\n  AI signal repos: {n_ai}/300  (Tier 1: {n_t1}  Tier 2 only: {n_ai - n_t1})")
+    n_total = conn.execute("SELECT COUNT(*) FROM raw.repo_metadata").fetchone()[0]
+    print(f"\n  AI signal repos: {n_ai}/{n_total}  (Tier 1: {n_t1}  Tier 2 only: {n_ai - n_t1})")
 
     # Signal breakdown
     hits = conn.execute("""
@@ -548,6 +558,14 @@ async def _main():
              "Use for re-detection after adding new channels without re-walking "
              "the whole 30-signal set against all repos.",
     )
+    parser.add_argument(
+        "--repos", nargs="+", default=None,
+        help="Only run detection for these repo_slugs (space-separated "
+             "owner/repo), and only DELETE+INSERT raw.ai_signals rows + reset "
+             "raw.repo_metadata.ai_tier/ai_adoption_month for that subset, "
+             "instead of the full drop/rebuild. Use to backfill repos added to "
+             "the sample after the last full detection pass (D-30).",
+    )
     args = parser.parse_args()
 
     signal_filter: set | None = None
@@ -559,9 +577,19 @@ async def _main():
         COMMIT_SIGNALS = [s for s in COMMIT_SIGNALS if s[0] in signal_filter]
 
     conn_r = duckdb.connect(str(DB_PATH), read_only=True)
-    slugs  = [r[0] for r in conn_r.execute(
-        "SELECT repo_slug FROM raw.repo_metadata ORDER BY repo_slug"
-    ).fetchall()]
+    if args.repos:
+        slugs = sorted(args.repos)
+        found = {r[0] for r in conn_r.execute(
+            "SELECT repo_slug FROM raw.repo_metadata WHERE repo_slug = ANY(?)", [slugs]
+        ).fetchall()}
+        missing = [s for s in slugs if s not in found]
+        if missing:
+            conn_r.close()
+            sys.exit(f"--repos: not in raw.repo_metadata: {missing}")
+    else:
+        slugs  = [r[0] for r in conn_r.execute(
+            "SELECT repo_slug FROM raw.repo_metadata ORDER BY repo_slug"
+        ).fetchall()]
     conn_r.close()
 
     n_file_calls   = len(slugs) * len(FILE_SIGNALS)
@@ -610,7 +638,7 @@ async def _main():
             print(f"  [{done}/{len(slugs)}] done", flush=True)
 
     print(f"\nWriting {len(all_rows)} rows to DB …")
-    write_results(all_rows, signal_filter=signal_filter)
+    write_results(all_rows, signal_filter=signal_filter, repo_filter=args.repos)
     print("Done.")
 
 
