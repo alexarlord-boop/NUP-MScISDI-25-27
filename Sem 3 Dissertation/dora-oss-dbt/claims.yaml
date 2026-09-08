@@ -271,6 +271,17 @@ claims:
     source: analyses/dimension_coefficients.csv
     check: {type: row_value, file: analyses/dimension_coefficients.csv, where: {"dimension": "Deploy Freq ↑", "feature": "Java vs Go"}, col: p_value}
 
+  # 2026-09-08 (D-35): newly registered by a confirming Ch3/Ch4 examiner pass --
+  # previously a hand-typed literal ("0.369") in three places, never backed by
+  # a macro, the same class of drift risk h1_df_java_go_p above was already
+  # protected against.
+  - id: h1_df_rust_go_p
+    macro: HOneDfRustGoP
+    value: "0.369"
+    statement: DF OLS Rust-vs-Go p-value (H1 refutation evidence, still ns).
+    source: analyses/dimension_coefficients.csv
+    check: {type: row_value, file: analyses/dimension_coefficients.csv, where: {"dimension": "Deploy Freq ↑", "feature": "Rust vs Go"}, col: p_value}
+
   - id: rf_accuracy
     macro: RfAccuracy
     value: "41.7"
@@ -289,6 +300,40 @@ claims:
       0.039 pre-D-25.
     source: analyses/rf_feature_importance.csv
     check: {type: row_value, file: analyses/rf_feature_importance.csv, where: {feature: release_to_pr_ratio}, col: imp_mean}
+
+  # ── Dataset summary (Ch4 Table 4.1) ────────────────────────────────────
+  # 2026-09-08 (D-35): found by a confirming Ch3/Ch4 examiner pass -- Table
+  # 4.1's "Total repositories ingested" row showed 341 (the analysis sample,
+  # not what was actually ingested -- 345, including 4 anchor-validation
+  # repos excluded from the sample at the dbt staging layer, see D-19) and
+  # its three "full ingest" rows silently included those same 4 anchors,
+  # producing PR/release/issue totals 9.7% too high relative to the 341-repo
+  # sample the rest of the table describes. Registered as macros (previously
+  # all nine rows were hand-typed, zero macro coverage) so the two
+  # populations can't drift back into being conflated.
+  - id: repos_ingested_n
+    macro: ReposIngestedN
+    value: "345"
+    statement: Total repositories ingested (341-repo analysis sample + 4 anchor-validation repos excluded at the dbt staging layer).
+    source: data/warehouse.duckdb, count(*) from raw.repo_metadata.
+
+  - id: pr_full_ingest_341
+    macro: PrFullIngest
+    value: "477,295"
+    statement: Merged pull requests, full ingest (2021-2026), 341-repo analysis sample only (excludes the 4 anchor repos; was 523,552 including them).
+    source: data/warehouse.duckdb, count(*) from raw.pull_requests excluding anchor_validation_repos.
+
+  - id: releases_full_ingest_341
+    macro: ReleasesFullIngest
+    value: "23,355"
+    statement: GitHub releases, full ingest (2021-2026), 341-repo analysis sample only (excludes the 4 anchor repos; was 23,800 including them).
+    source: data/warehouse.duckdb, count(*) from raw.releases excluding anchor_validation_repos.
+
+  - id: bugs_full_ingest_341
+    macro: BugsFullIngest
+    value: "91,123"
+    statement: Closed bug issues, full ingest (2021-2026), 341-repo analysis sample only (excludes the 4 anchor repos; was 108,662 including them).
+    source: data/warehouse.duckdb, count(*) from raw.bug_issues excluding anchor_validation_repos.
 
   # ── AI signal detection (RQ4) ──────────────────────────────────────────
   # 2026-09-08 (D-33): D-32's "15/10/8=33" fix matched detect_ai_signals.py's own
@@ -691,6 +736,19 @@ claims:
     value: "49"
     statement: ITS-eligible repositories (>=12 months pre and post adoption). Was 35 pre-D-30 (backfilled AI-signal detection, D-30, made 14 more repos datable/eligible). Still null on all four DORA dimensions at the larger N (see its_lt_p etc.) — the ITS qualitative conclusion is unchanged by D-30, only its N and coefficients.
     source: analyses/dora_explorer.ipynb (ITS section, §27); its_panel_results.png.
+
+  # 2026-09-08 (D-35): found by a confirming Ch3/Ch4 examiner pass -- §3.7's
+  # threshold-sensitivity robustness check had a stale hand-typed "n=43" (the
+  # pre-D-30 ItsN-adjacent figure) that D-30's own macro-migration sweep
+  # missed since it wasn't ItsN itself, just a dependent literal one line
+  # below it. Correct current value (65) verified directly against
+  # mart_its_dataset and against Ch5's own "n=65" for the same check —
+  # registered as a macro specifically so it can't drift from Ch5 again.
+  - id: its_threshold_sens_n
+    macro: ItsThresholdSensN
+    value: "65"
+    statement: ITS-eligible repositories under the wider, exploratory >=6-month pre/post threshold sensitivity check (vs. the primary >=12-month ItsN=49). Was hand-typed as "43" in Sec 3.7, a stale pre-D-30 figure never updated when ItsN itself was macro-migrated.
+    source: data/warehouse.duckdb, mart_its_dataset (pre_months>=6 and post_months>=6); cross-checked against dissertation Sec 5.17's own "n=65" for the same quantity.
 
   - id: its_obs_n
     macro: ItsObsN

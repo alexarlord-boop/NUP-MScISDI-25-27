@@ -22,6 +22,8 @@
 \usepackage{caption}
 \usepackage{indentfirst}
 \usepackage{xspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 
 % Headline numbers — generated from claims.yaml (mise run thesis-gen). See CLAUDE.md.
 \input{claims}
@@ -711,61 +713,152 @@ literature and then tested against data: H1 from ecosystem-level release evidenc
 \citep{vasilescu2015}; H5 from vendor productivity claims about AI tools
 \citep{github_copilot_study2022}. No hypothesis was formulated post-hoc.
 The pre-registration document \citep{petrunin2025proposal} was filed before any data
-collection.
+collection. This claim is true of the hypotheses themselves, but three aspects of the
+executed design deviate from what was pre-registered and are disclosed here rather
+than only where each is separately discussed: the sample was extended from the
+pre-registered $n$\,=\,300 to 341 by an undocumented process after the initial freeze
+(Section~\ref{sec:sample}); 90 of the 300 pre-registered repositories were themselves
+replaced post-hoc after manual inspection of the automated draw (Section~\ref{sec:sample});
+and the ITS's pre-registered eligibility rule ($\geq$12 months pre- and post-adoption)
+yields zero feasible repositories on the primary 2023--2024 window and is only
+satisfiable via the extended 2021--2026 panel (Section~\ref{sec:rq4}). None of these
+retracts the pre-registered hypotheses, but all three are design deviations, not mere
+implementation detail, and the rubric's own limitations-disclosure standard applies to
+them as much as to the results.
 
 \section{Research Design}
 
 The study employs a \textbf{cross-sectional quantitative design} with longitudinal
-extensions. The primary unit of analysis is the repository-month: a vector of DORA
-proxy values for a given repository in a given month. For RQ1 through RQ3, the analysis
-is cross-sectional, examining between-repository variation. For RQ4, the design is
-longitudinal: the ITS analysis exploits within-repository variation across time, treating
-the month of first AI signal detection as the intervention date.
+extensions. For RQ1 through RQ3, the primary unit of analysis is the repository: each
+model is fitted on one row per repository, with proxy values aggregated across the
+entire 24-month primary window (a median or a total, not a monthly series). The
+repository-\emph{month} is a distinct, secondary unit used only by the ITS panel
+(RQ4) and by the DORA Proxy Stability bootstrap (Chapter~\ref{sec:pipeline}); it is
+not the primary unit of analysis for RQ1--RQ3, and Sections~\ref{sec:proxies} and
+\ref{sec:composite} describe each proxy's aggregation into a single per-repository
+value accordingly. For RQ4, the design is longitudinal: the ITS analysis exploits
+within-repository variation across time, treating the month of first AI signal
+detection as the intervention date.
 
 The research strategy is \textbf{archival}: all data is extracted from the public GitHub
 API, which provides a complete, timestamped record of repository events (pull requests,
-releases, issues) going back to the repository's creation. This makes the study fully
-reproducible; any researcher with a GitHub API token can reconstruct the dataset.
+releases, issues) going back to the repository's creation. This makes data
+\emph{extraction} reproducible in principle --- any researcher with a GitHub API token
+can re-run the same scripts against the same endpoints --- but not the exact
+\emph{dataset}: the GitHub Search API used for AI-signal detection and initial sampling
+returns time-varying, rate-limit-truncated result sets, PR/issue labels are mutable
+after the fact, and the sample itself was assembled via a date-dependent search whose
+results this project cannot regenerate identically today. The determinism gap this
+creates for downstream statistical procedures (LASSO, GMM, PSM, Random Forest) is
+addressed separately in Section~\ref{sec:limitations}.
 
 \section{Sample}
+\label{sec:sample}
 
-Repositories were selected by purposive sampling to achieve representation across six
-major programming-language ecosystems on GitHub. The target distribution was: Python
-(60), Go (50), Rust (50), Java (40), TypeScript (60), JavaScript (40). The achieved
-sample is 341 repositories: Go\,=\,63, Java\,=\,67, JavaScript\,=\,32,
-Python\,=\,57, Rust\,=\,59, TypeScript\,=\,22, with 41 repositories whose ecosystem
-could not be determined from primary language classification (``Unknown'').
+Repositories were selected by a \textbf{stratified random sample} (seed\,=\,42, fixed
+for reproducibility), not a purposive one: candidates were drawn from six language
+cohorts (target: Python 60, JavaScript 30, TypeScript 30, Go 60, Rust 60, Java 60,
+$n$\,=\,300) crossed with four GitHub-stars brackets per cohort (100--499, 500--1999,
+2000--9999, 10000+) so the sample spans the full popularity range rather than only
+mega-repositories, subject to automated filters: public, not a fork, not archived,
+pushed after 2022-01-01, GitHub Issues enabled, and size\,$\geq$\,50\,KB (excludes
+empty or placeholder repositories). The achieved automated draw was not used directly:
+90 of the 295 drawn candidates were removed after manual inspection (research-paper
+code, tutorials, malware, and deprecated projects), leaving 205 clean automated repositories,
+and the 90 removed slots were backfilled with a hand-curated supplement of 90
+well-known, actively-maintained OSS projects meeting the same activity criteria by
+inspection rather than by the automated filter, plus 5 further top-tier canonical
+additions, reaching the frozen $n$\,=\,300 list. A further 10 tutorial/low-signal
+repositories were swapped for replacements on 2026-06-22. In total, 95 of the 300
+repositories (32\%) were selected by researcher judgement rather than by the
+stratified random draw --- a deliberate popularity/maturity skew with external-validity
+consequences (the sample is not representative of typical OSS activity levels) that
+the automated-only 205-repository subset does not share; none of this selection process
+was previously disclosed in this chapter.
+
+The sample was subsequently extended from 300 to 341 repositories. The process by which
+the 41 additional repositories were selected is not recoverable from the current
+codebase (no script or record documents it), which is itself a reproducibility gap
+this dissertation discloses rather than papers over. Two properties of this extension
+are independently verifiable and both matter for interpreting results that condition
+on ecosystem or AI-tool adoption: first, the 41 repositories are disproportionately
+AI-coding-tool projects themselves (e.g.\ \texttt{anthropics/anthropic-sdk-python},
+\texttt{openai/openai-python}, \texttt{cline/cline}, \texttt{langchain-ai/langgraph},
+\texttt{pydantic/pydantic-ai}), and their measured AI-signal adoption rate is 70.7\%
+(29/41) versus 50.7\% (152/300) for the original 300 --- a 20-point differential in
+RQ4's treatment variable concentrated entirely in this extension, disclosed here and
+carried forward to Section~\ref{sec:rq4}. Second, several were created after the
+sample's own stated availability cutoff (below), including one (\texttt{tadata-org/}
+\texttt{fastapi\_mcp}, created 2025-03-08) created after the primary analysis window
+itself has closed.
+
+The achieved sample is \SampleN\ repositories: Go\,=\,63, Java\,=\,67, JavaScript\,=\,32,
+Python\,=\,57, Rust\,=\,59, TypeScript\,=\,22, with 41 repositories labelled ``Unknown''
+ecosystem. \textbf{The Unknown label does not mean ecosystem could not be determined}:
+all 41 have a fully-populated, high-purity primary language (60--100\%) in the ingested
+repository metadata (16 Rust, 15 Python, 10 TypeScript). The true cause is that
+ecosystem is assigned from a hard-coded 300-entry lookup table
+(\texttt{scripts/repos\_full.py}'s \texttt{REPO\_ECOSYSTEM}) that was never extended
+when the sample grew to 341, so the 41 extension repositories simply have no entry and
+fall through to ``Unknown'' regardless of their actual, known language --- a data-provenance
+gap, not a classification limitation, and this dissertation's prior text mischaracterised
+it as the latter. This has a direct downstream consequence: every ecosystem-dummy
+regression in this dissertation (Sections~\ref{sec:rq3}, \ref{sec:rq4}) omits Go as the
+reference category, so the 41 Unknown repositories --- 39\% of which are demonstrably
+not Go by primary language --- are silently absorbed into what the models present as
+the ``Go'' baseline. This biases ecosystem contrasts against that baseline (most
+directly, H1's Rust-vs-Go comparison, Section~\ref{sec:rq3}) toward null by an
+unquantified amount, and is disclosed as an open limitation
+(Section~\ref{sec:limitations}) rather than corrected by re-deriving ecosystem
+assignment and re-running the dependent analyses, which was judged too large a change
+to make safely alongside this methodology review without its own dedicated
+verification pass. Because 10 of the 41 are TypeScript by primary language,
+TypeScript's true representation in the sample is closer to 32 than the 22 shown in
+the table above; the previously-stated explanation for TypeScript's shortfall (npm-based
+projects being release-unmeasurable) is a plausible independent factor but is not
+demonstrated by this data and should not be read as the cause of the gap in this table.
 
 Selection criteria required repositories to be: (a) publicly available on GitHub as of
-January 2023, (b) non-trivial (more than 100 stars, more than 50 commits), (c) primarily
-written in the target language, and (d) sufficiently active to generate meaningful DORA
-events at the point of ingestion. This screens out dormant or placeholder repositories,
-but activity within the primary analysis window is not itself a retention criterion:
-22 of the 341 sampled repositories have fewer than five merged pull requests in the
-2023--2024 window (most commonly because their activity concentrates in the extended
-2021--2026 window instead, or because they ship via infrequent, large releases). These
-repositories are retained rather than excluded; how their consequently undefined Lead
-Time and Change Failure Rate dimensions are scored is addressed in
-Section~\ref{sec:composite}.
-
-TypeScript was underrepresented relative to target because many TypeScript projects
-distribute via npm (a \texttt{package.json} version bump followed by \texttt{npm publish})
-rather than through GitHub Releases, making Deployment Frequency unmeasurable with
-the releases-based proxy.
+January 2023, (b) non-trivial (size\,$\geq$\,50\,KB per the automated filter above;
+the achieved sample's minimum star count, 394, means an informal $>$100-star
+expectation was never a binding constraint in practice), (c) primarily written in the
+target language, and (d) sufficiently active to generate meaningful DORA events at the
+point of ingestion. Criterion (a) is violated by 41 of the 341 sampled repositories
+(all from the undocumented extension above), 39 of which were created after
+January 2023 and some mid- or post-window (e.g.\ \texttt{OpenHands/OpenHands},
+2024-03-13; \texttt{cline/cline}, 2024-07-06); three of the 41
+(\texttt{gedoor/MyBookshelf}, \texttt{tadata-org/fastapi\_mcp},
+\texttt{thangchung/go-coffeeshop}) have zero pull requests, releases, and bug issues
+in the entire primary window and are retained only because of the composite score's
+null-handling design (Section~\ref{sec:composite}), which is itself qualified there.
+Criterion (d) --- activity within the primary window --- is not itself a retention
+criterion for the rest of the sample: 22 of the 341 sampled repositories have fewer
+than five merged pull requests in the 2023--2024 window (most commonly because their
+activity concentrates in the extended 2021--2026 window instead, or because they ship
+via infrequent, large releases). These repositories are retained rather than excluded;
+how their consequently undefined Lead Time and Change Failure Rate dimensions are
+scored is addressed in Section~\ref{sec:composite}.
 
 The analysis window is January 2023 to December 2024 (24 months) for the primary DORA
 measurement. AI tool adoption detection used an extended window of January 2022 to
 June 2026 to capture signals before and after the primary analysis period.
 
 \section{DORA Proxy Operationalisation}
+\label{sec:proxies}
 
 Each DORA dimension was mapped to a GitHub event proxy:
 
 \textbf{Deployment Frequency (DF).} Releases published per calendar month
 (\texttt{published\_at} timestamp from the GitHub Releases API). GitHub Releases
 approximate production deployments for OSS projects that use this feature. A binary
-\texttt{has\_releases} flag is computed as an indicator of whether the project uses
-this mechanism at all.
+\texttt{has\_releases} flag is computed as an indicator of whether the project publishes
+GitHub Releases \emph{within the primary 2023--2024 window}, not whether it ever uses
+the mechanism at all: 13 of the 57 repositories coded \texttt{has\_releases}\,=\,false
+do publish GitHub Releases outside that window (67 releases total), so the flag is a
+window-restricted activity indicator rather than a lifetime capability indicator. This
+matters because \texttt{has\_releases} is the strongest predictor in RQ3
+(Section~\ref{sec:rq3}) and the basis of Chapter~\ref{sec:discussion}'s central
+release-discipline argument, and the distinction was not previously disclosed.
 
 \textbf{Lead Time for Changes (LT).} Median pull request cycle time in hours, computed
 as the interval between a pull request's creation and its merge
@@ -774,21 +867,36 @@ month. The median is used rather than the mean because PR cycle time distributio
 heavily right-skewed by long-lived feature branches.
 
 \textbf{Change Failure Rate (CFR).} Fraction of pull requests in a month that carry
-a hotfix or bug label (\texttt{fix}, \texttt{bug}, \texttt{hotfix}, \texttt{patch})
-out of all merged PRs in that month. This proxies the fraction of changes that
-introduce a defect requiring immediate remediation.
+a hotfix or bug label out of all merged PRs in that month, matched by \emph{exact,
+case-sensitive} string equality against four labels: \texttt{fix}, \texttt{bug},
+\texttt{hotfix}, \texttt{regression} (an earlier draft of this section listed
+\texttt{patch} in place of \texttt{regression}; the implemented code has never matched
+\texttt{patch}, and this description now matches the code, not vice versa). This
+proxies the fraction of changes that introduce a defect requiring immediate
+remediation, but the exact-match implementation is itself a validity threat disclosed
+in Section~\ref{sec:limitations}: 98.4\% of all matched PRs come from the single exact
+string \texttt{bug} (present in 54 of 341 repositories), and a case-insensitive,
+label-family match (e.g.\ \texttt{kind/bug}, \texttt{Type: Bug}, \texttt{T-bug}) would
+match 4.4$\times$ more pull requests and reduce the proportion of repositories with
+CFR\,=\,0 from 81.5\% to 62.5\%. The primary analyses in this dissertation use the
+exact-match implementation throughout, for consistency with all previously reported
+results; the broader match is reported here as a sensitivity bound only, not as an
+alternative CFR proxy carried into any downstream analysis.
 
 \textbf{Mean Time to Restore (MTTR).} Median closed-issue resolution time in hours for
-issues labelled as bugs (\texttt{created\_at} to \texttt{closed\_at}), aggregated per
-month. MTTR is the noisiest proxy: it depends on bug label discipline, which varies
-across projects. Six repositories using external trackers (JIRA, Trac) have
-structurally null MTTR and are excluded from MTTR-specific analyses (a further 98
-have no bug-labelled issues on GitHub at all; see Section~\ref{sec:missing_data}).
+issues labelled as bugs (\texttt{created\_at} to \texttt{closed\_at}), pooled across
+the primary window into a single per-repository value. MTTR is the noisiest proxy: it
+depends on bug label discipline, which varies across projects. Six repositories using
+external trackers (JIRA, Trac) have structurally null MTTR and are excluded from
+MTTR-specific analyses (a further 98 have no bug-labelled issues on GitHub at all; see
+Section~\ref{sec:missing_data}).
 
 \section{Composite Score and Performance Tiers}
 \label{sec:composite}
 
-For each repository and each month, the four proxies are computed. Across all
+For each repository, the four proxies are computed as a single value pooled across the
+entire primary window (Section~\ref{sec:proxies}) --- not per repository-month; see
+the unit-of-analysis note in Section~\ref{sec:methodology}'s Research Design. Across all
 repositories, a percentile rank is computed for each dimension, with lead time, CFR,
 and MTTR inverted so that a higher rank always means better performance. A composite
 score is the arithmetic mean of the four percentile ranks. Repositories are assigned
@@ -800,41 +908,110 @@ the ``Elite'' enterprise threshold, making tier assignment degenerate.
 A repository with zero in-window pull requests has an undefined Lead Time and Change
 Failure Rate (there is nothing to take a median or a ratio over), and a repository
 with no closed bug issues has an undefined MTTR. Each such missing dimension is
-scored as neutral (percentile rank 0.5) rather than penalised or rewarded, so that a
-repository is never advantaged or disadvantaged on a dimension it has no data for.
-This is an intentional design decision, not an incidental default, and its
-implementation is discussed as a limitation in Section~\ref{sec:limitations}: an
-earlier version of the ranking query implemented this incorrectly, scoring missing
+\emph{intended} to be scored as neutral (percentile rank 0.5) rather than penalised or
+rewarded, so that a repository is never advantaged or disadvantaged on a dimension it
+has no data for. This is an intentional design decision, not an incidental default,
+and its implementation is discussed as a limitation in Section~\ref{sec:limitations}:
+an earlier version of the ranking query implemented this incorrectly, scoring missing
 dimensions as best-in-sample rather than neutral, which was found and corrected
 during this project (see the composite-score null-handling entry there).
 
+The correction is exact for Lead Time and MTTR, whose real, non-null values span
+close to the full $[0,1]$ rank range, so 0.5 is genuinely a mid-pack score. It is
+\textbf{not exact for CFR}: because 278 of 335 non-null CFR values are tied at exactly
+zero, \texttt{percent\_rank()}'s tie-block lands at rank $\approx$0.171, meaning the
+best CFR score any repository \emph{with real data} can achieve is 0.171 --- so a
+repository with \emph{no} CFR data, scored at the intended-neutral 0.5, in fact receives
+a better CFR score than every real-data repository in the sample. \texttt{facebook/flow}
+(zero in-window pull requests) illustrates this directly: it ranks \#5 of 341 and
+Elite-tier on the strength of two imputed dimensions (Lead Time and CFR, both 0.5)
+that exceed what any repository with real PR activity can score on CFR. This is a
+narrower, still-open instance of the same underlying design tension the corrected bug
+addressed --- ``neutral'' is only well-defined when a dimension's real values are not
+themselves compressed against one bound --- and is disclosed as an open limitation
+(Section~\ref{sec:limitations}) rather than re-opened as a fresh bug, since correcting
+it would require either a different tie-handling rule for degenerate dimensions or a
+weighting scheme other than the equal-weighted mean used here, both larger design
+changes than this review's scope. A related consequence: because CFR's realised range
+is $[0, 0.171]$ against the other three dimensions' full $[0,1]$ range, the composite
+score is not actually an equal-weighted mean in effect --- CFR contributes at most
+4.3\% of the composite's total spread where each other dimension can contribute up to
+25\%, which is part of why the sample mean composite (\CompositeMean) sits below the
+0.5 a true equal-weighted mean of four $[0,1]$ ranks would center on.
+
 \section{Statistical Analysis Plan}
 
-\textbf{RQ2 --- Clustering.} Gaussian Mixture Model (GMM) with the number of
-components $k$ selected by Silhouette coefficient, fitted on the four DORA proxy
-dimensions restricted to repositories with non-null MTTR ($n$\,=\,237). The Bayesian
-Information Criterion (BIC) was also computed for each candidate $k$, but is
-non-monotone across $k$\,=\,2--4 and therefore uninformative as a discriminant
-(Section~\ref{sec:rq2}); Silhouette is the deciding criterion.
+\textbf{RQ2 --- Clustering.} Gaussian Mixture Model (GMM) \citep{fraley2002} with the
+number of components $k$ selected by the Silhouette coefficient
+\citep{rousseeuw1987}, fitted on the four DORA proxy percentile ranks
+(\texttt{df\_rank}, \texttt{lt\_rank}, \texttt{cfr\_rank}, \texttt{mttr\_rank},
+standardised) restricted to repositories with non-null MTTR ($n$\,=\,\GmmN). The
+Bayesian Information Criterion (BIC) \citep{schwarz1978} was also computed for each
+candidate $k\in\{2,3,4\}$; it decreases monotonically across this range (i.e.\ it
+prefers more components throughout, with no interior minimum) and is therefore
+uninformative as a discriminant on its own (Section~\ref{sec:rq2}); Silhouette,
+which does have an interior maximum at $k$\,=\,2, is the deciding criterion. One of
+the four clustering inputs, \texttt{cfr\_rank}, is itself near-constant (81.5\% of
+repositories tied at the same value; Section~\ref{sec:composite}), which weakens its
+contribution to the clustering geometry --- a limitation of the clustering input,
+not of the $k$-selection procedure.
 
-\textbf{RQ3 --- Prediction.} LASSO-penalised \citep{tibshirani1996} ordinal logistic
-regression (proportional-odds model) with 18 candidate predictors; the
-regularisation parameter $\alpha$ selected by five-fold cross-validation (CV). Per-dimension Ordinary Least
-Squares (OLS) regression with the same predictor set for dimension-specific interpretation.
-Random Forest (RF) classification with permutation-importance feature ranking as a
-robustness check. The primary model is the LASSO ordinal logistic; RF and OLS serve as
-triangulating analyses.
+\textbf{RQ1 --- Are DORA metrics operationalisable through GitHub event proxies?}
+Addressed descriptively rather than by a single inferential test: the four proxy
+definitions (Section~\ref{sec:proxies}) are validated by (a) ranking four
+external, non-sample ``anchor'' repositories of independently known engineering
+maturity (angular/angular, kubernetes/kubernetes, tensorflow/tensorflow,
+microsoft/vscode) against the sample's own composite-score distribution and
+checking the ranking against prior expectation (Section~\ref{sec:rq1}); (b) a
+proxy-stability analysis reporting the minimum event volume at which each proxy's
+bootstrap confidence interval is judged reliable (Section~\ref{sec:pipeline},
+DORA Proxy Stability); and (c) an independent tag-based sensitivity check for
+Deployment Frequency specifically, correlating the releases-based proxy against
+git-tag-derived release events (Section~\ref{sec:rq1}). No hypothesis is attached
+to RQ1; it is a measurement-validity question, not an effect question.
 
-\textbf{RQ4 --- AI adoption effect.} Four nested designs in order of causal strength:
-(i) cross-sectional Mann-Whitney U (MWU) test comparing DORA ranks between AI-signal
-repositories and non-AI repositories; (ii) Tier-1 sensitivity analysis restricting to
-high-confidence AI signals; (iii) continuous AI intensity score analysis; (iv) propensity
-score matching \citep{rosenbaum1983} (PSM) on ecosystem, log-Stars, log-Contributors,
-repository age, log-Forks, release regularity, PR velocity, and language purity;
-(v) event study around the adoption date (T\,=\,0) for the subset of concurrent
-adopters; (vi) Interrupted Time Series (ITS) segmented regression \citep{bernal2017}
-with repository fixed effects and HC3 heteroscedasticity-consistent standard errors
-on the \ItsN\ ITS-eligible repositories.
+\textbf{RQ3 --- Prediction.} A two-stage procedure, not a single penalised model:
+Stage 1 uses LASSO \citep{tibshirani1996} (regularisation parameter $\alpha$
+selected by five-fold cross-validation) to select a sparse subset of the 18
+candidate predictors against the \emph{continuous} \texttt{composite\_score};
+Stage 2 refits an \emph{unpenalised} ordinal logistic (proportional-odds) model
+\citep{mccullagh1980} on the Stage-1-selected predictors against the \emph{ordinal}
+\texttt{performance\_tier}
+outcome. No penalty is applied at Stage 2, and the two stages use different
+outcome variables. This is a standard two-step selection-then-inference workflow,
+but it means the Stage-2 $p$-values, confidence intervals and odds ratios reported
+in Section~\ref{sec:rq3} are conditional on the Stage-1 selection and do not
+correct for it (post-selection inference); they should be read as descriptive of
+the selected model, not as valid frequentist inference on a pre-specified one.
+Per-dimension Ordinary Least Squares (OLS) regression with the same 18-predictor
+set (imputed at the median for null values, Section~\ref{sec:missing_data}) gives
+dimension-specific interpretation. Random Forest (RF) classification \citep{breiman2001}
+with permutation-importance feature ranking serves as a robustness check. The primary
+model is the two-stage LASSO-then-ordinal-logistic; RF and OLS are triangulating
+analyses, not replications of the same estimator.
+
+\textbf{RQ4 --- AI adoption effect.} Six analytic designs, of increasing but not
+strictly nested causal strength (Section~\ref{sec:rq4} runs all six; five of the
+six directly adjudicate H5, the sixth being a moderator analysis --- see below):
+(i) cross-sectional Mann-Whitney U (MWU) test \citep{mann1947} comparing DORA ranks between
+AI-signal repositories and non-AI repositories, with a Bonferroni correction
+($\alpha$\,=\,0.05/5) applied across the five outcomes tested (composite, DF, LT,
+CFR, MTTR) --- no further correction is applied across the remaining five
+designs, which are not mutually independent tests of the same hypothesis, and a
+continuous AI-intensity-score variant of this same comparison is also reported
+as a robustness check, not a separate design; (ii) Tier-1 sensitivity analysis
+restricting to high-confidence AI signals; (iii) propensity score matching
+\citep{rosenbaum1983} (PSM), 1:1 nearest-neighbour on the logit propensity score
+without replacement (0.2 SD caliper), on ecosystem, log-Stars, log-Contributors,
+repository age, log-Forks, release regularity, PR velocity, and language purity,
+all median-imputed where null (Section~\ref{sec:missing_data}), with Rosenbaum
+bounds \citep{rosenbaum1983} reported for hidden-bias sensitivity; (iv) an
+ecosystem-stratified breakdown --- a moderator analysis testing whether the
+AI-adoption association varies by ecosystem, rather than a direct test of H5
+itself; (v) event study around the adoption date (T\,=\,0) for the subset of
+concurrent adopters; and (vi) Interrupted Time Series (ITS) segmented regression
+\citep{bernal2017} with repository fixed effects on the \ItsN\ ITS-eligible
+repositories, the most causally credible of the six.
 
 \textbf{ITS specification} \citep{bernal2017}. For each DORA outcome $Y_{it}$ (repository $i$, time $t$):
 \begin{equation}
@@ -847,33 +1024,119 @@ where $t$ is time in months from the repository's first observation, $\text{Trea
 $(t - T_0^i) \cdot \text{Treated}_{it}$ is the post-adoption slope shift,
 and $\alpha_i$ is a repository fixed effect estimated by within-group mean-centring.
 $\beta_2$ (the ``level change'') is the primary coefficient of interest; $\beta_3$
-is the slope change after adoption. Both are estimated jointly. Standard errors are HC3
-cluster-robust, clustered at the repository level.
+is the slope change after adoption. Both are estimated jointly. Standard errors are
+HC3 heteroscedasticity-consistent (White-type) \citep{mackinnon1985}, \emph{not} clustered at the
+repository level --- a limitation given the panel's dominant error-structure
+concern is within-repository serial correlation across the 2,756-observation,
+49-repository monthly panel; HC3 corrects for heteroscedasticity but not for this.
+Reported inference is therefore conservative on the heteroscedasticity dimension
+addressed but not on serial correlation, which is not addressed
+(Section~\ref{sec:limitations}).
 
-The model is estimated via OLS within the demeaned panel (equivalent to the
-within-estimator for a balanced panel under fixed effects). Inference uses two-sided
-t-tests with $\alpha$\,=\,0.05.
+The model is estimated via OLS within the demeaned panel. This panel is
+\textbf{unbalanced}: \texttt{pre\_months}/\texttt{post\_months} vary per
+repository, and the four outcome models each drop their own null rows, so the
+``equivalent to the within-estimator'' approximation is not exact and residual
+degrees of freedom are not adjusted for the 49 absorbed fixed effects. Inference
+uses two-sided t-tests with $\alpha$\,=\,0.05, uncorrected for the four outcomes
+tested (unlike the cross-sectional MWU battery above); this is a design
+inconsistency in the multiplicity policy, not a deliberate choice, and is
+disclosed here rather than silently applied.
 
 \textbf{Robustness.} Two robustness checks accompany the ITS: (a) a placebo test
-in which adoption dates are randomly permuted 500 times across repositories, generating
-a null distribution for $\hat\beta_2$; (b) a threshold sensitivity analysis re-running
-the ITS on the larger ``exploratory'' sample using a $\geq$6-month eligibility criterion
-($n$\,=\,43).
+in which, for each repository independently, a synthetic adoption date is drawn
+uniformly at random from within that repository's own observation window (500
+draws), generating a null distribution for $\hat\beta_2$ against which the
+observed estimate is compared --- dates are reassigned \emph{within} each
+repository's window, not permuted \emph{across} repositories; (b) a threshold
+sensitivity analysis re-running the ITS on the larger ``exploratory'' sample
+using a $\geq$6-month eligibility criterion ($n$\,=\,\ItsThresholdSensN).
+
+\textbf{RQ5 --- Proxy stability boundaries.} A minimum-event-volume analysis
+answering: below what activity level does a proxy's point estimate become
+unreliable rather than merely noisy? Two complementary methods are applied per
+proxy: (a) a fixed round-number threshold set by inspection of each proxy's
+event-count distribution; (b) a bootstrap procedure (500 resamplings per
+candidate threshold) that detects the event count at which the proxy's own 95\%
+confidence interval width stabilises, without assuming a round-number cutoff in
+advance. The two methods are reported side by side (Table~\ref{tab:stability})
+rather than reconciled into one, since they answer related but distinct
+questions and can legitimately disagree (Section~\ref{sec:pipeline}). RQ5 has no
+hypothesis attached; like RQ1, it is a measurement-validity question about the
+proxies themselves, not an effect question about repositories.
 
 \section{Ethical Considerations}
+\label{sec:ethics}
 
+This study uses only public GitHub artefact data (pull requests, releases, issues,
+repository metadata) and involves no human participants, questionnaires, or
+interventions; bioethics approval, which the university's guide requires for
+human-subject data collection, does not apply here and none was sought or required.
 All data is sourced from the GitHub REST and GraphQL APIs and is publicly available.
-No personally identifiable information is stored beyond GitHub usernames, which are public.
-No human participants are involved. The study complies with GitHub's terms of service for
-API access. The GitHub API token used for data collection was stored exclusively in a
-\texttt{.env} file excluded from version control by \texttt{.gitignore}; no token was
-committed to the repository.
+The study complies with GitHub's terms of service for API access. The GitHub API token
+used for data collection was stored exclusively in a \texttt{.env} file excluded from
+version control by \texttt{.gitignore}; no token was committed to the repository.
+
+The one genuine ethical exposure this study carries is that AI-tool-adoption detection
+(Chapter~\ref{sec:pipeline}) infers individual, named developers' AI-tool usage from
+commit co-authorship trailers and PR review-comment content --- behavioural inference
+about identifiable people, not just repository-level metadata. No inference is
+reported at the individual-developer level anywhere in this dissertation; all AI-signal
+data is aggregated to the repository level before analysis, and no developer username
+appears in any table, figure, or finding. GitHub usernames are retained internally
+(in the raw ingested tables, not in this document or its outputs) only as a join key
+between event records within a repository; no other personal data is collected, no
+attempt is made to link a GitHub username to a real-world identity, and no data is
+shared with any third party. The replication package (data pipeline code) is released
+under the same terms as the rest of this project's repository; the underlying raw
+ingested tables (containing usernames) are not published alongside it, only the
+de-identified, repository-level analysis marts and CSVs that this dissertation's
+figures and tables are drawn from.
 
 % ============================================================
 % CHAPTER 4: DATA COLLECTION AND PIPELINE
 % ============================================================
 \chapter{Data Collection and Pipeline}
 \label{sec:pipeline}
+
+Figure~\ref{fig:pipeline_flow} gives an overview of the full pipeline described in
+this chapter, from the GitHub API through to the marts each downstream analysis
+reads from.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      node distance=0.55cm and 1.0cm,
+      box/.style={draw, rounded corners, minimum height=0.9cm, minimum width=2.6cm,
+        align=center, font=\small, fill=gray!8},
+      arr/.style={-{Stealth[length=2mm]}, thick}
+    ]
+    \node[box] (api) {GitHub REST /\\ GraphQL API};
+    \node[box, right=of api] (ingest) {\texttt{ingest.py}\\\texttt{detect\_ai\_signals.py}};
+    \node[box, right=of ingest] (raw) {DuckDB raw tables\\(5 tables, 345 repos)};
+    \node[box, right=of raw] (staging) {dbt staging\\(4 views)};
+    \node[box, below=of staging] (interm) {dbt intermediate\\(3 views)};
+    \node[box, below=of raw] (marts) {dbt marts\\(6 tables)};
+    \node[box, left=of marts] (nb) {\texttt{dora\_explorer.ipynb}\\(analyses/*.csv, *.png)};
+    \node[box, left=of nb] (claims) {\texttt{claims.yaml}\\$\rightarrow$ \texttt{claims.tex}};
+    \node[box, below=of claims] (tex) {\texttt{dissertation.tex}};
+
+    \draw[arr] (api) -- (ingest);
+    \draw[arr] (ingest) -- (raw);
+    \draw[arr] (raw) -- (staging);
+    \draw[arr] (staging) -- (interm);
+    \draw[arr] (interm) -- (marts);
+    \draw[arr] (marts) -- (nb);
+    \draw[arr] (nb) -- (claims);
+    \draw[arr] (claims) -- (tex);
+  \end{tikzpicture}
+  \caption{Pipeline data flow: GitHub API $\rightarrow$ ingestion $\rightarrow$ DuckDB
+    raw tables $\rightarrow$ dbt transformation layer $\rightarrow$ marts
+    $\rightarrow$ notebook analyses $\rightarrow$ checked claims registry
+    $\rightarrow$ dissertation prose. Every arrow is a re-runnable script or dbt
+    model, not a manual step.}
+  \label{fig:pipeline_flow}
+\end{figure}
 
 \section{Ingestion Layer}
 
@@ -883,9 +1146,10 @@ timestamps, labels, and reviewer data), the Releases endpoint (published release
 timestamps), the Issues endpoint (closed issues with labels and resolution timestamps),
 and the Repository endpoint (stars, forks, contributor count, primary language, and
 creation date, used throughout RQ3's structural predictors and RQ4's PSM covariates).
-The script uses \texttt{aiohttp} with a connection pool size of five concurrent requests
-per repository, respecting GitHub's secondary rate limits. Each repository's data is
-stored in a DuckDB warehouse as four raw tables: \texttt{raw.pull\_requests},
+The script uses \texttt{aiohttp} with a single semaphore of 8 concurrent requests
+shared across the entire run (not per repository), inside a connection pool sized to
+12 (concurrency\,+\,4), respecting GitHub's secondary rate limits. Each repository's
+data is stored in a DuckDB warehouse as four raw tables: \texttt{raw.pull\_requests},
 \texttt{raw.releases}, \texttt{raw.bug\_issues}, and \texttt{raw.repo\_metadata}. A
 separate script, \texttt{scripts/detect\_ai\_signals.py}, populates a fifth raw table,
 \texttt{raw.ai\_signals}, by searching file contents, PR review comments, and commit
@@ -901,14 +1165,21 @@ before re-inserting, thus preserving existing data from other periods.
 
 \section{Transformation Layer (dbt)}
 
-Thirteen dbt models transform raw event data into analysis-ready marts:
+Thirteen dbt models (4 staging + 3 intermediate + 6 mart) transform raw event data
+into analysis-ready marts:
 
-\textbf{Staging views} standardise timestamps and label text across all three raw tables.
+\textbf{Staging views} standardise timestamps across the four raw tables
+(\texttt{stg\_pull\_requests}, \texttt{stg\_issues}, \texttt{stg\_releases},
+\texttt{stg\_repo\_metadata}); only \texttt{stg\_pull\_requests} touches label text, and
+it does not standardise or normalise labels in any way (Section~\ref{sec:proxies}
+discusses the consequence for CFR's exact-match label matching) --- it computes the
+CFR label-match flag itself, on the raw label strings.
 \textbf{Intermediate views} compute per-PR cycle time (\texttt{int\_pr\_lifecycle}),
 per-release monthly cadence (\texttt{int\_release\_cadence}), and monthly DORA aggregates
 (\texttt{int\_monthly\_dora}).
-\textbf{Mart tables} compute the composite score and tier assignment
-(\texttt{mart\_performance\_index}), the predictor feature matrix for regression
+\textbf{Mart tables} compute the four window-restricted DORA proxies themselves
+(\texttt{mart\_dora\_proxies}), the composite score and tier assignment built on top of
+them (\texttt{mart\_performance\_index}), the predictor feature matrix for regression
 (\texttt{mart\_predictor\_features}), the analysis base table joining repository metadata
 with DORA measures (\texttt{mart\_analysis\_base}), the AI adoption date and signal
 breakdown (\texttt{mart\_ai\_adoption}), and the ITS panel dataset
@@ -920,7 +1191,14 @@ the write-ahead log before read-only analysis connections.
 
 \section{Dataset Characteristics}
 
-Table~\ref{tab:dataset} summarises the dataset.
+Table~\ref{tab:dataset} summarises the dataset. Two distinct populations appear in
+this table and are labelled explicitly rather than left implicit, since an earlier
+version of this table conflated them: the \textbf{341-repo analysis sample} (all
+figures below except the first row) and the \textbf{345-repo full ingest}
+(the analysis sample plus 4 external anchor-validation repositories --- Section~5.2
+--- excluded from the sample at the dbt staging layer). All ``full ingest'' row
+values below are for the 341-repo sample only, excluding the 4 anchors, consistent
+with every other total in this dissertation.
 
 \begin{table}[H]
   \centering
@@ -930,15 +1208,16 @@ Table~\ref{tab:dataset} summarises the dataset.
     \toprule
     \textbf{Attribute} & \textbf{Value} \\
     \midrule
-    Total repositories ingested & 341 \\
+    Total repositories ingested (341-sample + 4 anchors) & \ReposIngestedN \\
+    Repositories in the 341-repo analysis sample & \SampleN \\
     Primary analysis window & 2023-01-01 to 2024-12-31 \\
     AI detection window & 2022-01-01 to 2026-06-30 \\
     Merged pull requests, primary window & 267,429 \\
     GitHub releases, primary window & 12,989 \\
     Closed bug issues, primary window & 54,746 \\
-    Merged pull requests, full ingest (2021--2026) & 523,552 \\
-    GitHub releases, full ingest (2021--2026) & 23,800 \\
-    Closed bug issues, full ingest (2021--2026) & 108,662 \\
+    Merged pull requests, full ingest (2021--2026), 341-sample only & \PrFullIngest \\
+    GitHub releases, full ingest (2021--2026), 341-sample only & \ReleasesFullIngest \\
+    Closed bug issues, full ingest (2021--2026), 341-sample only & \BugsFullIngest \\
     Repositories with MTTR data (non-null) & 237 (69.5\%) \\
     External-tracker repositories (JIRA/Trac) & 6 \\
     Repositories with no bug-labelled issues & 98 \\
@@ -946,6 +1225,13 @@ Table~\ref{tab:dataset} summarises the dataset.
     \bottomrule
   \end{tabular}
 \end{table}
+
+\noindent The AI detection window is stated as 2022-01-01 to 2026-06-30, matching the
+detection script's configured search bounds. Two repositories' earliest detected AI
+signal falls slightly outside this stated window (as early as 2021-06), meaning their
+inferred ITS intervention date predates the window this dissertation reports; this
+affects 2 of the \ItsN\ ITS-eligible repositories and does not change the ITS's null
+conclusion (Section~\ref{sec:rq4}).
 
 Table~\ref{tab:ecosystem} shows the ecosystem distribution.
 
@@ -965,7 +1251,7 @@ Table~\ref{tab:ecosystem} shows the ecosystem distribution.
     TypeScript  & 22 & 72.7\% \\
     Unknown     & 41 & 53.7\% \\
     \midrule
-    Total       & 341 & 69.5\% \\
+    Total       & \SampleN & 69.5\% \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1036,6 +1322,7 @@ conservative choice. All MTTR-inclusive analyses explicitly note the MNAR limita
 \label{sec:results}
 
 \section{RQ1: DORA Proxy Operationalisation}
+\label{sec:rq1}
 
 This RQ asks whether the four DORA metrics can be meaningfully operationalised from
 public GitHub event data alone. The next three sections address it: anchor validation
@@ -1249,7 +1536,7 @@ statistical significance in the fitted ordinal model ($p$\,$>$\,0.20 for all thr
 Table~\ref{tab:lasso_full}, Appendix). The per-dimension OLS models
 (Section~\ref{sec:per_dim_ols}) test each ecosystem contrast directly on Deploy
 Frequency specifically and find the same pattern: neither Java ($p$\,=\,\HOneDfJavaGoP) nor
-Rust ($p$\,=\,0.369) differs significantly from Go. Ecosystem, on this evidence, is
+Rust ($p$\,=\,\HOneDfRustGoP) differs significantly from Go. Ecosystem, on this evidence, is
 not a robust structural predictor of DORA performance once release discipline,
 review-cycle variability, and repository age are accounted for.
 
@@ -1332,7 +1619,7 @@ log(Forks), a minor reshuffling among the smaller, non-significant secondary pre
 \textbf{H1} (Rust/Go\,$>$\,Java on DF): \textbf{Refuted.} The per-dimension DF OLS
 shows no significant difference between Java and Go ($\hat\beta$\,=\,$-$0.027,
 $p$\,=\,\HOneDfJavaGoP), and no significant difference between Rust and Go
-($\hat\beta$\,=\,$-$0.030, $p$\,=\,0.369). Java does not significantly outperform Go
+($\hat\beta$\,=\,$-$0.030, $p$\,=\,\HOneDfRustGoP). Java does not significantly outperform Go
 on any DORA dimension or on the composite score; the Java-vs-Go dummy specifically
 does not survive LASSO selection on the composite tier, and while Rust/TypeScript/
 JavaScript dummies do carry small non-zero LASSO coefficients, none reaches
@@ -2374,6 +2661,11 @@ Bernardo, J.~H., da~Costa, D.~A., and Kulesza, U. (2018).
 \newblock In \textit{Proceedings of the 15th International Conference on Mining
   Software Repositories (MSR 2018)}, pages 131--141. ACM.
 
+\bibitem[Breiman(2001)]{breiman2001}
+Breiman, L. (2001).
+\newblock Random forests.
+\newblock \textit{Machine Learning}, 45(1):5--32.
+
 \bibitem[Cui et al.(2026)]{cui2025}
 Cui, K.~Z., Demirer, M., Jaffe, S., Musolff, L., Peng, S., and Salz, T. (2026).
 \newblock The effects of generative AI on high-skilled work: Evidence from
@@ -2397,6 +2689,11 @@ DORA. (2023).
 Forsgren, N., Humble, J., and Kim, G. (2018).
 \newblock \textit{Accelerate: The Science of Lean Software and DevOps}.
 \newblock IT Revolution Press.
+
+\bibitem[Fraley \& Raftery(2002)]{fraley2002}
+Fraley, C. and Raftery, A.~E. (2002).
+\newblock Model-based clustering, discriminant analysis, and density estimation.
+\newblock \textit{Journal of the American Statistical Association}, 97(458):611--631.
 
 \bibitem[GitClear(2024)]{gitclear2024}
 GitClear. (2024).
@@ -2438,6 +2735,24 @@ Liang, J.~T., Yang, C., and Myers, B.~A. (2024).
 \newblock In \textit{Proceedings of the 46th International Conference on
   Software Engineering (ICSE 2024)}.
 
+\bibitem[MacKinnon \& White(1985)]{mackinnon1985}
+MacKinnon, J.~G. and White, H. (1985).
+\newblock Some heteroskedasticity-consistent covariance matrix estimators with
+  improved finite sample properties.
+\newblock \textit{Journal of Econometrics}, 29(3):305--325.
+
+\bibitem[Mann \& Whitney(1947)]{mann1947}
+Mann, H.~B. and Whitney, D.~R. (1947).
+\newblock On a test of whether one of two random variables is stochastically
+  larger than the other.
+\newblock \textit{The Annals of Mathematical Statistics}, 18(1):50--60.
+
+\bibitem[McCullagh(1980)]{mccullagh1980}
+McCullagh, P. (1980).
+\newblock Regression models for ordinal data.
+\newblock \textit{Journal of the Royal Statistical Society: Series B},
+  42(2):109--127.
+
 \bibitem[Penfold \& Zhang(2013)]{penfold2013}
 Penfold, R.~B. and Zhang, F. (2013).
 \newblock Use of interrupted time series analysis in evaluating health care
@@ -2474,6 +2789,12 @@ Rosenbaum, P.~R. (1987).
   observational studies.
 \newblock \textit{Biometrika}, 74(1):13--26.
 
+\bibitem[Rousseeuw(1987)]{rousseeuw1987}
+Rousseeuw, P.~J. (1987).
+\newblock Silhouettes: A graphical aid to the interpretation and validation of
+  cluster analysis.
+\newblock \textit{Journal of Computational and Applied Mathematics}, 20:53--65.
+
 \bibitem[S\'anchez~Ruiz et al.(2023)]{sanchez2023}
 S\'anchez~Ruiz, J.~M., Dom\'inguez~Mayo, F.~J., Oriol, X., Crespo, J.~F.,
   Benavides, D., and Teniente, E. (2023).
@@ -2485,6 +2806,11 @@ S\'anchez~Ruiz, J.~M., Dom\'inguez~Mayo, F.~J., Oriol, X., Crespo, J.~F.,
 Saunders, M., Lewis, P., and Thornhill, A. (2019).
 \newblock \textit{Research Methods for Business Students} (8th ed.).
 \newblock Pearson.
+
+\bibitem[Schwarz(1978)]{schwarz1978}
+Schwarz, G. (1978).
+\newblock Estimating the dimension of a model.
+\newblock \textit{The Annals of Statistics}, 6(2):461--464.
 
 \bibitem[Stack~Overflow(2024)]{stackoverflow2024}
 Stack~Overflow. (2024).
@@ -2553,7 +2879,7 @@ Ziegler, A., Kalliamvakou, E., Li, X.~A., Rice, A., Rifkin, D., Simister, S.,
   \endhead
   H1 & Rust/Go outperform Java on DF &
     Per-dim OLS: Java vs Go $\hat\beta$\,=\,$-$0.027 ($p$\,=\,\HOneDfJavaGoP\ ns);
-    Rust vs Go $\hat\beta$\,=\,$-$0.030 ($p$\,=\,0.369 ns).
+    Rust vs Go $\hat\beta$\,=\,$-$0.030 ($p$\,=\,\HOneDfRustGoP\ ns).
     Java does not outperform Go on any dimension or on composite. &
     Refuted \\
   \addlinespace

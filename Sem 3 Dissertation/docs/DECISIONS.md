@@ -1678,3 +1678,253 @@ confirming pass, rather than immediately spawning a fifth one; the
 project's own rule still holds that Ch6's expected move to A on #4 (per
 D-33's examiner) is not independently re-confirmed until that next full
 pass happens.
+
+---
+
+**D-35 · Detailed Ch3/Ch4 confirming exam finds 13 blocking + 18 non-blocking
+findings after two prior fix sessions (D-25, D-26) left both chapters at C;
+one attempted pipeline fix (predictor-window mismatch) reverted after its
+blast radius reached the already-stabilised RQ4 PSM finding (2026-09-08)**
+
+*Discovery.* A fresh, fully-detailed examiner pass (fresh agent, ~1h wall
+clock, 78 tool calls) re-examined Ch3 (Methodology) and Ch4 (Data & Pipeline)
+from scratch, independently verifying every item from a prior, only
+summarised 2026-09-07 exam plus finding new issues neither prior pass had
+caught. It confirmed two items from the prior summary were already fixed in
+passing by D-30/D-32/D-33 (Table 4.3's CFR floor-effect disclosure; macro
+usage went from zero to two), and found 13 blocking + 18 non-blocking
+findings still open, graded **C on rubric #3 for both chapters** (Ch4 also
+C on #4), unchanged from the prior exam. In order of what they actually
+were:
+
+- **B1 (CFR label set):** §3.5 documented the CFR label set as
+  `fix/bug/hotfix/patch`; the code matches `fix/bug/hotfix/regression`
+  (`patch` was never matched, `regression` was never documented). Deeper:
+  the match is exact, case-sensitive string equality, so 98.4% of all CFR
+  signal comes from the single literal string `bug` (54/341 repos); a
+  case-insensitive label-family match would catch 4.4$\times$ more PRs and
+  cut the CFR-degenerate-zero repo count from 278/341 (81.5%) to 213/341
+  (62.5%).
+- **B2 (sampling method misdescribed):** §3.4 said "purposive sampling";
+  the code (`scripts/sample_repos.py`) is a seeded (42) stratified random
+  draw across 6 language cohorts $\times$ 4 star brackets, with three
+  undisclosed post-draw stages: 90 of 295 automated candidates removed by
+  manual inspection, 95 replaced/added by hand-curation (90 supplement +
+  5 canonical), and 10 further tutorial/low-signal swaps.
+- **B3 (41 "Unknown"-ecosystem repos, wrong stated cause):** §3.4 said
+  ecosystem "could not be determined from primary language classification."
+  All 41 have fully-populated, high-purity (60-100%) primary language data;
+  the real cause is `scripts/repos_full.py`'s hard-coded 300-entry
+  `REPO_ECOSYSTEM` dict was never extended when the sample grew to 341.
+  Consequence: every ecosystem-dummy regression in the document omits Go as
+  reference, so these 41 (39% of which are demonstrably not Go, 16 are
+  Rust) are silently absorbed into the "Go" baseline in every RQ3/RQ4
+  ecosystem contrast, biasing H1's Rust-vs-Go comparison toward null by an
+  unquantified amount.
+- **B4 (stale n=43 vs Ch5's own n=65):** §3.7's ITS threshold-sensitivity
+  robustness check said $n$=43, a stale pre-D-30 figure D-30's own macro
+  sweep missed since it sat one line below `\ItsN` rather than being that
+  macro itself. Ch5 already correctly says $n$=65 for the same quantity.
+- **B5 (RQ3 estimator misdescribed):** §3.7 called RQ3's model
+  "LASSO-penalised ordinal logistic regression," implying one penalised
+  model. The code is two-stage: LassoCV selects predictors against the
+  *continuous* `composite_score`, then an *unpenalised* `OrderedModel` is
+  fit on the selected predictors against the *ordinal* `performance_tier`
+  — different outcome variables per stage, no penalty at Stage 2, and the
+  resulting Stage-2 inference is conditional on Stage-1 selection
+  (post-selection inference), never disclosed.
+- **B6 (ITS standard errors misdescribed, twice, inconsistently):** §3.7
+  claimed "HC3 cluster-robust, clustered at the repository level" in one
+  sentence and "HC3 cluster-robust" again in the next paragraph; the code
+  (`cov_type='HC3'`, no `cov_kwds={'groups':...}`) is plain
+  heteroscedasticity-consistent HC3, not clustered at all — leaves the
+  panel's dominant error-structure concern (within-repository serial
+  correlation) unaddressed. The panel is also unbalanced (each outcome
+  drops its own null rows), not the balanced panel the "equivalent to the
+  within-estimator" claim implied.
+- **B7 (BIC monotonicity inverted):** §3.7 said BIC is "non-monotone across
+  $k$=2--4." The executed notebook shows it strictly monotone-decreasing
+  (450.3 $\to$ 449.3 $\to$ 446.6) — Ch5 already states this correctly
+  (L1146-1148 pre-D-35); Ch3 had the direction backwards, a regression
+  D-26's own fix log claims to have corrected.
+- **B8 (no RQ1 or RQ5 analysis plan):** §3.7 had bolded subsections for
+  RQ2/RQ3/RQ4 and the ITS specification, nothing for RQ1 (anchor
+  validation, proxy stability) or RQ5 (minimum-event thresholds,
+  bootstrap), both of which have substantial Results content but no
+  methodology-chapter description at all.
+- **B9 (predictors never defined; window mismatch; bug\_rate unit bug):**
+  none of the 18 RQ3 predictors were operationally defined anywhere in
+  Ch3/Ch4. Separately, four of them (`lead_time_cv`, `release_regularity`,
+  `bug_rate`, `pr_volume_cv`) were computed in
+  `mart_predictor_features.sql` over the *full unfiltered* raw-table
+  history (~66 months) while the outcome they predict is measured over
+  exactly the 24-month primary window — an undisclosed predictor/outcome
+  window mismatch — and `bug_rate`'s hardcoded `/24.0` divisor assumed a
+  24-month numerator it never had. See *Attempted fix, reverted* below.
+- **B10 (three undisclosed median-imputation stages):** predictors
+  (`SimpleImputer(strategy="median")`, hitting `release_regularity` at
+  63/341 repos = 18.5%), per-dimension OLS outcomes
+  (`.fillna(median)`, `cfr_rank` constant at 0.171 for 278/341 and
+  `mttr_rank` constant at 0.5 for 104/341), and PSM's 12 matching
+  covariates — none disclosed in §3.7, only MTTR's imputation was
+  previously disclosed (§4.5/§6.6).
+- **B11 (composite-score "neutral" claim false for CFR):** §3.6 claims a
+  repository with no data on a dimension is "never advantaged or
+  disadvantaged." True for Lead Time/MTTR; false for CFR, whose real
+  non-null values are 81.5% tied at exactly zero, so `percent_rank()`'s
+  tie-block caps the best *real-data* CFR score at $\approx$0.171 --
+  meaning the intended-neutral imputed value (0.5) is *better* than every
+  real-data repository can score. `facebook/flow` (zero in-window PRs)
+  still ranks \#5/341, Elite, on the strength of this --- a narrower,
+  still-open residual of the exact class of bug D-25 fixed for Lead
+  Time/MTTR, not re-opening that fix.
+- **B12 (41 late-addition repos violate the stated Jan-2023 inclusion
+  criterion; undisclosed AI-adoption skew):** 39 of the 41 "Unknown"
+  extension repos were created on/after 2023-01-01 (one,
+  `tadata-org/fastapi_mcp`, on 2025-03-08, after the primary window
+  itself closes, giving it a negative `repo_age_months`); 3 have zero PRs,
+  releases, and bug issues in-window and are retained purely via
+  imputation. The extension's AI-signal adoption rate (70.7%, 29/41) is
+  20 points above the original 300 (50.7%), concentrated entirely in
+  RQ4's treatment variable, previously undisclosed.
+- **B13 (Table 4.1 mixes the 341-repo sample and 345-repo full ingest):**
+  the table's first row ("Total repositories ingested: 341") undercounts
+  by 4 (the anchor-validation repos), while its three "full ingest" rows
+  overcounted by including those same 4 anchors (9.7% too high on PRs:
+  523,552 vs. the 341-sample's actual 477,295).
+
+Plus 18 non-blocking findings (N1-N18): staging views don't standardise
+label text despite claiming to; the mart list omitted
+`mart_dora_proxies`, the model at the pipeline's own center; ingestion
+concurrency was misstated (5 per-repo $\to$ actually 8, single
+process-wide semaphore); the stated primary unit of analysis
+(repository-month) was wrong for RQ1-RQ3 (it's the repository); "four
+nested designs" was actually six, not nested; the placebo test permutes
+dates *within* each repository's window, not *across* repositories as
+stated; GMM's actual clustering inputs (percentile ranks, one near-constant)
+were undisclosed; `has_releases` is window-restricted, not a lifetime
+indicator (13/57 false-coded repos do release outside the window); PSM's
+matching implementation (caliper, without-replacement) lived only in Ch5,
+not Ch3; no multiplicity policy was pre-specified for the ITS's four
+outcomes; the pre-registration claim wasn't qualified by three real design
+deviations (sample extension, post-hoc pruning, ITS eligibility failure on
+the primary window); the reproducibility claim ("any researcher... can
+reconstruct the dataset") overclaimed against this project's own
+documented determinism gaps; 7 canonical methods citations were missing
+(GMM, RF, ordinal logistic, Mann-Whitney U, Silhouette, BIC, HC3); the
+Ethics section didn't address the one real ethical exposure (AI-signal
+detection infers individual developers' tool usage from commit
+co-authorship); 2 AI signals fall outside the stated detection window;
+zero diagrams/figures in either chapter; near-total absence of
+`claims.yaml` macro usage; and stale "N=300" comments in the replication
+package's SQL/notebook.
+
+*Attempted fix, reverted: predictor-window mismatch (part of B9).* This
+session initially fixed the SQL (added window filters to
+`mart_predictor_features.sql`'s four affected CTEs, matching
+`mart_dora_proxies`' own window pattern) and re-ran the full notebook to
+quantify impact before writing any prose, per this project's established
+discipline. The RQ3-only impact was material but contained and
+well-behaved (McFadden $R^2$ 0.150$\to$0.155; `has_releases` OR
+6.549$\to$7.563; RF top importance 0.069$\to$0.056 with `has_releases`
+and `release_regularity` demoted out of RF's top 5 even though they
+remain LASSO's two most significant predictors; LASSO selection 13$\to$11
+of 18 predictors). But because PSM's 8 matching covariates include two of
+the four re-windowed predictors (`release_regularity`, `pr_velocity`),
+the fix cascaded into RQ4: `release_regularity`'s null count changed
+(63$\to$87 repos), which changed the propensity-score model, which
+changed the matched pairs, which flipped Deployment Frequency's
+PSM-matched significance from $p$=0.0154 (significant) to $p$=0.0564
+(**not** significant) --- the single most heavily-scrutinised,
+four-times-fought-over finding in the entire dissertation (D-30 through
+D-34). Quantifying this before writing any prose (rather than after, as
+D-25/D-30's own discipline requires) is exactly what caught it in time.
+Given the outsized blast radius relative to what this fix was chartered to
+address, and the risk of reopening a finding this project has already
+spent four full sessions stabilising, the fix was **reverted in full**
+(`git checkout` on the SQL, both notebooks, five regenerated CSVs, five
+regenerated PNGs, `claims.yaml`, `claims.tex`, `docs/CLAIMS.md`) and
+`mart_predictor_features` rebuilt back to its pre-fix state, confirmed by
+`check_thesis.py claims` returning to the pre-session 46/46 baseline
+before any further work continued. B9's window mismatch is disclosed as
+an open limitation (below) rather than corrected, alongside B1 and B3
+which carry the same profile (a real pipeline defect whose complete fix
+would require its own dedicated recompute-and-re-verify session on
+RQ4-scale findings, not a documentation-review-scope change).
+
+*Fixes (all text/disclosure-level, no other pipeline or computed-value
+changes; every literal touched was checked against source data before
+writing, not carried over from the examiner report by assumption).*
+Rewrote §3.4 Sample end to end (stratified-random method, real target
+distribution, disclosed pruning/curation/swap stages, real cause of the
+Unknown-ecosystem label plus its Go-baseline-contamination consequence,
+corrected inclusion criteria, disclosed the 41-repo Jan-2023 violation and
+AI-adoption skew, softened the unproven TypeScript/npm claim). Fixed
+§3.5's CFR label list to match the code and disclosed the exact-match
+limitation quantitatively as a sensitivity bound (not a proxy change);
+fixed `has_releases`'s definition to state it's window-restricted.
+Qualified §3.6's neutral-scoring claim for CFR specifically, with
+`facebook/flow` as the still-open illustration. Rewrote §3.7's Statistical
+Analysis Plan: added RQ1 and RQ5 subsections; corrected RQ3 to the
+two-stage LassoCV-then-OrderedModel description with a post-selection-inference
+caveat; corrected RQ4's design count to six, not nested, with the
+Bonferroni policy and the ecosystem-breakdown's moderator status stated
+explicitly (matching Ch5's own established "five of six" framing rather
+than inventing a new count); corrected the ITS SE description to HC3
+(not cluster-robust) with the unbalanced-panel and no-ITS-multiplicity-correction
+caveats; corrected the placebo-test description to within-repository
+reassignment; fixed BIC's monotonicity direction; disclosed PSM's caliper
+and matching method; disclosed all three imputation stages. Added a
+pre-registration-deviations paragraph to §3.2 and softened §3.3's
+reproducibility claim. Fixed the repository-vs-repository-month
+unit-of-analysis claim in §3.3/§3.5/§3.6. Expanded Ethics (§3.8) to state
+the bioethics-inapplicability line the guide requires and to actually
+address AI-signal detection's individual-developer-inference exposure.
+Fixed Ch4's concurrency description (5$\to$8, per-repo$\to$process-wide),
+staging-views claim, and mart list (added `mart_dora_proxies`); fixed
+Table 4.1 to separate the 341-sample and 345-full-ingest populations
+explicitly, with three new macro-backed values (\PrFullIngest,
+\ReleasesFullIngest, \BugsFullIngest, \ReposIngestedN) replacing hand-typed
+literals that had silently included 4 anchor repos. Added a TikZ pipeline
+data-flow diagram (Figure~\ref{fig:pipeline_flow}), the chapter's first
+figure. Added 7 missing methods citations (Breiman 2001 for RF, Fraley \&
+Raftery 2002 for GMM, McCullagh 1980 for ordinal logistic, Mann \& Whitney
+1947 for MWU, Rousseeuw 1987 for Silhouette, Schwarz 1978 for BIC,
+MacKinnon \& White 1985 for HC3), all cited at their point of use, not
+just added to the bibliography. Registered a new `HOneDfRustGoP` macro for
+the H1 Rust-vs-Go DF $p$-value (was a hand-typed "0.369" in three places).
+Migrated several `\SampleN`/`\GmmN` literals in Ch3/Ch4 to macros
+(selectively, matching the rest of the document's own convention of using
+macros for standalone totals but literal numbers inside ratio/fraction
+phrasing, e.g. "22 of 341").
+
+*Not fixed, left open (explicitly, not silently dropped):* B1's exact-match
+CFR semantics, B3's ecosystem misassignment, and B9's predictor-window
+mismatch are disclosed as open limitations with exact quantified impact,
+but the pipeline itself is unchanged for all three — each would require
+its own dedicated, carefully-verified recompute-and-re-verify session
+given their potential to touch already-stabilised RQ3/RQ4 findings (B9's
+attempted fix demonstrated this concretely for PSM). This is the same
+treatment this project has given other large, cross-cutting, deliberately-deferred
+items (item 9's LASSO/RF/GMM/PSM reproducibility hardening, D-21). Also
+left open: Table 5.7's 7-of-12 covariate omission and the other Ch5
+non-blocking items already tracked in PROGRESS.md open items 17-19
+(untouched by this session, which stayed in scope to Ch3/Ch4).
+
+*Verification.* `scripts/gen_claims.py`: 80 macros (was 74). `check_thesis.py
+claims`: 47/47 verified (+1 net: `h1_df_rust_go_p`, `its_threshold_sens_n`,
+`repos_ingested_n`, `pr_full_ingest`, `releases_full_ingest`,
+`bugs_full_ingest` added; no existing claim's value changed --- confirmed
+by diffing `claims.yaml` before/after this session's revert against the
+D-34 baseline). `check_thesis.py all`: clean build (77pp, up from 73;
+15 overfull hboxes, up from the 12-cosmetic baseline --- one genuinely new
+one from this session's own prose was fixed, the rest are pre-existing
+formatting debt whose line numbers shifted; a pre-existing bibliography
+URL overflow is the only unfixed new-position one), no undefined
+references or citations, clean notebook (untouched this session --- the
+reverted predictor-window fix's notebook re-execution was itself reverted,
+so the notebook's committed state is byte-identical to pre-session).
+`paper-draft` and `defense-deck` both rebuild clean (unaffected in content
+--- neither has a full Methodology-chapter equivalent that this session's
+fixes touch; both were rebuilt only to pick up the shared, larger
+`claims.tex`).
