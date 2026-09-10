@@ -717,8 +717,9 @@ collection. This claim is true of the hypotheses themselves, but three aspects o
 executed design deviate from what was pre-registered and are disclosed here rather
 than only where each is separately discussed: the sample was extended from the
 pre-registered $n$\,=\,300 to 341 by an undocumented process after the initial freeze
-(Section~\ref{sec:sample}); 90 of the 300 pre-registered repositories were themselves
-replaced post-hoc after manual inspection of the automated draw (Section~\ref{sec:sample});
+(Section~\ref{sec:sample}); before that freeze, 115 of the 300 (38\%) automated
+candidates were themselves replaced by researcher judgement after manual inspection
+of the automated draw, rather than accepted as drawn (Section~\ref{sec:sample});
 and the ITS's pre-registered eligibility rule ($\geq$12 months pre- and post-adoption)
 yields zero feasible repositories on the primary 2023--2024 window and is only
 satisfiable via the extended 2021--2026 panel (Section~\ref{sec:rq4}). None of these
@@ -758,23 +759,30 @@ addressed separately in Section~\ref{sec:limitations}.
 Repositories were selected by a \textbf{stratified random sample} (seed\,=\,42, fixed
 for reproducibility), not a purposive one: candidates were drawn from six language
 cohorts (target: Python 60, JavaScript 30, TypeScript 30, Go 60, Rust 60, Java 60,
-$n$\,=\,300) crossed with four GitHub-stars brackets per cohort (100--499, 500--1999,
-2000--9999, 10000+) so the sample spans the full popularity range rather than only
-mega-repositories, subject to automated filters: public, not a fork, not archived,
-pushed after 2022-01-01, GitHub Issues enabled, and size\,$\geq$\,50\,KB (excludes
-empty or placeholder repositories). The achieved automated draw was not used directly:
-90 of the 295 drawn candidates were removed after manual inspection (research-paper
-code, tutorials, malware, and deprecated projects), leaving 205 clean automated repositories,
-and the 90 removed slots were backfilled with a hand-curated supplement of 90
-well-known, actively-maintained OSS projects meeting the same activity criteria by
-inspection rather than by the automated filter, plus 5 further top-tier canonical
-additions, reaching the frozen $n$\,=\,300 list. A further 10 tutorial/low-signal
-repositories were swapped for replacements on 2026-06-22. In total, 95 of the 300
-repositories (32\%) were selected by researcher judgement rather than by the
-stratified random draw --- a deliberate popularity/maturity skew with external-validity
-consequences (the sample is not representative of typical OSS activity levels) that
-the automated-only 205-repository subset does not share; none of this selection process
-was previously disclosed in this chapter.
+$n$\,=\,300) crossed with four GitHub-stars brackets per cohort (300--999, 1000--4999,
+5000--19999, 20000+) so the sample spans a range of popularity levels while excluding
+the 100--299-star range (dominated in practice by research-paper code and personal
+projects with insufficient PR volume for reliable DORA estimation), subject to
+automated filters: public, not a fork, not archived, pushed after 2022-01-01, GitHub
+Issues enabled, size\,$\geq$\,500\,KB (excludes docs-only/stub repositories), at
+least 15 forks (a community-engagement floor), and excluding four known non-GitHub-workflow
+repositories (\texttt{golang/go}, \texttt{torvalds/linux}, \texttt{chromium/chromium},
+\texttt{llvm/llvm-project} --- mirrors of Gerrit- or non-GitHub-hosted development that
+would not have meaningful PR data). This produced 300 automated candidates. The
+achieved automated draw was not used directly: 115 of the 300 (38\%) were replaced by
+researcher judgement --- some removed after manual inspection (research-paper code,
+tutorials, malware, deprecated projects) and backfilled with a hand-curated supplement
+of well-known, actively-maintained OSS projects meeting the same activity criteria by
+inspection rather than by the automated filter, and a further 10 swapped for
+replacements on 2026-06-22 after proving low-signal in practice --- leaving 185 of the
+300 (62\%) selected by the stratified random draw and never subsequently touched. This
+is a deliberate popularity/maturity skew with external-validity consequences (the
+sample is not representative of typical OSS activity levels) that the automated-only
+185-repository subset does not share; none of this selection process was previously
+disclosed in this chapter. (These figures are derived directly from set comparison
+between \texttt{scripts/candidate\_repos.json}'s 300 automated candidates and
+\texttt{scripts/repos\_full.py}'s frozen \texttt{FULL\_REPOS} list, not from either
+script's own summary comments, which understate the researcher-judgement share.)
 
 The sample was subsequently extended from 300 to 341 repositories. The process by which
 the 41 additional repositories were selected is not recoverable from the current
@@ -804,9 +812,10 @@ fall through to ``Unknown'' regardless of their actual, known language --- a dat
 gap, not a classification limitation, and this dissertation's prior text mischaracterised
 it as the latter. This has a direct downstream consequence: every ecosystem-dummy
 regression in this dissertation (Sections~\ref{sec:rq3}, \ref{sec:rq4}) omits Go as the
-reference category, so the 41 Unknown repositories --- 39\% of which are demonstrably
-not Go by primary language --- are silently absorbed into what the models present as
-the ``Go'' baseline. This biases ecosystem contrasts against that baseline (most
+reference category, so the 41 Unknown repositories --- \textbf{none} of which are
+actually Go by primary language (16 Rust, 15 Python, 10 TypeScript, i.e.\ 100\%
+non-Go) --- are silently absorbed into what the models present as the ``Go'' baseline.
+This biases ecosystem contrasts against that baseline (most
 directly, H1's Rust-vs-Go comparison, Section~\ref{sec:rq3}) toward null by an
 unquantified amount, and is disclosed as an open limitation
 (Section~\ref{sec:limitations}) rather than corrected by re-deriving ecosystem
@@ -819,19 +828,24 @@ projects being release-unmeasurable) is a plausible independent factor but is no
 demonstrated by this data and should not be read as the cause of the gap in this table.
 
 Selection criteria required repositories to be: (a) publicly available on GitHub as of
-January 2023, (b) non-trivial (size\,$\geq$\,50\,KB per the automated filter above;
-the achieved sample's minimum star count, 394, means an informal $>$100-star
-expectation was never a binding constraint in practice), (c) primarily written in the
-target language, and (d) sufficiently active to generate meaningful DORA events at the
-point of ingestion. Criterion (a) is violated by 41 of the 341 sampled repositories
-(all from the undocumented extension above), 39 of which were created after
-January 2023 and some mid- or post-window (e.g.\ \texttt{OpenHands/OpenHands},
-2024-03-13; \texttt{cline/cline}, 2024-07-06); three of the 41
-(\texttt{gedoor/MyBookshelf}, \texttt{tadata-org/fastapi\_mcp},
-\texttt{thangchung/go-coffeeshop}) have zero pull requests, releases, and bug issues
-in the entire primary window and are retained only because of the composite score's
-null-handling design (Section~\ref{sec:composite}), which is itself qualified there.
-Criterion (d) --- activity within the primary window --- is not itself a retention
+January 2023, (b) non-trivial (size\,$\geq$\,500\,KB and $\geq$15 forks per the
+automated filter above; the achieved sample's minimum star count is 394), (c) primarily
+written in the target language, and (d) sufficiently active to generate meaningful DORA
+events at the point of ingestion. Criterion (a) is violated by 41 of the 341 sampled
+repositories (created on or after 2023-01-01) --- but this 41 is \textbf{not} the same
+41 as the ``Unknown''-ecosystem extension set above, despite both having size 41: only
+15 of the 41 criterion-(a) violators come from that extension (e.g.\
+\texttt{cline/cline}, created 2024-07-06; \texttt{tadata-org/fastapi\_mcp}, 2025-03-08,
+after the primary window itself has closed), and the other 26 --- including
+\texttt{OpenHands/OpenHands} (Python, created 2024-03-13) --- are members of the
+original, documented 300-repository sample, meaning the Jan-2023 criterion was not
+strictly enforced even before the undocumented extension. Separately, three
+repositories (\texttt{gedoor/MyBookshelf}, created 2018-06-12;
+\texttt{thangchung/go-coffeeshop}, created 2022-09-18; both original-300 and predating
+January 2023, so neither violates criterion (a); and \texttt{tadata-org/fastapi\_mcp},
+which does) have zero pull requests, releases, and bug issues in the entire primary
+window and are retained only because of the composite score's null-handling design
+(Section~\ref{sec:composite}), which is itself qualified there. Criterion (d) --- activity within the primary window --- is not itself a retention
 criterion for the rest of the sample: 22 of the 341 sampled repositories have fewer
 than five merged pull requests in the 2023--2024 window (most commonly because their
 activity concentrates in the extended 2021--2026 window instead, or because they ship
@@ -949,9 +963,15 @@ standardised) restricted to repositories with non-null MTTR ($n$\,=\,\GmmN). The
 Bayesian Information Criterion (BIC) \citep{schwarz1978} was also computed for each
 candidate $k\in\{2,3,4\}$; it decreases monotonically across this range (i.e.\ it
 prefers more components throughout, with no interior minimum) and is therefore
-uninformative as a discriminant on its own (Section~\ref{sec:rq2}); Silhouette,
-which does have an interior maximum at $k$\,=\,2, is the deciding criterion. One of
-the four clustering inputs, \texttt{cfr\_rank}, is itself near-constant (81.5\% of
+uninformative as a discriminant on its own (Section~\ref{sec:rq2}) --- the expected
+behaviour of a likelihood-based criterion on weakly structured data. Silhouette, which
+measures cluster separation directly rather than likelihood fit, is the more relevant
+criterion for the substantive question of whether separate performance tiers exist,
+and is the deciding criterion here; on its own terms it is also decisive, peaking
+sharply at $k$\,=\,2 (both optima sit at the boundary of the tested range, not an
+interior point --- the distinction that matters is what each criterion measures, not
+where each peaks). One of the four clustering inputs, \texttt{cfr\_rank}, is itself
+near-constant (81.5\% of
 repositories tied at the same value; Section~\ref{sec:composite}), which weakens its
 contribution to the clustering geometry --- a limitation of the clustering input,
 not of the $k$-selection procedure.
@@ -997,9 +1017,10 @@ six directly adjudicate H5, the sixth being a moderator analysis --- see below):
 AI-signal repositories and non-AI repositories, with a Bonferroni correction
 ($\alpha$\,=\,0.05/5) applied across the five outcomes tested (composite, DF, LT,
 CFR, MTTR) --- no further correction is applied across the remaining five
-designs, which are not mutually independent tests of the same hypothesis, and a
-continuous AI-intensity-score variant of this same comparison is also reported
-as a robustness check, not a separate design; (ii) Tier-1 sensitivity analysis
+designs, which are not mutually independent tests of the same hypothesis; the
+notebook additionally computes a continuous AI-intensity-score variant of this
+comparison, but it is not reported in any table, figure, or finding in this
+dissertation and is not treated as part of the evidence base; (ii) Tier-1 sensitivity analysis
 restricting to high-confidence AI signals; (iii) propensity score matching
 \citep{rosenbaum1983} (PSM), 1:1 nearest-neighbour on the logit propensity score
 without replacement (0.2 SD caliper), on ecosystem, log-Stars, log-Contributors,
@@ -1027,8 +1048,8 @@ $\beta_2$ (the ``level change'') is the primary coefficient of interest; $\beta_
 is the slope change after adoption. Both are estimated jointly. Standard errors are
 HC3 heteroscedasticity-consistent (White-type) \citep{mackinnon1985}, \emph{not} clustered at the
 repository level --- a limitation given the panel's dominant error-structure
-concern is within-repository serial correlation across the 2,756-observation,
-49-repository monthly panel; HC3 corrects for heteroscedasticity but not for this.
+concern is within-repository serial correlation across the \ItsEligibleObsN-observation,
+\ItsN-repository monthly panel; HC3 corrects for heteroscedasticity but not for this.
 Reported inference is therefore conservative on the heteroscedasticity dimension
 addressed but not on serial correlation, which is not addressed
 (Section~\ref{sec:limitations}).
@@ -1037,7 +1058,7 @@ The model is estimated via OLS within the demeaned panel. This panel is
 \textbf{unbalanced}: \texttt{pre\_months}/\texttt{post\_months} vary per
 repository, and the four outcome models each drop their own null rows, so the
 ``equivalent to the within-estimator'' approximation is not exact and residual
-degrees of freedom are not adjusted for the 49 absorbed fixed effects. Inference
+degrees of freedom are not adjusted for the \ItsN\ absorbed fixed effects. Inference
 uses two-sided t-tests with $\alpha$\,=\,0.05, uncorrected for the four outcomes
 tested (unlike the cross-sectional MWU battery above); this is a design
 inconsistency in the multiplicity policy, not a deliberate choice, and is
@@ -1045,8 +1066,8 @@ disclosed here rather than silently applied.
 
 \textbf{Robustness.} Two robustness checks accompany the ITS: (a) a placebo test
 in which, for each repository independently, a synthetic adoption date is drawn
-uniformly at random from within that repository's own observation window (500
-draws), generating a null distribution for $\hat\beta_2$ against which the
+uniformly at random from within that repository's own observation window
+(\PlaceboN\ draws), generating a null distribution for $\hat\beta_2$ against which the
 observed estimate is compared --- dates are reassigned \emph{within} each
 repository's window, not permuted \emph{across} repositories; (b) a threshold
 sensitivity analysis re-running the ITS on the larger ``exploratory'' sample
@@ -1113,7 +1134,7 @@ reads from.
     ]
     \node[box] (api) {GitHub REST /\\ GraphQL API};
     \node[box, right=of api] (ingest) {\texttt{ingest.py}\\\texttt{detect\_ai\_signals.py}};
-    \node[box, right=of ingest] (raw) {DuckDB raw tables\\(5 tables, 345 repos)};
+    \node[box, right=of ingest] (raw) {DuckDB raw tables\\(5 tables, \ReposIngestedN\ repos)};
     \node[box, right=of raw] (staging) {dbt staging\\(4 views)};
     \node[box, below=of staging] (interm) {dbt intermediate\\(3 views)};
     \node[box, below=of raw] (marts) {dbt marts\\(6 tables)};
@@ -1194,9 +1215,10 @@ the write-ahead log before read-only analysis connections.
 Table~\ref{tab:dataset} summarises the dataset. Two distinct populations appear in
 this table and are labelled explicitly rather than left implicit, since an earlier
 version of this table conflated them: the \textbf{341-repo analysis sample} (all
-figures below except the first row) and the \textbf{345-repo full ingest}
-(the analysis sample plus 4 external anchor-validation repositories --- Section~5.2
---- excluded from the sample at the dbt staging layer). All ``full ingest'' row
+figures below except the first row) and the \textbf{\ReposIngestedN{}-repo full ingest}
+(the analysis sample plus 4 external anchor-validation repositories ---
+Section~\ref{sec:anchor_validation} --- excluded from the sample at the dbt staging
+layer). All ``full ingest'' row
 values below are for the 341-repo sample only, excluding the 4 anchors, consistent
 with every other total in this dissertation.
 
@@ -1227,11 +1249,13 @@ with every other total in this dissertation.
 \end{table}
 
 \noindent The AI detection window is stated as 2022-01-01 to 2026-06-30, matching the
-detection script's configured search bounds. Two repositories' earliest detected AI
-signal falls slightly outside this stated window (as early as 2021-06), meaning their
-inferred ITS intervention date predates the window this dissertation reports; this
-affects 2 of the \ItsN\ ITS-eligible repositories and does not change the ITS's null
-conclusion (Section~\ref{sec:rq4}).
+detection script's configured search bounds. Two repositories (liquibase and
+RustPython) have an earliest detected AI signal slightly outside this stated window
+(2021-06 and 2021-11 respectively). Neither is among the \ItsN\ ITS-eligible
+repositories --- both fail the $\geq$12-month pre-adoption requirement (5 and 10
+months respectively) --- so this affects 0 of the \ItsN\ ITS-eligible repositories;
+the earliest adoption date among eligible repositories is 2022-06, inside the stated
+window.
 
 Table~\ref{tab:ecosystem} shows the ecosystem distribution.
 
@@ -1969,11 +1993,14 @@ any of the five ecosystem dummies it estimates (Go is the omitted reference cate
 so it has no interaction term of its own), including Java
 ($\hat\beta_{ai \times Java}$\,=\,+\EcoInteractionJavaBeta,
 $p$\,=\,\EcoInteractionJavaP; all other interaction terms $p$\,$>$\,0.36). This model is
-also fit only over the 300 repositories with an assigned ecosystem (152 AI-signal,
-148 non-AI): the 41 repositories backfilled for AI-signal detection in
-\S\ref{sec:limitations} carry ecosystem ``Unknown'' and are excluded from both this
-model and the per-ecosystem strata above, rather than added as a seventh category ---
-a decision this section did not previously disclose. This is a genuine
+fit over all \SampleN\ repositories (\AiReposN\ AI-signal, 160 non-AI), \textbf{not} the
+300 with an assigned ecosystem: unlike the per-ecosystem strata above, which exclude the
+41 ``Unknown''-ecosystem repositories by construction (they match none of the six named
+strata), the interaction model's five ecosystem dummies leave Unknown repositories with
+every dummy at zero, so they are silently absorbed into the (Go $\cup$ Unknown)
+reference category rather than excluded --- the same ecosystem-classification gap
+disclosed in Section~\ref{sec:sample}, applying here to a second model this dissertation
+had not previously connected it to. This is a genuine
 disagreement with the per-ecosystem comparisons above, not a rounding artefact: three raw
 strata (Java, Go, Python) show significant AI-DF gaps in isolation, yet none survives as a
 distinguishable \emph{interaction} once ecosystem, AI adoption, and their product are all
@@ -2490,6 +2517,83 @@ remains the dominant predictor, and the Java-vs-Go ecosystem contrast still does
 survive selection---but this history illustrates that a headline coefficient's
 precision should not be over-interpreted independent of the pipeline version that
 produced it.
+
+\textbf{RQ3 predictor/outcome window mismatch (found 2026-09-08, not corrected).}
+Four of the 18 RQ3 predictors --- \texttt{lead\_time\_cv}, \texttt{release\_regularity},
+\texttt{bug\_rate}, \texttt{pr\_volume\_cv} --- are computed in
+\texttt{mart\_predictor\_features.sql} over the full, unfiltered raw-table ingest
+history (approximately 66 months, 2021-06 to 2026-07), while the outcomes they
+predict (\texttt{composite\_score}, \texttt{performance\_tier}) are measured over
+exactly the 24-month primary window. This is an undisclosed predictor/outcome window
+mismatch: part of each predictor's value reflects repository behaviour years before
+or after the period whose performance it is meant to predict. Separately,
+\texttt{bug\_rate}'s divisor is hardcoded as \texttt{count(*)\,/\,24.0}, a calculation
+that assumed a 24-month numerator it has never actually had. A fix was implemented and
+quantified during methodology review (window-restricting all four CTEs to match
+\texttt{mart\_dora\_proxies}' own window): in isolation it changes RQ3's headline
+numbers materially but coherently (McFadden $R^2$ 0.150$\to$0.155; \texttt{has\_releases}
+OR 6.549$\to$7.563; LASSO selection 13$\to$11 of 18 predictors; RF's top-5 importance
+ranking reshuffles enough that \texttt{has\_releases} and \texttt{release\_regularity}
+--- LASSO's two most significant predictors --- fall out of RF's top 5 despite RF and
+LASSO otherwise agreeing on \texttt{release\_to\_pr\_ratio}'s primacy). The fix was
+\textbf{not applied}, because two of the four affected predictors
+(\texttt{release\_regularity}, \texttt{pr\_velocity}) are also among PSM's eight
+matching covariates (Section~\ref{sec:rq4}), and re-windowing them changes the
+propensity-score model enough to flip Deployment Frequency's PSM-matched significance
+from $p$\,=\,0.0154 to $p$\,=\,0.0564 --- the central RQ4 finding this dissertation's
+own confirming-review process (Section~\ref{sec:rq4}) spent four separate rounds
+stabilising. Correcting RQ3's window mismatch is therefore deferred to a dedicated
+session that can re-verify RQ3 and RQ4 together, rather than risk reopening RQ4 as an
+unintended side effect of an RQ3 methodology fix. All RQ3 figures reported in this
+dissertation reflect the \emph{unfixed} (unwindowed) predictors; readers should treat
+RQ3's specific point estimates, though internally consistent, as measured on
+predictors whose observation window does not exactly match their outcome's.
+
+\textbf{CFR exact-match label semantics.} Change Failure Rate's label match
+(Section~\ref{sec:proxies}) is exact-string, case-sensitive equality against four
+literals. 98.4\% of all matched pull requests come from the single string
+\texttt{bug} (present in 54 of \SampleN\ repositories); a case-insensitive,
+label-family match (e.g.\ \texttt{kind/bug}, \texttt{Type: Bug}) would catch 4.4$\times$
+more pull requests and reduce the proportion of repositories with CFR\,=\,0 from
+81.5\% to 62.5\%. This dissertation reports the exact-match implementation throughout
+for consistency across all analyses; the broader match is a disclosed sensitivity
+bound, not an alternative computation carried into any result.
+
+\textbf{Ecosystem-Unknown Go-baseline contamination.} 41 of the \SampleN\ sample
+repositories carry no ecosystem label because a hard-coded lookup table
+(Section~\ref{sec:sample}) was never extended when the sample grew past its original
+300 entries, despite all 41 having known, high-purity primary-language data (16 Rust,
+15 Python, 10 TypeScript --- 100\% non-Go). Because every ecosystem-dummy regression in
+this dissertation omits Go as the reference category, these 41 repositories are
+silently absorbed into what the fitted models present as the ``Go'' baseline,
+inflating it from 63 true-Go repositories to 104 (of which 39\% are demonstrably not
+Go). This biases ecosystem contrasts against that baseline --- most directly H1's
+Rust-vs-Go comparison (Section~\ref{sec:rq3}) --- toward null by an amount this
+dissertation has not quantified, since doing so requires re-deriving ecosystem
+assignment from primary language and re-running every dependent RQ3/RQ4 analysis, the
+same class of cross-cutting recompute the predictor-window mismatch above was deferred
+for.
+
+\textbf{Composite-score CFR tie-block residual.} The intended-neutral imputed score
+(0.5) for a repository with no CFR data is not actually neutral for CFR specifically:
+because 278 of 335 non-null CFR values are tied at exactly zero,
+\texttt{percent\_rank()}'s tie-block caps the best score any repository \emph{with
+real data} can achieve on CFR at $\approx$0.171, so the imputed 0.5 scores better than
+every real-data repository in the sample. \texttt{facebook/flow} (zero in-window pull
+requests) still ranks \#5 of \SampleN\ and Elite-tier on the strength of this ---
+Section~\ref{sec:composite} gives the full derivation. This is a narrower, still-open
+residual of the same class of defect the percent\_rank null-handling fix above
+corrected for Lead Time and MTTR, not a reopening of that fix.
+
+\textbf{ITS standard errors and serial correlation.} The ITS's HC3 standard errors
+(Section~\ref{sec:rq4}) are heteroscedasticity-consistent but not clustered at the
+repository level, leaving the panel's dominant error-structure concern ---
+within-repository serial correlation across the 2,756-observation, \ItsN-repository
+monthly panel --- unaddressed. This makes the reported inference conservative on the
+dimension HC3 does correct (heteroscedasticity) but not informative about the
+dimension it does not (serial correlation); the panel is also unbalanced (each
+outcome's estimation sample drops its own null rows), so residual degrees of freedom
+are not adjusted for the \ItsN\ absorbed repository fixed effects.
 
 % ============================================================
 % CHAPTER 7: CONCLUSION

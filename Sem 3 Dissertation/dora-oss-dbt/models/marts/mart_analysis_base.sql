@@ -1,6 +1,6 @@
 -- Analysis-ready table: DORA proxies joined with repo metadata.
 -- Used as the input for GMM clustering and LASSO regression in the Jupyter notebooks.
--- N=300 repos; external_tracker flags repos using JIRA (CAMEL/FLINK/HBASE/HHH) or Trac (django/cyberduck) — null MTTR by construction.
+-- N=341 repos; external_tracker flags repos using JIRA (CAMEL/FLINK/HBASE/HHH) or Trac (django/cyberduck) — null MTTR by construction.
 select
     p.repo_slug,
 

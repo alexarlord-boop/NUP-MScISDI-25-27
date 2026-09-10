@@ -1,5 +1,5 @@
 -- Wide predictor feature table for RQ3 regression (Section 7.2 of proposal).
--- Joins structural + behavioral features for all 300 repos.
+-- Joins structural + behavioral features for the 341-repo analysis sample.
 --
 -- Structural:
 --   repo_age_months, contributor_count, log_stars, log_forks, lang_purity

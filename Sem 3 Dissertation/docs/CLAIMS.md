@@ -1,6 +1,6 @@
 # Results Provenance Registry (generated)
 
-Generated from `dora-oss-dbt/claims.yaml` on 2026-09-08 — do not edit;
+Generated from `dora-oss-dbt/claims.yaml` on 2026-09-10 — do not edit;
 edit claims.yaml and run `mise run thesis-gen`. Rows with ✓ are verified
 automatically against analysis CSVs by `mise run thesis-claims`.
 
@@ -88,7 +88,7 @@ automatically against analysis CSVs by `mise run thesis-claims`.
 | ITS-eligible repositories (>=12 months pre and post adoption). Was 35 pre-D-30 (backfilled AI-signal detection, D-30, made 14 more repos datable/eligible). Still null on all four DORA dimensions at the larger N (see its_lt_p etc.) — the ITS qualitative conclusion is unchanged by D-30, only its N and coefficients. | 49 | `\ItsN` | analyses/dora_explorer.ipynb (ITS section, §27); its_panel_results.png. |  |
 | ITS-eligible repositories under the wider, exploratory >=6-month pre/post threshold sensitivity check (vs. the primary >=12-month ItsN=49). Was hand-typed as "43" in Sec 3.7, a stale pre-D-30 figure never updated when ItsN itself was macro-migrated. | 65 | `\ItsThresholdSensN` | data/warehouse.duckdb, mart_its_dataset (pre_months>=6 and post_months>=6); cross-checked against dissertation Sec 5.17's own "n=65" for the same quantity. |  |
 | Repository-month observations in the full extended panel (Jan 2021 - Jun 2026), across all 341 sample repositories -- NOT the ITS estimation sample (see its_eligible_obs_n). Unaffected by D-30 (panel size depends on ingest window, not AI-adoption status). | 10,968 | `\ItsObsN` | analyses/dora_explorer.ipynb (ITS section, §27). |  |
-| Repository-month observations actually entering the ITS estimation sample (its_eligible=true rows only, N=49 repositories) -- distinct from its_obs_n, the full panel. | 2,756 |  | direct query, mart_its_dataset WHERE its_eligible. |  |
+| Repository-month observations actually entering the ITS estimation sample (its_eligible=true rows only, N=49 repositories) -- distinct from its_obs_n, the full panel. | 2,756 | `\ItsEligibleObsN` | direct query, mart_its_dataset WHERE its_eligible. |  |
 | Repositories satisfying the pre-registered >=12-month pre/post ITS eligibility criterion within the primary 2023-2024 window alone (as opposed to the extended 2021-2026 panel) -- structurally unsatisfiable in a 24-month window. 17 repositories have a datable adoption month inside the window at all, but none has >=12 months on both sides within it. | 0 |  | direct query, raw.repo_metadata.ai_adoption_month within primary window. |  |
 | ITS Lead Time level change at adoption (hours) — still positive (wrong direction for H5) but smaller and further from significance at N=49. Was +47.5 pre-D-30. | +34.2 | `\ItsLtLevel` | analyses/dora_explorer.ipynb (ITS section, §27). |  |
 | 95% CI for ITS Lead Time level change. Was [$-$3.1, +98.1] pre-D-30. | [$-$3.9, +72.4] | `\ItsLtCi` | analyses/dora_explorer.ipynb (ITS section, §27). |  |

@@ -760,7 +760,13 @@ claims:
   # dissertation attributed the full 10,968-observation panel to the N=49 ITS
   # estimation sample; the actual estimation sample (its_eligible=true rows) is
   # this smaller figure.
+  # 2026-09-10 (D-36): registered a macro for a value that already existed as a
+  # checkable claim but had no macro -- a confirming exam found it hand-typed a
+  # second time (in the new Sec 3.7 ITS-SE limitation text D-35 added) despite
+  # already being a checked claim, the same class of drift ItsN/ReposIngestedN
+  # were registered to prevent.
   - id: its_eligible_obs_n
+    macro: ItsEligibleObsN
     value: "2,756"
     statement: Repository-month observations actually entering the ITS estimation sample (its_eligible=true rows only, N=49 repositories) -- distinct from its_obs_n, the full panel.
     source: direct query, mart_its_dataset WHERE its_eligible.

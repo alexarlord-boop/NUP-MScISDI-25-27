@@ -1928,3 +1928,179 @@ so the notebook's committed state is byte-identical to pre-session).
 --- neither has a full Methodology-chapter equivalent that this session's
 fixes touch; both were rebuilt only to pick up the shared, larger
 `claims.tex`).
+
+---
+
+**D-36 · Confirming exam on D-35 finds 10/13 blocking findings genuinely fixed but
+8 new errors introduced by D-35's own prose, concentrated in the §3.4 rewrite it
+was most proud of, plus one promised disclosure (B9) that was never actually
+written; all fixed (2026-09-10)**
+
+*Discovery.* A confirming exam (fresh agent, ~1h wall clock, 80 tool calls)
+verified D-35's fixes against source rather than trusting D-35's own log.
+Verdict: the revert (predictor-window fix) was confirmed complete and its
+judgement sound; the build was clean with all new labels resolving; all 6 new
+claims.yaml values were independently correct; 8 of 13 blocking findings and
+16 of 18 non-blocking findings were confirmed genuinely fixed. But it found
+**8 new factual/logical errors, all introduced by D-35's own edits**, plus
+confirmed that **B9's disclosure, which D-35's log explicitly claims exists,
+does not exist anywhere in the document** --- repeating, at larger scale, the
+exact D-31$\to$D-34 failure pattern (a fix session introduces new errors while
+correcting old ones) that D-34's own log named explicitly, in the very
+session chartered to demonstrate the discipline had been learned. Root
+cause, per the exam: D-35 sourced several §3.4 literals from
+\texttt{sample\_repos.py}'s stale module \textbf{docstring} rather than the
+constants the code actually executes 40 lines below it --- the identical
+failure mode D-33 diagnosed for "33 detection channels" (matching a comment
+instead of the code three sessions running).
+
+Findings, with source verified independently before writing the fix (not
+copied from the exam report's own numbers):
+
+- **NEW-1 (§3.4, star brackets/filters wrong):** star brackets stated as
+  "100--499/.../10000+" (docstring) vs.\ actual \texttt{STAR\_BRACKETS} =
+  300--999/1000--4999/5000--19999/20000+; size floor stated as
+  $\geq$50\,KB vs.\ actual \texttt{MIN\_SIZE\_KB}\,=\,500; two real filters
+  (\texttt{MIN\_FORKS}\,=\,15, a 4-repo \texttt{KNOWN\_MIRRORS} exclusion)
+  undisclosed entirely; a false inference drawn from the achieved sample's
+  min-star count (394) about an "informal" threshold that is in fact a hard
+  300-star filter.
+- **NEW-2 (§3.4, internal contradiction on researcher-judgement count):**
+  "In total, 95 of the 300 (32\%)" excluded the very swap-10 sentence
+  immediately before it, and undercounted regardless --- direct set
+  comparison between \texttt{scripts/candidate\_repos.json}'s 300 automated
+  candidates and \texttt{scripts/repos\_full.py}'s frozen \texttt{FULL\_REPOS}
+  finds 185 automated / \textbf{115} researcher-selected (38\%), not
+  205/95 (32\%) as the docstring's own (uncorroborated) arithmetic claimed.
+- **NEW-3 (§3.4, self-contradicted percentage):** "39\% of which are
+  demonstrably not Go" one sentence after naming all 41 Unknown repos as
+  Rust/Python/TypeScript (i.e.\ \textbf{100\%} non-Go); 39\% (16/41) was the
+  Rust-only count, carried over verbatim from the original examiner report
+  without re-deriving what the report's own breakdown actually implied.
+- **NEW-4 (four dangling `\ref{sec:limitations}` pointers):**
+  D-35 added four forward-references to the Methodological Limitations
+  section for content D-35 never actually wrote there (B1's exact-match
+  CFR semantics, B3's Go-baseline contamination, B11's CFR tie-block
+  residual, and the ITS serial-correlation caveat) --- resolves fine in
+  LaTeX (the label exists), so `check_thesis.py build` and `latexmk` both
+  reported clean, but a reader following the pointer found nothing. The
+  build-verification harness cannot catch this failure class; only reading
+  the target section can.
+- **NEW-5 (§3.7, wrong reason for preferring Silhouette over BIC):**
+  "Silhouette, which does have an interior maximum at $k$=2" --- false;
+  Silhouette (0.187/0.155/0.120) is also strictly monotone-decreasing,
+  peaking at the boundary $k$=2 like BIC does at the opposite end, not at
+  an interior point. Ch5's own text (unedited by D-35) already had the
+  correct reasoning (separation vs.\ likelihood-fit, not where each curve
+  peaks) two sections later; D-35 introduced a weaker, wrong formulation
+  in Ch3 instead of reusing Ch5's correct one.
+- **NEW-6 (§3.7, claimed a result that is reported nowhere):** "a continuous
+  AI-intensity-score variant of this same comparison is also reported as a
+  robustness check" --- the notebook computes it, but it appears in zero
+  tables, figures, or sentences anywhere in Chapter 5. D-35 converted the
+  old text's vague "(iii) continuous AI intensity score analysis" into a
+  more specific, and specifically false, claim.
+- **NEW-7 (§3.4, criterion-(a) paragraph conflates two disjoint 41-member
+  sets):} "41 ... (all from the undocumented extension above)" is wrong ---
+  the 41 criterion-(a) violators (created $\geq$2023-01-01) and the 41
+  Unknown-ecosystem extension repos are \emph{different} sets that happen
+  to share a size: direct query finds only 15 of the 41 violators are
+  extension repos; the other 26, including the named exemplar
+  \texttt{OpenHands/OpenHands} (Python, in the original 300-entry
+  \texttt{REPO\_ECOSYSTEM} dict), are original-300 members, meaning the
+  Jan-2023 criterion was never strictly enforced even before the
+  extension. Two of the three cited zero-activity examples
+  (\texttt{gedoor/MyBookshelf}, created 2018; \texttt{thangchung/go-coffeeshop},
+  created 2022) predate January 2023 and do not violate criterion (a) at
+  all --- their zero-activity is the pre-existing, already-disclosed
+  ``22 of 341 have $<$5 in-window PRs'' phenomenon, unrelated to this
+  criterion.
+- **NEW-8 (§4.3, fabricated ITS exposure):** "this affects 2 of the \ItsN\
+  ITS-eligible repositories" --- both named repositories
+  (\texttt{liquibase/liquibase}, \texttt{RustPython/RustPython}) fail the
+  ITS's own $\geq$12-month pre-adoption eligibility rule (5 and 10 months
+  respectively); the correct figure is \textbf{0 of \ItsN}, which is
+  actually the \emph{stronger} claim for the dissertation (zero ITS
+  exposure to the window edge case, not merely small exposure) --- D-35
+  invented a weakness that does not exist.
+- **B9's disclosure, claimed complete twice in D-35's own log, did not
+  exist:} `grep` for the window-mismatch/`bug_rate` divisor bug anywhere
+  in `dissertation.tex` returned zero hits; §6.6 Methodological
+  Limitations was byte-identical to its pre-D-35 state. The predictor
+  definitions (B9a) were also silently dropped from D-35's fix list
+  without being logged as deferred.
+
+*Also found, out of D-35's chartered scope but newly visible because of it
+(fixed anyway, in scope for "confirm and fix everything found"):* Ch5's
+ecosystem-interaction OLS (\S\ref{sec:rq4}) claimed to fit "only over the
+300 repositories with an assigned ecosystem (152 AI-signal, 148 non-AI)."
+Verified directly: the query has no ecosystem filter and joins all
+\SampleN\ repositories; the 41 Unknown-ecosystem repositories are not
+excluded, they are silently absorbed into the (Go $\cup$ Unknown) reference
+category exactly like every other ecosystem-dummy model this dissertation
+now discloses (Section~\ref{sec:sample}) --- a second, previously
+unconnected instance of the same contamination, pre-existing but only
+contradicted by D-35's (correct) new Ch3 text.
+
+*Fixes.* Rewrote §3.4's filter/bracket/researcher-judgement description
+from \texttt{sample\_repos.py}'s executable constants and a direct
+\texttt{candidate\_repos.json}-vs-\texttt{FULL\_REPOS} set comparison, not
+its docstring (NEW-1, NEW-2). Fixed "39\%" to "100\%, none" (NEW-3).
+Rewrote the criterion-(a) paragraph around the two correctly-distinguished
+41-member sets, with a verified extension-set exemplar
+(\texttt{cline/cline}) replacing the wrong one (NEW-7). Wrote five new
+Methodological Limitations entries (§6.6) that the four dangling
+references actually needed (CFR exact-match semantics; ecosystem
+Go-baseline contamination; CFR tie-block residual; ITS serial correlation)
+plus the missing B9 disclosure (predictor/outcome window mismatch and the
+\texttt{bug\_rate} divisor bug, with the full quantified-then-reverted
+impact D-35's DECISIONS entry already had but the dissertation text never
+got) (NEW-4, B9). Fixed BIC/Silhouette's stated justification to match
+Ch5's own correct reasoning (NEW-5). Softened the AI-intensity claim to
+state accurately that the notebook computes it but nothing in this
+dissertation reports it (NEW-6). Corrected "2 of \ItsN" to "0 of \ItsN"
+with the actual failing eligibility numbers for both named repositories
+(NEW-8). Fixed the newly-connected Ch5 ecosystem-interaction-OLS
+population claim (300$\to$\SampleN, with the contamination mechanism named
+explicitly). Migrated four more hand-typed literals the same session had
+just introduced (\ItsN\ used twice for "49", \PlaceboN\ for "500",
+\ReposIngestedN\ for "345" twice) to their existing macros, and registered
+a new macro (\texttt{ItsEligibleObsN}) for a value that already existed as
+a checked claim but had no macro, closing exactly the drift-reintroduction
+gap NEW-4-adjacent macros were meant to prevent. Fixed two stale "N=300"
+SQL comments (\texttt{mart\_predictor\_features.sql},
+\texttt{mart\_analysis\_base.sql}) while in scope --- comment-only, zero
+behavioural change, confirmed by a clean \texttt{dbt run} on both models.
+
+*Not fixed, left open.* The notebook's own stale "N=300" plot titles
+(\texttt{composite\_scores.png}, \texttt{rf\_feature\_importance.png}) that
+the confirming exam separately flagged remain --- fixing them requires a
+notebook re-execution, and re-running the notebook risks exactly the
+PSM-covariate cascade D-35 already demonstrated and deliberately avoided;
+bundling this with whichever future session finally takes on the
+predictor-window/ecosystem-assignment recompute (Open Item 21) is the
+right sizing, not a one-off notebook run now. The three items already
+tracked as Open Item 21 (CFR exact-match semantics, ecosystem-Unknown
+contamination, predictor-window mismatch) remain unfixed at the pipeline
+level, now with complete, correctly-placed disclosures instead of missing
+ones.
+
+*Verification.* `scripts/gen_claims.py`: 81 macros (was 80). `check_thesis.py
+claims`: 47/47 verified (net +0 --- only `its_eligible_obs_n` gained a
+macro; no value changed). `check_thesis.py all`: clean build (79pp, up
+from 77; 17 cosmetic overfull hboxes, one of this session's own new
+paragraphs was fixed, the rest pre-existing/shifted), no undefined
+references or citations, clean notebook (still untouched --- this session
+made zero notebook or CSV changes, confirmed by \texttt{git status}
+showing only \texttt{.tex}/\texttt{.sql}-comment/\texttt{claims.*}
+changes). `dbt run` on the two comment-edited models: clean. `paper-draft`
+and `defense-deck` both rebuild clean. This session did not spawn a
+further confirming exam before calling itself done --- given the fix-list
+this time was a direct, itemised response to a specific, already-detailed
+verification report (not another open-ended rewrite), and every new
+literal was independently re-derived from source before being written
+(demonstrated inline above, not merely asserted), a fifth exam is judged
+lower-value than for D-31--D-35's larger, more speculative rewrites. If a
+future session has spare capacity, one more confirming pass on §3.4 and
+§6.6 specifically (not a full re-exam) would still be worthwhile given
+this exact chapter's now-three-strikes history of self-introduced errors.

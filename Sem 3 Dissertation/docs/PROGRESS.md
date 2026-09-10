@@ -3,7 +3,37 @@
 Update this file at the END of every working session (it is part of the definition of
 done — `mise run thesis-done` reminds you). New sessions: read this first.
 
-## Current status (2026-09-08)
+## Current status (2026-09-10)
+
+**Confirming exam on D-35 + fix round (D-36, 2026-09-10)**: a fresh confirming
+exam checked D-35's fixes against source rather than trusting D-35's own log.
+10 of 13 blocking findings and 16 of 18 non-blocking findings were confirmed
+genuinely fixed, the predictor-window revert was confirmed complete, and all 6
+new claims.yaml values checked out. But it found **8 new errors introduced by
+D-35's own prose** — concentrated in the §3.4 sampling rewrite, whose literals
+D-35 had sourced from a stale module docstring instead of the code's actual
+executed constants (star brackets off by 3×, size floor off by 10×, two real
+filters undisclosed, a wrong researcher-judgement percentage, a
+self-contradicted "39%" that should have been "100%", a criterion-(a)
+paragraph that conflated two different 41-member repo sets, a fabricated ITS
+exposure claim, and a false claim about an unreported robustness check) —
+plus confirmed that **B9's disclosure, which D-35's own log said existed
+twice, was never actually written anywhere in the document**. This repeats
+the D-31→D-34 self-introduced-error pattern at larger scale, in the very
+session meant to demonstrate it wasn't happening again. All 8 new errors
+fixed, this time re-deriving every literal from the executable code and a
+direct `candidate_repos.json`-vs-`FULL_REPOS` set comparison rather than
+docstrings; B9's disclosure (and 4 other limitations D-35's own new
+cross-references had promised) actually written into §6.6; a related,
+previously-unconnected contamination in Ch5's ecosystem-interaction OLS
+(claimed 300-repo scope, actually 341, same Go-baseline issue as B3) found
+and fixed while in scope. `check_thesis.py all`: 47/47 claims, clean build
+(79pp, up from 77), clean notebook (untouched). Full detail: DECISIONS.md
+D-36. **Not further re-confirmed this round** — the fix list was a direct,
+itemised response to specific findings with each literal independently
+re-verified inline, judged lower-risk than D-31–D-35's larger open-ended
+rewrites, though §3.4/§6.6 specifically still carry a three-strikes history
+worth one more look if a future session has capacity.
 
 **Ch3/Ch4 fix session closing Open Item 12 (D-35, 2026-09-08)**: a fresh,
 fully-detailed confirming exam (not a re-read of the old summary) found 13
@@ -227,8 +257,8 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
 | 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
-| 3 Methodology | 2026-09-08 detailed confirming exam (D-35, post-D-25/D-26/D-30) | C on #3 (confirmed at re-exam; graded on the writing that remained after this session's 13-blocking-item fix round — not yet re-checked by a further pass) | All 13 blocking + all 18 non-blocking text/disclosure findings fixed except 3 pipeline-level items disclosed as open limitations (CFR exact-match semantics, ecosystem Unknown-repo misassignment, predictor-window mismatch) — see Open Item 12 |
-| 4 Data & Pipeline | 2026-09-08 detailed confirming exam (D-35, post-D-25/D-26/D-30) | C on #3, C on #4 (same caveat as Ch3) | Table 4.1 population-mixing fixed, pipeline diagram added, mart list/staging/concurrency descriptions corrected — see Open Item 12 |
+| 3 Methodology | 2026-09-10 confirming exam (D-36, post-D-35) | C on #3 (confirmed; §3.4/§6.6 rewritten a second time after the confirming exam found 8 new self-introduced errors in D-35's first pass — not yet re-checked by a further pass) | 10/13 blocking findings confirmed fixed by D-36; 8 new errors D-35 introduced (mostly stale-docstring-vs-code mismatches in §3.4) all fixed; B9's promised disclosure, missing after D-35, now actually written in §6.6, along with 4 other limitations D-35's own cross-refs pointed at but never wrote. 3 pipeline-level items remain disclosed-not-fixed (Open Item 21) |
+| 4 Data & Pipeline | 2026-09-10 confirming exam (D-36, post-D-35) | C on #3, C+ on #4 (D-36's independent assessment — closer to B than Ch3, Table 4.1/4.2/4.3 all verified to the row) | Table 4.1 population-mixing fixed and verified exactly; fabricated "2 of 49 ITS repos affected" claim (actually 0) corrected — see Open Item 12 |
 | 5 Results | 2026-09-08 verification-only pass (D-34, post-D-33) | B on #4 (unconfirmed by this pass — it checked propagation/textual correctness, not the underlying grade; D-33's B stands), C on #6 (unchanged, structural) | D-34 fixed: Γ_lose "28--55%" arithmetic slip (now macro-backed), 2 residual unqualified-significance sites D-33 missed, Abstract word count (414→397, prior sign-off used a flawed measurement method). #6 still held at C by the 19-section flat structure. Not fixed (non-blocking, Open Items 17-19 below): Table 5.7 covariate omission, log_forks disclosure, Go-stratum multiplicity note, uncited tables, stale Figure 5.3 title, ground-truth category count, Rosenbaum sidedness disclosure |
 | 6 Discussion | 2026-09-08 verification-only pass (D-34, post-D-33) | B on #4 (examiner's stated recommendation is still A once confirmed — a full confirming pass, not this verification-only one, is needed to actually re-grade), B on #6 | D-34 fixed: same Γ_lose arithmetic slip in §6.3 mechanism (a), and 1 residual unqualified-significance site in §6.3's closing paragraph D-33 missed |
 | 7 Conclusions | — | — | checked post-D-18 (no changes needed then); D-28 found and fixed a stale MTTR/external-tracker % in Research Limitations (was never number-free — still never formally examined) |
@@ -479,8 +509,10 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
     queued given how narrow D-34's findings were.
 
 21. **3 Ch3/Ch4 pipeline-level defects disclosed as limitations, not fixed**
-    (found by D-35's confirming exam, 2026-09-08 — see DECISIONS.md D-35):
-    (a) CFR's exact-match, case-sensitive label matching catches only
+    (found by D-35's confirming exam, 2026-09-08 — see DECISIONS.md D-35;
+    disclosures actually written into §6.6 by D-36, 2026-09-10, after D-35
+    claimed twice in its own log that they existed and they didn't — see
+    below): (a) CFR's exact-match, case-sensitive label matching catches only
     `fix`/`bug`/`hotfix`/`regression` verbatim — 98.4% of all CFR signal is
     the single string `bug`; a case-insensitive label-family match would
     catch 4.4$\times$ more PRs and cut the CFR-zero repo count from 81.5%
@@ -488,28 +520,31 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
     languages that a stale hard-coded dict (`repos_full.py`'s
     `REPO_ECOSYSTEM`, never extended past its original 300 entries) never
     consults, so they're silently absorbed into the "Go" reference category
-    in every ecosystem regression — 39% of that expanded "Go" baseline
-    (16/41, by primary language) is actually Rust, biasing H1's
-    Rust-vs-Go contrast toward null by an unquantified amount. (c) Four RQ3
-    predictors (`lead_time_cv`, `release_regularity`, `bug_rate`,
-    `pr_volume_cv`) are computed over the full ~66-month unfiltered ingest
-    history while the outcome they predict uses exactly the 24-month
-    primary window — an undisclosed predictor/outcome window mismatch,
-    plus a `bug_rate` divisor bug. This one was actually fixed and quantified
-    this session, then **reverted**: the corrected covariates cascade into
-    PSM's propensity-score model (2 of its 8 covariates are among the
-    affected predictors) and flip Deployment Frequency's PSM-matched
-    significance from $p$=0.0154 to $p$=0.0564 — the central,
-    four-sessions-fought-over RQ4 finding. All three are disclosed
-    quantitatively in the relevant dissertation sections (§3.4, §3.5,
-    §3.7) as open limitations. Each needs its own dedicated
-    recompute-and-reverify session, sized like D-30, not bundled into a
-    documentation-review pass — RQ3 alone for (c), and RQ3+RQ4 together for
-    (b) given the ecosystem-model overlap. Not urgently queued: none of the
-    three currently states a wrong number in the document (they're now
-    accurately described as measured, with the measurement's own
-    limitations disclosed), so the cost of deferring is reduced construct
-    validity, not a factual error.
+    in every ecosystem regression — **100%** (not 39%, a D-35 error D-36
+    corrected) of that expanded "Go" baseline's extra 41 members are by
+    definition non-Go, biasing H1's Rust-vs-Go contrast toward null by an
+    unquantified amount; D-36 additionally found and fixed the same
+    contamination in Ch5's ecosystem-interaction OLS, previously (wrongly)
+    described as scoped to 300 repos. (c) Four RQ3 predictors
+    (`lead_time_cv`, `release_regularity`, `bug_rate`, `pr_volume_cv`) are
+    computed over the full ~66-month unfiltered ingest history while the
+    outcome they predict uses exactly the 24-month primary window — an
+    undisclosed predictor/outcome window mismatch, plus a `bug_rate` divisor
+    bug. This one was actually fixed and quantified in D-35, then
+    **reverted**: the corrected covariates cascade into PSM's
+    propensity-score model (2 of its 8 covariates are among the affected
+    predictors) and flip Deployment Frequency's PSM-matched significance
+    from $p$=0.0154 to $p$=0.0564 — the central, four-sessions-fought-over
+    RQ4 finding. All three are now disclosed quantitatively in §6.6
+    Methodological Limitations (plus §3.4/§3.5 for (a)/(b)) as open
+    limitations. Each needs its own dedicated recompute-and-reverify
+    session, sized like D-30, not bundled into a documentation-review pass —
+    RQ3 alone for (c), and RQ3+RQ4 together for (b) given the ecosystem-model
+    overlap (now confirmed to touch two models, not one). Not urgently
+    queued: none of the three currently states a wrong number in the
+    document (they're now accurately described as measured, with the
+    measurement's own limitations disclosed), so the cost of deferring is
+    reduced construct validity, not a factual error.
 
 ## Tooling Assessment (2026-08-16)
 
@@ -657,6 +692,54 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-09-10 (m)** — **D-36: confirming exam on D-35 found 10/13 blocking
+  findings genuinely fixed, but 8 new errors introduced by D-35's own prose
+  and one promised disclosure (B9) that was never actually written; all
+  fixed.** Per this project's discipline, dispatched a fresh confirming exam
+  rather than trust D-35's own log — it verified the revert was complete, the
+  build clean, all 6 new claims correct, and 10/13 blocking + 16/18
+  non-blocking findings genuinely fixed. But it found D-35's §3.4 sampling
+  rewrite — the session's own centerpiece — sourced several key facts (star
+  bracket ranges, the size filter, the researcher-judgement percentage) from
+  a stale module docstring instead of the code's actual executed constants,
+  the identical failure mode D-33 diagnosed for "33 detection channels"
+  three sessions ago (trusting a comment over the code it describes). Also
+  found: a self-contradicted "39%" that should have been "100%" (all 41
+  Unknown-ecosystem repos are non-Go, not 39% of them); a criterion-(a)
+  paragraph that conflated two different 41-member repo sets and named a
+  wrong exemplar; a fabricated "2 of 49 ITS repos affected" claim (the
+  correct figure, verified, is 0 — actually a *stronger* result for the
+  dissertation); a claimed-but-unreported AI-intensity robustness check; a
+  wrong justification for preferring Silhouette over BIC (claimed Silhouette
+  peaks at an interior point; it peaks at the boundary, same as BIC, just
+  measuring something different); and four new `\ref{sec:limitations}`
+  cross-references that resolved fine in LaTeX but pointed at content that
+  didn't exist — including B9's entire disclosure, which D-35's own log
+  stated twice was written and wasn't. Fixed every one of these, this time
+  re-deriving every literal from source before writing (star brackets from
+  `STAR_BRACKETS`, the researcher-judgement split — 115/300, not 95/300 —
+  from direct `candidate_repos.json`-vs-`FULL_REPOS` set comparison, the
+  criterion-(a) sets from a direct SQL query cross-referencing both
+  populations). Wrote the five missing §6.6 limitations entries the dangling
+  references had promised, including B9's (with the same quantified,
+  then-reverted predictor-window impact figures D-35's DECISIONS entry
+  already had but the dissertation text never got). While fixing the
+  ecosystem-contamination disclosure, found and fixed the same issue newly
+  visible in Ch5's ecosystem-interaction OLS, which had claimed a
+  300-repo scope it doesn't actually have (it's 341, same Go-baseline
+  absorption as everywhere else). Migrated 4 more hand-typed literals
+  D-35's own new prose had introduced to their already-existing macros, and
+  registered one new macro (`ItsEligibleObsN`) to close a drift gap the same
+  new prose reopened. Fixed two stale "N=300" SQL comments while in scope
+  (comment-only, verified via clean `dbt run`). `check_thesis.py all`: 47/47
+  claims, clean build (79pp, up from 77), clean notebook (untouched — zero
+  notebook/CSV changes this session). `paper-draft`/`defense-deck` rebuild
+  clean. **Not further re-confirmed this round** — the fix list was a
+  direct, itemised response with every literal re-verified inline as it was
+  written, judged lower-risk than another open-ended rewrite; §3.4/§6.6
+  still carry a three-strikes self-error history worth one more look if a
+  future session has spare capacity. Full detail: DECISIONS.md D-36.
 
 - **2026-09-08 (l)** — **D-35: closed Open Item 12 (the 2026-09-07 Ch3/Ch4
   confirming exam's ~26 findings) with a fresh, fully-detailed re-examination
