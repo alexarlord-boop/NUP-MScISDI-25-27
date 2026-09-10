@@ -13,6 +13,13 @@
 --   pr_volume_cv       — CoV of monthly PR merge counts (cadence stability; proxy for revert/churn)
 --   release_to_pr_ratio — releases / total PRs (continuous vs batch delivery model)
 
+-- Window-restricted to the primary DORA window (dissertation Sec 3.4/3.7), matching
+-- mart_dora_proxies' outcome window -- see D-37: before this fix, all four behavioral
+-- predictors (lead_time_cv, release_regularity, bug_rate, pr_volume_cv) were computed
+-- over the full unfiltered raw-table history (2021-06 to 2026-07, ~66 months) while the
+-- outcome (composite_score) is computed over exactly the 24-month primary window, an
+-- undisclosed predictor/outcome window mismatch. bug_rate's hardcoded "/24.0"
+-- denominator additionally assumed a 24-month numerator it never had.
 with lt_stats as (
     select
         repo_slug,
@@ -21,6 +28,8 @@ with lt_stats as (
         stddev(date_diff('minute', created_at::timestamp, merged_at::timestamp) / 60.0) as std_lt_h
     from raw.pull_requests
     where merged_at is not null and created_at is not null
+      and merged_at::timestamp >= timestamp '{{ var("primary_window_start") }}'
+      and merged_at::timestamp <  timestamp '{{ var("primary_window_end") }}'
     group by 1
 ),
 
@@ -45,6 +54,8 @@ release_gaps as (
         ) as gap_days
     from raw.releases
     where published_at is not null
+      and published_at::timestamp >= timestamp '{{ var("primary_window_start") }}'
+      and published_at::timestamp <  timestamp '{{ var("primary_window_end") }}'
 ),
 
 release_stats as (
@@ -77,6 +88,8 @@ bug_stats as (
         round(count(*) / 24.0, 4) as bug_rate
     from raw.bug_issues
     where closed_at is not null
+      and closed_at::timestamp >= timestamp '{{ var("primary_window_start") }}'
+      and closed_at::timestamp <  timestamp '{{ var("primary_window_end") }}'
     group by 1
 ),
 
@@ -127,6 +140,8 @@ monthly_pr as (
         count(*)                                   as n_prs
     from {{ source('raw', 'pull_requests') }}
     where merged_at is not null
+      and merged_at::timestamp >= timestamp '{{ var("primary_window_start") }}'
+      and merged_at::timestamp <  timestamp '{{ var("primary_window_end") }}'
     group by 1, 2
 ),
 pr_vol_cv as (

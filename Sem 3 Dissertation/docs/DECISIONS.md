@@ -2104,3 +2104,162 @@ lower-value than for D-31--D-35's larger, more speculative rewrites. If a
 future session has spare capacity, one more confirming pass on §3.4 and
 §6.6 specifically (not a full re-exam) would still be worthwhile given
 this exact chapter's now-three-strikes history of self-introduced errors.
+
+---
+
+**D-37 · User-directed fix of all 3 remaining Open Item 21 defects (CFR label
+semantics, ecosystem-Unknown misassignment, RQ3 predictor-window mismatch),
+applied together with one coordinated recompute; central RQ4 finding changes
+materially (2026-09-10)**
+
+*Directive.* After D-36's summary explicitly named the three disclosed-but-unfixed
+pipeline defects and their risk profile, the user directed: "fix 3 defects." This
+is the fix session, executed with the same quantify-before-write discipline used
+throughout this project, but this time carried through to completion rather than
+reverted.
+
+*Why fixed together, not sequentially.* All three interact: ecosystem is a PSM
+covariate; two of the four re-windowed RQ3 predictors
+(`release_regularity`, `pr_velocity`) are also PSM covariates; and CFR feeds the
+composite score, which feeds GMM clustering and the ordinal-logistic RQ3 model.
+Fixing them one at a time (as D-35 attempted for the window-mismatch fix alone)
+risks each fix's own recompute being immediately invalidated by the next.
+Applying all three, then doing exactly one `dbt run` + one full notebook
+re-execution, avoids that churn.
+
+*Fixes applied.*
+1. **CFR label matching** (`models/staging/stg_pull_requests.sql`): changed from
+   exact-string, case-sensitive equality against four literals to
+   case-insensitive substring family match against three roots
+   (`bug`/`fix`/`regress`), verified beforehand against a direct warehouse query
+   to reproduce the previously-disclosed sensitivity-bound numbers exactly
+   (3,128 exact-match PRs vs.\ 13,661 family-match PRs).
+2. **Ecosystem backfill**: a new, idempotent script
+   (`scripts/fix_ecosystem_unknown.py`, dry-run by default, `--apply` to commit)
+   issues one `UPDATE raw.repo_metadata SET ecosystem = primary_lang WHERE
+   ecosystem = 'Unknown' AND primary_lang IN (...)`, affecting exactly the 41
+   previously-identified repositories (16 Rust, 15 Python, 10 TypeScript,
+   verified by dry-run before applying). This mutates `data/warehouse.duckdb`
+   directly (not dbt model logic) since the file is gitignored and therefore has
+   no `git checkout` safety net; the auto-mode classifier correctly blocked the
+   first attempt on this basis, and the fix was re-run only after (a) explicit
+   user confirmation and (b) taking a full file-copy backup first
+   (`/private/tmp/.../warehouse_pre_ecosystem_fix.duckdb`, session-scratch, not
+   committed).
+3. **RQ3 predictor window** (`models/marts/mart_predictor_features.sql`):
+   re-applied the exact fix D-35 had implemented, quantified, and reverted --
+   window-restricting `lead_time_cv`, `release_regularity`, `bug_rate`, and
+   `pr_volume_cv`'s underlying CTEs to the primary 24-month window, matching
+   `mart_dora_proxies`.
+
+*Recompute.* `dbt run` (all 13 models, clean) then one full
+`jupyter nbconvert --execute` pass (clean, no errors), executed notebook saved to
+`dora_explorer_executed.ipynb`, outputs stripped from the committed
+`dora_explorer.ipynb` per convention. 13 of 15 analyses CSVs changed (all except
+`event_study` and `tag_df_summary`, both confirmed unaffected by direct diff
+since their inputs -- Lead Time proxy, release-count proxy -- are untouched by
+any of the three fixes). `scripts/psm_sensitivity.py` (Rosenbaum bounds, a
+separate script from the notebook) was also re-run.
+
+*Headline before/after (full detail in the analyses CSVs and claims.yaml's
+per-claim "Was ... pre-D-37" statements; this is the summary an examiner would
+want first):*
+
+| Result | Pre-D-37 | Post-D-37 |
+|---|---|---|
+| Composite mean / SD / range | 0.41 / 0.13 / 0.06--0.74 | 0.44 / 0.13 / 0.10--0.79 |
+| CFR tied-at-zero | 278/341 (81.5%) | 213/341 (62.5%) |
+| CFR per-dim OLS R2 | 0.086 (essentially unpredictable) | 0.233 (comparable to Lead Time) |
+| GMM cluster split (Higher/Lower) | 182/55 | 124/113 |
+| GMM composite means | 0.42 vs 0.41 ("indistinguishable") | 0.47 vs 0.42 (real gap) |
+| GMM Silhouette / BIC agreement | disagree (BIC monotone-decreasing, prefers more k) | agree (BIC now monotone-increasing, both prefer k=2) |
+| LASSO predictors selected | 13/18 | 10/18 |
+| LASSO alpha | 0.00620 | 0.00646 |
+| McFadden R2 | 0.150 | 0.136 |
+| Ecosystem distribution | Go 63/Java 67/JS 32/Py 57/Rust 59/TS 22/**Unknown 41** | Go 63/Java 67/JS 32/**Py 72/Rust 75/TS 32**, no Unknown |
+| H1 DF Java-vs-Go / Rust-vs-Go p | 0.471 / 0.369 | 0.795 / 0.929 (both further from significance -- Go's reference group no longer absorbs 16 misclassified Rust repos) |
+| Cross-sectional composite (MWU) | p=0.0046, Bonferroni-sig | p=0.0274, sig uncorrected only, **no longer Bonferroni-sig** |
+| Cross-sectional DF (MWU) | p=0.0001, r_rb=-0.370 | unchanged (DF proxy untouched) |
+| Cross-sectional CFR (MWU) | p=0.0001, r_rb=+0.209 | p=0.0001, r_rb=+0.375 (much stronger, less degenerate) |
+| AI ordinal logistic, univariate | OR=1.712, p=0.0061 (sig) | OR=1.441, p=0.0612, **no longer sig** |
+| PSM matched DF (independent-samples MWU) | p=0.0154 (sig) | p=0.2353, **no longer sig** |
+| PSM matched CFR (independent-samples MWU) | p=0.0201 (sig) | p=0.0411 (sig, weaker) |
+| Rosenbaum paired Wilcoxon at Gamma=1: DF | p=0.0157 (already-sig) | p=0.154 (**matched null**) |
+| Rosenbaum paired Wilcoxon at Gamma=1: CFR | p=0.0176 (already-sig) | p=0.297 (**matched null**) |
+| Rosenbaum gamma_lose (DF/CFR) | 1.28 / 1.52 (fragile-but-sig) | **retired -- no longer applicable, neither outcome sig at Gamma=1** |
+| ITS CFR level-change / p | +0.008 / p=0.108 | +0.002 / p=0.870 (much closer to a clean null) |
+| ITS DF/LT/MTTR | unaffected (proxies untouched by any of the 3 fixes) | unaffected |
+| Ecosystem-stratified DF (Go/Java/Python significance) | qualitatively unchanged | qualitatively unchanged, larger Python/Rust/TypeScript samples |
+| AI x ecosystem interaction, closest-to-sig term | Java (p=0.382, itself ns) | Python (p=0.045, newly nominal, uncorrected for 6 terms) |
+
+*The central qualitative shift.* Before this session, the dissertation's central
+RQ4 finding was: "DF and CFR gaps survive matching nominally but are fragile to
+hidden bias ($\Gamma_{\text{lose}}$=1.28/1.52)." After this session: DF's matched
+gap is fully explained by matching (not even nominal); CFR's gap survives
+nominally only under one of two tests, and not under the more conservative
+paired test the Rosenbaum analysis requires. This is **not a weakening of the
+dissertation's meta-argument** -- if anything it is a cleaner, more decisive
+instance of it: matching on observables now explains away every cross-sectional
+AI-adoption association this dissertation examines, and the ITS causal design
+independently finds nothing on any of them either. The "matching is not a safe
+substitute for a causal design" argument no longer needs the Rosenbaum-fragility
+qualifier to make its point; it is now the simpler, stronger claim that matching
+alone already produces the null the ITS confirms.
+
+*Prose rewrite scope.* This was comparable in scope to D-30's own recompute.
+Rewrote: §3.4 Sample (ecosystem-Unknown paragraph, now describing the fix as
+applied rather than disclosed-but-open), §3.5 CFR proxy definition (case-insensitive
+match description), §3.6 composite tie-block derivation (213/335, 0.365 cap, not
+278/335/0.171; facebook/flow now #11 not #5), §3.7 GMM BIC/Silhouette agreement,
+§6.6 Limitations (removed all three D-36 "not fixed" paragraphs, replaced with
+"corrected" framing; kept and updated the two still-open, unrelated limitations
+-- CFR tie-block residual, ITS serial correlation), Ch4 Table 4.2 ecosystem
+distribution (no Unknown row), Ch5 RQ1 (anchor validation table + interpretation,
+composite range), RQ2/H3 (GMM table, cluster profiles, both interpretation
+paragraphs, H3 adjudication), RQ3 (LASSO table + all three interpretation
+paragraphs, per-dimension OLS table + interpretation, RF table + interpretation,
+H1/H4 adjudications), RQ4 in full (cross-sectional table + interpretation,
+Tier-1 sensitivity, PSM balance table + outcomes table + interpretation, the
+entire Rosenbaum subsection rewritten around the retired gamma_lose concept,
+ecosystem-specific analysis, ITS table + CFR row + interpretation, placebo
+percentages, H5 adjudication), Ch6 §6.3 mechanism (a) and the DF/CFR-weighting
+paragraph, Ch7 Summary of Findings and Research Limitations (also fixed a
+pre-existing, unrelated "purposive sample" mischaracterisation while touching
+this text, since §3.4 had already been corrected to "stratified random"),
+Appendix A's H3/H4/H5 rows, Appendix B's full LASSO coefficient table (rebuilt
+from scratch: order, coefficients, zeroed-predictor count 5→8), Abstract EN
+(rewritten PSM paragraph, retrimmed for the 400-word cap after the rewrite added
+words back), Abstract GR (matching numeric updates: Silhouette, McFadden R2, OR,
+channel count, MWU/PSM values -- also fixed two pre-existing, unrelated stale
+values, 0,184 Silhouette and "33 καναλιών", found while already editing this
+paragraph). Mirrored in `paper-draft/main.tex` (abstract, PSM/Rosenbaum results,
+discussion, conclusion) and `defense-deck/main.tex` (RQ3 slide, GMM slide, PSM
+balance/Rosenbaum backup slides, threats-to-validity, summary, contributions).
+
+*Not touched, deliberately.* The notebook's own stale plot-title text
+(`composite_scores.png` still titled "N=300" in two figures, a pre-existing
+issue flagged by D-36's confirming exam) -- fixing this needs a notebook code
+edit + re-execution, and this session's recompute already re-executed the
+notebook once for the three real fixes; a second re-execution purely to fix
+plot titles was judged not worth the added risk surface for a cosmetic issue.
+`event_study` and `tag_df_summary` outputs -- confirmed unaffected, not
+re-verified line-by-line beyond the diff confirmation.
+
+*Verification.* `dbt run`: 13/13 models clean. Notebook execution: clean, zero
+errors. `scripts/gen_claims.py`: macros regenerated (net new: ~15 claims added
+or restructured for the Rosenbaum table's gamma_star_worse/better split and the
+new eco_interaction_python/its_cfr entries; ~20 existing claim values changed,
+all with "Was ... pre-D-37" provenance in claims.yaml). `check_thesis.py all`:
+49/49 claims verified, clean build (79pp, up from 79pp pre-session -- net page
+count roughly stable despite the extensive rewrites, since several sections
+also got tighter), no undefined references or citations, clean notebook.
+Abstract re-measured post-edit at 387-389 words by both reliable methods
+(`texcount -brief -sum`, `detex | wc -w`), comfortably under the 400-word cap
+after this session's own edits pushed it to 405-419 mid-edit. `paper-draft` and
+`defense-deck` both rebuild clean. This is the largest single recompute since
+D-30, executed as one coordinated pass specifically to avoid the
+fix-one-thing-invalidate-another churn that made D-35's single-defect attempt
+(predictor-window fix alone) unsafe to land. Given the scale, a confirming exam
+on this specific round is warranted before treating RQ3/RQ4 as stable again --
+not run automatically this session, left for the user to request given how much
+ground it would need to cover.

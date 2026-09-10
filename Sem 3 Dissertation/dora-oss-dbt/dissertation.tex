@@ -235,39 +235,39 @@ programming-language ecosystems (Go, Java, JavaScript, Python, Rust, TypeScript)
 the window January 2023 to December 2024. Gaussian Mixture Model (GMM) clustering found
 weak tier structure (Silhouette\,=\,\GmmSilhouette), suggesting OSS DORA performance forms a
 continuous spectrum rather than discrete elite/laggard bands. LASSO-penalised ordinal
-logistic regression identified release discipline (whether a project uses GitHub Releases
-and how regularly) as the dominant structural predictor of composite tier
+logistic regression identified release discipline (whether and how regularly a project
+uses GitHub Releases) as the dominant predictor of composite tier
 (McFadden~$R^2$\,=\,\McFaddenR), with repository age and PR cycle-time variability as
-significant secondary predictors.
+secondary predictors.
 
 \vspace{0.5em}
 \noindent
 For the AI adoption analysis (RQ4), we detected \AiReposN repositories with at least one AI
 tool signal across \AiChannelsN detection channels. A cross-sectional Mann-Whitney comparison found
-AI-signal repositories ranking significantly higher on composite performance
-($r_{rb}$\,=\,\MwuCompR, $p$\,=\,\MwuCompP) and Deployment Frequency
-($r_{rb}$\,=\,\MwuDfR, $p$\,=\,\MwuDfP), and significantly worse on Change Failure Rate
+AI-signal repositories ranking significantly higher on Deployment Frequency
+($r_{rb}$\,=\,\MwuDfR, $p$\,=\,\MwuDfP) and composite performance
+($r_{rb}$\,=\,\MwuCompR, $p$\,=\,\MwuCompP), and significantly worse on Change Failure Rate
 ($r_{rb}$\,=\,\MwuCfrR, $p$\,=\,\MwuCfrP), with no difference on Lead Time or Mean Time
 to Restore. After propensity score matching on observable confounders
-($n$\,=\,\PsmPairsN matched pairs), the composite and Lead Time differences attenuated to
-non-significance, but the Deployment Frequency ($p$\,=\,\PsmDfP) and Change Failure Rate
-($p$\,=\,\PsmCfrP) gaps persisted at an uncorrected threshold, fragile to hidden bias.
+($n$\,=\,\PsmPairsN matched pairs), all differences attenuated to
+non-significance except a nominal, uncorrected Change Failure Rate gap
+($p$\,=\,\PsmCfrP), itself not significant under a stricter paired test.
 
 \vspace{0.5em}
 \noindent
 An Interrupted Time Series (ITS) analysis on \ItsN repositories meeting the
-pre-registered eligibility threshold ($\geq$12~months pre- and post-adoption,
+pre-registered eligibility threshold ($\geq$12~months pre/post-adoption,
 $n$\,=\,{\ItsN}\,>\,30, reached only via an extended 2021--2026 panel) found no significant level or slope change on any DORA dimension
-at AI adoption, including Deployment Frequency and Change Failure Rate. Lead Time showed
+at AI adoption. Lead Time showed
 a positive but non-significant level-shift ($\hat\beta_2$\,=\,{\ItsLtLevel}\,h,
-95\%~CI\,\ItsLtCi, $p$\,=\,\ItsLtP). Placebo permutation testing and threshold sensitivity
-analysis confirmed the null result is not a design artefact.
+95\%~CI\,\ItsLtCi, $p$\,=\,\ItsLtP). Placebo and threshold-sensitivity
+tests confirmed the null result is not a design artefact.
 
 \vspace{0.5em}
 \noindent
-This dissociation --- a matched cross-sectional association that only nominally survives
-confounder control, alongside a causal within-repository estimate that finds nothing --- is itself
-the central methodological finding: as of mid-2026, cross-sectional and even matched
+This dissociation --- a cross-sectional association that only nominally survives
+confounder control, alongside a within-repository causal estimate that finds nothing --- is itself
+the central methodological finding: cross-sectional and even matched
 comparisons of AI tool use in OSS are not a reliable guide to its causal effect on
 delivery performance. The pipeline, measurement protocol, and pre-registration artefacts
 are openly available for replication.
@@ -299,31 +299,33 @@ and Assessment}) --- Συχνότητα Ανάπτυξης (\textlatin{DF}), Χ�
 \textlatin{GitHub} από έξι οικοσυστήματα γλωσσών προγραμματισμού (\textlatin{Go}, \textlatin{Java}, \textlatin{JavaScript}, \textlatin{Python},
 \textlatin{Rust}, \textlatin{TypeScript}) για την περίοδο Ιανουαρίου 2023 έως Δεκεμβρίου 2024. Ο αλγόριθμος
 ομαδοποίησης \textlatin{GMM} (\textlatin{Gaussian Mixture Model}) ανακάλυψε ασθενή δομή τιέρ
-(\textlatin{Silhouette}\,=\,0,184), υποδηλώνοντας ότι η απόδοση \textlatin{DORA} στο \textlatin{OSS} σχηματίζει ένα
+(\textlatin{Silhouette}\,=\,0,149), υποδηλώνοντας ότι η απόδοση \textlatin{DORA} στο \textlatin{OSS} σχηματίζει ένα
 συνεχές φάσμα αντί για διακριτές κατηγορίες.
 
 \vspace{0.5em}
 \noindent
 Η ανάλυση \textlatin{LASSO-penalized} τακτικής λογιστικής παλινδρόμησης ανέδειξε τη διάθεση
-κυκλοφοριών (\textlatin{has\_releases}, \textlatin{OR}\,=\,6,55) και την κανονικότητα κυκλοφοριών ως κυρίαρχους
-δομικούς παράγοντες πρόβλεψης της σύνθετης τιέρ (\textlatin{McFadden}~$R^2$\,=\,0,150), με την ηλικία
+κυκλοφοριών (\textlatin{has\_releases}, \textlatin{OR}\,=\,6,45) και την κανονικότητα κυκλοφοριών ως κυρίαρχους
+δομικούς παράγοντες πρόβλεψης της σύνθετης τιέρ (\textlatin{McFadden}~$R^2$\,=\,0,136), με την ηλικία
 του έργου και τον συντελεστή διακύμανσης του χρόνου κύκλου \textlatin{PR} ως δευτερεύοντες
 σημαντικούς παράγοντες· η αντίθεση \textlatin{Java}-\textlatin{Go} δεν επέζησε της κανονικοποίησης.
 
 \vspace{0.5em}
 \noindent
 Για την ανάλυση υιοθέτησης ΤΝ (ΕΕ4), εντοπίστηκαν 181 αποθετήρια με τουλάχιστον
-ένα σήμα εργαλείου ΤΝ μέσω 33 καναλιών ανίχνευσης (53,1\% του δείγματος). Η
+ένα σήμα εργαλείου ΤΝ μέσω 44 καναλιών ανίχνευσης (53,1\% του δείγματος). Η
 διατομική σύγκριση \textlatin{Mann-Whitney} έδειξε τα αποθετήρια με σήμα ΤΝ να
-κατατάσσονται σημαντικά υψηλότερα στη σύνθετη απόδοση ($r_{rb}$\,=\,$-$0,178,
-$p$\,=\,0,0046) και στη Συχνότητα Ανάπτυξης ($r_{rb}$\,=\,$-$0,370, $p$\,=\,0,0001),
-και σημαντικά χειρότερα στο \textlatin{CFR} ($r_{rb}$\,=\,+0,209, $p$\,=\,0,0001), χωρίς
+κατατάσσονται σημαντικά υψηλότερα στη Συχνότητα Ανάπτυξης ($r_{rb}$\,=\,$-$0,370,
+$p$\,=\,0,0001) και, ασθενέστερα, στη σύνθετη απόδοση ($r_{rb}$\,=\,$-$0,138,
+$p$\,=\,0,0274),
+και σημαντικά χειρότερα στο \textlatin{CFR} ($r_{rb}$\,=\,+0,375, $p$\,=\,0,0001), χωρίς
 διαφορά στον Χρόνο Προπορείας ή τον Μέσο Χρόνο Αποκατάστασης. Μετά από αντιστοίχιση
-βαθμολογίας τάσης (\textlatin{PSM}, $n$\,=\,58 ζεύγη), οι διαφορές στη σύνθετη απόδοση
-και στον Χρόνο Προπορείας εξασθένησαν σε μη σημαντικές, όμως οι διαφορές στη Συχνότητα
-Ανάπτυξης ($p$\,=\,0,0157) και στο \textlatin{CFR} ($p$\,=\,0,0176) παρέμειναν ---
-η αντιστοίχιση σε παρατηρήσιμους συγχυτικούς παράγοντες δεν εξηγεί πλήρως καμία
-από τις δύο σχέσεις.
+βαθμολογίας τάσης (\textlatin{PSM}, $n$\,=\,58 ζεύγη), οι διαφορές στη σύνθετη απόδοση,
+στον Χρόνο Προπορείας, και στη Συχνότητα Ανάπτυξης εξασθένησαν σε μη σημαντικές· μόνο
+η διαφορά στο \textlatin{CFR} ($p$\,=\,0,0411) παρέμεινε, σε μη διορθωμένο επίπεδο, και
+ένας αυστηρότερος ζευγαρωτός έλεγχος δείχνει ότι ούτε αυτή η διαφορά είναι σημαντική
+μετά την αντιστοίχιση --- η αντιστοίχιση σε παρατηρήσιμους συγχυτικούς παράγοντες
+εξηγεί πλέον πλήρως και τις δύο σχέσεις.
 
 \vspace{0.5em}
 \noindent
@@ -338,7 +340,7 @@ $p$\,=\,0,0046) και στη Συχνότητα Ανάπτυξης ($r_{rb}$\,=
 
 \vspace{0.5em}
 \noindent
-Αυτή η απόκλιση --- μια αντιστοιχισμένη διατομική σχέση που επιβιώνει του ελέγχου
+Αυτή η απόκλιση --- μια διατομική σχέση που επιβιώνει μόνο ονομαστικά του ελέγχου
 συγχυτικών παραγόντων, παράλληλα με μια αιτιώδη εκτίμηση εντός αποθετηρίου που δεν
 βρίσκει καμία επίδραση --- αποτελεί το κεντρικό μεθοδολογικό εύρημα: έως τα μέσα του
 2026, οι διατομικές, ακόμη και οι αντιστοιχισμένες, συγκρίσεις χρήσης εργαλείων ΤΝ στο
@@ -801,31 +803,28 @@ sample's own stated availability cutoff (below), including one (\texttt{tadata-o
 itself has closed.
 
 The achieved sample is \SampleN\ repositories: Go\,=\,63, Java\,=\,67, JavaScript\,=\,32,
-Python\,=\,57, Rust\,=\,59, TypeScript\,=\,22, with 41 repositories labelled ``Unknown''
-ecosystem. \textbf{The Unknown label does not mean ecosystem could not be determined}:
-all 41 have a fully-populated, high-purity primary language (60--100\%) in the ingested
-repository metadata (16 Rust, 15 Python, 10 TypeScript). The true cause is that
-ecosystem is assigned from a hard-coded 300-entry lookup table
-(\texttt{scripts/repos\_full.py}'s \texttt{REPO\_ECOSYSTEM}) that was never extended
-when the sample grew to 341, so the 41 extension repositories simply have no entry and
-fall through to ``Unknown'' regardless of their actual, known language --- a data-provenance
-gap, not a classification limitation, and this dissertation's prior text mischaracterised
-it as the latter. This has a direct downstream consequence: every ecosystem-dummy
-regression in this dissertation (Sections~\ref{sec:rq3}, \ref{sec:rq4}) omits Go as the
-reference category, so the 41 Unknown repositories --- \textbf{none} of which are
-actually Go by primary language (16 Rust, 15 Python, 10 TypeScript, i.e.\ 100\%
-non-Go) --- are silently absorbed into what the models present as the ``Go'' baseline.
-This biases ecosystem contrasts against that baseline (most
-directly, H1's Rust-vs-Go comparison, Section~\ref{sec:rq3}) toward null by an
-unquantified amount, and is disclosed as an open limitation
-(Section~\ref{sec:limitations}) rather than corrected by re-deriving ecosystem
-assignment and re-running the dependent analyses, which was judged too large a change
-to make safely alongside this methodology review without its own dedicated
-verification pass. Because 10 of the 41 are TypeScript by primary language,
-TypeScript's true representation in the sample is closer to 32 than the 22 shown in
-the table above; the previously-stated explanation for TypeScript's shortfall (npm-based
-projects being release-unmeasurable) is a plausible independent factor but is not
-demonstrated by this data and should not be read as the cause of the gap in this table.
+Python\,=\,72, Rust\,=\,75, TypeScript\,=\,32. An earlier pipeline version left 41 of
+these repositories --- those added when the sample was extended past its original 300
+entries, below --- with no ecosystem label at all (labelled ``Unknown'' in earlier
+versions of Table~\ref{tab:ecosystem} of the following chapter; the table now shows
+the corrected assignment), because ecosystem is assigned from a hard-coded lookup
+table (\texttt{scripts/repos\_full.py}'s \texttt{REPO\_ECOSYSTEM}) that was never
+extended alongside the sample. This was a data-provenance gap, not a genuine
+classification failure: all 41 had fully-populated, high-purity (60--100\%) primary
+language data already in the ingested repository metadata (16 Rust, 15 Python, 10
+TypeScript) that the lookup table simply never consulted. Left unfixed, this would
+have had a direct downstream consequence --- every ecosystem-dummy regression in this
+dissertation omits Go as the reference category, so the 41 unlabelled repositories
+(0\% actually Go) would have been silently absorbed into what the fitted models
+present as the ``Go'' baseline, biasing ecosystem contrasts against it, most directly
+H1's Rust-vs-Go comparison (Section~\ref{sec:rq3}) --- so it is fixed here: ecosystem
+was backfilled from primary language for all 41 (verified idempotent, no ambiguous
+cases), and every ecosystem-dependent analysis in this dissertation reflects the
+corrected assignment. The figures above already include the correction; TypeScript's
+true representation (32) is 10 higher than a stale, pre-correction reading (22) would
+have suggested, and the previously-offered explanation for that apparent shortfall
+(npm-based projects being release-unmeasurable) was never demonstrated by this data
+and is not repeated here.
 
 Selection criteria required repositories to be: (a) publicly available on GitHub as of
 January 2023, (b) non-trivial (size\,$\geq$\,500\,KB and $\geq$15 forks per the
@@ -833,7 +832,7 @@ automated filter above; the achieved sample's minimum star count is 394), (c) pr
 written in the target language, and (d) sufficiently active to generate meaningful DORA
 events at the point of ingestion. Criterion (a) is violated by 41 of the 341 sampled
 repositories (created on or after 2023-01-01) --- but this 41 is \textbf{not} the same
-41 as the ``Unknown''-ecosystem extension set above, despite both having size 41: only
+41 as the sample-extension repositories above, despite both having size 41: only
 15 of the 41 criterion-(a) violators come from that extension (e.g.\
 \texttt{cline/cline}, created 2024-07-06; \texttt{tadata-org/fastapi\_mcp}, 2025-03-08,
 after the primary window itself has closed), and the other 26 --- including
@@ -881,21 +880,23 @@ month. The median is used rather than the mean because PR cycle time distributio
 heavily right-skewed by long-lived feature branches.
 
 \textbf{Change Failure Rate (CFR).} Fraction of pull requests in a month that carry
-a hotfix or bug label out of all merged PRs in that month, matched by \emph{exact,
-case-sensitive} string equality against four labels: \texttt{fix}, \texttt{bug},
-\texttt{hotfix}, \texttt{regression} (an earlier draft of this section listed
-\texttt{patch} in place of \texttt{regression}; the implemented code has never matched
-\texttt{patch}, and this description now matches the code, not vice versa). This
-proxies the fraction of changes that introduce a defect requiring immediate
-remediation, but the exact-match implementation is itself a validity threat disclosed
-in Section~\ref{sec:limitations}: 98.4\% of all matched PRs come from the single exact
-string \texttt{bug} (present in 54 of 341 repositories), and a case-insensitive,
-label-family match (e.g.\ \texttt{kind/bug}, \texttt{Type: Bug}, \texttt{T-bug}) would
-match 4.4$\times$ more pull requests and reduce the proportion of repositories with
-CFR\,=\,0 from 81.5\% to 62.5\%. The primary analyses in this dissertation use the
-exact-match implementation throughout, for consistency with all previously reported
-results; the broader match is reported here as a sensitivity bound only, not as an
-alternative CFR proxy carried into any downstream analysis.
+a hotfix or bug label out of all merged PRs in that month, matched by
+\emph{case-insensitive substring} against three label families: \texttt{bug},
+\texttt{fix}, \texttt{regress} (catching, e.g., \texttt{kind/bug}, \texttt{Type: Bug},
+\texttt{T-bug}, \texttt{hotfix}, \texttt{regression}). An earlier pipeline version used
+exact, case-sensitive equality against four literal strings
+(\texttt{fix}/\texttt{bug}/\texttt{hotfix}/\texttt{regression}, one of which,
+\texttt{patch}, an even earlier draft of this section had listed instead of
+\texttt{regression} without the code ever matching it) --- under which 98.4\% of all
+matched PRs came from the single exact string \texttt{bug}, present in only 54 of 341
+repositories. The current family match catches 4.4$\times$ more pull requests and
+reduces the proportion of repositories with CFR\,=\,0 from 81.5\% to 62.5\%,
+substantially improving CFR's construct validity (its per-dimension OLS $R^2$ rises
+from 0.086 to \CfrRsq, Section~\ref{sec:rq3}); the residual construct-validity concern
+--- CFR measures labelling \emph{behaviour}, not directly-observed failure rate, and
+is only as consistent as each project's own labelling conventions --- is disclosed in
+Section~\ref{sec:limitations}. This proxies the fraction of changes that introduce a
+defect requiring immediate remediation.
 
 \textbf{Mean Time to Restore (MTTR).} Median closed-issue resolution time in hours for
 issues labelled as bugs (\texttt{created\_at} to \texttt{closed\_at}), pooled across
@@ -932,26 +933,32 @@ during this project (see the composite-score null-handling entry there).
 
 The correction is exact for Lead Time and MTTR, whose real, non-null values span
 close to the full $[0,1]$ rank range, so 0.5 is genuinely a mid-pack score. It is
-\textbf{not exact for CFR}: because 278 of 335 non-null CFR values are tied at exactly
-zero, \texttt{percent\_rank()}'s tie-block lands at rank $\approx$0.171, meaning the
-best CFR score any repository \emph{with real data} can achieve is 0.171 --- so a
-repository with \emph{no} CFR data, scored at the intended-neutral 0.5, in fact receives
-a better CFR score than every real-data repository in the sample. \texttt{facebook/flow}
-(zero in-window pull requests) illustrates this directly: it ranks \#5 of 341 and
-Elite-tier on the strength of two imputed dimensions (Lead Time and CFR, both 0.5)
-that exceed what any repository with real PR activity can score on CFR. This is a
-narrower, still-open instance of the same underlying design tension the corrected bug
-addressed --- ``neutral'' is only well-defined when a dimension's real values are not
-themselves compressed against one bound --- and is disclosed as an open limitation
-(Section~\ref{sec:limitations}) rather than re-opened as a fresh bug, since correcting
-it would require either a different tie-handling rule for degenerate dimensions or a
-weighting scheme other than the equal-weighted mean used here, both larger design
-changes than this review's scope. A related consequence: because CFR's realised range
-is $[0, 0.171]$ against the other three dimensions' full $[0,1]$ range, the composite
-score is not actually an equal-weighted mean in effect --- CFR contributes at most
-4.3\% of the composite's total spread where each other dimension can contribute up to
-25\%, which is part of why the sample mean composite (\CompositeMean) sits below the
-0.5 a true equal-weighted mean of four $[0,1]$ ranks would center on.
+\textbf{not exact for CFR}: even after the CFR label-matching fix
+(Section~\ref{sec:proxies}) substantially reduced how many repositories tie at zero,
+213 of 335 non-null CFR values are still tied at exactly zero, so
+\texttt{percent\_rank()}'s tie-block lands at rank $\approx$0.365 (was $\approx$0.171
+before the label fix), meaning the best CFR score any repository \emph{with real data}
+can achieve is 0.365 --- so a repository with \emph{no} CFR data, scored at the
+intended-neutral 0.5, in fact still receives a better CFR score than every real-data
+repository in the sample, though by a considerably smaller margin than before the
+label fix. \texttt{facebook/flow} (zero in-window pull requests) illustrates this
+directly: it now ranks \#11 of 341 (was \#5 before the CFR label fix moved a number of
+real-data repositories above it) and Elite-tier, on the strength of two imputed
+dimensions (Lead Time and CFR, both 0.5) that exceed what any repository with real PR
+activity can score on CFR. This is a narrower, still-open instance of the same
+underlying design tension the corrected bug addressed --- ``neutral'' is only
+well-defined when a dimension's real values are not themselves compressed against one
+bound --- and is disclosed as an open limitation (Section~\ref{sec:limitations})
+rather than re-opened as a fresh bug, since correcting it would require either a
+different tie-handling rule for degenerate dimensions or a weighting scheme other than
+the equal-weighted mean used here, both larger design changes than this review's
+scope. A related consequence: because CFR's realised range is $[0, 0.365]$ against the
+other three dimensions' full $[0,1]$ range, the composite score is not actually an
+equal-weighted mean in effect --- CFR contributes at most 9.1\% of the composite's
+total spread where each other dimension can contribute up to 25\% (an improvement on
+the pre-fix 4.3\%, but still asymmetric), which is part of why the sample mean
+composite (\CompositeMean) sits below the 0.5 a true equal-weighted mean of four
+$[0,1]$ ranks would center on.
 
 \section{Statistical Analysis Plan}
 
@@ -961,20 +968,19 @@ number of components $k$ selected by the Silhouette coefficient
 (\texttt{df\_rank}, \texttt{lt\_rank}, \texttt{cfr\_rank}, \texttt{mttr\_rank},
 standardised) restricted to repositories with non-null MTTR ($n$\,=\,\GmmN). The
 Bayesian Information Criterion (BIC) \citep{schwarz1978} was also computed for each
-candidate $k\in\{2,3,4\}$; it decreases monotonically across this range (i.e.\ it
-prefers more components throughout, with no interior minimum) and is therefore
-uninformative as a discriminant on its own (Section~\ref{sec:rq2}) --- the expected
-behaviour of a likelihood-based criterion on weakly structured data. Silhouette, which
-measures cluster separation directly rather than likelihood fit, is the more relevant
-criterion for the substantive question of whether separate performance tiers exist,
-and is the deciding criterion here; on its own terms it is also decisive, peaking
-sharply at $k$\,=\,2 (both optima sit at the boundary of the tested range, not an
-interior point --- the distinction that matters is what each criterion measures, not
-where each peaks). One of the four clustering inputs, \texttt{cfr\_rank}, is itself
-near-constant (81.5\% of
-repositories tied at the same value; Section~\ref{sec:composite}), which weakens its
-contribution to the clustering geometry --- a limitation of the clustering input,
-not of the $k$-selection procedure.
+candidate $k\in\{2,3,4\}$; both criteria agree here, each monotonically favouring the
+smallest tested $k$ (BIC 1{,}279.8 / 1{,}308.6 / 1{,}348.7 for $k$\,=\,2/3/4;
+Silhouette \GmmSilhouette\ / 0.034 / 0.014), so $k$\,=\,2 is selected on both grounds
+rather than Silhouette alone overriding a disagreeing BIC. Silhouette remains the
+primary, pre-registered criterion (it measures cluster separation directly, the more
+relevant property for the substantive question of whether separate performance tiers
+exist, where BIC measures likelihood fit); BIC's agreement here is corroborating, not
+load-bearing. One of the four clustering inputs, \texttt{cfr\_rank}, was historically
+near-constant (81.5\% of repositories tied at the same value prior to the CFR
+label-matching fix, Section~\ref{sec:proxies}; 62.5\% post-fix, still the least varied
+of the four inputs but materially less compressed), which weakens its contribution to
+the clustering geometry --- a limitation of the clustering input, not of the
+$k$-selection procedure.
 
 \textbf{RQ1 --- Are DORA metrics operationalisable through GitHub event proxies?}
 Addressed descriptively rather than by a single inferential test: the four proxy
@@ -1270,10 +1276,9 @@ Table~\ref{tab:ecosystem} shows the ecosystem distribution.
     Go          & 63 & 69.8\% \\
     Java        & 67 & 68.7\% \\
     JavaScript  & 32 & 71.9\% \\
-    Python      & 57 & 66.7\% \\
-    Rust        & 59 & 81.4\% \\
-    TypeScript  & 22 & 72.7\% \\
-    Unknown     & 41 & 53.7\% \\
+    Python      & 72 & 68.1\% \\
+    Rust        & 75 & 69.3\% \\
+    TypeScript  & 32 & 71.9\% \\
     \midrule
     Total       & \SampleN & 69.5\% \\
     \bottomrule
@@ -1320,7 +1325,7 @@ coverage and estimation reliability are distinct constraints, and the stricter o
 two should govern any analysis that treats these proxies as precise estimates rather
 than coarse indicators. CFR's apparent 100\% stability in this table is not evidence of
 a well-behaved proxy: it is degenerate, not stable. \texttt{change\_failure\_rate\_proxy}
-is exactly 0 for 278/341 repositories (81.5\%) sample-wide (Section~\ref{sec:cross-sectional}
+is exactly 0 for 213/341 repositories (62.5\%) sample-wide (Section~\ref{sec:cross-sectional}
 quantifies this for the RQ4 sample specifically), so the bootstrap CI is narrow because
 the statistic barely varies across resamples, not because the underlying estimate is
 precise at any sample size. The practical implication is the opposite of stability:
@@ -1376,10 +1381,10 @@ Table~\ref{tab:anchors} shows the computed DORA composite ranks.
     \toprule
     \textbf{Repository} & \textbf{Composite} & \textbf{DF rank} & \textbf{LT rank} & \textbf{CFR rank} & \textbf{MTTR rank} & \textbf{Tier} \\
     \midrule
-    microsoft/vscode      & \AnchorVscodeComposite      & 0.89 & 0.80 & 0.17 & 0.49 & Elite \\
-    angular/angular       & \AnchorAngularComposite     & 0.97 & 0.90 & 0.17 & 0.08 & Elite \\
-    tensorflow/tensorflow & \AnchorTensorflowComposite  & 0.80 & 0.42 & 0.17 & 0.21 & Medium \\
-    kubernetes/kubernetes & \AnchorKubernetesComposite  & 0.95 & 0.07 & 0.17 & 0.25 & Medium \\
+    microsoft/vscode      & \AnchorVscodeComposite      & 0.89 & 0.80 & 0.34 & 0.49 & Elite \\
+    angular/angular       & \AnchorAngularComposite     & 0.97 & 0.90 & 0.36 & 0.08 & Elite \\
+    tensorflow/tensorflow & \AnchorTensorflowComposite  & 0.80 & 0.42 & 0.36 & 0.21 & High \\
+    kubernetes/kubernetes & \AnchorKubernetesComposite  & 0.95 & 0.07 & 0.36 & 0.25 & Medium \\
     \bottomrule
     \multicolumn{7}{l}{\footnotesize Tier from the 341-sample's own quartile cut points, not a}\\
     \multicolumn{7}{l}{\footnotesize re-run ntile over a perturbed population.}
@@ -1389,10 +1394,13 @@ Table~\ref{tab:anchors} shows the computed DORA composite ranks.
 \noindent The top pairing is confirmed: vscode and angular both land in the Elite
 tier, as expected, with vscode narrowly ahead
 (\AnchorVscodeComposite\ vs.\ \AnchorAngularComposite). Contrary to the expected
-strict ordering, kubernetes and tensorflow remain close, though no longer as tightly
-matched as in an earlier iteration of this table,
-on composite score (\AnchorKubernetesComposite\ vs.\ \AnchorTensorflowComposite)
-rather than cleanly separated --- a partial, not full, validation of expectations.
+strict ordering, tensorflow now outranks kubernetes on composite score
+(\AnchorTensorflowComposite\ vs.\ \AnchorKubernetesComposite), and tensorflow's tier
+is High while kubernetes remains Medium --- a partial, not full, validation of
+expectations, and the reversal is not new to this pipeline version: tensorflow has
+outranked kubernetes on composite score since before the CFR label fix as well, only
+the tier gap (previously both Medium) is new, since the sample-wide quartile cut
+points moved with the fix.
 The two arrive at similar composite scores through opposite profiles: kubernetes
 releases far more often (DF rank 0.95 vs.\ 0.80) but has a far slower PR review
 cycle (LT rank 0.07 vs.\ 0.42, driven by a 144-hour median PR lead time against
@@ -1411,8 +1419,8 @@ limitation of the Lead Time proxy (Section~\ref{sec:limitations}).
 
 \section{Score Distribution}
 
-Composite scores across the 341 repositories range from 0.06 to 0.74 (mean\,=\,\CompositeMean,
-SD\,=\,\CompositeSd). The top-ranked repository is dtolnay/syn (0.74), a Rust procedural-macro
+Composite scores across the 341 repositories range from 0.10 to 0.79 (mean\,=\,\CompositeMean,
+SD\,=\,\CompositeSd). The top-ranked repository is dtolnay/syn (0.79), a Rust procedural-macro
 parsing library with 96 releases and 327 merged pull requests in the primary window and a
 near-zero median PR cycle time, reflecting the maintainer's characteristically fast review
 turnaround. The distribution is approximately normal and close to symmetric
@@ -1447,23 +1455,23 @@ components $k$ by Silhouette coefficient (Table~\ref{tab:gmm}).
     \toprule
     \textbf{k} & \textbf{BIC} & \textbf{Silhouette} \\
     \midrule
-    2 & 450.3 & \GmmSilhouette \\
-    3 & 449.3 & 0.155 \\
-    4 & 446.6 & 0.120 \\
+    2 & 1{,}279.8 & \GmmSilhouette \\
+    3 & 1{,}308.6 & 0.034 \\
+    4 & 1{,}348.7 & 0.014 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\noindent $k$\,=\,2 is selected (highest Silhouette). BIC decreases monotonically from
-$k$\,=\,2 to $k$\,=\,4, i.e.\ it prefers more components throughout the tested range with
-no interior minimum --- the expected behaviour of a likelihood-based criterion on weakly
-structured data, where additional Gaussian components can always fit marginally more
-density without a clear point of diminishing returns. Silhouette, which measures cluster
-\emph{separation} directly rather than likelihood fit, is the more relevant criterion for
-H3's substantive question (are there separate performance tiers?) and is used here as the
-deciding criterion; it is also, on its own terms, decisive, peaking sharply at $k$\,=\,2. The
-two-component solution assigns 182 repositories to a ``Higher'' cluster and 55 to a
-``Lower'' cluster, with the following means:
+\noindent $k$\,=\,2 is selected, and here BIC and Silhouette agree: BIC increases
+monotonically from $k$\,=\,2 to $k$\,=\,4 (i.e.\ it \emph{penalises} additional
+components throughout the tested range, favouring the simplest model), and Silhouette
+falls in the same direction, from \GmmSilhouette\ at $k$\,=\,2 to 0.014 at $k$\,=\,4.
+Silhouette, which measures cluster \emph{separation} directly rather than likelihood
+fit, remains the primary, pre-registered criterion for H3's substantive question (are
+there separate performance tiers?); BIC's agreement here is corroborating rather than
+decisive on its own. The
+two-component solution assigns \GmmHigherN\ repositories to a ``Higher'' cluster and
+\GmmLowerN\ to a ``Lower'' cluster, with the following profiles:
 
 \begin{table}[H]
   \centering
@@ -1473,28 +1481,37 @@ two-component solution assigns 182 repositories to a ``Higher'' cluster and 55 t
     \toprule
     \textbf{Cluster} & \textbf{n} & \textbf{Composite (mean)} & \textbf{DF (med)} & \textbf{MTTR (med, h)} \\
     \midrule
-    Higher & \GmmHigherN & \GmmHigherComposite & 0.65/mo & \GmmHigherMttrMed \\
-    Lower  &  \GmmLowerN & \GmmLowerComposite & 0.88/mo & \GmmLowerMttrMed \\
+    Higher & \GmmHigherN & \GmmHigherComposite & 0.58/mo & \GmmHigherMttrMed \\
+    Lower  &  \GmmLowerN & \GmmLowerComposite & 0.83/mo & \GmmLowerMttrMed \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-A Silhouette of \GmmSilhouette\ indicates \textit{weak} cluster separation (Figure~\ref{fig:gmm_profiles}): the two clusters
-barely differ on MTTR (\GmmHigherMttrMed\ vs.\ \GmmLowerMttrMed\ hours) and are indistinguishable on
-composite score (\GmmHigherComposite\ vs.\ \GmmLowerComposite) --- the "Lower" cluster's median
-Deploy Frequency (0.88/mo) is in fact slightly \emph{higher} than the "Higher" cluster's
-(0.65/mo), a further symptom of weak separation: the cluster labels reflect the GMM's overall
-likelihood-based grouping across all four ranked dimensions, not a consistent ordering on any
-one of them. The key finding for H3 is nuanced: two clusters are
-identifiable, but OSS DORA performance is predominantly a continuous spectrum rather than
-a bimodal distribution with clearly separate elite and laggard populations.
+A Silhouette of \GmmSilhouette\ still indicates \textit{weak} cluster separation
+(Figure~\ref{fig:gmm_profiles}), but the two clusters are no longer indistinguishable
+on composite score or MTTR the way an earlier pipeline version found: the ``Higher''
+cluster now has both a meaningfully higher mean composite score
+(\GmmHigherComposite\ vs.\ \GmmLowerComposite) and a meaningfully faster median MTTR
+(\GmmHigherMttrMed\ vs.\ \GmmLowerMttrMed\ hours, a 67.5-hour gap) than ``Lower''.
+What has \emph{not} changed is the cluster labels' inconsistency across dimensions:
+the ``Lower'' cluster's median Deploy Frequency (0.83/mo) is still higher than the
+``Higher'' cluster's (0.58/mo) --- the reverse of what the labels imply. The GMM's
+two clusters therefore separate real, if modest, differences on composite score and
+MTTR specifically, but do not correspond to a consistent ``better on every dimension''
+ordering; a repository can be assigned to the nominally weaker cluster while
+outperforming the nominally stronger one on Deploy Frequency. The key finding for H3
+is accordingly still nuanced, for a more specific reason than before: two clusters are
+identifiable and are no longer merely a statistical artefact of weak separation, but
+OSS DORA performance remains predominantly a continuous, multi-dimensional spectrum
+rather than a bimodal distribution with clearly separate, uniformly-ordered elite and
+laggard populations.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.85\textwidth]{analyses/gmm_cluster_profiles.png}
   \caption{GMM two-cluster profiles across the four DORA dimensions ($n$\,=\,237
-    repositories with non-null MTTR). The two clusters overlap substantially on
-    composite score, confirming weak tier separation.}
+    repositories with non-null MTTR). The two clusters separate on composite score
+    and MTTR but overlap on Deploy Frequency, where their ordering reverses.}
   \label{fig:gmm_profiles}
 \end{figure}
 
@@ -1514,9 +1531,9 @@ that isolate each DORA dimension individually, and a Random Forest robustness ch
 \section{LASSO Ordinal Logistic Regression}
 
 With 18 candidate predictors and a LASSO regularisation parameter
-$\alpha$\,=\,0.00620 (selected by 5-fold CV), 13 predictors survive regularisation.
-The full ordinal logistic model achieves McFadden $R^2$\,=\,\McFaddenR\ (AIC\,=\,835.7,
-BIC\,=\,897.1). Table~\ref{tab:lasso} shows the statistically significant predictors.
+$\alpha$\,=\,0.00646 (selected by 5-fold CV), 10 predictors survive regularisation.
+The full ordinal logistic model achieves McFadden $R^2$\,=\,\McFaddenR\ (AIC\,=\,843.3,
+BIC\,=\,893.1). Table~\ref{tab:lasso} shows the statistically significant predictors.
 
 \begin{table}[H]
   \centering
@@ -1527,10 +1544,10 @@ BIC\,=\,897.1). Table~\ref{tab:lasso} shows the statistically significant predic
     \toprule
     \textbf{Predictor} & \textbf{Coef.} & \textbf{OR} & \textbf{95\% CI} & \textbf{p} & \textbf{Sig.} \\
     \midrule
-    Has releases             & 1.879 & \OrHasReleases & [3.456, 12.410] & $<$0.001 & *** \\
-    Release regularity       & $-$1.988 & \OrReleaseReg & [0.047, 0.397]  & $<$0.001 & *** \\
-    Lead time CV             & 0.402 & \OrLeadTimeCv & [1.303, 1.714]  & $<$0.001 & *** \\
-    Repo age (months)        & $-$0.009 & \OrRepoAge & [0.986, 0.996]  & $<$0.001 & *** \\
+    Has releases             & 1.863 & \OrHasReleases & [3.517, 11.811] & $<$0.001 & *** \\
+    Release regularity       & $-$1.657 & \OrReleaseReg & [0.063, 0.577]  & $<$0.01 & ** \\
+    Lead time CV             & 0.401 & \OrLeadTimeCv & [1.309, 1.703]  & $<$0.001 & *** \\
+    Repo age (months)        & $-$0.009 & \OrRepoAge & [0.987, 0.996]  & $<$0.001 & *** \\
     \bottomrule
     \multicolumn{6}{l}{\footnotesize OR: odds ratio for being in a higher tier. Release regularity coded as}\\
     \multicolumn{6}{l}{\footnotesize mean inter-release interval (higher = less frequent); Lead time CV = coefficient}\\
@@ -1539,10 +1556,10 @@ BIC\,=\,897.1). Table~\ref{tab:lasso} shows the statistically significant predic
 \end{table}
 
 \noindent \textbf{Release discipline} is overwhelmingly the strongest structural
-predictor. Repositories that use GitHub Releases at all have 6.55$\times$ higher odds
+predictor. Repositories that use GitHub Releases at all have 6.45$\times$ higher odds
 of being in a higher tier (OR\,=\,\OrHasReleases, $p$\,$<$\,0.001). Among repositories that do
-release, lower inter-release intervals (higher regularity) strongly predict higher tier
-(OR\,=\,\OrReleaseReg, $p$\,$<$\,0.001). These two predictors largely capture the Deployment
+release, lower inter-release intervals (higher regularity) predict higher tier
+(OR\,=\,\OrReleaseReg, $p$\,$<$\,0.01). These two predictors largely capture the Deployment
 Frequency dimension, which has the highest variance across repositories.
 
 \textbf{Lead time CV} (coefficient of variation of PR cycle times) is positively
@@ -1553,16 +1570,19 @@ and slow complex features---producing a high CV, while low-performing repositori
 have uniformly slow PRs regardless of complexity.
 
 \textbf{Ecosystem}: under the regularisation strength selected by cross-validation
-($\alpha$\,=\,0.00620), the Java-vs-Go dummy specifically does not survive LASSO
-selection on the composite tier, consistent with H1's refutation. Rust, TypeScript,
-and JavaScript dummies do carry small non-zero LASSO coefficients, but none reaches
-statistical significance in the fitted ordinal model ($p$\,$>$\,0.20 for all three;
-Table~\ref{tab:lasso_full}, Appendix). The per-dimension OLS models
-(Section~\ref{sec:per_dim_ols}) test each ecosystem contrast directly on Deploy
-Frequency specifically and find the same pattern: neither Java ($p$\,=\,\HOneDfJavaGoP) nor
-Rust ($p$\,=\,\HOneDfRustGoP) differs significantly from Go. Ecosystem, on this evidence, is
-not a robust structural predictor of DORA performance once release discipline,
-review-cycle variability, and repository age are accounted for.
+($\alpha$\,=\,0.00646), the Java-vs-Go dummy does not survive LASSO selection on the
+composite tier, consistent with H1's refutation. Python, Rust, and JavaScript dummies
+carry small non-zero LASSO coefficients, but none reaches statistical significance in
+the fitted ordinal model (Python OR\,=\,1.55, $p$\,=\,0.106, the closest to significance
+of any ecosystem dummy; Rust and JavaScript both $p$\,$>$\,0.44; Table~\ref{tab:lasso_full},
+Appendix). The per-dimension OLS models (Section~\ref{sec:per_dim_ols}) test each
+ecosystem contrast directly on Deploy Frequency specifically and find the same
+pattern: neither Java ($p$\,=\,\HOneDfJavaGoP) nor Rust ($p$\,=\,\HOneDfRustGoP)
+differs significantly from Go --- both further from significance than under an
+earlier pipeline version, since Go's reference category no longer silently absorbs
+16 misclassified Rust repositories (Section~\ref{sec:sample}). Ecosystem, on this
+evidence, is not a robust structural predictor of DORA performance once release
+discipline, review-cycle variability, and repository age are accounted for.
 
 \textbf{Repository age} (months) is negatively associated with tier (OR\,=\,\OrRepoAge,
 $p$\,$<$\,0.001): older repositories tend to perform worse on the composite score. This
@@ -1581,53 +1601,64 @@ Table~\ref{tab:per_dim} shows the fit of the per-dimension OLS models.
     \toprule
     \textbf{Dimension} & \textbf{$R^2$} & \textbf{Adj.\ $R^2$} & \textbf{F} & \textbf{$p(F)$} \\
     \midrule
-    Deploy Freq (higher = better)     & \DfRsq & 0.605 & 29.92 & $<$0.001 \\
-    Lead Time (higher = better)       & \LtRsq & 0.270 & 8.00 & $<$0.001 \\
-    Change Failure Rate (higher = better) & \CfrRsq & 0.037 & 1.73 & 0.033 \\
-    MTTR (higher = better)            & \MttrRsq & 0.004 & 1.08 & 0.370 \\
+    Deploy Freq (higher = better)     & \DfRsq & 0.615 & 31.14 & $<$0.001 \\
+    Lead Time (higher = better)       & \LtRsq & 0.268 & 7.91 & $<$0.001 \\
+    Change Failure Rate (higher = better) & \CfrRsq & 0.190 & 5.42 & $<$0.001 \\
+    MTTR (higher = better)            & \MttrRsq & 0.004 & 1.07 & 0.383 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \noindent Deploy Frequency is the most predictable dimension ($R^2$\,=\,\DfRsq),
-dominated by the \texttt{has\_releases} indicator ($\hat\beta$\,=\,+0.475,
-$p$\,$<$\,0.001) and release regularity ($\hat\beta$\,=\,$-$0.328, $p$\,$<$\,0.001).
+dominated by the \texttt{has\_releases} indicator ($\hat\beta$\,=\,+0.484,
+$p$\,$<$\,0.001) and release regularity ($\hat\beta$\,=\,$-$0.368, $p$\,$<$\,0.001).
 Lead Time is moderately predictable ($R^2$\,=\,\LtRsq), driven primarily by lead time
-CV ($\hat\beta$\,=\,+0.074, $p$\,$<$\,0.001) and log-Contributors
-($\hat\beta$\,=\,$-$0.091, $p$\,=\,0.013).
-Change Failure Rate remains poorly predictable by the 18 features considered
-($R^2$\,=\,\CfrRsq): the omnibus $F$-test is marginally significant
-($p$\,=\,0.033, versus $p$\,=\,0.503 pre-D-18), driven mainly by
-\texttt{has\_releases} ($\hat\beta$\,=\,$-$0.027, $p$\,=\,0.006), but the model still
-explains under 9\% of variance. CFR in OSS remains substantially unexplained by the
-covariates measured, likely because the proxy (hotfix PR rate) is dominated
-by how each project labels its pull requests rather than by true code quality; the
-crossing from clearly non-significant to marginally significant should be treated
-cautiously given the small effect size.
+CV ($\hat\beta$\,=\,+0.072, $p$\,$<$\,0.001) and log-Contributors
+($\hat\beta$\,=\,$-$0.102, $p$\,$<$\,0.01).
+Change Failure Rate is now genuinely predictable by the 18 features considered
+($R^2$\,=\,\CfrRsq, up from 0.086 under the exact-match CFR proxy): the omnibus
+$F$-test is clearly significant ($p$\,$<$\,0.001), and --- unlike Deploy Frequency and
+Lead Time --- CFR's strongest predictor is not release discipline but
+log-Contributors ($\hat\beta$\,=\,$-$0.058, $p$\,$<$\,0.001, larger teams associated
+with lower hotfix-label incidence) followed by whether the repository uses an
+external issue tracker ($\hat\beta$\,=\,+0.130, $p$\,$<$\,0.01, newly significant under
+the case-insensitive label match); \texttt{has\_releases} itself is no longer
+significant for CFR specifically ($p$\,=\,0.083, was $p$\,=\,0.006 under the old
+exact-match proxy). This is a genuine reordering of CFR's predictor profile, not
+merely a stronger fit on the same story: the CFR label-matching fix
+(Section~\ref{sec:proxies}) changes not just how much of CFR's variance is explained
+but which covariates explain it.
 
-MTTR is the one dimension whose omnibus significance changed materially under the
-D-25 composite-score correction: $R^2$\,=\,\MttrRsq\ with $p(F)$\,=\,0.370, compared to
-a marginally-significant $p$\,=\,0.010 previously. MTTR is the dimension with by far
-the most missing data (104 of 341 repositories have no bug-issue MTTR signal at all),
-so it is also the dimension most exposed to how those missing values are handled; the
-percent\_rank null-handling fix (Section~\ref{sec:limitations}) changes exactly that
-handling. The revised reading is the more conservative one: the 18 structural and
-behavioural covariates considered here do not predict MTTR at all, not merely weakly.
+MTTR remains the one dimension the 18 covariates do not predict: $R^2$\,=\,\MttrRsq\
+with $p(F)$\,=\,0.383, materially unchanged by any of the three defects fixed in this
+methodology review (MTTR's own proxy and estimation sample are untouched by the CFR
+label match, the ecosystem backfill, or the RQ3 predictor-window fix). MTTR is the
+dimension with by far the most missing data (104 of 341 repositories have no
+bug-issue MTTR signal at all, median-imputed per Section~\ref{sec:missing_data}), so
+this null result should be read as a genuine finding --- these covariates do not
+predict MTTR at all, not merely weakly --- rather than an artefact of any of this
+session's fixes.
 
 \section{Random Forest Robustness}
 
 A Random Forest classifier (100 trees) achieves \RfAccuracy\% accuracy on a held-out test set
 (baseline: 25\% for four-class uniform prediction). Top permutation-importance features
 (Figure~\ref{fig:rf_importance}) are: release\_to\_pr\_ratio (importance\,=\,\RfTopImportance),
-repo\_age\_months (0.045), log(Stars) (0.034), release\_regularity (0.029), and
-lead\_time\_cv (0.026). release\_to\_pr\_ratio remains RF's top feature, corroborating the
+lead\_time\_cv (0.065), repo\_age\_months (0.047), release\_regularity (0.041), and
+pr\_velocity (0.026). release\_to\_pr\_ratio remains RF's top feature, corroborating the
 LASSO ordinal logistic result on the primacy of release discipline, and
-release\_regularity---LASSO/OLR's other strong release-discipline predictor---is back
-among RF's top features here (importance 0.029, up from a near-zero/negative value under
-the pre-D-30 Deployment Frequency computation): the two release-discipline features once
-again jointly dominate RF's rankings, restoring the reading that a pre-D-30 iteration of
-this analysis had found not to hold. log(Stars) also enters the top five in place of
-log(Forks), a minor reshuffling among the smaller, non-significant secondary predictors.
+release\_regularity---LASSO/OLR's other strong release-discipline predictor---remains
+among RF's top features here (4th, importance 0.041), though \texttt{has\_releases}
+itself ranks 7th (importance 0.020), well outside the top five despite being LASSO's
+single strongest predictor: RF's permutation importance and LASSO's regularised
+coefficients agree on release discipline's primacy as a \emph{class} of predictor but
+disagree on which specific release-discipline feature carries that signal, a pattern
+consistent with \texttt{has\_releases} and \texttt{release\_to\_pr\_ratio} sharing
+much of their predictive content (a repository with zero releases also has
+\texttt{release\_to\_pr\_ratio}\,=\,0), so RF may credit the continuous, more
+information-rich feature over the near-binary one once both are available. lead\_time\_cv
+enters the top two here, ahead of its LASSO-model rank, while log(Stars)/log(Forks)
+fall out of the top five entirely.
 
 \begin{figure}[H]
   \centering
@@ -1641,11 +1672,13 @@ log(Forks), a minor reshuffling among the smaller, non-significant secondary pre
 \section{Hypothesis Adjudications for RQ3}
 
 \textbf{H1} (Rust/Go\,$>$\,Java on DF): \textbf{Refuted.} The per-dimension DF OLS
-shows no significant difference between Java and Go ($\hat\beta$\,=\,$-$0.027,
+shows no significant difference between Java and Go ($\hat\beta$\,=\,$-$0.010,
 $p$\,=\,\HOneDfJavaGoP), and no significant difference between Rust and Go
-($\hat\beta$\,=\,$-$0.030, $p$\,=\,\HOneDfRustGoP). Java does not significantly outperform Go
+($\hat\beta$\,=\,$-$0.003, $p$\,=\,\HOneDfRustGoP) --- both further from significance
+than under an earlier pipeline version, now that ecosystem is correctly assigned for
+all 341 repositories (Section~\ref{sec:sample}). Java does not significantly outperform Go
 on any DORA dimension or on the composite score; the Java-vs-Go dummy specifically
-does not survive LASSO selection on the composite tier, and while Rust/TypeScript/
+does not survive LASSO selection on the composite tier, and while Python/Rust/
 JavaScript dummies do carry small non-zero LASSO coefficients, none reaches
 significance in the fitted model (Section~\ref{sec:per_dim_ols}).
 
@@ -1659,10 +1692,12 @@ processes pull requests.
 
 \textbf{H4} (structural characteristics predict tier): \textbf{Partially supported.}
 Log-Contributors is significant in the per-dimension Lead Time model
-($\hat\beta$\,=\,$-$0.091, $p$\,=\,0.013) and Deployment Frequency model
-($\hat\beta$\,=\,+0.140, $p$\,$<$\,0.001), but does not survive LASSO selection in the
-composite ordinal logistic. Log-Stars is not significant in any model. Repository age
-is the only structural predictor that survives in the composite model.
+($\hat\beta$\,=\,$-$0.102, $p$\,$<$\,0.01), Deployment Frequency model
+($\hat\beta$\,=\,+0.126, $p$\,$<$\,0.001), and now also the Change Failure Rate model
+($\hat\beta$\,=\,$-$0.058, $p$\,$<$\,0.001, its strongest predictor), but does not
+survive LASSO selection in the composite ordinal logistic. Log-Stars is not
+significant in any model. Repository age is the only structural predictor that
+survives in the composite model.
 
 \section{RQ4: AI Tool Adoption Effect on DORA Metrics (H5)}
 \label{sec:rq4}
@@ -1744,10 +1779,10 @@ repositories ($n$\,=\,\AiReposN) and non-AI repositories ($n$\,=\,\NonAiN).
     \toprule
     \textbf{Outcome} & \textbf{AI med} & \textbf{Non-AI med} & \textbf{U} & \textbf{p} & \textbf{$r_{rb}$} \\
     \midrule
-    Composite score     & 0.432 & 0.390 & 17,056 & \MwuCompP & $-$0.178** \\
+    Composite score     & 0.452 & 0.431 & 16,484 & \MwuCompP & $-$0.138* \\
     Deploy Freq rank    & 0.624 & 0.353 & 19,836 & $<$\MwuDfP & $-$0.370** \\
     Lead Time rank      & 0.488 & 0.500 & 14,314 & 0.856 & +0.011 ns \\
-    Change Failure rank & 0.171 & 0.171 & 11,459 & $<$\MwuCfrP & +0.209** \\
+    Change Failure rank & 0.344 & 0.365 & 9,054 & $<$\MwuCfrP & +0.375** \\
     MTTR rank           & 0.500 & 0.500 & 13,873 & 0.498 & +0.042 ns \\
     \bottomrule
     \multicolumn{6}{l}{\footnotesize $r_{rb}$: rank-biserial correlation. Positive = AI repos rank \textit{worse} on this dimension.}\\
@@ -1756,45 +1791,46 @@ repositories ($n$\,=\,\AiReposN) and non-AI repositories ($n$\,=\,\NonAiN).
 \end{table}
 
 \noindent AI-signal repositories rank significantly \textit{higher} than non-AI
-repositories on composite score and Deploy Frequency (both Bonferroni-significant),
-significantly \textit{worse} on Change Failure Rate (also Bonferroni-significant, the
-direction predicted by neither H5's optimistic nor a purely null reading), and do not
-differ on Lead Time or MTTR. The CFR result should be read with its construct in mind:
-change\_failure\_rate\_proxy is exactly 0 for 278 of 341 repositories (81.5\%), so
-\emph{cfr\_rank} is effectively three-valued rather than continuous, and the entire
-comparison reduces to hotfix-labelling \emph{incidence} --- 46 of 181 AI-signal
-repositories (25.4\%) have at least one hotfix-labelled merged PR, versus 11 of 160
-non-AI repositories (6.9\%) --- not a difference in failure-rate magnitude among
-repositories that do label hotfixes. This sharpens, rather than only illustrates, the
-proxy-validity caveat already raised for CFR (\S\ref{sec:rq5}, \S\ref{sec:limitations}):
-the CFR leg of every RQ4 result in this chapter should be weighted accordingly relative
-to Deploy Frequency, which rests on a continuous proxy. The CFR result is interpretable,
-at least in part, as a
+repositories on Deploy Frequency (Bonferroni-significant) and, more weakly, on
+composite score (significant uncorrected but \emph{not} Bonferroni-significant at
+$\alpha$\,=\,0.01 --- $p$\,=\,\MwuCompP), significantly \textit{worse} on Change
+Failure Rate (Bonferroni-significant, the direction predicted by neither H5's
+optimistic nor a purely null reading), and do not differ on Lead Time or MTTR. CFR is
+a considerably less degenerate proxy than in earlier pipeline versions ---
+\texttt{change\_failure\_rate\_proxy} is exactly 0 for 213 of 341 repositories
+(62.5\%, down from 81.5\% under the exact-match label rule, Section~\ref{sec:proxies})
+--- but the comparison still substantially reflects hotfix-labelling \emph{incidence}:
+97 of 181 AI-signal repositories (53.6\%) have at least one hotfix-labelled merged PR,
+versus 25 of 160 non-AI repositories (15.6\%). This remains a proxy-validity caveat
+(\S\ref{sec:rq5}, \S\ref{sec:limitations}), smaller than before but not eliminated:
+the CFR leg of every RQ4 result in this chapter should still be weighted relative to
+Deploy Frequency, which rests on a continuous, unlabelled-behaviour-independent proxy.
+The CFR result is interpretable, at least in part, as a
 selection artefact: AI tools are disproportionately
 adopted by large, high-velocity repositories
 (r(has\_ai, log\_contributors)\,=\,+0.421, $p$\,$<$\,0.001) that generate
 more absolute CI/CD failures. Higher deployment volume exposes more failures to
-detection, elevating raw CFR independent of code quality --- though
-Table~\ref{tab:psm_outcomes} below
-shows this selection story does not fully account for CFR, since the gap persists
-(nominally, at an uncorrected threshold --- see \S\ref{sec:psm} for the multiplicity
-caveat) after matching on exactly this kind of covariate. The Deploy Frequency and composite results are
-new since the fix described in Section~\ref{sec:limitations}: 41 of the 341 sample
-repositories were never scanned for AI signals in earlier iterations of this pipeline and
-were silently coded as non-adopters; backfilling them (29/41 turned out to be adopters, a
-higher rate than any ecosystem in the original scan) moved both outcomes from
-non-significant to significant, and reversed their direction of association from
-(non-significantly) worse to significantly better for AI-signal repositories.
+detection, elevating raw CFR independent of code quality --- Table~\ref{tab:psm_outcomes}
+below shows this selection story does not fully account for CFR on one test (a
+nominal, uncorrected-threshold gap persists after matching under an
+independent-samples comparison) but does on a more conservative paired test
+(\S\ref{sec:rosenbaum}).
 
-Ordinal logistic regression corroborates the selection-effect reading: the univariate AI
-association is OR\,=\,1.712 ($p$\,=\,0.0061, significant --- AI-signal repositories are
-associated with a higher performance tier before any adjustment), but after controlling for
-ecosystem, log-Stars, log-Contributors, repository age, and release regularity, the OR
-attenuates fully to 0.970 ($p$\,=\,0.900). This is a cleaner selection-effect signature than
-the cross-sectional composite/DF result alone would suggest: once repository size, age, and
-release discipline are accounted for, AI adoption carries no independent association with
-overall performance tier. Whether the CFR and Deploy Frequency gaps specifically survive a
-tighter causal design (matching, then ITS) is addressed below.
+Ordinal logistic regression is more equivocal here than the cross-sectional table
+alone suggests: the univariate AI association is OR\,=\,1.441 ($p$\,=\,0.0612, no
+longer significant at the conventional 0.05 threshold --- AI-signal repositories are
+only marginally associated with a higher performance tier before any adjustment), and
+after controlling for ecosystem, log-Stars, log-Contributors, repository age, and
+release regularity, the OR attenuates further to 0.939 ($p$\,=\,0.794). Both the
+univariate and controlled readings point the same direction as the composite MWU
+result above (AI adoption is not robustly associated with higher overall performance
+once the ordinal structure and confounders are both accounted for), but the
+univariate estimate no longer clears the 0.05 threshold the way it did in an earlier
+pipeline version, which is itself informative: the composite/DF/CFR pattern in
+Table~\ref{tab:h5_mwu} is not a single, unified ``AI adopters perform better
+overall'' effect so much as a set of dimension-specific associations that do not
+aggregate into a robust ordinal-tier signal. Whether the CFR and Deploy Frequency gaps
+specifically survive a tighter causal design (matching, then ITS) is addressed below.
 
 \section{Tier-1 Sensitivity Analysis}
 
@@ -1803,15 +1839,15 @@ repositories ($n$\,=\,\NonAiN), the ordinal logistic OR is \TierOneOrUni\ univar
 ($p$\,=\,\TierOneOrUniP, significant --- Tier-1 adoption is associated with a higher
 tier before adjustment) but \TierOneOrCtrl\ controlled ($p$\,=\,\TierOneOrCtrlP,
 non-significant). The attenuation from univariate to controlled mirrors the all-AI
-ordinal result in \S\ref{sec:cross-sectional} (1.712 univariate $\to$ 0.970 controlled)
+ordinal result in \S\ref{sec:cross-sectional} (1.441 univariate $\to$ 0.939 controlled)
 and is consistent with the same selection story: Tier-1 adoption's raw positive
 association with tier does not survive control for ecosystem, size, age, and release
 discipline. The Mann-Whitney comparison at
 the Tier-1 level mirrors the all-AI result above, more strongly: Tier-1 adopters rank
-significantly higher on composite score ($r_{rb}$\,=\,$-$0.250, $p$\,=\,0.0007) and Deploy
+significantly higher on composite score ($r_{rb}$\,=\,$-$0.199, $p$\,=\,0.0069) and Deploy
 Frequency ($r_{rb}$\,=\,$-$0.439, $p$\,$<$\,0.0001, the largest effect size found anywhere
-in this chapter), and significantly worse on Change Failure Rate
-($r_{rb}$\,=\,+0.175, $p$\,=\,0.0001), all Bonferroni-significant, with no difference on
+in this chapter, unaffected by any of this session's fixes), and significantly worse on Change Failure Rate
+($r_{rb}$\,=\,+0.386, $p$\,$<$\,0.0001), all Bonferroni-significant, with no difference on
 Lead Time or MTTR --- consistent with the all-AI cross-sectional result, and with the
 matched PSM comparison below.
 
@@ -1821,7 +1857,7 @@ matched PSM comparison below.
 PSM was conducted matching each AI-adopting repository to the most similar
 non-adopting repository on a logit propensity score estimated from: ecosystem dummies,
 log-Stars, log-Contributors, repository age, log-Forks, release regularity, PR velocity,
-and language purity. Using a 0.2 SD caliper (0.498 in logit-propensity units), \PsmPairsN\ of \AiReposN\ AI repositories were matched
+and language purity. Using a 0.2 SD caliper (0.521 in logit-propensity units), \PsmPairsN\ of \AiReposN\ AI repositories were matched
 (Table~\ref{tab:psm_balance}).
 
 \begin{table}[H]
@@ -1833,26 +1869,34 @@ and language purity. Using a 0.2 SD caliper (0.498 in logit-propensity units), \
     \toprule
     \textbf{Covariate} & \textbf{|SMD| raw} & \textbf{|SMD| matched} \\
     \midrule
-    log(Stars)          & 0.608 & 0.012 \\
-    log(Contributors)   & 0.926 & 0.023 \\
-    Repo age (months)   & 0.017 & 0.134 \\
-    Release regularity  & 0.279 & 0.072 \\
-    PR velocity         & 0.679 & 0.120 \\
+    log(Stars)          & 0.608 & 0.157 \\
+    log(Contributors)   & 0.926 & 0.025 \\
+    Repo age (months)   & 0.017 & 0.155 \\
+    Release regularity  & 0.317 & 0.079 \\
+    PR velocity         & 0.679 & 0.163 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\noindent Two of the five covariates --- repository age and PR velocity --- have
-matched |SMD|\,$>$\,0.1, i.e. matching did not fully balance them (repo age's raw
-imbalance was already small, 0.017, so its matched value of 0.134 reflects
-caliper-driven noise in a small pool rather than a systematic match failure; PR
-velocity is the more genuine residual imbalance and is worth keeping in mind when
-reading the matched CFR and Composite results, since PR velocity is mechanically
-related to both).
+\noindent Three of the five covariates --- log-Stars, repository age, and PR velocity
+--- now have matched |SMD|\,$>$\,0.1, i.e. matching does not fully balance them
+(repo age's raw imbalance was already small, 0.017, so its matched value of 0.155
+reflects caliper-driven noise in a small pool rather than a systematic match
+failure; log-Stars and PR velocity are more genuine residual imbalances, both worse
+than under an earlier pipeline version, since re-windowing the predictors that feed
+the propensity model, Section~\ref{sec:rq3}, shifted which controls fall within
+caliper of which treated repositories, and are worth keeping in mind when reading the
+matched CFR and Composite results). Release regularity's raw imbalance itself is also
+somewhat larger than before (0.317 vs.\ 0.279), reflecting that the window-restricted
+predictor now has substantially more missing data requiring median imputation (87 of
+341 repositories, up from 63, since fewer repositories have $\geq$2 releases within
+the 24-month primary window than across the full ingest history) --- itself a
+consequence of the same predictor-window fix.
 
-After matching, Deploy Frequency and CFR still show a statistically significant
-difference between AI adopters and matched controls; Composite and Lead Time do not
-(Table~\ref{tab:psm_outcomes}):
+After matching, CFR still shows a statistically significant difference between AI
+adopters and matched controls under this test; Deploy Frequency, Composite, and Lead
+Time do not (Table~\ref{tab:psm_outcomes}) --- a change from an earlier pipeline
+version, in which Deploy Frequency also nominally survived matching:
 
 \begin{table}[H]
   \centering
@@ -1860,40 +1904,44 @@ difference between AI adopters and matched controls; Composite and Lead Time do 
     ($n$\,=\,\PsmPairsN), Mann-Whitney U test on the matched groups. (The separate
     Rosenbaum-bounds table, Table~\ref{tab:rosenbaum}, uses a paired Wilcoxon
     signed-rank test on the matched differences instead, as required for its
-    sensitivity-bound computation --- the two tests are not expected to agree exactly.)}
+    sensitivity-bound computation --- the two tests are not expected to agree exactly,
+    and here they diverge further: see the discussion below the table.)}
   \label{tab:psm_outcomes}
   \begin{tabular}{lrrrrl}
     \toprule
     \textbf{Outcome} & \textbf{AI med} & \textbf{Ctrl med} & \textbf{$r_{rb}$} & \textbf{p} & \textbf{Sig.} \\
     \midrule
-    Deploy Freq rank & 0.582 & 0.410 & $-$0.261 & \PsmDfP & \dag \\
-    Lead Time rank   & 0.489 & 0.500 & $-$0.043 & 0.691 & ns \\
-    CFR rank         & 0.171 & 0.171 & +0.165   & \PsmCfrP & \dag \\
-    Composite score  & 0.397 & 0.409 & $-$0.062 & 0.564 & ns \\
+    Deploy Freq rank & 0.465 & 0.434 & $-$0.128 & \PsmDfP & ns \\
+    Lead Time rank   & 0.482 & 0.500 & +0.024 & 0.823 & ns \\
+    CFR rank         & 0.365 & 0.365 & +0.188   & \PsmCfrP & \dag \\
+    Composite score  & 0.446 & 0.437 & $-$0.004 & 0.971 & ns \\
     \bottomrule
     \multicolumn{6}{l}{\footnotesize $r_{rb}$: positive = control repositories rank higher on this dimension.}\\
-    \multicolumn{6}{l}{\footnotesize \dag: $p$\,$<$\,0.05 uncorrected; neither survives the Bonferroni threshold}\\
+    \multicolumn{6}{l}{\footnotesize \dag: $p$\,$<$\,0.05 uncorrected; does not survive the Bonferroni threshold}\\
     \multicolumn{6}{l}{\footnotesize ($\alpha$\,=\,0.010) applied to the cross-sectional comparison, Table~\ref{tab:h5_mwu}.}
   \end{tabular}
 \end{table}
 
-\noindent The matched Deploy Frequency advantage for AI repositories
-(0.582 vs.\ 0.410) is nominally significant ($p$\,=\,\PsmDfP, uncorrected), as is the
-matched CFR gap
-(0.171 vs.\ 0.171 on the rank scale, but $r_{rb}$\,=\,+0.165 favouring lower failure
-rates for controls; $p$\,=\,\PsmCfrP, uncorrected). Neither survives the Bonferroni
-threshold ($\alpha$\,=\,0.010) this dissertation applies to the cross-sectional
-comparison (Table~\ref{tab:h5_mwu}); at four matched outcomes even a same-family
-correction ($\alpha$\,=\,0.0125) is not cleared. This qualifies, without overturning, the
-central finding of the RQ4 recompute: matching on eight observable confounders does
-\emph{not} fully explain away either the Deployment Frequency or the Change Failure Rate
-association with AI adoption at the conventional uncorrected threshold --- both persist
-alongside the same matching procedure that fully
-attenuates the composite and Lead Time differences to non-significance even
-uncorrected --- but the matched DF/CFR findings themselves should be read as suggestive,
-not confirmatory, evidence, a caveat the Rosenbaum bounds below sharpen further ($\Gamma_{\text{lose}}$
-\GammaDfLose\ and \GammaCfrLose\ respectively: both are fragile to modest hidden bias, not
-merely to multiple-testing correction). The remaining 123 AI repositories
+\noindent Under this independent-samples test, matching now fully explains away the
+Deployment Frequency association with AI adoption ($p$\,=\,\PsmDfP, ns): the
+propensity-score model's covariates (Section~\ref{sec:rq3}'s window-restricted
+predictors and the corrected ecosystem assignment, Section~\ref{sec:sample}, both feed
+into it) shift which controls fall within caliper of which treated repositories
+enough that Deploy Frequency's previously-nominal matched gap no longer clears
+$p$\,=\,0.05 at all. The matched CFR gap remains nominally significant
+($r_{rb}$\,=\,+0.188 favouring lower hotfix-labelling incidence for controls;
+$p$\,=\,\PsmCfrP, uncorrected), but does not survive the Bonferroni threshold
+($\alpha$\,=\,0.010) this dissertation applies to the cross-sectional comparison
+(Table~\ref{tab:h5_mwu}); at four matched outcomes even a same-family correction
+($\alpha$\,=\,0.0125) is not cleared. The more conservative, matched-pairs-appropriate
+paired Wilcoxon signed-rank test used for the Rosenbaum analysis below goes one step
+further: under that test, at zero assumed hidden bias, \emph{neither} Deploy Frequency
+nor CFR is significant (\S\ref{sec:rosenbaum}). This is the central finding of RQ4's
+matched-comparison evidence in its current, corrected form: matching on eight
+observable confounders does \emph{not} leave any of the four outcomes reliably
+significant, a materially different, and if anything more decisive, conclusion than
+an earlier pipeline version's account of two ``fragile but nominally surviving''
+matched findings. The remaining 123 AI repositories
 that could not be matched (too large or too active to find comparable non-adopter
 controls, or excluded by the non-AI side's own common-support limits) represent a
 further
@@ -1909,70 +1957,74 @@ confounding remains a standing threat that matching alone cannot rule out.
 merely asserting it: for each matched outcome and each direction (``AI better,''
 ``AI worse''), we compute $\Gamma^{*}$, the smallest odds of hidden bias (relative to
 random assignment) at which the matched comparison becomes significant in that
-direction. For an outcome that is currently a matched null, a small $\Gamma^{*}$ in
-one direction (near 1) means that direction is fragile---readily produced by a weak
-unmeasured confounder---while a large or unreached $\Gamma^{*}$ in the other direction
-means that direction is sturdy. For an outcome that is currently \emph{already}
-significant in one direction (Deploy Frequency and CFR, this recompute), $\Gamma^{*}$
-in that same direction is trivially 1.0 by construction and not informative; the
-informative quantity for these two outcomes is instead $\Gamma_{\text{lose}}$, the
-smallest hidden bias at which the \emph{conservative} bound of the same test rises back
-above $p$\,=\,0.05 --- i.e.\ how much hidden bias it would take to make the finding stop
-being significant, computed by walking the same Wilcoxon-bound machinery in the observed
-direction rather than searching for significance from a null.
+direction, using a paired Wilcoxon signed-rank test on the matched differences (a
+different, more conservative test than the independent-samples comparison in
+Table~\ref{tab:psm_outcomes}, deliberately used here since Rosenbaum's bounds are
+defined for paired data). A small $\Gamma^{*}$ in one direction (near 1) means that
+direction is fragile---readily produced by a weak unmeasured confounder---while a
+large or unreached $\Gamma^{*}$ in the other direction means that direction is
+sturdy. Under this test, and unlike an earlier pipeline version, all four outcomes
+--- including Deploy Frequency and CFR --- are matched nulls at $\Gamma$\,=\,1 (zero
+assumed hidden bias): the paired test finds neither Deploy Frequency ($p$\,=\,0.154)
+nor CFR ($p$\,=\,0.297) significant, even though CFR's independent-samples comparison
+(Table~\ref{tab:psm_outcomes}) nominally is. $\Gamma^{*}$ is therefore reported
+uniformly for all four outcomes in both directions, rather than needing a separate
+``how much bias to lose an already-significant finding'' framing an earlier version
+of this table used for Deploy Frequency and CFR specifically.
 
-Table~\ref{tab:rosenbaum} reports $\Gamma^{*}$ for both directions on each outcome, and
-$\Gamma_{\text{lose}}$ where applicable, computed via Wilcoxon signed-rank bounds over
-the matched pairs. The computing script independently re-fits the propensity
-model and reproduces the published \PsmPairsN/\AiReposN\ matched-pair count exactly, serving as an
-end-to-end reproducibility check on the PSM pipeline
-(\texttt{scripts/psm\_sensitivity.py}).
+Table~\ref{tab:rosenbaum} reports $\Gamma^{*}$ for both directions on each outcome,
+computed via Wilcoxon signed-rank bounds over the matched pairs. The computing script
+independently re-fits the propensity model and reproduces the published
+\PsmPairsN/\AiReposN\ matched-pair count exactly, serving as an end-to-end
+reproducibility check on the PSM pipeline (\texttt{scripts/psm\_sensitivity.py}).
 
 \begin{table}[H]
   \centering
   \caption{Rosenbaum sensitivity bounds: smallest hidden-bias odds ratio
     ($\Gamma^{*}$) that would make the matched difference significant in the
-    stated direction, searched over $\Gamma\in[1.0,3.0]$; --- means not reached
-    anywhere in that range. $\Gamma_{\text{lose}}$: smallest hidden bias at which an
-    already-significant finding (Deploy Freq, CFR) stops being significant; n/a for
-    outcomes that are matched nulls. All rank columns are oriented higher\,=\,better.}
+    stated direction (paired Wilcoxon signed-rank test), searched over
+    $\Gamma\in[1.0,3.0]$. All four outcomes are matched nulls at $\Gamma$\,=\,1
+    under this test. All rank columns are oriented higher\,=\,better.}
   \label{tab:rosenbaum}
-  \begin{tabular}{lrrr}
+  \begin{tabular}{lrr}
     \toprule
-    \textbf{Outcome} & \boldmath{$\Gamma^{*}$(AI better)} & \boldmath{$\Gamma^{*}$(AI worse)} & \boldmath{$\Gamma_{\text{lose}}$} \\
+    \textbf{Outcome} & \boldmath{$\Gamma^{*}$(AI better)} & \boldmath{$\Gamma^{*}$(AI worse)} \\
     \midrule
-    Deploy Freq rank & \GammaDfBetter & --- & \GammaDfLose \\
-    Lead Time rank   & 1.52 & 1.77 & n/a \\
-    CFR rank         & --- & \GammaCfrWorse & \GammaCfrLose \\
-    Composite score  & \GammaCompositeBetter & \GammaCompositeWorse & n/a \\
+    Deploy Freq rank & \GammaDfBetter & \GammaDfWorse \\
+    Lead Time rank   & 1.60 & 1.69 \\
+    CFR rank         & \GammaCfrBetter & \GammaCfrWorse \\
+    Composite score  & \GammaCompositeBetter & \GammaCompositeWorse \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\noindent The interpretation of this table has changed from earlier iterations of this
-analysis: Deploy Frequency and CFR are no longer matched nulls (Table~\ref{tab:psm_outcomes}).
-Both $\Gamma^{*}$(AI better) for Deploy Freq and $\Gamma^{*}$(AI worse) for CFR equal
-\GammaDfBetter\ (i.e.\ 1.0): the matched result is already significant with zero assumed
-hidden bias, so the ``smallest $\Gamma$'' in that direction is trivially the baseline and
-not the quantity that matters. What matters is $\Gamma_{\text{lose}}$: hidden bias of only
-\GammaDfLose$\times$ relative odds is enough to erase the Deploy Frequency finding, and
-\GammaCfrLose$\times$ for CFR. By Rosenbaum's own convention (values near 1 = fragile) both
-matched findings are \emph{fragile}, not robust, to unmeasured confounding --- a materially
-different conclusion from an earlier iteration of this analysis, which reported (incorrectly)
-that both directions were ``one-directionally robust across the full tested range.'' This
-does not weaken this dissertation's overall argument: a matched association that is fragile
-to modest hidden bias is exactly the signature predicted by residual selection on an
-unmeasured trajectory variable (\S\ref{sec:limitations}, \S\ref{sec:why-not-survive}
-mechanism (a)) rather than a genuine causal effect, and is consistent with, not contrary to, the
-finding that the ITS causal design detects nothing on either dimension. Lead Time remains the
-sturdiest matched null, requiring $\Gamma$\,$\geq$\,1.52 in either direction, and is
+\noindent The interpretation of this table has changed substantially from earlier
+iterations of this analysis, and the change goes in the direction of a more decisive
+null, not a weaker one. Under an intermediate pipeline version, Deploy Frequency and
+CFR were both already significant at $\Gamma$\,=\,1 under this same paired test, and
+the informative question was how much hidden bias it would take to \emph{lose} that
+significance (a quantity, $\Gamma_{\text{lose}}$, computed as 1.28 for Deploy
+Frequency and 1.52 for CFR at that stage --- both read as ``fragile''). Under the
+current, fully-corrected pipeline, that question no longer arises: neither outcome is
+significant at $\Gamma$\,=\,1 to begin with, so both are now treated the same way
+Composite and Lead Time always have been --- by the bound needed to \emph{reach}
+significance from a null. Deploy Frequency's bound toward ``AI better'' is fragile
+($\Gamma^{*}$\,=\,\GammaDfBetter), and CFR's bound toward ``AI worse'' is similarly
+fragile ($\Gamma^{*}$\,=\,\GammaCfrWorse); both would move to significance under
+modest hidden bias in the direction the cross-sectional and Tier-1 comparisons
+already point. This does not weaken this dissertation's overall argument: a matched
+comparison that is not significant even before any hidden-bias discount is applied is
+if anything stronger evidence that matching on observables does not sustain the
+cross-sectional association, consistent with, not contrary to, the finding that the
+ITS causal design also detects nothing on either dimension. Lead Time remains the
+sturdiest matched null, requiring $\Gamma$\,$\geq$\,1.60 in either direction, and is
 accordingly the result in which this dissertation places the most confidence that no true
-effect exists. The composite score remains a null but is asymmetric: sturdy against a
-hidden confounder pushing toward ``AI worse'' ($\Gamma^{*}$\,=\,\GammaCompositeWorse) but
-comparatively fragile against one pushing toward ``AI better''
+effect exists. The composite score remains a null but is asymmetric: sturdier against a
+hidden confounder pushing toward ``AI worse'' ($\Gamma^{*}$\,=\,\GammaCompositeWorse) than
+against one pushing toward ``AI better''
 ($\Gamma^{*}$\,=\,\GammaCompositeBetter) --- consistent with composite score being a
-four-dimension average that inherits some of Deploy Frequency's positive signal even
-though it does not itself reach significance after matching.
+four-dimension average that inherits some of Deploy Frequency's positive cross-sectional
+signal even though neither reaches significance after matching.
 
 \section{Ecosystem-Specific Analysis}
 \label{sec:ecosystem}
@@ -1980,42 +2032,42 @@ though it does not itself reach significance after matching.
 The Java ecosystem shows the strongest AI-adoption Deploy Frequency advantage:
 AI-Java repositories (n\,=\,41) have DF rank 0.576 vs.\ 0.246 for non-AI Java
 repositories (n\,=\,26), $\Delta$\,=\,+0.330, $r_{rb}$\,=\,$-$0.478, $p$\,=\,\EcoJavaAiP.
-Go ($r_{rb}$\,=\,$-$0.298, $p$\,=\,\EcoGoAiP) and Python ($r_{rb}$\,=\,$-$0.534,
-$p$\,=\,\EcoPythonAiP) are also significant, and JavaScript/TypeScript are directionally
+Go ($r_{rb}$\,=\,$-$0.298, $p$\,=\,\EcoGoAiP) and Python ($r_{rb}$\,=\,$-$0.650,
+$p$\,$<$\,\EcoPythonAiP, now strengthened, 42 AI vs.\ 30 non-AI repositories following
+the ecosystem backfill's addition of 15 Python repositories, Section~\ref{sec:sample})
+are also significant, and JavaScript/TypeScript are directionally
 consistent but non-significant at this sample size. Rust again shows the smallest effect
-($r_{rb}$\,=\,$-$0.117, $p$\,=\,0.460)---the most theoretically informative negative
+($r_{rb}$\,=\,$-$0.130, $p$\,=\,0.343, now on 30 AI vs.\ 45 non-AI repositories, up from
+22 vs.\ 37 pre-backfill)---the most theoretically informative negative
 result, suggesting that Rust's mature tooling ecosystem (Cargo's integrated testing,
 Clippy, rust-analyzer) already provides the automated review and CI acceleration
 that AI tools offer elsewhere, leaving minimal marginal room for improvement.
 
-An interaction OLS model, however, finds no significant AI-by-ecosystem interaction for
-any of the five ecosystem dummies it estimates (Go is the omitted reference category,
-so it has no interaction term of its own), including Java
+An interaction OLS model finds no significant AI-by-Java interaction
 ($\hat\beta_{ai \times Java}$\,=\,+\EcoInteractionJavaBeta,
-$p$\,=\,\EcoInteractionJavaP; all other interaction terms $p$\,$>$\,0.36). This model is
-fit over all \SampleN\ repositories (\AiReposN\ AI-signal, 160 non-AI), \textbf{not} the
-300 with an assigned ecosystem: unlike the per-ecosystem strata above, which exclude the
-41 ``Unknown''-ecosystem repositories by construction (they match none of the six named
-strata), the interaction model's five ecosystem dummies leave Unknown repositories with
-every dummy at zero, so they are silently absorbed into the (Go $\cup$ Unknown)
-reference category rather than excluded --- the same ecosystem-classification gap
-disclosed in Section~\ref{sec:sample}, applying here to a second model this dissertation
-had not previously connected it to. This is a genuine
+$p$\,=\,\EcoInteractionJavaP) --- weaker than an earlier pipeline version, in which
+Java's interaction term was the closest of the five to significance. Under the
+corrected ecosystem assignment (Section~\ref{sec:sample}, all \SampleN\ repositories
+now correctly classified, none silently absorbed into the Go reference category),
+Python's interaction term is instead the one closest to, and nominally past, the
+0.05 threshold ($\hat\beta_{ai \times Python}$\,=\,+\EcoInteractionPythonBeta,
+$p$\,=\,\EcoInteractionPythonP), uncorrected for the six terms this model tests
+(has\_ai plus five ecosystem interactions); treated as one nominal result among six,
+not a robust, corrected-significant finding on its own. All other interaction terms
+remain non-significant ($p$\,$>$\,0.28). This is a genuine
 disagreement with the per-ecosystem comparisons above, not a rounding artefact: three raw
-strata (Java, Go, Python) show significant AI-DF gaps in isolation, yet none survives as a
-distinguishable \emph{interaction} once ecosystem, AI adoption, and their product are all
-estimated jointly with covariates. Three explanations are consistent with this pattern and
-are not mutually exclusive: splitting 152 adopters five ways sharply reduces the power of
-each interaction term relative to a two-group stratum test; the pooled cross-sectional
-result ($r_{rb}$\,=\,\MwuDfR, $p$\,=\,\MwuDfP, \S\ref{sec:cross-sectional}) suggests the AI-DF
-association may be closer to uniform across ecosystems than Java-specific---in which case an
-interaction model, which asks whether Java's effect \emph{differs} from the pooled effect,
-correctly finds little to distinguish; and the excluded 41 repositories are themselves
-71\% AI-adopters (\S\ref{sec:limitations}), the single most AI-dense stratum in the sample,
-so their absence from this specific model may itself be depressing the estimated
-interactions rather than merely diluting power evenly. This dissertation reports all three
-possibilities and the raw/interaction disagreement itself, rather than selecting the
-explanation that tells the cleanest story.
+strata (Java, Go, Python) show significant AI-DF gaps in isolation, yet only Python's
+comes close to surviving as a distinguishable \emph{interaction} once ecosystem, AI
+adoption, and their product are all estimated jointly with covariates. Two
+explanations are consistent with this pattern and are not mutually exclusive:
+splitting 181 adopters five ways sharply reduces the power of each interaction term
+relative to a two-group stratum test; and the pooled cross-sectional result
+($r_{rb}$\,=\,\MwuDfR, $p$\,=\,\MwuDfP, \S\ref{sec:cross-sectional}) suggests the AI-DF
+association may be closer to uniform across ecosystems than concentrated in any one
+of them---in which case an interaction model, which asks whether a given ecosystem's
+effect \emph{differs} from the pooled effect, correctly finds little to distinguish
+for most ecosystems. This dissertation reports the raw/interaction disagreement
+itself, rather than selecting whichever level of analysis tells the cleaner story.
 
 \section{Event Study}
 
@@ -2055,7 +2107,7 @@ eligible repositories enter the ITS estimation sample below.
     \midrule
     Deploy Freq (rel/mo)  & $-$1.628 & [$-$4.552, +1.295] & $-$0.140 & 0.275 & ns \\
     Lead Time (h)         & \ItsLtLevel  & \ItsLtCi    & $-$1.584 & \ItsLtP & ns \\
-    Change Failure Rate   & +0.008 & [$-$0.002, +0.017] & +0.000   & 0.108 & ns \\
+    Change Failure Rate   & \ItsCfrLevel & [$-$0.019, +0.023] & +0.002   & \ItsCfrP & ns \\
     MTTR (h)              & +173.8 & [$-$1152.3, +1499.9]   & +91.98   & 0.797 & ns \\
     \bottomrule
     \multicolumn{6}{l}{\footnotesize $\hat\beta_2$: estimated level change at adoption (positive = metric worsens for LT, CFR, MTTR).}\\
@@ -2085,9 +2137,13 @@ most interesting pattern: the estimated level change is \ItsLtLevel\ hours (95\%
 \ItsLtCi, $p$\,=\,\ItsLtP), directionally opposite to the H5 hypothesis that AI
 tools reduce lead time. The negative slope change $\hat\beta_3$\,=\,$-$1.58\,h/month
 suggests a gradual return toward baseline in subsequent months, but this is also
-non-significant. Change Failure Rate shows a positive level change (+0.008, $p$\,=\,0.108)
+non-significant. Change Failure Rate shows a small positive level change
+(\ItsCfrLevel, $p$\,=\,\ItsCfrP)
 directionally consistent with the cross-sectional and matched findings of higher CFR among
-AI adopters, though it does not reach significance within the causal ITS design.
+AI adopters, though it does not reach significance within the causal ITS design, and is
+considerably closer to a true null than an earlier pipeline version's reading of this
+outcome (which used a substantially larger point estimate, +0.008, computed under the
+exact-match CFR proxy).
 
 \paragraph{The lead time direction.} A positive lead time level change deserves
 substantive interpretation. One mechanism is \textit{increased AI-generated PR volume}:
@@ -2109,7 +2165,7 @@ adoption dates were randomly reassigned within each repository's observation win
 $\hat\beta_2$ was constructed for each outcome, and each real estimate's upper-tail
 share recorded (the share of permuted $\hat\beta_2$ values at least as
 large as the actual estimate): Lead Time 17.4\%, Deploy Frequency 74.2\%,
-Change Failure Rate 9.6\%, MTTR 38.2\%. Three of these (LT, CFR, MTTR) have positive
+Change Failure Rate 36.2\%, MTTR 38.2\%. Three of these (LT, CFR, MTTR) have positive
 actual estimates, so the upper-tail share is also the one-sided $p$-value in the
 observed direction; Deploy Frequency's actual estimate is negative, so its 74.2\%
 upper-tail share corresponds to a $\sim$25.8\% \emph{lower}-tail share in its own
@@ -2120,9 +2176,11 @@ nothing distinguishable from a randomly assigned one. This does not by itself es
 that the design would detect a genuine effect if one existed; that is a power question,
 addressed separately in \S\ref{sec:limitations} (the design is estimated to detect
 effects of $d$\,$\approx$\,0.45--0.5 or larger, below which a true effect could go undetected
-regardless of the placebo result). Lead Time and CFR sit closer to their respective tails
-than Deploy Frequency or MTTR, consistent with those two dimensions having the
-(still non-significant) larger point estimates in Table~\ref{tab:its}.
+regardless of the placebo result). Lead Time sits closest to its own tail
+of the four dimensions, consistent with it having the largest (still non-significant)
+point estimate relative to its null distribution in Table~\ref{tab:its}; CFR's upper-tail
+share moved further from its tail under the corrected label-matching proxy (was 9.6\%,
+now 36.2\%), reflecting the smaller, less degenerate ITS point estimate discussed above.
 
 \textit{Threshold sensitivity} ($\geq$6 months pre/post, $n$\,=\,65): The Lead Time
 level change remains positive at $\hat\beta_2$\,=\,+16.6\,h (same direction, attenuated).
@@ -2133,32 +2191,39 @@ heterogeneity in Deploy Frequency's ITS estimate.
 
 \section{H5 Adjudication}
 
-\textbf{H5 (AI adoption improves DORA metrics): Not supported by the causal design; mixed
-associational evidence.}
+\textbf{H5 (AI adoption improves DORA metrics): Not supported by the causal design; weak,
+inconsistent associational evidence.}
 Five of the six analytic approaches above directly bear on H5 (the ecosystem breakdown is
 a moderator analysis rather than a direct test) and they disagree by design, and that
 disagreement is itself the
 finding. Cross-sectional MWU and Tier-1 sensitivity find AI-signal repositories
-significantly \emph{higher} on composite performance and Deployment Frequency and
+significantly \emph{higher} on Deployment Frequency, more weakly and only
+uncorrected-significantly higher on composite performance, and
 significantly \emph{worse} on Change Failure Rate --- a mixed pattern that neither
-confirms nor cleanly refutes H5 (though the CFR leg rests on a proxy tied at a single
-value for 81.5\% of the sample, \S\ref{sec:cross-sectional}, and should be weighted
-more cautiously than the continuous Deploy Frequency leg). Propensity score matching on observable confounders
-explains away the composite and Lead Time differences, but \emph{not} the Deployment
-Frequency or Change Failure Rate gaps, which persist \emph{nominally} at an uncorrected
+confirms nor cleanly refutes H5 (the CFR leg rests on a proxy still tied at a single
+value for 62.5\% of the sample even after the label-matching fix, \S\ref{sec:cross-sectional},
+and should be weighted somewhat more cautiously than the continuous Deploy Frequency leg,
+though considerably less cautiously than under the proxy's earlier, more degenerate
+form). Propensity score matching on observable confounders
+explains away the composite, Lead Time, and (under the independent-samples test used
+throughout this table) Deployment Frequency differences; only the Change Failure Rate
+gap persists \emph{nominally} at an uncorrected
 threshold among matched
-pairs (\S\ref{sec:psm}) --- and the Rosenbaum bounds show both are themselves fragile to
-modest hidden bias ($\Gamma_{\text{lose}}$\,=\,\GammaDfLose\ and \GammaCfrLose\
-respectively, \S\ref{sec:rosenbaum}), not the robust findings an earlier iteration of
-this analysis reported. The event study, at a much smaller sample, finds no significant effect. The ITS,
+pairs (\S\ref{sec:psm}) --- and the more conservative, matched-pairs-appropriate paired
+test used for the Rosenbaum analysis finds \emph{none} of the four outcomes significant
+even before any hidden-bias discount is applied (\S\ref{sec:rosenbaum}), a more decisive
+null than an earlier iteration of this analysis reported, not a weaker one. The event
+study, at a much smaller sample, finds no significant effect. The ITS,
 the most causally credible design here because it additionally controls for each
 repository's own pre-adoption trend, finds null effects on all four dimensions at
 $N$\,=\,\ItsN, with a Lead Time point estimate in the wrong direction ($p$\,=\,\ItsLtP).
-H5 is therefore not supported by the design best equipped to test it causally, even though
-weaker (cross-sectional, matched) designs detect associations that are statistically
-suggestive but not confirmatory. The practical implication is methodological as much as substantive: for AI
+H5 is therefore not supported by the design best equipped to test it causally, and --- in
+this corrected pipeline version --- is also not robustly supported by the matched
+comparison that once seemed to partially corroborate it. The practical implication is
+methodological as much as substantive: for AI
 tool adoption in OSS, matching on observables is not a safe substitute for a design that
-also accounts for each repository's own trajectory.
+also accounts for each repository's own trajectory, and even matching's own nominal
+signal does not survive the more conservative test appropriate to matched-pairs data.
 
 The temporal mismatch identified in Section~\ref{sec:rq4} is a limitation on the
 causal interpretation: \PostWindowPct\% of detected AI adopters adopted after the primary DORA
@@ -2185,7 +2250,7 @@ The proxy stability analysis (Table~\ref{tab:stability}) establishes that:
     than a coarse indicator.
   \item CFR's apparent stability across sample sizes (Table~\ref{tab:stability}) is a
     floor-effect artefact, not evidence of a well-behaved proxy: \texttt{change\_failure\_rate\_proxy}
-    is exactly 0 for 278/341 repositories (81.5\%, \S\ref{sec:cross-sectional}), so
+    is exactly 0 for 213/341 repositories (62.5\%, \S\ref{sec:cross-sectional}), so
     bootstrap resamples barely vary regardless of sample size. Comparisons on this proxy
     are effectively comparisons of hotfix-label incidence, a rare binary event, and its
     validity depends on consistent hotfix label usage, which varies across maintainer
@@ -2271,32 +2336,41 @@ GitHub Releases. This is independent of whether AI tools are used.
 \section{Why the Matched Association Does Not Survive the Causal Design}
 \label{sec:why-not-survive}
 
-Cross-sectional and propensity-matched comparisons find AI-signal repositories with
-significantly higher Deploy Frequency and significantly worse Change Failure Rate, and
-these two gaps persist nominally after matching on eight observable confounders
-(\S\ref{sec:psm}, Table~\ref{tab:psm_outcomes}) --- though only at an uncorrected
-threshold, and the Rosenbaum bounds below show both are fragile to modest hidden bias
-rather than robust. Yet the ITS analysis
+Cross-sectional comparisons find AI-signal repositories with
+significantly higher Deploy Frequency and significantly worse Change Failure Rate.
+After matching on eight observable confounders (\S\ref{sec:psm},
+Table~\ref{tab:psm_outcomes}), the Deploy Frequency gap is fully explained away under
+the independent-samples test used throughout this table, and the Change Failure Rate
+gap persists only nominally, at an uncorrected threshold --- and the Rosenbaum bounds
+below show that even this one nominal survivor is not robust: under the more
+conservative, matched-pairs-appropriate paired test the Rosenbaum analysis uses, none
+of the four matched outcomes, including CFR, are significant at zero assumed hidden
+bias. Consistent with this, the ITS analysis
 (\S\ref{sec:its}), which additionally exploits each
 repository's own pre-adoption trend, finds no significant level or slope change on
 either dimension --- and for Deploy Frequency specifically, the ITS point estimate runs
-opposite in sign to the matched finding, which is stronger evidence
-against a true causal effect than a same-signed null would be. Four mechanisms may
-explain this dissociation between a matched
-associational estimate and a within-repository causal one:
+opposite in sign to the cross-sectional finding, which is stronger evidence
+against a true causal effect than a same-signed null would be. Several mechanisms may
+explain why a cross-sectional association this pronounced does not survive either a
+matched comparison or a within-repository causal one:
 
 \textit{(a) Residual, unmeasured confounding that PSM cannot remove.} Matching controls
 only the eight observed covariates; a repository's underlying growth trajectory,
 maintainer team composition, or funding status could jointly predict both AI adoption
 and DORA performance without appearing in any measured covariate. The Rosenbaum bounds
-(\S\ref{sec:rosenbaum}) show this concern is not merely hypothetical: the matched DF and
-CFR findings are themselves \emph{fragile} to hidden bias in the \emph{same} direction as
-their observed effect ($\Gamma_{\text{lose}}$\,=\,\GammaDfLose\ and \GammaCfrLose\
-respectively --- a hidden confounder inflating AI-adoption odds by as little as
-\GammaDfLosePct--\GammaCfrLosePct\%\ would erase either finding), which is exactly the signature unmeasured
-selection-on-trajectory would produce. The ITS design removes this specific threat by
+(\S\ref{sec:rosenbaum}) show this concern is not merely hypothetical, though the exact
+shape of the evidence has changed: rather than an already-significant matched finding
+that hidden bias could erase, both Deploy Frequency and CFR are matched nulls even
+before any hidden bias is assumed, and would need only modest hidden bias
+($\Gamma^{*}$\,=\,\GammaDfBetter\ for Deploy Freq, \GammaCfrWorse\ for CFR) to become
+significant in the direction the cross-sectional comparison suggests --- the mirror
+image of fragility, but pointing at the same underlying concern: matching on eight
+observed covariates leaves both outcomes close enough to the significance boundary,
+in either direction, that unmeasured selection-on-trajectory remains a live
+explanation for the cross-sectional pattern this dissertation's design cannot rule
+out. The ITS design removes this specific threat by
 comparing each repository only to its own past, which is the more credible explanation
-for why the matched associations disappear there.
+for why the cross-sectional association disappears there.
 
 \textit{(b) Insufficient post-adoption observation period.} The median post-adoption
 window for the \ItsN\ ITS repositories is 15 months (mean 19.8, IQR 13--22), against a
@@ -2335,15 +2409,21 @@ selection on trajectory, not of insufficient power or observation length alone. 
 well-powered longitudinal study with known adoption dates, longer observation windows,
 and supplementary survey data on tool usage intensity would be needed to adjudicate fully.
 
-The Deploy Frequency leg of this dissociation is the one this dissertation places most
-weight on; the Change Failure Rate leg should be weighted more cautiously, independent
-of the mechanisms above. \S\ref{sec:cross-sectional} shows the CFR proxy is tied at a single value
-for 81.5\% of the sample, so the entire matched CFR difference reduces to whether a
-repository has ever had one hotfix-labelled merged PR, not a difference in failure-rate
-magnitude among repositories that do label hotfixes --- a labelling-incidence effect is
-mechanically easier to produce through selection (larger, more process-mature adopters
-are simply more likely to use the label at all) than a true reliability difference, which
-weakens the case for treating CFR as equally informative to DF in this section's argument.
+The Deploy Frequency leg of this dissociation has the cleaner cross-sectional signal
+(a continuous proxy, the largest effect size of any RQ4 outcome), but is also the leg
+that matching explains away most completely: under both statistical tests used in
+this chapter, DF's matched comparison is fully non-significant
+(\S\ref{sec:psm}). The Change Failure Rate leg has a noisier proxy --- still tied at a
+single value for 62.5\% of the sample even after the label-matching fix
+(\S\ref{sec:cross-sectional}), so part of the matched CFR difference still reduces to
+whether a repository has at least one hotfix-labelled merged PR, not purely a
+difference in failure-rate magnitude --- but nominally persists after matching under
+one of the two tests (\S\ref{sec:psm}), though not the more conservative paired test
+(\S\ref{sec:rosenbaum}). Read together, the two legs now tell a more unified version
+of this section's central point than an earlier pipeline version did: neither
+dimension's cross-sectional association survives a properly matched-pairs-appropriate
+causal-adjacent comparison, regardless of which proxy carries the cleaner
+cross-sectional signal.
 
 \section{The Positive Lead Time Level-Change}
 
@@ -2447,7 +2527,10 @@ pre-correction values) and performance tier (17.3\% of repositories, 59/341) for
 smaller but still material fraction of the sample than the null-handling fix above, and
 propagated into every RQ2/RQ3 result that depends on Deploy Frequency or the composite
 score, including the LASSO/RF/OLS coefficients in Section~\ref{sec:rq3} and the GMM
-clustering in Section~\ref{sec:rq2} (cluster membership itself was unaffected: 182/55).
+clustering in Section~\ref{sec:rq2} (cluster membership itself was unaffected by this
+specific fix at the time: 182/55; the cluster split has since changed to 124/113
+under the D-37 CFR label-matching fix, a different and unrelated change,
+Section~\ref{sec:rq2}).
 As with the null-handling fix, this is disclosed as a limitation of the original
 implementation, now corrected throughout.
 
@@ -2518,69 +2601,68 @@ survive selection---but this history illustrates that a headline coefficient's
 precision should not be over-interpreted independent of the pipeline version that
 produced it.
 
-\textbf{RQ3 predictor/outcome window mismatch (found 2026-09-08, not corrected).}
-Four of the 18 RQ3 predictors --- \texttt{lead\_time\_cv}, \texttt{release\_regularity},
-\texttt{bug\_rate}, \texttt{pr\_volume\_cv} --- are computed in
-\texttt{mart\_predictor\_features.sql} over the full, unfiltered raw-table ingest
-history (approximately 66 months, 2021-06 to 2026-07), while the outcomes they
-predict (\texttt{composite\_score}, \texttt{performance\_tier}) are measured over
-exactly the 24-month primary window. This is an undisclosed predictor/outcome window
-mismatch: part of each predictor's value reflects repository behaviour years before
-or after the period whose performance it is meant to predict. Separately,
-\texttt{bug\_rate}'s divisor is hardcoded as \texttt{count(*)\,/\,24.0}, a calculation
-that assumed a 24-month numerator it has never actually had. A fix was implemented and
-quantified during methodology review (window-restricting all four CTEs to match
-\texttt{mart\_dora\_proxies}' own window): in isolation it changes RQ3's headline
-numbers materially but coherently (McFadden $R^2$ 0.150$\to$0.155; \texttt{has\_releases}
-OR 6.549$\to$7.563; LASSO selection 13$\to$11 of 18 predictors; RF's top-5 importance
-ranking reshuffles enough that \texttt{has\_releases} and \texttt{release\_regularity}
---- LASSO's two most significant predictors --- fall out of RF's top 5 despite RF and
-LASSO otherwise agreeing on \texttt{release\_to\_pr\_ratio}'s primacy). The fix was
-\textbf{not applied}, because two of the four affected predictors
+\textbf{RQ3 predictor/outcome window mismatch (found 2026-09-08, corrected 2026-09-10,
+D-37).} Four of the 18 RQ3 predictors --- \texttt{lead\_time\_cv},
+\texttt{release\_regularity}, \texttt{bug\_rate}, \texttt{pr\_volume\_cv} --- were
+computed in \texttt{mart\_predictor\_features.sql} over the full, unfiltered
+raw-table ingest history (approximately 66 months, 2021-06 to 2026-07), while the
+outcomes they predict (\texttt{composite\_score}, \texttt{performance\_tier}) are
+measured over exactly the 24-month primary window --- an undisclosed
+predictor/outcome window mismatch, compounded by \texttt{bug\_rate}'s hardcoded
+\texttt{count(*)\,/\,24.0} divisor assuming a 24-month numerator it never had. Both are
+now fixed: all four CTEs are window-restricted to match \texttt{mart\_dora\_proxies}'
+own window. This was initially deferred because two of the four affected predictors
 (\texttt{release\_regularity}, \texttt{pr\_velocity}) are also among PSM's eight
-matching covariates (Section~\ref{sec:rq4}), and re-windowing them changes the
-propensity-score model enough to flip Deployment Frequency's PSM-matched significance
-from $p$\,=\,0.0154 to $p$\,=\,0.0564 --- the central RQ4 finding this dissertation's
-own confirming-review process (Section~\ref{sec:rq4}) spent four separate rounds
-stabilising. Correcting RQ3's window mismatch is therefore deferred to a dedicated
-session that can re-verify RQ3 and RQ4 together, rather than risk reopening RQ4 as an
-unintended side effect of an RQ3 methodology fix. All RQ3 figures reported in this
-dissertation reflect the \emph{unfixed} (unwindowed) predictors; readers should treat
-RQ3's specific point estimates, though internally consistent, as measured on
-predictors whose observation window does not exactly match their outcome's.
+matching covariates, so re-windowing them alone (holding the CFR and ecosystem defects
+below unfixed) changed PSM's propensity-score model enough to flip Deployment
+Frequency's matched significance from $p$\,=\,0.0154 to $p$\,=\,0.0564. Fixing all
+three defects together, with one coordinated recompute rather than three sequential
+ones, avoided reopening RQ4 as an unintended side effect of an RQ3-only fix; the full,
+consistent post-fix results are reported throughout this dissertation. See D-37 in the
+project decision log for the complete before/after quantification.
 
-\textbf{CFR exact-match label semantics.} Change Failure Rate's label match
-(Section~\ref{sec:proxies}) is exact-string, case-sensitive equality against four
-literals. 98.4\% of all matched pull requests come from the single string
-\texttt{bug} (present in 54 of \SampleN\ repositories); a case-insensitive,
-label-family match (e.g.\ \texttt{kind/bug}, \texttt{Type: Bug}) would catch 4.4$\times$
-more pull requests and reduce the proportion of repositories with CFR\,=\,0 from
-81.5\% to 62.5\%. This dissertation reports the exact-match implementation throughout
-for consistency across all analyses; the broader match is a disclosed sensitivity
-bound, not an alternative computation carried into any result.
+\textbf{CFR exact-match label semantics (found 2026-09-08, corrected 2026-09-10,
+D-37).} Change Failure Rate's label match (Section~\ref{sec:proxies}) previously used
+exact-string, case-sensitive equality against four literals, under which 98.4\% of all
+matched pull requests came from the single string \texttt{bug}. It now uses a
+case-insensitive, label-family match (catching e.g.\ \texttt{kind/bug},
+\texttt{Type: Bug}), which matches 4.4$\times$ more pull requests and reduces the
+proportion of repositories with CFR\,=\,0 from 81.5\% to 62.5\%. This substantially
+de-degenerates CFR as a measure: its per-dimension OLS $R^2$ rises from 0.086
+(essentially unpredictable) to \CfrRsq\ (Section~\ref{sec:rq3}), comparable to Lead
+Time. The construct-validity concern is not eliminated by this fix --- CFR still
+measures hotfix-\emph{labelling} behaviour, not directly-observed failure rate, and
+remains sensitive to each project's labelling conventions --- but is materially
+smaller than it was.
 
-\textbf{Ecosystem-Unknown Go-baseline contamination.} 41 of the \SampleN\ sample
-repositories carry no ecosystem label because a hard-coded lookup table
-(Section~\ref{sec:sample}) was never extended when the sample grew past its original
-300 entries, despite all 41 having known, high-purity primary-language data (16 Rust,
-15 Python, 10 TypeScript --- 100\% non-Go). Because every ecosystem-dummy regression in
-this dissertation omits Go as the reference category, these 41 repositories are
-silently absorbed into what the fitted models present as the ``Go'' baseline,
-inflating it from 63 true-Go repositories to 104 (of which 39\% are demonstrably not
-Go). This biases ecosystem contrasts against that baseline --- most directly H1's
-Rust-vs-Go comparison (Section~\ref{sec:rq3}) --- toward null by an amount this
-dissertation has not quantified, since doing so requires re-deriving ecosystem
-assignment from primary language and re-running every dependent RQ3/RQ4 analysis, the
-same class of cross-cutting recompute the predictor-window mismatch above was deferred
-for.
+\textbf{Ecosystem-Unknown misassignment (found 2026-09-08, corrected 2026-09-10,
+D-37).} 41 of the \SampleN\ sample repositories previously carried no ecosystem label
+because a hard-coded lookup table (Section~\ref{sec:sample}) was never extended when
+the sample grew past its original 300 entries, despite all 41 having known,
+high-purity primary-language data (16 Rust, 15 Python, 10 TypeScript). Because every
+ecosystem-dummy regression in this dissertation omits Go as the reference category,
+these 41 repositories were silently absorbed into what the fitted models presented as
+the ``Go'' baseline, inflating it from 63 true-Go repositories to 104 (of which 100\%
+were not actually Go). This biased ecosystem contrasts against that baseline --- most
+directly H1's Rust-vs-Go comparison (Section~\ref{sec:rq3}) --- toward null. Fixed by
+backfilling \texttt{ecosystem\,=\,primary\_lang} for all 41 (verified idempotent,
+zero ambiguous cases) and recomputing every ecosystem-dependent analysis; H1's
+Rust-vs-Go and Java-vs-Go contrasts are, if anything, more clearly null now that the
+comparison groups are correctly assigned (Section~\ref{sec:rq3}).
 
 \textbf{Composite-score CFR tie-block residual.} The intended-neutral imputed score
-(0.5) for a repository with no CFR data is not actually neutral for CFR specifically:
-because 278 of 335 non-null CFR values are tied at exactly zero,
+(0.5) for a repository with no CFR data is not exactly neutral for CFR specifically:
+because 213 of 335 non-null CFR values are tied at exactly zero (post-D-37; was 278 of
+335 pre-D-37),
 \texttt{percent\_rank()}'s tie-block caps the best score any repository \emph{with
-real data} can achieve on CFR at $\approx$0.171, so the imputed 0.5 scores better than
-every real-data repository in the sample. \texttt{facebook/flow} (zero in-window pull
-requests) still ranks \#5 of \SampleN\ and Elite-tier on the strength of this ---
+real data} can achieve on CFR at $\approx$0.365 (was $\approx$0.171 pre-D-37), so the
+imputed 0.5 still scores better than every real-data repository, though by a
+considerably smaller margin than before the CFR label fix. \texttt{facebook/flow}
+(zero in-window pull requests) now ranks \#11 of \SampleN\ (was \#5) and Elite-tier;
+its own composite score is unchanged (0.6998, all four of its component ranks
+untouched by any of the three D-37 fixes), but a number of real-CFR-data repositories
+overtook it in the ranking once CFR became less degenerate, illustrating in miniature
+how much the CFR fix improved the composite score's overall construct validity ---
 Section~\ref{sec:composite} gives the full derivation. This is a narrower, still-open
 residual of the same class of defect the percent\_rank null-handling fix above
 corrected for Lead Time and MTTR, not a reopening of that fix.
@@ -2611,20 +2693,24 @@ though Lead Time and MTTR are reliable only for a minority of projects. The answ
 the second question is design-dependent, and that dependence is itself the more
 important finding.
 
-Cross-sectional and propensity-score-matched comparisons find AI-signal repositories
-with significantly higher Deployment Frequency and composite performance, and
-significantly worse Change Failure Rate; the Deployment Frequency and Change Failure
-Rate gaps persist nominally, at an uncorrected threshold, even after matching on eight
-observable confounders, where the
-composite and Lead Time gaps do not --- but Rosenbaum sensitivity bounds show the two
-surviving gaps are themselves fragile to modest hidden bias, not robust. Read in isolation, this pattern would suggest a
+Cross-sectional comparisons find AI-signal repositories
+with significantly higher Deployment Frequency and, more weakly, composite performance, and
+significantly worse Change Failure Rate; after matching on eight
+observable confounders, the Deployment Frequency, composite, and Lead Time gaps all
+attenuate to non-significance, and only the Change Failure
+Rate gap persists, nominally and at an uncorrected threshold, under one of the two
+statistical tests this dissertation applies to the matched comparison --- but Rosenbaum
+sensitivity bounds, computed with the more conservative, matched-pairs-appropriate
+test, show that even this one surviving gap is not significant at zero assumed hidden
+bias, let alone robust to it. Read in isolation, the cross-sectional pattern would
+suggest a
 real, mixed association between AI adoption and delivery performance. But the
 interrupted time series analysis --- the most causally credible design used here,
 because it additionally compares each repository only to its own pre-adoption trend
 --- finds no significant level or slope change on \emph{any} DORA dimension at
-$N$\,=\,\ItsN, including the two dimensions (Deploy Freq, CFR) whose matched association
-only nominally
-survived confounder control. This dissociation between a matched cross-sectional
+$N$\,=\,\ItsN, consistent with the finding that neither Deploy Frequency nor CFR's
+matched association survives a properly matched-pairs-appropriate causal-adjacent
+test either. This dissociation between a cross-sectional
 estimate and a within-repository causal estimate is the dissertation's central
 finding: as of mid-2026, matching AI-adopting OSS repositories to similar non-adopters
 on observable characteristics is not a reliable stand-in for a design that also
@@ -2632,7 +2718,8 @@ accounts for each repository's own trajectory. The result does not prove that AI
 have no effect: the ITS is underpowered for small effects, the observation window may
 be too short, and proxy measurement noise attenuates estimates. But it stands as a
 methodological counterpoint to studies --- including within this dissertation's own
-weaker designs --- that would report an AI-performance association from matching alone.
+weaker designs --- that would report an AI-performance association from an unmatched
+or loosely-tested comparison alone.
 
 The study also produces three substantive findings beyond the H5 adjudication. First,
 OSS DORA performance is a continuous spectrum, not a bimodal distribution with distinct
@@ -2652,7 +2739,8 @@ levels but cannot rule out unmeasured confounders that change discontinuously at
 adoption date (e.g., a simultaneous change in team size or project governance).
 
 \textbf{Sample scope:} the 341 repositories were drawn from six language ecosystems
-with a purposive bias toward active, public repositories with at least 24 months of
+by stratified random sampling with a substantial researcher-judgement component
+(Section~\ref{sec:sample}), toward active, public repositories with at least 24 months of
 event history. Smaller, newer, or non-English OSS communities---which may respond
 differently to AI tool adoption---are not represented. The ITS sub-sample of \ItsN\
 repositories is a further restriction to AI adopters with sufficient observation
@@ -2982,8 +3070,8 @@ Ziegler, A., Kalliamvakou, E., Li, X.~A., Rice, A., Rifkin, D., Simister, S.,
   \midrule
   \endhead
   H1 & Rust/Go outperform Java on DF &
-    Per-dim OLS: Java vs Go $\hat\beta$\,=\,$-$0.027 ($p$\,=\,\HOneDfJavaGoP\ ns);
-    Rust vs Go $\hat\beta$\,=\,$-$0.030 ($p$\,=\,\HOneDfRustGoP\ ns).
+    Per-dim OLS: Java vs Go $\hat\beta$\,=\,$-$0.010 ($p$\,=\,\HOneDfJavaGoP\ ns);
+    Rust vs Go $\hat\beta$\,=\,$-$0.003 ($p$\,=\,\HOneDfRustGoP\ ns).
     Java does not outperform Go on any dimension or on composite. &
     Refuted \\
   \addlinespace
@@ -2994,25 +3082,31 @@ Ziegler, A., Kalliamvakou, E., Li, X.~A., Rice, A., Rifkin, D., Simister, S.,
     Refuted \\
   \addlinespace
   H3 & Distinct performance tiers exist &
-    GMM $k$\,=\,2 by Silhouette\,=\,\GmmSilhouette\ (weak). Two clusters identified
-    with indistinguishable composite scores (\GmmHigherComposite\ vs \GmmLowerComposite). &
+    GMM $k$\,=\,2 by Silhouette\,=\,\GmmSilhouette\ (weak, though BIC now agrees).
+    Two clusters identified with a real, if modest, composite-score gap
+    (\GmmHigherComposite\ vs \GmmLowerComposite) but an inconsistent DF ordering
+    (``Lower'' cluster has higher median DF). &
     Partially supported \\
   \addlinespace
   H4 & Structural features (stars, contributors) predict tier &
-    log-Contributors significant for LT ($p$\,=\,0.013) and DF ($p$\,$<$\,0.001)
-    dimensions but does not survive LASSO selection in the composite model.
-    log-Stars not significant in any model. &
+    log-Contributors significant for LT ($p$\,$<$\,0.01), DF ($p$\,$<$\,0.001), and now
+    also CFR ($p$\,$<$\,0.001) dimensions but does not survive LASSO selection in the
+    composite model. log-Stars not significant in any model. &
     Partially supported \\
   \addlinespace
   H5 & AI adoption improves DORA metrics &
     ITS $N$\,=\,\ItsN: all null (the causally credible design). LT level-change
     \ItsLtLevel h ($p$\,=\,\ItsLtP), directionally opposite to hypothesis.
-    PSM $n$\,=\,\PsmPairsN: DF ($p$\,=\,\PsmDfP) and CFR ($p$\,=\,\PsmCfrP)
-    persist nominally (uncorrected; fragile, $\Gamma_{\text{lose}}$=\GammaDfLose/\GammaCfrLose)
-    (AI higher DF, worse CFR); Composite/LT attenuate to ns.
-    Cross-section: AI repos rank higher on composite and DF; worse on CFR;
+    PSM $n$\,=\,\PsmPairsN: under an independent-samples test, only CFR persists
+    nominally ($p$\,=\,\PsmCfrP, uncorrected; DF no longer does, $p$\,=\,\PsmDfP);
+    under the more conservative paired test used for Rosenbaum bounds, neither DF
+    nor CFR is significant even at zero assumed hidden bias ($\Gamma^{*}$(reach
+    significance)\,=\,\GammaDfBetter/\GammaCfrWorse). Composite/LT attenuate to ns
+    under both tests.
+    Cross-section: AI repos rank higher on DF (Bonferroni-sig) and, more weakly,
+    on composite (uncorrected-sig only); worse on CFR (Bonferroni-sig);
     no difference on LT/MTTR. &
-    Not supported by the causal design; mixed associational evidence \\
+    Not supported by the causal design; weak, inconsistent associational evidence \\
   \bottomrule
 \end{longtable}
 
@@ -3021,34 +3115,34 @@ Ziegler, A., Kalliamvakou, E., Li, X.~A., Rice, A., Rifkin, D., Simister, S.,
 
 \begin{table}[H]
   \centering
-  \caption{All LASSO-penalised ordinal logistic coefficients ($\alpha$\,=\,0.00620)}
+  \caption{All LASSO-penalised ordinal logistic coefficients ($\alpha$\,=\,0.00646)}
   \label{tab:lasso_full}
   \begin{tabular}{lrrrrl}
     \toprule
     \textbf{Feature} & \textbf{LASSO coef} & \textbf{OR} & \textbf{95\% CI} & \textbf{p} & \textbf{Sig.} \\
     \midrule
-    has\_releases       & 0.041  & \OrHasReleases & [3.456, 12.410] & $<$0.001 & *** \\
-    lead\_time\_cv      & 0.033  & \OrLeadTimeCv & [1.303, 1.714] & $<$0.001 & *** \\
-    release\_regularity & $-$0.015 & \OrReleaseReg & [0.047, 0.397] & $<$0.001 & *** \\
-    repo\_age\_months   & $-$0.017 & \OrRepoAge & [0.986, 0.996] & $<$0.001 & *** \\
-    pr\_volume\_cv      & $-$0.003 & 0.565 & [0.251, 1.272] & 0.168 & \\
-    log\_forks          & $-$0.001 & 0.669 & [0.370, 1.210] & 0.184 & \\
-    eco\_TypeScript     & $-$0.0005 & 0.571 & [0.239, 1.366] & 0.208 & \\
-    eco\_JavaScript     & $-$0.004 & 0.621 & [0.291, 1.323] & 0.217 & \\
-    log\_contributors   & 0.001  & 1.329 & [0.812, 2.177] & 0.258 & \\
-    bug\_rate           & 0.007  & 1.005 & [0.996, 1.014] & 0.271 & \\
-    release\_to\_pr\_ratio & 0.002 & 1.104 & [0.918, 1.328] & 0.295 & \\
-    eco\_Rust           & 0.0003 & 0.754 & [0.421, 1.350] & 0.342 & \\
-    pr\_velocity        & 0.003  & 1.002 & [0.998, 1.005] & 0.412 & \\
+    has\_releases       & 0.0396 & \OrHasReleases & [3.517, 11.811] & $<$0.001 & *** \\
+    lead\_time\_cv      & 0.0383 & \OrLeadTimeCv & [1.309, 1.703] & $<$0.001 & *** \\
+    repo\_age\_months   & $-$0.0203 & \OrRepoAge & [0.987, 0.996] & $<$0.001 & *** \\
+    release\_regularity & $-$0.0145 & \OrReleaseReg & [0.063, 0.577] & $<$0.01 & ** \\
+    release\_to\_pr\_ratio & 0.0044 & 1.169 & [0.988, 1.383] & 0.069 & . \\
+    eco\_Python         & 0.0044 & 1.552 & [0.911, 2.647] & 0.106 & \\
+    bug\_rate           & 0.0055 & 1.008 & [0.998, 1.018] & 0.137 & \\
+    eco\_Rust           & 0.0032 & 1.239 & [0.713, 2.153] & 0.448 & \\
+    log\_forks          & $-$0.0038 & 0.847 & [0.481, 1.492] & 0.566 & \\
+    eco\_JavaScript     & $-$0.0006 & 0.883 & [0.420, 1.858] & 0.743 & \\
     eco\_Java           & 0.000  & 1.000 & --- & --- & (zeroed) \\
-    lang\_purity        & 0.000  & 1.000 & --- & --- & (zeroed) \\
-    log\_stars          & 0.000  & 1.000 & --- & --- & (zeroed) \\
-    eco\_Python         & 0.000  & 1.000 & --- & --- & (zeroed) \\
+    eco\_TypeScript     & 0.000  & 1.000 & --- & --- & (zeroed) \\
     external\_tracker   & 0.000  & 1.000 & --- & --- & (zeroed) \\
+    lang\_purity        & 0.000  & 1.000 & --- & --- & (zeroed) \\
+    log\_contributors   & 0.000  & 1.000 & --- & --- & (zeroed) \\
+    log\_stars          & 0.000  & 1.000 & --- & --- & (zeroed) \\
+    pr\_velocity        & 0.000  & 1.000 & --- & --- & (zeroed) \\
+    pr\_volume\_cv      & 0.000  & 1.000 & --- & --- & (zeroed) \\
     \bottomrule
-    \multicolumn{6}{l}{\footnotesize McFadden $R^2$\,=\,\McFaddenR; AIC\,=\,835.7; BIC\,=\,897.1; $n$\,=\,341.}\\
+    \multicolumn{6}{l}{\footnotesize McFadden $R^2$\,=\,\McFaddenR; AIC\,=\,843.3; BIC\,=\,893.1; $n$\,=\,341.}\\
     \multicolumn{6}{l}{\footnotesize OR\,$>$\,1: feature associated with being in a higher performance tier.}\\
-    \multicolumn{6}{l}{\footnotesize Regularisation ($\alpha$\,=\,0.00620) zeroed 5 of 18 predictors; OR/CI/p are}\\
+    \multicolumn{6}{l}{\footnotesize Regularisation ($\alpha$\,=\,0.00646) zeroed 8 of 18 predictors; OR/CI/p are}\\
     \multicolumn{6}{l}{\footnotesize not separately estimated for zeroed predictors.}
   \end{tabular}
 \end{table}

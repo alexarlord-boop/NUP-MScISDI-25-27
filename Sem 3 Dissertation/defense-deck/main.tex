@@ -130,16 +130,17 @@
           \toprule
           $k$ & BIC & Silhouette \\
           \midrule
-          2 & 446.7 & \textbf{\GmmSilhouette} \\
-          3 & 389.9 & 0.176 \\
-          4 & 397.4 & $-$0.079 \\
+          2 & 1{,}279.8 & \textbf{\GmmSilhouette} \\
+          3 & 1{,}308.6 & 0.034 \\
+          4 & 1{,}348.7 & 0.014 \\
           \bottomrule
         \end{tabular}
       \end{center}
     \end{column}
     \begin{column}{0.45\textwidth}
-      $k$=2: \GmmHigherN vs.\ \GmmLowerN repos, but composite means are
-      \textbf{indistinguishable} (\GmmHigherComposite\ vs.\ \GmmLowerComposite).
+      $k$=2: \GmmHigherN vs.\ \GmmLowerN repos; composite means now show a
+      real gap (\GmmHigherComposite\ vs.\ \GmmLowerComposite), but DF
+      \textbf{reverses}: the ``Lower'' cluster has the higher median DF.
     \end{column}
   \end{columns}
   \vspace{0.3cm}
@@ -172,7 +173,7 @@
     \item \textbf{Release discipline dominates} — corroborated by Random
       Forest (top feature: release\_to\_pr\_ratio; accuracy \RfAccuracy\%).
     \item \textbf{Java-vs-Go doesn't survive} regularisation (per-dimension
-      DF test: $p$=0.778). H1 (Rust/Go $>$ Java on DF) is \textcolor{nullred}{refuted}.
+      DF test: $p$=\HOneDfJavaGoP). H1 (Rust/Go $>$ Java on DF) is \textcolor{nullred}{refuted}.
     \item H2 (PR cycle time = primary predictor) is
       \textcolor{nullred}{refuted}; H4 (stars/contributors) only
       \textcolor{okgreen!70!black}{partially supported} (per-dimension only,
@@ -217,17 +218,19 @@
   \small
   \begin{itemize}
     \item \textbf{Placebo test} (\PlaceboN\ permutations): real estimates'
-      one-sided permutation $p$-values (LT 17\%, DF 74\%, CFR 10\%, MTTR 38\%)
+      one-sided permutation $p$-values (LT 17\%, DF 74\%, CFR 36\%, MTTR 38\%)
       stay clear of the 5--95\% tails — the real adoption date produces
       nothing distinguishable from a random one. (Not by itself a power
       claim — see below.)
     \item \textbf{Rosenbaum bounds} turn ``non-significant'' into a
       calibrated claim: Lead Time's null survives a hidden confounder up to
-      $\Gamma$=1.52--1.77 in either direction — the most robust null result
-      in the dissertation; DF and CFR, by contrast, are already-significant
-      matched findings that turn out to be \emph{fragile} ($\Gamma_{\text{lose}}$=1.28/1.55) —
+      $\Gamma$=1.60--1.69 in either direction — the most robust null result
+      in the dissertation; DF and CFR are also matched nulls under the
+      paired test used here, and each would need only modest hidden bias
+      ($\Gamma^*$=\GammaDfBetter/\GammaCfrWorse) to become significant in
+      the cross-sectionally-suggested direction —
       consistent with, not contrary to, selection-on-trajectory explaining
-      the matched association.
+      the cross-sectional association.
     \item \textbf{Not} a claim that AI tools don't work — underpowered for
       small effects (detects $d\,\approx\,0.45$--0.5 or larger only), short post-adoption windows (median 15 months),
       and residual observability gap (IDE-only usage leaves no artefact).
@@ -254,8 +257,9 @@
       this pipeline; this dilutes both designs, not just one.
   \end{enumerate}
   \vfill
-  \footnotesize (1) best fits the observed pattern — a matched association
-  that survives confounder control but not within-repo trend control is the
+  \footnotesize (1) best fits the observed pattern — a cross-sectional association
+  that only nominally survives confounder control (and not even that, under a
+  stricter paired test) and does not survive within-repo trend control either is the
   signature of selection on trajectory, not just low power.
 \end{frame}
 
@@ -268,7 +272,8 @@
       discontinuous unmeasured confounders.
     \item[Statistical conclusion] \PostWindowPct\% of AI adopters
       post-date the primary window; ITS underpowered for $d<0.5$.
-    \item[External] Purposive sample (active, $\geq$24-month, 6-ecosystem);
+    \item[External] Stratified random sample with a researcher-judgement
+      component (active, $\geq$24-month, 6-ecosystem);
       does not generalise to small/new/non-English OSS communities.
   \end{description}
 \end{frame}
@@ -297,9 +302,10 @@
     \item RQ2/H3: Continuous spectrum, not elite/laggard tiers.
     \item RQ3: \textbf{Release discipline}, not ecosystem or PR cycle time,
       is the dominant predictor of tier.
-    \item RQ4/H5: Matched associations (higher DF, worse CFR) survive
-      confounder control but not the causal ITS design — no dimension shows
-      a significant effect once each repo's own trend is accounted for.
+    \item RQ4/H5: Cross-sectional associations (higher DF, worse CFR)
+      mostly disappear on matching alone (DF fully; CFR only nominally,
+      test-dependent) and none survive the causal ITS design — no dimension
+      shows a significant effect once each repo's own trend is accounted for.
     \item RQ5: Proxies are stable above a minimum event-volume threshold
       (see backup slides).
   \end{itemize}
@@ -332,21 +338,21 @@
 
 \begin{frame}{Backup: PSM Covariate Balance}
   \small
-  Caliper 0.2 SD (0.498 in logit-propensity units); \PsmPairsN\ of \AiReposN\ AI repos matched.
+  Caliper 0.2 SD (0.521 in logit-propensity units); \PsmPairsN\ of \AiReposN\ AI repos matched.
   \begin{center}
     \begin{tabular}{lrr}
       \toprule
       \textbf{Covariate} & \textbf{|SMD| raw} & \textbf{|SMD| matched} \\
       \midrule
-      log(Stars)          & 0.608 & 0.012 \\
-      log(Contributors)   & 0.926 & 0.023 \\
-      Repo age (months)   & 0.017 & 0.134 \\
-      Release regularity  & 0.279 & 0.072 \\
-      PR velocity         & 0.679 & 0.120 \\
+      log(Stars)          & 0.608 & 0.157 \\
+      log(Contributors)   & 0.926 & 0.025 \\
+      Repo age (months)   & 0.017 & 0.155 \\
+      Release regularity  & 0.317 & 0.079 \\
+      PR velocity         & 0.679 & 0.163 \\
       \bottomrule
     \end{tabular}
   \end{center}
-  \footnotesize Repo age and PR velocity exceed the $|$SMD$|<0.1$ balance target
+  \footnotesize log(Stars), repo age, and PR velocity exceed the $|$SMD$|<0.1$ balance target
   post-match; see dissertation \S5.17 for discussion.
 \end{frame}
 
@@ -355,22 +361,23 @@
   Smallest hidden-bias odds ratio that would make the matched difference
   significant in the stated direction; searched over $\Gamma\in[1,3]$, --- = not reached.
   \begin{center}
-    \begin{tabular}{lrrr}
+    \begin{tabular}{lrr}
       \toprule
-      \textbf{Outcome} & \boldmath{$\Gamma^{*}$(better)} & \boldmath{$\Gamma^{*}$(worse)} & \boldmath{$\Gamma_{\text{lose}}$} \\
+      \textbf{Outcome} & \boldmath{$\Gamma^{*}$(better)} & \boldmath{$\Gamma^{*}$(worse)} \\
       \midrule
-      Deploy Freq rank & \GammaDfBetter & --- & \GammaDfLose \\
-      Lead Time rank   & 1.52 & 1.77 & n/a \\
-      CFR rank         & --- & \GammaCfrWorse & \GammaCfrLose \\
-      Composite score  & 1.37 & 1.97 & n/a \\
+      Deploy Freq rank & \GammaDfBetter & \GammaDfWorse \\
+      Lead Time rank   & 1.60 & 1.69 \\
+      CFR rank         & \GammaCfrBetter & \GammaCfrWorse \\
+      Composite score  & \GammaCompositeBetter & \GammaCompositeWorse \\
       \bottomrule
     \end{tabular}
   \end{center}
-  \footnotesize DF/CFR are already-significant matched findings ($\Gamma^*=1.0$ is the
-  baseline, not informative); the informative bound is $\Gamma_{\text{lose}}$, the
-  hidden bias needed to \emph{lose} significance — both are LOW (fragile), not high,
-  consistent with residual selection-on-trajectory rather than a robust causal
-  association. Composite/LT remain matched nulls.
+  \footnotesize Under the paired test, all four matched outcomes are non-significant
+  at $\Gamma=1$ (unlike an earlier pipeline version, where DF/CFR were already
+  significant); DF and CFR both need only modest hidden bias to become significant in
+  the cross-sectionally-suggested direction, consistent with residual
+  selection-on-trajectory rather than a robust causal
+  association. Lead Time remains the sturdiest matched null.
 \end{frame}
 
 \begin{frame}{Backup: Sample \& Pipeline Robustness}

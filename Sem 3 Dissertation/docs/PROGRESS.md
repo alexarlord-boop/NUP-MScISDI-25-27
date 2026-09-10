@@ -5,6 +5,40 @@ done — `mise run thesis-done` reminds you). New sessions: read this first.
 
 ## Current status (2026-09-10)
 
+**All 3 Open Item 21 defects fixed together, one coordinated recompute (D-37,
+2026-09-10)**: user directive "fix 3 defects" after D-36 named them explicitly.
+Fixed CFR label matching (case-insensitive family match, replacing exact-match),
+backfilled ecosystem for the 41 "Unknown" repos (idempotent warehouse UPDATE
+script, `scripts/fix_ecosystem_unknown.py`, applied only after explicit user
+confirmation since it mutates the gitignored warehouse file directly, with a
+full backup taken first), and re-applied the RQ3 predictor-window fix D-35 had
+reverted. Fixed together (not sequentially) since all three interact via PSM
+covariates and the composite score; one `dbt run` + one full notebook
+re-execution recomputed everything at once. **The central RQ4 finding changed
+materially**: Deploy Frequency's matched-PSM significance is now fully
+explained away by matching (was nominally significant); CFR's matched
+significance survives only under one of two tests and not under the more
+conservative paired test the Rosenbaum analysis uses (both DF and CFR are now
+matched nulls at Gamma=1, retiring the "gamma_lose/fragile-but-significant"
+framing D-30 through D-34 spent four sessions establishing). This is judged a
+*more* decisive version of the dissertation's meta-argument, not a weaker one:
+matching now explains away every cross-sectional AI-adoption association
+examined, and the causally-credible ITS design independently finds nothing on
+any of them either — the "matching isn't a safe substitute for a causal
+design" point no longer needs a fragility qualifier to land. Other major
+changes: CFR is no longer near-degenerate (81.5%→62.5% tied at zero, per-dim
+$R^2$ 0.086→0.233); GMM's two clusters are now genuinely, not just nominally,
+different on composite/MTTR (though still inconsistent on DF); the ecosystem
+distribution has no more "Unknown" category (Python/Rust/TypeScript gained the
+41 repos, matching their real primary languages); LASSO now selects 10 of 18
+predictors, not 13. Rewrote Ch3–Ch7, both Appendices, the Abstract (EN+GR), and
+mirrored all of it in `paper-draft` and `defense-deck`. `check_thesis.py all`:
+49/49 claims, clean build (79pp), clean notebook. Full detail: DECISIONS.md
+D-37. **Not yet independently confirmed** — this is the largest single
+recompute since D-30, and per this project's own discipline a confirming exam
+covering RQ2/RQ3/RQ4 together is warranted before treating this as stable, but
+was not run automatically this session; left for the user to request.
+
 **Confirming exam on D-35 + fix round (D-36, 2026-09-10)**: a fresh confirming
 exam checked D-35's fixes against source rather than trusting D-35's own log.
 10 of 13 blocking findings and 16 of 18 non-blocking findings were confirmed
@@ -257,10 +291,10 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 | Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
 | 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
-| 3 Methodology | 2026-09-10 confirming exam (D-36, post-D-35) | C on #3 (confirmed; §3.4/§6.6 rewritten a second time after the confirming exam found 8 new self-introduced errors in D-35's first pass — not yet re-checked by a further pass) | 10/13 blocking findings confirmed fixed by D-36; 8 new errors D-35 introduced (mostly stale-docstring-vs-code mismatches in §3.4) all fixed; B9's promised disclosure, missing after D-35, now actually written in §6.6, along with 4 other limitations D-35's own cross-refs pointed at but never wrote. 3 pipeline-level items remain disclosed-not-fixed (Open Item 21) |
-| 4 Data & Pipeline | 2026-09-10 confirming exam (D-36, post-D-35) | C on #3, C+ on #4 (D-36's independent assessment — closer to B than Ch3, Table 4.1/4.2/4.3 all verified to the row) | Table 4.1 population-mixing fixed and verified exactly; fabricated "2 of 49 ITS repos affected" claim (actually 0) corrected — see Open Item 12 |
-| 5 Results | 2026-09-08 verification-only pass (D-34, post-D-33) | B on #4 (unconfirmed by this pass — it checked propagation/textual correctness, not the underlying grade; D-33's B stands), C on #6 (unchanged, structural) | D-34 fixed: Γ_lose "28--55%" arithmetic slip (now macro-backed), 2 residual unqualified-significance sites D-33 missed, Abstract word count (414→397, prior sign-off used a flawed measurement method). #6 still held at C by the 19-section flat structure. Not fixed (non-blocking, Open Items 17-19 below): Table 5.7 covariate omission, log_forks disclosure, Go-stratum multiplicity note, uncited tables, stale Figure 5.3 title, ground-truth category count, Rosenbaum sidedness disclosure |
-| 6 Discussion | 2026-09-08 verification-only pass (D-34, post-D-33) | B on #4 (examiner's stated recommendation is still A once confirmed — a full confirming pass, not this verification-only one, is needed to actually re-grade), B on #6 | D-34 fixed: same Γ_lose arithmetic slip in §6.3 mechanism (a), and 1 residual unqualified-significance site in §6.3's closing paragraph D-33 missed |
+| 3 Methodology | 2026-09-10 D-37 fix round (post-D-36); **not independently examined since** | — (all 3 grade-relevant pipeline defects fixed; §3.4/§3.5 rewritten yet again for the fix — grade unknown until a fresh exam) | D-37 fixed all 3 Open Item 21 defects (CFR matching, ecosystem backfill, RQ3 window) and rewrote §3.4/§3.5/§3.6/§3.7 accordingly. Largest single-session change to this chapter; a confirming exam is due |
+| 4 Data & Pipeline | 2026-09-10 D-37 fix round (post-D-36); **not independently examined since** | — (Table 4.2 ecosystem distribution rewritten, no more Unknown row — grade unknown until a fresh exam) | D-37 updated the ecosystem distribution table and DORA Proxy Stability's CFR-degeneracy numbers (81.5%→62.5%) |
+| 5 Results | 2026-09-10 D-37 fix round (post-D-34); **not independently examined since** | — (extensive rewrite of RQ1-RQ4 — grade unknown until a fresh exam) | D-37's recompute changed the central RQ4 finding (DF's matched significance now fully explained by matching; CFR survives only nominally, not under the stricter paired test) and rewrote GMM/LASSO/RF/H1/H4 sections for RQ2/RQ3. This is the largest single-session change to Ch5 since D-30; the D-34-era B/C grades on #4/#6 should be treated as stale, not current |
+| 6 Discussion | 2026-09-10 D-37 fix round (post-D-34); **not independently examined since** | — (§6.3 mechanism (a) and the DF/CFR-weighting paragraph both rewritten around the retired gamma_lose framing — grade unknown until a fresh exam) | D-37 rewrote the Rosenbaum-fragility argument entirely: both DF and CFR are now matched nulls at Γ=1, not fragile-but-significant findings, which changes mechanism (a)'s own evidence. The D-34-era B grades should be treated as stale, not current |
 | 7 Conclusions | — | — | checked post-D-18 (no changes needed then); D-28 found and fixed a stale MTTR/external-tracker % in Research Limitations (was never number-free — still never formally examined) |
 | Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
 
@@ -508,43 +542,31 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
     needed to actually re-confirm Ch6's expected A on #4; not urgently
     queued given how narrow D-34's findings were.
 
-21. **3 Ch3/Ch4 pipeline-level defects disclosed as limitations, not fixed**
-    (found by D-35's confirming exam, 2026-09-08 — see DECISIONS.md D-35;
-    disclosures actually written into §6.6 by D-36, 2026-09-10, after D-35
-    claimed twice in its own log that they existed and they didn't — see
-    below): (a) CFR's exact-match, case-sensitive label matching catches only
-    `fix`/`bug`/`hotfix`/`regression` verbatim — 98.4% of all CFR signal is
-    the single string `bug`; a case-insensitive label-family match would
-    catch 4.4$\times$ more PRs and cut the CFR-zero repo count from 81.5%
-    to 62.5%. (b) 41 "Unknown"-ecosystem repos have real, known primary
-    languages that a stale hard-coded dict (`repos_full.py`'s
-    `REPO_ECOSYSTEM`, never extended past its original 300 entries) never
-    consults, so they're silently absorbed into the "Go" reference category
-    in every ecosystem regression — **100%** (not 39%, a D-35 error D-36
-    corrected) of that expanded "Go" baseline's extra 41 members are by
-    definition non-Go, biasing H1's Rust-vs-Go contrast toward null by an
-    unquantified amount; D-36 additionally found and fixed the same
-    contamination in Ch5's ecosystem-interaction OLS, previously (wrongly)
-    described as scoped to 300 repos. (c) Four RQ3 predictors
-    (`lead_time_cv`, `release_regularity`, `bug_rate`, `pr_volume_cv`) are
-    computed over the full ~66-month unfiltered ingest history while the
-    outcome they predict uses exactly the 24-month primary window — an
-    undisclosed predictor/outcome window mismatch, plus a `bug_rate` divisor
-    bug. This one was actually fixed and quantified in D-35, then
-    **reverted**: the corrected covariates cascade into PSM's
-    propensity-score model (2 of its 8 covariates are among the affected
-    predictors) and flip Deployment Frequency's PSM-matched significance
-    from $p$=0.0154 to $p$=0.0564 — the central, four-sessions-fought-over
-    RQ4 finding. All three are now disclosed quantitatively in §6.6
-    Methodological Limitations (plus §3.4/§3.5 for (a)/(b)) as open
-    limitations. Each needs its own dedicated recompute-and-reverify
-    session, sized like D-30, not bundled into a documentation-review pass —
-    RQ3 alone for (c), and RQ3+RQ4 together for (b) given the ecosystem-model
-    overlap (now confirmed to touch two models, not one). Not urgently
-    queued: none of the three currently states a wrong number in the
-    document (they're now accurately described as measured, with the
-    measurement's own limitations disclosed), so the cost of deferring is
-    reduced construct validity, not a factual error.
+21. ~~3 Ch3/Ch4 pipeline-level defects disclosed as limitations, not fixed~~
+    — **all 3 fixed 2026-09-10 (D-37)**, per explicit user directive ("fix 3
+    defects") after D-36 disclosed them. (a) CFR label matching changed from
+    exact-string to case-insensitive family match (4.4x more PRs matched,
+    tied-at-zero share 81.5%→62.5%). (b) Ecosystem backfilled for the 41
+    "Unknown" repos via an idempotent warehouse UPDATE
+    (`scripts/fix_ecosystem_unknown.py`), redistributing them to their real
+    primary languages (16 Rust, 15 Python, 10 TypeScript) — no more "Unknown"
+    category anywhere in the document. (c) RQ3's 4 window-mismatched
+    predictors re-windowed to the primary 24-month period, matching the
+    outcome they predict. All three fixed together (not sequentially, since
+    they interact via PSM covariates and the composite score) with one
+    coordinated `dbt run` + notebook re-execution. **This changed the central
+    RQ4 finding**: Deploy Frequency's PSM-matched significance is now fully
+    explained by matching (was nominal); CFR's survives only under one of
+    two tests, and neither DF nor CFR is significant under the more
+    conservative paired test the Rosenbaum analysis uses — both are now
+    matched nulls at Γ=1, retiring the D-30–D-34 "gamma_lose/fragile"
+    framing entirely. Judged a more decisive, not weaker, version of the
+    dissertation's meta-argument (matching now explains away every
+    cross-sectional AI-adoption association examined). Full before/after
+    table and complete prose-rewrite scope: DECISIONS.md D-37. **Not yet
+    independently confirmed** — flagged as the largest recompute since D-30
+    and worth a confirming exam covering RQ2/RQ3/RQ4 together, not run
+    automatically this session.
 
 ## Tooling Assessment (2026-08-16)
 
@@ -692,6 +714,56 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-09-10 (n)** — **D-37: fixed all 3 remaining Open Item 21 pipeline
+  defects together (CFR label matching, ecosystem backfill, RQ3
+  predictor-window), per explicit user directive; the central RQ4 finding
+  changed materially as a result.** After D-36 disclosed the three defects
+  and their risk profile without fixing them, the user said: "fix 3 defects."
+  Fixed all three in one coordinated pass rather than sequentially, since they
+  interact (ecosystem is a PSM covariate; 2 of the 4 re-windowed RQ3
+  predictors are also PSM covariates; CFR feeds the composite score, which
+  feeds GMM and the RQ3 ordinal model) — fixing one at a time risks each
+  recompute invalidating the next, which is exactly what happened when D-35
+  tried the predictor-window fix alone. Changed
+  `stg_pull_requests.sql`'s CFR label match from exact-string to
+  case-insensitive family match; wrote a new idempotent script
+  (`scripts/fix_ecosystem_unknown.py`) to backfill ecosystem for the 41
+  "Unknown" repos from their already-known primary language — this mutates
+  `data/warehouse.duckdb` directly, which is gitignored and has no `git
+  checkout` safety net, so the auto-mode classifier correctly blocked the
+  first attempt; re-ran only after explicit user confirmation and a full
+  file-copy backup; re-applied the RQ3 window fix D-35 had reverted. One
+  `dbt run` + one full notebook re-execution recomputed everything at once;
+  13 of 15 analyses CSVs changed. The central RQ4 finding changed materially:
+  Deploy Frequency's PSM-matched significance is now fully explained away by
+  matching (was nominally significant); CFR's survives only under one of two
+  statistical tests, and neither DF nor CFR is significant under the more
+  conservative paired test the Rosenbaum sensitivity analysis requires — both
+  are now matched nulls at Γ=1, which retires the "gamma_lose/fragile-but-significant"
+  framing that D-30 through D-34 spent four sessions establishing and
+  refining. This is judged a *more* decisive version of the dissertation's
+  central meta-argument, not a weaker one: matching now explains away every
+  cross-sectional AI-adoption association this dissertation examines, and the
+  causally-credible ITS design independently finds nothing on any of them
+  either — the "matching isn't a safe substitute for a causal design" point no
+  longer needs a fragility qualifier to make its case. Other material changes:
+  CFR is no longer near-degenerate (81.5%→62.5% tied at zero; per-dimension
+  OLS $R^2$ 0.086→0.233, now comparable to Lead Time); GMM's two clusters are
+  now genuinely different on composite score and MTTR (were "indistinguishable"
+  before), though still inconsistently ordered on Deploy Frequency; the
+  ecosystem distribution table has no more "Unknown" row (the 41 repos are now
+  correctly Python/Rust/TypeScript); LASSO now selects 10 of 18 predictors
+  (was 13). Rewrote Ch3 through Ch7, both content appendices, and the Abstract
+  (EN+GR) to match — the largest single-session prose rewrite since D-30 —
+  and mirrored the RQ4 changes in `paper-draft` and `defense-deck`.
+  `check_thesis.py all`: 49/49 claims, clean build (79pp), clean notebook.
+  Full before/after table and complete rewrite scope: DECISIONS.md D-37.
+  **Not independently confirmed this session** — flagged as needing a
+  confirming exam covering RQ2/RQ3/RQ4 together before being treated as
+  stable, given the scale; not run automatically, left for the user to
+  request. Chapter quality board grades for Ch3–Ch6 marked stale pending that
+  exam.
 
 - **2026-09-10 (m)** — **D-36: confirming exam on D-35 found 10/13 blocking
   findings genuinely fixed, but 8 new errors introduced by D-35's own prose

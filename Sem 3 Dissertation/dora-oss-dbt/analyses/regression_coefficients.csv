@@ -1,14 +1,11 @@
 label,feature,coef,OR,CI_low,CI_high,p_value,sig
-has_releases,has_releases,1.8794,6.5493,3.4562,12.4103,0.0,***
-lead_time_cv,lead_time_cv,0.4016,1.4943,1.3027,1.714,0.0,***
-bug_rate,bug_rate,0.0049,1.0049,0.9962,1.0136,0.2711,
-pr_velocity,pr_velocity,0.0015,1.0015,0.9979,1.0051,0.4121,
-release_to_pr_ratio,release_to_pr_ratio,0.0988,1.1038,0.9175,1.3279,0.2949,
-log_contributors,log_contributors,0.2846,1.3292,0.8115,2.177,0.2583,
-Rust vs Go,eco_Rust,-0.2826,0.7538,0.4208,1.3503,0.342,
-TypeScript vs Go,eco_TypeScript,-0.5609,0.5707,0.2385,1.3656,0.2077,
-log(Forks),log_forks,-0.4018,0.6691,0.3701,1.2097,0.1836,
-pr_volume_cv,pr_volume_cv,-0.5704,0.5653,0.2512,1.2721,0.1681,
-JavaScript vs Go,eco_JavaScript,-0.4771,0.6206,0.2912,1.3225,0.2165,
-release_regularity,release_regularity,-1.988,0.137,0.0473,0.3967,0.0002,***
-repo_age_months,repo_age_months,-0.0094,0.9907,0.9858,0.9956,0.0002,***
+has_releases,has_releases,1.8633,6.4452,3.517,11.8112,0.0,***
+lead_time_cv,lead_time_cv,0.4006,1.4928,1.3087,1.7028,0.0,***
+bug_rate,bug_rate,0.0076,1.0076,0.9976,1.0177,0.1367,
+Python vs Go,eco_Python,0.4398,1.5524,0.9105,2.6469,0.1062,
+release_to_pr_ratio,release_to_pr_ratio,0.1561,1.169,0.9878,1.3834,0.0692,.
+Rust vs Go,eco_Rust,0.2141,1.2388,0.7129,2.1527,0.4475,
+JavaScript vs Go,eco_JavaScript,-0.1247,0.8828,0.4195,1.8578,0.7426,
+log(Forks),log_forks,-0.1655,0.8474,0.4813,1.492,0.5663,
+release_regularity,release_regularity,-1.657,0.1907,0.063,0.5772,0.0034,**
+repo_age_months,repo_age_months,-0.0089,0.9912,0.9865,0.9958,0.0002,***
