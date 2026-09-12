@@ -416,6 +416,32 @@ claims:
     statement: Share of datable adopters (156/179) with first signal after the 2023-24 DORA window. Was 86 (130/151) pre-D-30.
     source: analyses/rq4_ai_adopters.csv (ai_adoption_month); detect_ai_signals.py.
 
+  # 2026-09-12: registered while fixing Ch7 (never-graded-chapters exam) -- this
+  # exact figure (MTTR missing entirely, not just below the reliability
+  # threshold -- distinct from mttr_coverage below, which is about estimation
+  # reliability not missingness) had already needed one hand-fix (D-28) and
+  # still had no macro, the highest-value candidate the examiner named.
+  - id: mttr_missing_n
+    macro: MttrMissingN
+    value: "104"
+    statement: Repositories with MTTR structurally missing entirely (not merely below the reliability threshold) -- 98 with zero closed bug issues plus 6 using external trackers.
+    source: direct query, mart_dora_proxies.mttr_p50_hours is null; cross-checked against Section 4.5 Missing Data (98 + 6 = 104).
+
+  - id: mttr_missing_pct
+    macro: MttrMissingPct
+    value: "30.5"
+    statement: mttr_missing_n as a percentage of SampleN (104/341 = 30.5%).
+    source: derived from mttr_missing_n / sample_n.
+
+  # 2026-09-12: registered while fixing Ch7 -- the 41-repo AI-detection
+  # backfill's 71% adoption rate is cited three times (Ch1, Ch5 Sec 6.6, Ch7)
+  # as a hand-typed literal with no macro.
+  - id: backfill_adoption_rate_pct
+    macro: BackfillAdoptionRatePct
+    value: "71"
+    statement: Adoption rate among the 41 repositories backfilled for AI-signal detection (29/41), confirming the original coverage gap was differential, not random.
+    source: direct query, raw.ai_signals joined to the 41 backfilled repo_slugs (29/41 = 70.7%, rounds to 71%); cross-checked against dissertation Sec 6.6.
+
   # ── Cross-sectional MWU (H5) ───────────────────────────────────────────
   # 2026-09-08 (D-30): full recompute after fixing (a) 41/341 sample repos
   # never scanned for AI signals (raw.ai_signals had zero rows for them;

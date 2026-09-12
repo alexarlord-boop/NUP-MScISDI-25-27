@@ -1,6 +1,6 @@
 # Results Provenance Registry (generated)
 
-Generated from `dora-oss-dbt/claims.yaml` on 2026-09-10 — do not edit;
+Generated from `dora-oss-dbt/claims.yaml` on 2026-09-12 — do not edit;
 edit claims.yaml and run `mise run thesis-gen`. Rows with ✓ are verified
 automatically against analysis CSVs by `mise run thesis-claims`.
 
@@ -51,6 +51,9 @@ automatically against analysis CSVs by `mise run thesis-claims`.
 | Repositories meeting Tier-1 (high-confidence) criteria. Was 83 pre-D-30. | 100 | `\TierOneN` | analyses/rq4_ai_adopters.csv | ✓ |
 | Manual ground-truth validation precision. Ground-truth sample unaffected by D-30 (the 41 backfilled repos were not among the 17 validated). | 82% (14/17) |  | scripts/validate_gt.py; gt_results.json. |  |
 | Share of datable adopters (156/179) with first signal after the 2023-24 DORA window. Was 86 (130/151) pre-D-30. | 87 | `\PostWindowPct` | analyses/rq4_ai_adopters.csv (ai_adoption_month); detect_ai_signals.py. |  |
+| Repositories with MTTR structurally missing entirely (not merely below the reliability threshold) -- 98 with zero closed bug issues plus 6 using external trackers. | 104 | `\MttrMissingN` | direct query, mart_dora_proxies.mttr_p50_hours is null; cross-checked against Section 4.5 Missing Data (98 + 6 = 104). |  |
+| mttr_missing_n as a percentage of SampleN (104/341 = 30.5%). | 30.5 | `\MttrMissingPct` | derived from mttr_missing_n / sample_n. |  |
+| Adoption rate among the 41 repositories backfilled for AI-signal detection (29/41), confirming the original coverage gap was differential, not random. | 71 | `\BackfillAdoptionRatePct` | direct query, raw.ai_signals joined to the 41 backfilled repo_slugs (29/41 = 70.7%, rounds to 71%); cross-checked against dissertation Sec 6.6. |  |
 | MWU p, composite score, AI vs non-AI — significant uncorrected, no longer Bonferroni-significant (alpha=0.01) post-D-37. Was 0.0046 (Bonferroni-sig) pre-D-37. Was 0.8229 (ns) pre-D-30, 0.042 (sig, AI WORSE) pre-D-18. | 0.0274 | `\MwuCompP` | analyses/h5_mannwhitney.csv | ✓ |
 | Rank-biserial r, composite (negative = AI ranks BETTER; weaker than pre-D-37 but same direction). Was $-$0.178 pre-D-37. Was +0.014 (ns) pre-D-30, +0.128 pre-D-18. | $-$0.138 | `\MwuCompR` | analyses/h5_mannwhitney.csv | ✓ |
 | MWU p, Deploy Freq rank, AI vs non-AI — unaffected by D-37 in substance (still p<0.0001; DF's own proxy and the cross-sectional 341-repo sample are untouched by all three D-37 fixes). Was 0.2635 (ns) pre-D-30. | 0.0001 | `\MwuDfP` | analyses/h5_mannwhitney.csv | ✓ |
@@ -79,7 +82,7 @@ automatically against analysis CSVs by `mise run thesis-claims`.
 | Rosenbaum Gamma* for Lead Time, both directions — the sturdiest matched null (p=0.9304 at Gamma=1), unchanged qualitative role post-D-37. Was better 1.52/worse 1.77 pre-D-37, better 1.55/worse 1.8 pre-D-32. | better 1.6 / worse 1.69 |  | analyses/psm_sensitivity.csv |  |
 | Java-ecosystem AI-adoption Deploy Frequency effect, stratified MWU (41 AI vs 26 non-AI repos, unaffected by D-37 -- Java gained no reclassified repos). Was 0.009 pre-D-30. | 0.001 | `\EcoJavaAiP` | analyses/ecosystem_ai_stratified.csv | ✓ |
 | Go-ecosystem AI-adoption Deploy Frequency effect, stratified MWU (31 AI vs 32 non-AI, unaffected by D-37 -- Go gained no reclassified repos). Was ns (p=0.585) pre-D-30. | 0.042 | `\EcoGoAiP` | analyses/ecosystem_ai_stratified.csv | ✓ |
-| Python-ecosystem AI-adoption Deploy Frequency effect, stratified MWU (42 AI vs 30 non-AI post-D-37, up from 29 vs 28 -- Python gained 15 repos reclassified from "Unknown") -- still significant, stronger. Was 0.0005 (29 vs 28) pre-D-37. | 0.0000028 | `\EcoPythonAiP` | analyses/ecosystem_ai_stratified.csv | ✓ |
+| Python-ecosystem AI-adoption Deploy Frequency effect, stratified MWU (42 AI vs 30 non-AI post-D-37, up from 29 vs 28 -- Python gained 15 repos reclassified from "Unknown") -- still significant, stronger (raw p=2.77e-06). Was 0.0005 (29 vs 28) pre-D-37. | 0.00001 | `\EcoPythonAiP` | analyses/ecosystem_ai_stratified.csv | ✓ |
 | AI x Java interaction term, OLS (df_rank ~ has_ai x ecosystem + controls, HC3 robust SE) — not significant. Was 0.382 pre-D-37, 0.036 (the one significant interaction) pre-D-30. | 0.280 | `\EcoInteractionJavaP` | analyses/ecosystem_ai_interaction_ols.csv | ✓ |
 | AI x Java interaction coefficient (same model as eco_interaction_java_p; not significant). Was 0.074 pre-D-37, 0.187 pre-D-30. | 0.100 | `\EcoInteractionJavaBeta` | analyses/ecosystem_ai_interaction_ols.csv | ✓ |
 | AI x Python interaction term, OLS (same model) -- newly, nominally significant post-D-37 (uncorrected for 6 terms tested; not treated as a robust finding on its own). Not previously registered (was p=0.378, ns, pre-D-37, unremarkable at the time). | 0.045 | `\EcoInteractionPythonP` | analyses/ecosystem_ai_interaction_ols.csv | ✓ |

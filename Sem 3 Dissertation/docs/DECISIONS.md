@@ -2263,3 +2263,136 @@ fix-one-thing-invalidate-another churn that made D-35's single-defect attempt
 on this specific round is warranted before treating RQ3/RQ4 as stable again --
 not run automatically this session, left for the user to request given how much
 ground it would need to cover.
+
+---
+
+**D-38 · First-ever independent examiner pass on the never-graded chapters (Front
+matter, Ch1, Ch7, both Abstracts) finds and fixes 2 blocking + 6 non-blocking
+findings; 4 more logged as open, deliberately not fixed.**
+
+Every prior confirming-exam round (D-30 through D-37) covered Ch2-Ch6 only --
+Front matter, Ch1 (Introduction), Ch7 (Conclusions), and the English/Greek
+Abstracts had never had an independent examiner pass. User asked for exactly
+this: "examine the never-graded chapters first." A fresh independent-agent exam
+found 8 blocking (B1-B8) and 14 non-blocking (N1-N14) findings; this session
+worked the fix list.
+
+*Fixed (blocking).* **B1** Greek abstract measured 455-482 words against the
+400-word cap -- three rounds of trimming (dropping parenthetical term
+expansions, shortening the PSM paragraph, cutting the Java-vs-Go clause, and
+tightening the opening/closing paragraphs) brought it to 400/386 words
+(texcount/detex, body only, keywords line excluded per this project's
+established abstract-measurement convention). **B7** front matter was in the
+wrong order per REQUIREMENTS.md: Acknowledgments sat between the Declaration
+and the English Abstract; moved to its required position after the Greek
+Abstract's keywords line and before the Table of Contents. Rebuilt and
+confirmed via page-text dump: Cover -> Inside cover -> Copyright -> Declaration
+-> Abstract (EN) -> Perilipsi (GR) -> Acknowledgments -> ToC, matching
+REQUIREMENTS.md exactly.
+
+*Fixed (blocking, Ch7).* **B2** "Three extensions" header text was stale --
+a fourth item ("Causal mechanism research") had been added in a prior session
+without updating the count; now "Four extensions." **B3** the "Causal
+mechanism research" paragraph still framed the DF/CFR dissociation as if both
+legs were live findings; D-37's recompute already resolved DF (matching alone
+explains it away), leaving only a nominal, test-dependent CFR residual --
+rewritten to say so, and to frame the proposed follow-up as testing whether
+even that one residual survives. **B4** the "Sample scope" paragraph in Ch7
+Limitations described a fabricated eligibility criterion ("at least 24 months
+of event history") that does not exist anywhere in the actual sampling code;
+replaced with the four real, already-known issues (38% researcher-judgement
+replacement rate, unrecoverable 300->341 extension provenance, 41 repos
+violating the Jan-2023 cutoff, 22 repos with <5 merged PRs). **B5** Ch1's
+Contribution 4 claimed a flat, dateless null ("as of the 2025-2026 observation
+period... does not produce statistically significant improvements in any of
+the four DORA dimensions"), which both mis-stated the observation window and
+contradicted the significant cross-sectional DF/CFR findings that D-37's
+recompute produced; rewritten to state the actual finding accurately: a
+cross-sectional association that only nominally survives confounder control,
+alongside a null within-repository causal (ITS) estimate over a median
+15-month post-adoption window -- the same framing already used in the
+Abstract and Ch7 Summary of Findings.
+
+*Investigated, found to be a false positive.* **B6** flagged Ch1's "extended
+January 2021-June 2026 panel" as contradicting Sec 3.4's "extended window of
+January 2022 to June 2026" for AI-signal detection. Verified directly (not
+just trusted either side): these are two genuinely different windows -- the
+ITS/DORA event-ingest panel (`mart_its_dataset`, confirmed 2021-01-01 to
+2026-06-30) vs. the AI-signal-detection search window (`WINDOW_START =
+"2022-01-01"` in `detect_ai_signals.py`). Ch1's own text already frames this
+correctly. No fix applied. The same investigation surfaced a real, unrelated
+minor error in Sec 6.6 (RQ3 predictor-window paragraph said "2021-06 to
+2026-07"; actual range, verified against `raw.pull_requests.merged_at` /
+`raw.bug_issues.closed_at`, is 2021-01 to 2026-06) -- fixed.
+
+*Fixed (non-blocking).* **N1** hand-typed `341` at 3 sites (Ch1 contribution
+list, Ch7 x2) -> `\SampleN`. **N2 (partial)** hand-typed `30.5\%`/`(104/341)`
+MTTR-missing figures and `71\%` backfill-adoption figure -> new claims
+`mttr_missing_n`/`mttr_missing_pct`/`backfill_adoption_rate_pct` (verified
+`mttr_missing_n=104` directly against `mart_dora_proxies.mttr_p50_hours is
+null`), plus the unprovenanced Ch7 "12-24 months" extended-window claim ->
+the already-verified Ch6 figure ("median 15 months, mean 19.8, IQR 13-22",
+independently re-checked via `mart_its_dataset`). **N7** both abstracts wrote
+`$p$=0.0001` for values whose source table actually bounds them `<0.0001`;
+fixed to `<` in both languages (4 sites). **N8** Greek abstract had
+`OR=6,45` where the macro-driven English value is `\OrHasReleases`=6.445;
+fixed to `OR=6,445`. **N12** Abbreviations table had `dbt` in the wrong
+alphabetical slot and was missing OLS, SMD, BIC, AIC, MNAR -- all five terms
+confirmed present and defined in-body first; added, `dbt` repositioned.
+**N14** Ch1 Sec 1.5 (Dissertation Structure) named only Ch6 as discussing
+limitations, omitting that Ch7 Sec 7.2 also does; reworded to credit both.
+
+*Fixed (non-blocking, hypothesis grounding/adjudication).* **N6** Ch1's five
+hypotheses (H1-H5) had no in-chapter pointer to their literature grounding,
+which actually lives in Ch2; added a forward-reference paragraph after the
+hypothesis list pointing to Sec 2.2 (`sec:oss-quality-measurement`, new label)
+for H1/H2/H4 and Sec 2.4 (`sec:ai-productivity`, new label) for H5, noting H3
+is exploratory rather than literature-derived. **N5** Ch7's Summary of
+Findings adjudicated H2, H3, and H5 but never explicitly named H1 or H4 (both
+already adjudicated in Ch5 Sec 5.5 / Appendix A: H1 refuted, H4 partially
+supported) -- added one sentence naming both outcomes with a cross-reference
+to the full adjudication.
+
+*Verified clean, propagated to paper-draft.* `paper-draft/main.tex` was
+checked for the same stale-content patterns; only one hit (`main.tex:365`,
+same hand-typed `71\%` backfill figure) -- fixed to `\BackfillAdoptionRatePct`
+for consistency, since paper-draft already `\input`s `claims.tex`.
+`defense-deck/main.tex` had no hits for any of this round's fixed patterns.
+
+*Not fixed, logged as open decisions.* **B8** body word count (Ch1 through
+Conclusions + bibliography, excluding front matter and appendices, measured
+by extracting that exact line range) is 19,917 words by `detex`, consistent
+with the examiner's 19,365-20,027 estimate -- against a 13,000-15,000 target
+in REQUIREMENTS.md. This is a scope decision (which sections to cut, and
+whether the target itself should be renegotiated given how much substantive
+methodological material has accumulated since D-29's original 11,570-word
+measurement), not a unilateral edit -- flagged to the user rather than acted
+on. **N3 (partial)** Ch7 Research Limitations still omits the 5 pipeline
+defects found/fixed across D-30-D-37, the composite-score CFR tie-block
+residual, and fuller sampling-disclosure detail (power/serial-correlation/
+multiplicity coverage was added in-session; the rest deferred, since it would
+add words directly against the B8 constraint above). **N4** Ch7 has only 1
+citation across 145 lines and no practitioner-facing recommendations (only
+research-agenda items) -- deferred for the same reason: fixing it properly
+means adding, not cutting, content. **N9** Greek abstract omits the
+pre-registration-deviation disclosure the English abstract has -- deprioritised
+given the 400-word cap was already a three-round fight to satisfy; adding it
+would require cutting something else first. **N10** the two abstracts are not
+full 1:1 translations -- partially improved incidentally by this round's other
+fixes, not systematically addressed. **N13** cover page reads "Pafos, July
+2026," which is already stale (today is 2026-09-12) -- no actual submission
+date is documented anywhere in PROGRESS.md/DECISIONS.md, so guessing one would
+just trade one stale placeholder for another; left for the user to set when
+the real date is known.
+
+*Verification.* Rebuilt twice (`latexmk -pdf`), both times zero undefined
+references/citations/labels; final build is 80 pages (was 79). `claims.yaml`
+gained 3 new entries (`mttr_missing_n`, `mttr_missing_pct`,
+`backfill_adoption_rate_pct`), regenerated via `gen_claims.py` to 86 macros.
+`check_thesis.py all`: 49/49 claims verified, clean build, clean notebook.
+Both abstracts re-measured by both required methods after all edits settled:
+EN 376/371 words (texcount/detex), GR 400/386 -- both within the 250-400
+range, GR now at its ceiling by texcount and should not absorb any more
+content (e.g. N9's deferred fix) without a further cut elsewhere. `paper-draft`
+rebuilds clean (5pp, unchanged). `defense-deck` not rebuilt (no fixed content
+applied to it).

@@ -288,15 +288,15 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
 
 | Chapter | Last examined | Grade | Top open fix |
 |---|---|---|---|
-| Front matter | 2026-08-09 (build check only) | — | pagination scheme vs guide (roman from validity page) |
-| 1 Introduction | 2026-08-09 (partial, w/ Ch2) | B on #6 | "Six hypotheses" vs five listed (line ~443); H1/H2/H4 lack lit grounding |
+| Front matter | 2026-09-12 D-38 (first full independent exam) | — (B7 page-order defect fixed and confirmed by rebuild; not yet independently re-examined) | N13: cover date "Pafos, July 2026" stale (today 2026-09-12), no real submission date documented — needs user decision |
+| 1 Introduction | 2026-09-12 D-38 (first full independent exam) | — (B5 fixed: Contribution 4 rewritten to match D-37's actual dissociation finding; N1/N6/N14 fixed — not yet independently re-examined) | none blocking; N9/N10-adjacent translation asymmetry with Greek abstract not fully closed |
 | 2 Literature Review | 2026-08-15 examiner #4 | **A** on #2 (FIRST A) · **A** #6 · B #1(capped) | confirming session #5 pending (A twice = "outstanding"); 3 watch-items in Report 4 |
 | 3 Methodology | 2026-09-10 D-37 fix round (post-D-36); **not independently examined since** | — (all 3 grade-relevant pipeline defects fixed; §3.4/§3.5 rewritten yet again for the fix — grade unknown until a fresh exam) | D-37 fixed all 3 Open Item 21 defects (CFR matching, ecosystem backfill, RQ3 window) and rewrote §3.4/§3.5/§3.6/§3.7 accordingly. Largest single-session change to this chapter; a confirming exam is due |
 | 4 Data & Pipeline | 2026-09-10 D-37 fix round (post-D-36); **not independently examined since** | — (Table 4.2 ecosystem distribution rewritten, no more Unknown row — grade unknown until a fresh exam) | D-37 updated the ecosystem distribution table and DORA Proxy Stability's CFR-degeneracy numbers (81.5%→62.5%) |
 | 5 Results | 2026-09-10 D-37 fix round (post-D-34); **not independently examined since** | — (extensive rewrite of RQ1-RQ4 — grade unknown until a fresh exam) | D-37's recompute changed the central RQ4 finding (DF's matched significance now fully explained by matching; CFR survives only nominally, not under the stricter paired test) and rewrote GMM/LASSO/RF/H1/H4 sections for RQ2/RQ3. This is the largest single-session change to Ch5 since D-30; the D-34-era B/C grades on #4/#6 should be treated as stale, not current |
 | 6 Discussion | 2026-09-10 D-37 fix round (post-D-34); **not independently examined since** | — (§6.3 mechanism (a) and the DF/CFR-weighting paragraph both rewritten around the retired gamma_lose framing — grade unknown until a fresh exam) | D-37 rewrote the Rosenbaum-fragility argument entirely: both DF and CFR are now matched nulls at Γ=1, not fragile-but-significant findings, which changes mechanism (a)'s own evidence. The D-34-era B grades should be treated as stale, not current |
-| 7 Conclusions | — | — | checked post-D-18 (no changes needed then); D-28 found and fixed a stale MTTR/external-tracker % in Research Limitations (was never number-free — still never formally examined) |
-| Abstracts EN/GR | — | — | rewritten post-D-18 (2026-08-26); word counts (250–400); native-reader check for Greek especially urgent now (D-18 added one hand-constructed Greek sentence) |
+| 7 Conclusions | 2026-09-12 D-38 (first full independent exam) | — (B2/B3/B4 fixed — stale "Three extensions" count, stale DF/CFR dissociation framing, fabricated sample-scope criterion; N5 H1/H4 adjudication added; N3 partially closed — pipeline-defect history and fuller sampling detail still omitted) | N4: only 1 citation in 145 lines, no practitioner-facing recommendations — deferred, adding content conflicts with B8's word-count overshoot |
+| Abstracts EN/GR | 2026-09-12 D-38 (first full independent exam) | — (B1 Greek trimmed from 455-482 to 400/386 words across 3 rounds; N7/N8 p-value and OR fixes — not yet independently re-examined) | N9: Greek omits the pre-registration-deviation disclosure the English abstract has; deferred since Greek is now at its 400-word ceiling |
 
 ## Open items (priority order)
 
@@ -314,7 +314,13 @@ Grades come ONLY from examiner sessions using docs/RUBRIC.md (A/B/C per criterio
    word count measured at ≈11,570, short of the 13,000–15,000 target by
    1,400–3,400 words**. This is a real open gap, not yet fixed: needs a
    decision on which chapter(s) to expand with substantive (non-filler)
-   content — see DECISIONS.md D-29.
+   content — see DECISIONS.md D-29. **Reversed by 2026-09-12 (D-38): body
+   now measured at 19,917 words — 5,000–7,000 words OVER the 13,000–15,000
+   target**, after the substantive methodology/results/discussion expansion
+   across D-30–D-37. Needs a scoping decision (which sections to trim, or
+   whether to renegotiate the target given how much is now genuinely
+   substantive) — not something to unilaterally cut. See DECISIONS.md D-38
+   (B8).
 3. **Claims macro migration**: abstract wired (2026-08-09); Results chapter still has
    literal numbers — migrate section by section, `mise run thesis-claims` after each.
 4. **Publication path** (required for 85+ band): draft EXISTS as of 2026-08-16 —
@@ -714,6 +720,37 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-09-12 (o)** — **D-38: first-ever independent examiner pass on the
+  never-graded chapters (Front matter, Ch1, Ch7, both Abstracts); fixed 2
+  blocking + 6 non-blocking findings, logged 4 more as open.** User asked to
+  "examine the never-graded chapters first" — every prior exam (D-30–D-37)
+  covered only Ch2–Ch6. Fixed: B1 (Greek abstract over the 400-word cap by
+  55–82 words, trimmed across 3 rounds to 400/386), B7 (front matter had
+  Acknowledgments in the wrong position vs REQUIREMENTS.md — moved after the
+  Greek abstract, before ToC; confirmed via rebuilt-PDF page dump), B5 (Ch1
+  Contribution 4 had a wrong window and a flat-null claim that contradicted
+  D-37's actual significant cross-sectional DF/CFR findings — rewritten to
+  match the Abstract/Ch7 framing), B2–B4 (Ch7: stale "Three extensions" count,
+  stale DF/CFR dissociation framing pre-dating D-37's recompute, a fabricated
+  sample-scope eligibility criterion), plus N1/N2/N5/N6/N7/N8/N12/N14
+  (SampleN/MTTR/backfill-rate macro-ization, H1/H4 adjudication added to Ch7
+  summary, hypothesis-grounding cross-references added to Ch1, p<0.0001 fix
+  in both abstracts, OR value fix in Greek, Abbreviations table gaps closed).
+  B6 ("2021 vs 2022 extended window" contradiction) investigated directly via
+  DuckDB + source code and confirmed a false positive — both windows are real
+  and distinct; the investigation surfaced and fixed an unrelated date-range
+  typo in §6.6. Propagated the backfill-rate macro fix to `paper-draft/main.tex`
+  (only file mirroring any of this round's fixed content; `defense-deck` had
+  no hits). Left open, flagged as decisions rather than unilateral edits: B8
+  (body word count now 19,917 by `detex`, vs. the 13,000–15,000 target —
+  needs a scoping decision, not a unilateral cut), N13 (cover date "Pafos,
+  July 2026" is stale but no real submission date is documented anywhere to
+  replace it with), N3/N4/N9/N10 remainder (would each add words, in direct
+  tension with the B8 overshoot). Rebuilt twice, 80pp, zero undefined
+  refs/citations; `check_thesis.py all` 49/49 claims green; both abstracts
+  re-measured post-edit (EN 376/371, GR 400/386, both methods) — Greek is now
+  at its word-count ceiling.
 
 - **2026-09-10 (n)** — **D-37: fixed all 3 remaining Open Item 21 pipeline
   defects together (CFR label matching, ecosystem backfill, RQ3

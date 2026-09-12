@@ -191,28 +191,6 @@ in the preparation of this dissertation.
 \end{tabular}
 
 % ============================================================
-% ACKNOWLEDGMENTS
-% ============================================================
-\newpage
-\begin{center}
-  {\large\bfseries Acknowledgments}\\[1.5cm]
-\end{center}
-
-\noindent
-I would like to express my sincere gratitude to my supervisor for their guidance,
-patience, and constructive feedback throughout the dissertation process. I am also
-grateful to the faculty of the MSc in Information Systems and Digital Innovation
-programme at Neapolis University Pafos for providing a rigorous academic environment
-and the methodological foundations that underpinned this research.
-
-\vspace{0.5cm}
-\noindent
-This research relied entirely on publicly available data from the GitHub platform and
-open-source tooling (DuckDB, dbt, Python, R). I am grateful to the developers and
-maintainers of these tools, and to the open-source communities whose public development
-activity forms the empirical basis of this study.
-
-% ============================================================
 % ENGLISH ABSTRACT
 % ============================================================
 \newpage
@@ -245,9 +223,9 @@ secondary predictors.
 For the AI adoption analysis (RQ4), we detected \AiReposN repositories with at least one AI
 tool signal across \AiChannelsN detection channels. A cross-sectional Mann-Whitney comparison found
 AI-signal repositories ranking significantly higher on Deployment Frequency
-($r_{rb}$\,=\,\MwuDfR, $p$\,=\,\MwuDfP) and composite performance
+($r_{rb}$\,=\,\MwuDfR, $p$\,$<$\,\MwuDfP) and composite performance
 ($r_{rb}$\,=\,\MwuCompR, $p$\,=\,\MwuCompP), and significantly worse on Change Failure Rate
-($r_{rb}$\,=\,\MwuCfrR, $p$\,=\,\MwuCfrP), with no difference on Lead Time or Mean Time
+($r_{rb}$\,=\,\MwuCfrR, $p$\,$<$\,\MwuCfrP), with no difference on Lead Time or Mean Time
 to Restore. After propensity score matching on observable confounders
 ($n$\,=\,\PsmPairsN matched pairs), all differences attenuated to
 non-significance except a nominal, uncorrected Change Failure Rate gap
@@ -285,12 +263,11 @@ interrupted time series, propensity score matching
   {\large\bfseries Περίληψη}\\[1cm]
 \end{center}
 \noindent
-Η παρούσα διατριβή εξετάζει κατά πόσον οι τέσσερις μετρικές \textlatin{DORA} (\textlatin{DevOps Research
-and Assessment}) --- Συχνότητα Ανάπτυξης (\textlatin{DF}), Χρόνος Προπορείας Αλλαγών (\textlatin{LT}), Ποσοστό
+Η παρούσα διατριβή εξετάζει κατά πόσον οι τέσσερις μετρικές \textlatin{DORA} ---
+Συχνότητα Ανάπτυξης (\textlatin{DF}), Χρόνος Προπορείας Αλλαγών (\textlatin{LT}), Ποσοστό
 Αποτυχίας Αλλαγών (\textlatin{CFR}) και Μέσος Χρόνος Αποκατάστασης (\textlatin{MTTR}) --- μπορούν να
-λειτουργήσουν ως αξιόπιστες μετρικές απόδοσης λογισμικού σε έργα ανοιχτού κώδικα (\textlatin{OSS}),
-και κατά πόσον η υιοθέτηση εργαλείων τεχνητής νοημοσύνης (ΤΝ) βελτιώνει αυτές τις
-μετρικές.
+λειτουργήσουν ως αξιόπιστες μετρικές σε έργα ανοιχτού κώδικα (\textlatin{OSS}),
+και κατά πόσον η υιοθέτηση εργαλείων τεχνητής νοημοσύνης (ΤΝ) τις βελτιώνει.
 
 \vspace{0.5em}
 \noindent
@@ -298,55 +275,48 @@ and Assessment}) --- Συχνότητα Ανάπτυξης (\textlatin{DF}), Χ�
 υπολόγισε μηνιαίους εκτιμητές και για τις τέσσερις μετρικές \textlatin{DORA} σε 341 αποθετήρια
 \textlatin{GitHub} από έξι οικοσυστήματα γλωσσών προγραμματισμού (\textlatin{Go}, \textlatin{Java}, \textlatin{JavaScript}, \textlatin{Python},
 \textlatin{Rust}, \textlatin{TypeScript}) για την περίοδο Ιανουαρίου 2023 έως Δεκεμβρίου 2024. Ο αλγόριθμος
-ομαδοποίησης \textlatin{GMM} (\textlatin{Gaussian Mixture Model}) ανακάλυψε ασθενή δομή τιέρ
+ομαδοποίησης \textlatin{GMM} ανακάλυψε ασθενή δομή τιέρ
 (\textlatin{Silhouette}\,=\,0,149), υποδηλώνοντας ότι η απόδοση \textlatin{DORA} στο \textlatin{OSS} σχηματίζει ένα
 συνεχές φάσμα αντί για διακριτές κατηγορίες.
 
 \vspace{0.5em}
 \noindent
 Η ανάλυση \textlatin{LASSO-penalized} τακτικής λογιστικής παλινδρόμησης ανέδειξε τη διάθεση
-κυκλοφοριών (\textlatin{has\_releases}, \textlatin{OR}\,=\,6,45) και την κανονικότητα κυκλοφοριών ως κυρίαρχους
-δομικούς παράγοντες πρόβλεψης της σύνθετης τιέρ (\textlatin{McFadden}~$R^2$\,=\,0,136), με την ηλικία
-του έργου και τον συντελεστή διακύμανσης του χρόνου κύκλου \textlatin{PR} ως δευτερεύοντες
-σημαντικούς παράγοντες· η αντίθεση \textlatin{Java}-\textlatin{Go} δεν επέζησε της κανονικοποίησης.
+κυκλοφοριών (\textlatin{has\_releases}, \textlatin{OR}\,=\,6,445) και την κανονικότητα κυκλοφοριών ως κυρίαρχους
+δομικούς παράγοντες πρόβλεψης της σύνθετης τιέρ (\textlatin{McFadden}~$R^2$\,=\,0,136).
 
 \vspace{0.5em}
 \noindent
-Για την ανάλυση υιοθέτησης ΤΝ (ΕΕ4), εντοπίστηκαν 181 αποθετήρια με τουλάχιστον
+Για την ανάλυση υιοθέτησης ΤΝ, εντοπίστηκαν 181 αποθετήρια με τουλάχιστον
 ένα σήμα εργαλείου ΤΝ μέσω 44 καναλιών ανίχνευσης (53,1\% του δείγματος). Η
 διατομική σύγκριση \textlatin{Mann-Whitney} έδειξε τα αποθετήρια με σήμα ΤΝ να
 κατατάσσονται σημαντικά υψηλότερα στη Συχνότητα Ανάπτυξης ($r_{rb}$\,=\,$-$0,370,
-$p$\,=\,0,0001) και, ασθενέστερα, στη σύνθετη απόδοση ($r_{rb}$\,=\,$-$0,138,
-$p$\,=\,0,0274),
-και σημαντικά χειρότερα στο \textlatin{CFR} ($r_{rb}$\,=\,+0,375, $p$\,=\,0,0001), χωρίς
+$p$\,$<$\,0,0001) και, ασθενέστερα, στη σύνθετη απόδοση, και σημαντικά χειρότερα στο
+\textlatin{CFR} ($r_{rb}$\,=\,+0,375, $p$\,$<$\,0,0001), χωρίς
 διαφορά στον Χρόνο Προπορείας ή τον Μέσο Χρόνο Αποκατάστασης. Μετά από αντιστοίχιση
-βαθμολογίας τάσης (\textlatin{PSM}, $n$\,=\,58 ζεύγη), οι διαφορές στη σύνθετη απόδοση,
-στον Χρόνο Προπορείας, και στη Συχνότητα Ανάπτυξης εξασθένησαν σε μη σημαντικές· μόνο
-η διαφορά στο \textlatin{CFR} ($p$\,=\,0,0411) παρέμεινε, σε μη διορθωμένο επίπεδο, και
-ένας αυστηρότερος ζευγαρωτός έλεγχος δείχνει ότι ούτε αυτή η διαφορά είναι σημαντική
-μετά την αντιστοίχιση --- η αντιστοίχιση σε παρατηρήσιμους συγχυτικούς παράγοντες
-εξηγεί πλέον πλήρως και τις δύο σχέσεις.
+(\textlatin{PSM}, $n$\,=\,58 ζεύγη), όλες οι διαφορές εξασθένησαν σε μη σημαντικές, εκτός
+από μια οριακή, μη διορθωμένη διαφορά στο \textlatin{CFR} ($p$\,=\,0,0411) που δεν
+επιβιώνει ούτε αυτή ενός αυστηρότερου ζευγαρωτού ελέγχου --- η αντιστοίχιση σε
+παρατηρήσιμους συγχυτικούς παράγοντες εξηγεί πλέον πλήρως και τις δύο σχέσεις.
 
 \vspace{0.5em}
 \noindent
 Η ανάλυση Ανακοπτόμενης Χρονοσειράς (\textlatin{ITS}) σε 49 αποθετήρια που πληρούσαν το
 προεγγεγραμμένο κριτήριο επιλεξιμότητας ($\geq$12 μήνες πριν και μετά την υιοθέτηση)
 δεν βρήκε σημαντική αλλαγή επιπέδου ή κλίσης σε καμία από τις τέσσερις διαστάσεις
-\textlatin{DORA}, συμπεριλαμβανομένων της Συχνότητας Ανάπτυξης και του \textlatin{CFR}.
-Ο Χρόνος Προπορείας παρουσίασε θετική αλλά μη σημαντική μεταβολή επιπέδου
+\textlatin{DORA}. Ο Χρόνος Προπορείας παρουσίασε θετική αλλά μη σημαντική μεταβολή επιπέδου
 ($\hat\beta_2$\,=\,+34,2 ώρες, 95\% ΔΕ\,[$-$3,9,\,+72,4], $p$\,=\,0,079). Δοκιμές
 τυχαιοποίησης \textlatin{placebo} ($N$\,=\,500) και ανάλυση ευαισθησίας επιβεβαίωσαν ότι το
 μηδενικό αποτέλεσμα δεν είναι τεχνητό.
 
 \vspace{0.5em}
 \noindent
-Αυτή η απόκλιση --- μια διατομική σχέση που επιβιώνει μόνο ονομαστικά του ελέγχου
-συγχυτικών παραγόντων, παράλληλα με μια αιτιώδη εκτίμηση εντός αποθετηρίου που δεν
-βρίσκει καμία επίδραση --- αποτελεί το κεντρικό μεθοδολογικό εύρημα: έως τα μέσα του
-2026, οι διατομικές, ακόμη και οι αντιστοιχισμένες, συγκρίσεις χρήσης εργαλείων ΤΝ στο
-\textlatin{OSS} δεν αποτελούν αξιόπιστο οδηγό για την αιτιώδη επίδρασή τους στην απόδοση
-παράδοσης λογισμικού. Ο αγωγός, το πρωτόκολλο μέτρησης και τα αντικείμενα
-προεγγραφής διατίθενται ανοιχτά για αναπαραγωγή.
+Αυτή η απόκλιση --- μια σχέση που επιβιώνει μόνο ονομαστικά του ελέγχου
+συγχυτικών παραγόντων, παράλληλα με μια αιτιώδη εκτίμηση που δεν
+βρίσκει καμία επίδραση --- αποτελεί το κεντρικό μεθοδολογικό εύρημα: οι διατομικές,
+ακόμη και οι αντιστοιχισμένες, συγκρίσεις χρήσης εργαλείων ΤΝ στο
+\textlatin{OSS} δεν αποτελούν αξιόπιστο οδηγό για την αιτιώδη επίδρασή τους. Ο αγωγός, το
+πρωτόκολλο μέτρησης και τα αντικείμενα προεγγραφής διατίθενται ανοιχτά.
 
 \vspace{1em}
 \noindent\textbf{Λέξεις-κλειδιά:} μετρικές \textlatin{DORA}, λογισμικό ανοιχτού κώδικα, \textlatin{DevOps},
@@ -354,6 +324,28 @@ $p$\,=\,0,0274),
 τάσης
 
 \selectlanguage{english}
+
+% ============================================================
+% ACKNOWLEDGMENTS
+% ============================================================
+\newpage
+\begin{center}
+  {\large\bfseries Acknowledgments}\\[1.5cm]
+\end{center}
+
+\noindent
+I would like to express my sincere gratitude to my supervisor for their guidance,
+patience, and constructive feedback throughout the dissertation process. I am also
+grateful to the faculty of the MSc in Information Systems and Digital Innovation
+programme at Neapolis University Pafos for providing a rigorous academic environment
+and the methodological foundations that underpinned this research.
+
+\vspace{0.5cm}
+\noindent
+This research relied entirely on publicly available data from the GitHub platform and
+open-source tooling (DuckDB, dbt, Python, R). I am grateful to the developers and
+maintainers of these tools, and to the open-source communities whose public development
+activity forms the empirical basis of this study.
 
 % ============================================================
 % TABLE OF CONTENTS / LISTS / ABBREVIATIONS
@@ -376,26 +368,31 @@ $p$\,=\,0,0274),
 \end{center}
 \begin{tabular}{@{}lp{11cm}@{}}
   \textbf{AI}   & Artificial Intelligence \\[0.3cm]
+  \textbf{AIC}  & Akaike Information Criterion \\[0.3cm]
   \textbf{API}  & Application Programming Interface \\[0.3cm]
+  \textbf{BIC}  & Bayesian Information Criterion \\[0.3cm]
   \textbf{CFR}  & Change Failure Rate \\[0.3cm]
   \textbf{CI}   & Confidence Interval \\[0.3cm]
   \textbf{CI/CD} & Continuous Integration / Continuous Delivery \\[0.3cm]
   \textbf{CV}   & Coefficient of Variation \\[0.3cm]
+  \textbf{dbt}  & data build tool \\[0.3cm]
   \textbf{DF}   & Deployment Frequency \\[0.3cm]
   \textbf{DORA} & DevOps Research and Assessment \\[0.3cm]
-  \textbf{dbt}  & data build tool \\[0.3cm]
   \textbf{GMM}  & Gaussian Mixture Model \\[0.3cm]
   \textbf{ITS}  & Interrupted Time Series \\[0.3cm]
   \textbf{LASSO} & Least Absolute Shrinkage and Selection Operator \\[0.3cm]
   \textbf{LT}   & Lead Time for Changes \\[0.3cm]
+  \textbf{MNAR} & Missing Not At Random \\[0.3cm]
   \textbf{MTTR} & Mean Time to Restore \\[0.3cm]
   \textbf{MWU}  & Mann-Whitney U test \\[0.3cm]
+  \textbf{OLS}  & Ordinary Least Squares \\[0.3cm]
   \textbf{OR}   & Odds Ratio \\[0.3cm]
   \textbf{OSS}  & Open-Source Software \\[0.3cm]
   \textbf{PR}   & Pull Request \\[0.3cm]
   \textbf{PSM}  & Propensity Score Matching \\[0.3cm]
   \textbf{RQ}   & Research Question \\[0.3cm]
   \textbf{SE}   & Standard Error \\[0.3cm]
+  \textbf{SMD}  & Standardised Mean Difference \\[0.3cm]
   \textbf{SQL}  & Structured Query Language \\[0.3cm]
   \textbf{URL}  & Uniform Resource Locator \\
 \end{tabular}
@@ -472,6 +469,13 @@ Five hypotheses were pre-registered in the dissertation proposal
     adoption relative to their pre-adoption baseline.
 \end{description}
 
+\noindent The literature grounding for each hypothesis is developed in
+Chapter~\ref{sec:litreview}: H1, H2, and H4 in \S\ref{sec:oss-quality-measurement}
+(pull-based development dynamics and ecosystem-level release behaviour), and H5 in
+\S\ref{sec:ai-productivity} (AI coding assistant productivity studies). H3 is an
+exploratory claim about the sample's cluster structure rather than a literature-derived
+directional prediction.
+
 \noindent A pre-registered decision rule was embedded in the proposal: if fewer than 30
 repositories met the ITS eligibility threshold (12 or more months of pre- and post-adoption
 data), RQ4 would be demoted from inferential to exploratory. Applied to the primary
@@ -493,16 +497,20 @@ This dissertation makes four contributions:
   \item A reproducible, openly available DORA proxy pipeline for OSS repositories
     (GitHub API $\to$ raw DuckDB tables $\to$ dbt transformation models $\to$
     analysis-ready marts).
-  \item An empirical characterisation of DORA distributions across 341 OSS repositories
+  \item An empirical characterisation of DORA distributions across \SampleN\ OSS repositories
     in six ecosystems, including, to the best of our knowledge, the first proxy
     stability analysis quantifying minimum event volumes.
   \item A systematic multi-method analysis of the AI tool adoption effect on DORA
     metrics using cross-sectional comparison, propensity score matching, event study,
     and interrupted time series designs.
-  \item The finding that, as of the 2025--2026 observation period, AI coding tool
-    adoption in OSS does not produce statistically significant improvements in any of
-    the four DORA dimensions---a result that stands in contrast to vendor productivity
-    claims and contributes a grounded empirical counterpoint to the emerging literature.
+  \item The finding that cross-sectional and even propensity-matched comparisons of
+    AI tool adoption in OSS are not a reliable guide to its causal effect on delivery
+    performance: a cross-sectional association (higher Deployment Frequency, worse
+    Change Failure Rate) only nominally survives confounder control, while a
+    within-repository causal estimate over a median 15-month post-adoption window
+    finds no significant effect on any of the four DORA dimensions---a dissociation
+    that stands in contrast to vendor productivity claims and contributes a grounded
+    empirical counterpoint to the emerging literature.
 \end{enumerate}
 
 \section{Dissertation Structure}
@@ -511,8 +519,9 @@ Chapter~\ref{sec:litreview} reviews prior work on DORA metrics, OSS quality meas
 and AI coding tool evaluation. Chapter~\ref{sec:methodology} describes the research
 philosophy, design, and statistical methods. Chapter~\ref{sec:pipeline} documents the
 data collection pipeline. Chapter~\ref{sec:results} presents findings for each research
-question. Chapter~\ref{sec:discussion} interprets the findings and discusses limitations.
-Chapter~\ref{sec:conclusion} concludes and identifies future work.
+question. Chapter~\ref{sec:discussion} interprets the findings and discusses methodological
+limitations. Chapter~\ref{sec:conclusion} concludes, expands on research limitations,
+and identifies future work.
 
 % ============================================================
 % CHAPTER 2: LITERATURE REVIEW
@@ -540,6 +549,7 @@ which developers are volunteers, CI/CD is optional, and version release is not t
 a product calendar is an open question this dissertation addresses empirically.
 
 \section{OSS Quality and Process Measurement}
+\label{sec:oss-quality-measurement}
 
 A body of prior work has attempted to measure quality and process efficiency in OSS using
 GitHub event data. \citet{rahman2013} demonstrated that process
@@ -614,6 +624,7 @@ side---to estimate trend parameters reliably \citep{penfold2013}. The 12-month
 pre/post eligibility threshold used in this dissertation exceeds this minimum.
 
 \section{AI Coding Tools and Developer Productivity}
+\label{sec:ai-productivity}
 
 The deployment of large-language-model-based coding assistants at scale is recent enough
 that rigorous empirical evaluation is sparse. The most-cited evidence is a single
@@ -1719,7 +1730,7 @@ Across \AiChannelsN\ detection channels spanning three categories (21 file-based
 Gemini Code Assist reviewer, or explicit Claude/Gemini/Copilot workflow files).
 The remaining \TierTwoN\ were Tier-2 (broader co-authorship patterns). An earlier
 pipeline run never scanned 41 of the 341 sample repositories at all (a coverage gap,
-not a design choice); backfilling them found 29/41 (71\%) to be adopters, a higher
+not a design choice); backfilling them found 29/41 (\BackfillAdoptionRatePct\%) to be adopters, a higher
 rate than any ecosystem in the originally-scanned sample, confirming the gap was
 differential rather than random. All RQ4 results in this chapter reflect the
 backfilled, complete \SampleN-repository scan.
@@ -2540,7 +2551,7 @@ a design choice, but a coverage gap: those 41 repositories simply had zero rows 
 raw AI-signals table, and were consequently, silently, scored as non-adopters
 (\texttt{has\_ai\_signal\,=\,false} is indistinguishable in the downstream marts from
 ``never scanned''). Backfilling detection for exactly these 41 repositories found 29
-(71\%) to be adopters --- a higher rate than any single ecosystem in the originally-scanned
+(\BackfillAdoptionRatePct\%) to be adopters --- a higher rate than any single ecosystem in the originally-scanned
 sample, and the unscanned set itself was dominated by AI-tooling repositories
 (\texttt{anthropic-sdk-python}, \texttt{openai-python}, \texttt{cline}, \texttt{langgraph},
 and similar). This confirms the coverage gap was \emph{differential}, not random: the
@@ -2605,7 +2616,7 @@ produced it.
 D-37).} Four of the 18 RQ3 predictors --- \texttt{lead\_time\_cv},
 \texttt{release\_regularity}, \texttt{bug\_rate}, \texttt{pr\_volume\_cv} --- were
 computed in \texttt{mart\_predictor\_features.sql} over the full, unfiltered
-raw-table ingest history (approximately 66 months, 2021-06 to 2026-07), while the
+raw-table ingest history (approximately 66 months, 2021-01 to 2026-06), while the
 outcomes they predict (\texttt{composite\_score}, \texttt{performance\_tier}) are
 measured over exactly the 24-month primary window --- an undisclosed
 predictor/outcome window mismatch, compounded by \texttt{bug\_rate}'s hardcoded
@@ -2721,11 +2732,17 @@ methodological counterpoint to studies --- including within this dissertation's 
 weaker designs --- that would report an AI-performance association from an unmatched
 or loosely-tested comparison alone.
 
-The study also produces three substantive findings beyond the H5 adjudication. First,
-OSS DORA performance is a continuous spectrum, not a bimodal distribution with distinct
-elite and laggard tiers. Second, the dominant predictor of composite DORA performance
+The study also produces three substantive findings beyond the H5 adjudication, and
+these adjudicate the remaining hypotheses. First, OSS DORA performance is a continuous
+spectrum, not a bimodal distribution with distinct elite and laggard tiers, which
+supports H3. Second, the dominant predictor of composite DORA performance
 is release discipline---whether and how regularly a project uses GitHub Releases---not
-behavioural features like PR cycle time. Third, AI tool adoption in OSS crossed an
+behavioural features like PR cycle time, which refutes H2; ecosystem membership
+(H1: Rust/Go outperform Java on Deployment Frequency) is also refuted, while structural
+characteristics (H4: contributor count, star count) are only partially supported ---
+Log-Contributors predicts several individual DORA dimensions but does not survive
+LASSO selection in the composite model, and Log-Stars is never significant
+(Section~\ref{sec:rq3} gives the full adjudication). Third, AI tool adoption in OSS crossed an
 inflection point in late 2024/early 2025, with \PostWindowPct\% of detected adoptions post-dating
 the 2023--2024 DORA measurement window, an empirical observation about the timing of
 the AI tooling transition that may be of independent interest.
@@ -2738,10 +2755,14 @@ analysis is a randomised experiment. The ITS controls for pre-existing trends an
 levels but cannot rule out unmeasured confounders that change discontinuously at the
 adoption date (e.g., a simultaneous change in team size or project governance).
 
-\textbf{Sample scope:} the 341 repositories were drawn from six language ecosystems
+\textbf{Sample scope:} the \SampleN\ repositories were drawn from six language ecosystems
 by stratified random sampling with a substantial researcher-judgement component
-(Section~\ref{sec:sample}), toward active, public repositories with at least 24 months of
-event history. Smaller, newer, or non-English OSS communities---which may respond
+(Section~\ref{sec:sample}) --- 38\% of the automated draw was replaced by researcher
+judgement, and the process by which the sample was later extended from 300 to 341
+repositories is not recoverable from the current codebase. 41 of the 341 sampled
+repositories were created after the sample's own stated Jan-2023 availability cutoff,
+and 22 have fewer than five merged pull requests in the primary window
+(Section~\ref{sec:sample}). Smaller, newer, or non-English OSS communities---which may respond
 differently to AI tool adoption---are not represented. The ITS sub-sample of \ItsN\
 repositories is a further restriction to AI adopters with sufficient observation
 windows, and may not represent the full population of AI-adopting projects.
@@ -2750,7 +2771,7 @@ windows, and may not represent the full population of AI-adopting projects.
 Releases misses deployments that use alternative distribution channels (npm, PyPI,
 Cargo, container registries); PR cycle time conflates deliberate code maturation with
 review queue latency; hotfix rate depends on labelling discipline that varies across
-maintainer cultures; and MTTR is unavailable for 30.5\% of repositories (104/341) ---
+maintainer cultures; and MTTR is unavailable for \MttrMissingPct\% of repositories (\MttrMissingN/\SampleN) ---
 6 using external issue trackers entirely and a further 98 with no bug-labelled
 issues on GitHub at all. Measurement error in the outcomes attenuates estimated
 effects toward null.
@@ -2763,24 +2784,34 @@ classified as non-adopters. This \textit{observability gap} means the treatment 
 is a non-representative sample of AI users, biased toward teams that produce visible
 AI-generated artefacts. This is not a purely hypothetical concern: an earlier version of
 this pipeline additionally never scanned 41 sample repositories at all, and backfilling
-them (Chapter~\ref{sec:results}, \S\ref{sec:limitations}) found a 71\% adoption rate among
+them (Chapter~\ref{sec:results}, \S\ref{sec:limitations}) found a \BackfillAdoptionRatePct\% adoption rate among
 exactly the repositories the pipeline had been silently treating as non-adopters ---
 direct evidence that detection coverage gaps in this domain are differential, not random,
 and biased toward under-counting adoption rather than over-counting it.
 
+\textbf{Statistical power and inference.} The ITS at $N$\,=\,\ItsN\ is underpowered for
+small effect sizes (detects $d$\,$\approx$\,0.45--0.5 or larger; a well-powered design at
+$d$\,=\,0.3 would need approximately $N$\,=\,90), so a true small effect could go
+undetected regardless of the null result reported here. Its standard errors are also
+heteroscedasticity-consistent but not clustered at the repository level, leaving
+within-repository serial correlation --- the panel's dominant error-structure concern
+--- unaddressed, and its four outcomes are tested uncorrected while the cross-sectional
+battery uses a Bonferroni correction, an inconsistency in multiplicity policy rather
+than a deliberate design choice (Section~\ref{sec:limitations} discusses both).
+
 \section{Future Perspectives}
 
-Three extensions would substantially strengthen the evidence base established here.
+Four extensions would substantially strengthen the evidence base established here.
 
 \textbf{Extended observation window.} The current post-adoption observation period for
-most ITS repositories is 12--24 months. If AI tool benefits require organisational
+ITS repositories has a median of 15 months (mean 19.8, IQR 13--22). If AI tool benefits require organisational
 learning (establishing prompt engineering practices, adapting code review workflows),
 three or more post-adoption years may be required to detect an effect. A replication
 using the same pipeline on data through 2027--2028 would provide a more definitive test.
 
 \textbf{Survey integration.} Linking the pipeline outputs to self-reported AI tool
 usage data would allow the separation of visible-artefact adopters from IDE-only users.
-A developer survey targeting the 341 sample repositories, administered jointly with
+A developer survey targeting the \SampleN\ sample repositories, administered jointly with
 a follow-up data collection, would address the observability gap identified in the AI
 signal detection analysis.
 
@@ -2795,12 +2826,14 @@ representation.
 but the causal chain was not identified in the current data. A process study tracking
 PR volume, reviewer assignment, and comment density around adoption dates---for a set
 of repositories with confirmed AI adoption---would test the specific mechanism. The
-dissociation between the matched cross-sectional and ITS results on Deployment Frequency
-and Change Failure Rate is itself worth a dedicated follow-up: a design that combines
-matching \emph{and} within-repository trend control (e.g.\ a matched difference-in-
-differences estimator) could establish whether the matched associations reflect a real
-but slow-to-manifest effect, or residual selection on trajectory that neither design
-alone fully removes.
+dissociation between the cross-sectional and ITS results on Deployment Frequency and
+Change Failure Rate is itself worth a dedicated follow-up: matching alone already
+explains away the Deployment Frequency association and leaves only a nominal,
+test-dependent Change Failure Rate association (Section~\ref{sec:rq4}), so a design
+that combines matching \emph{and} within-repository trend control (e.g.\ a matched
+difference-in-differences estimator) could establish whether even that one residual,
+test-dependent signal reflects a real but slow-to-manifest effect, or is itself an
+artefact of which statistical test is applied to the matched pairs.
 
 \section{Epilogue}
 
@@ -2817,7 +2850,7 @@ null result is not a vindication of scepticism about AI tools in software develo
 survey evidence from users consistently reports productivity gains. But aggregate
 DevOps delivery metrics---which aggregate the output of many contributors across
 months of activity---appear to absorb AI adoption without a measurable step-change
-in throughput or stability, at least on the 12--24 month horizon available here. Whether
+in throughput or stability, at least on the median-15-month post-adoption horizon available here. Whether
 this reflects a measurement horizon problem, a heterogeneity problem, or a genuine
 absence of effect at the process level remains an open question.
 
