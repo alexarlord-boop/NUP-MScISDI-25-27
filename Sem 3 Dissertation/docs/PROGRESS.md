@@ -721,6 +721,19 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-09-12 (p)** — **D-39: defense deck got its first chart slides ever
+  (4 added), plus 2 stale RQ4 claims fixed that D-37's recompute never
+  propagated here.** User found the deck hard to follow with zero
+  visuals — every slide, including RQ4, was text/tables only. Added slides
+  reusing existing `analyses/*.png` figures for RQ2 (GMM spectrum) and RQ4
+  (naive comparison, PSM, ITS), turning one dense RQ4 frame into a 4-slide
+  walkthrough. Found while editing: the RQ4 table still said "DF, CFR still
+  significant after matching" and hand-typed stale Rosenbaum Γ values,
+  contradicting the correct macro-driven numbers on the very next slide, plus
+  the same fabricated "≥24-month" criterion already fixed as D-38's B4 in the
+  dissertation — all three corrected. Deck rebuilds clean, 28pp (was 24). See
+  DECISIONS.md D-39.
+
 - **2026-09-12 (o)** — **D-38: first-ever independent examiner pass on the
   never-graded chapters (Front matter, Ch1, Ch7, both Abstracts); fixed 2
   blocking + 6 non-blocking findings, logged 4 more as open.** User asked to

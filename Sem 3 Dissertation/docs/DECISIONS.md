@@ -2396,3 +2396,50 @@ range, GR now at its ceiling by texcount and should not absorb any more
 content (e.g. N9's deferred fix) without a further cut elsewhere. `paper-draft`
 rebuilds clean (5pp, unchanged). `defense-deck` not rebuilt (no fixed content
 applied to it).
+
+---
+
+**D-39 · Defense deck: added 4 chart slides (previously zero images in the
+entire deck) and fixed 3 stale/wrong RQ4 claims left behind by D-37's
+recompute.** User asked to make the deck "more visually explanatory" because
+the research was hard to grasp from it. The deck (`defense-deck/main.tex`)
+had no `\includegraphics` anywhere -- every slide, including the central
+RQ4 causal-inference argument, was text and tables only. Added 4 new slides
+reusing existing, already-current `analyses/*.png` figures (no new plots
+generated): RQ2 gets `gmm_cluster_profiles.png` (visual evidence for "weak
+separation / continuous spectrum"); RQ4 gets three new slides in sequence --
+`h5_cross_sectional.png` (naive comparison), `psm_results.png` (matching
+collapses DF/LT/Composite, not CFR), `its_panel_results.png` (all 4
+dimensions null at N=49) -- turning one dense table-plus-alertblock frame
+into a walk-through. Deliberately did not reuse `composite_scores.png` or
+`rf_feature_importance.png`: both still carry the stale "N=300" plot title
+documented as a known, deliberately-deferred issue in D-37's own notes, and
+using them here would visually contradict the \SampleN=341 stat spoken on
+the surrounding slides.
+
+While rewriting the RQ4 frame to make room, found it was substantively
+stale, not just visually thin: the summary table still said "DF, CFR still
+significant after matching" (actually DF is fully explained by matching,
+$p$=0.235; only CFR persists nominally, $p$=0.041 -- this is the exact same
+correction D-37 already made in the dissertation and paper-draft, just never
+propagated to this file), the Rosenbaum row hand-typed stale
+$\Gamma_{\text{lose}}$=1.28/1.55 (current macro values: \GammaDfBetter=1.07,
+\GammaCfrWorse=1.27 -- the "Why Trust the ITS Null" frame two slides later
+already had the correct macro-driven numbers, so the two frames disagreed
+with each other), and the alertblock said "matching does not fully explain
+the DF/CFR association" where D-37's actual finding is that matching *does*
+fully explain DF. Also found and fixed, in Threats to Validity, the same
+fabricated "$\geq$24-month" eligibility criterion already identified and
+fixed in the dissertation as D-38's B4 -- replaced with the real, disclosed
+figure (38% of ecosystem labels needed a researcher judgement call).
+
+*Verification.* Rebuilt (`latexmk -pdf`, 28pp, up from 24): zero undefined
+references, citations, or missing files. Tightened the RQ4 table/alertblock
+text (switched to `\scriptsize`, cut redundant clauses) after the first
+rebuild's overfull-vbox warning on that frame reached 53pt; re-rebuilt clean,
+remaining overfull warnings (all <30pt) are pre-existing and unchanged from
+before this session's edits. Rendered the 4 new slides to PNG via
+ImageMagick/Ghostscript and inspected each visually -- text legible, images
+sized within frame margins, no clipping. `dora-oss-dbt` claims/build/notebook
+untouched by this round (`check_thesis.py all` still 49/49 green) since only
+`defense-deck/main.tex` changed.

@@ -150,6 +150,16 @@
   \end{alertblock}
 \end{frame}
 
+\begin{frame}{RQ2 --- What ``Weak Separation'' Looks Like}
+  \begin{center}
+    \includegraphics[width=0.92\textwidth]{../dora-oss-dbt/analyses/gmm_cluster_profiles.png}
+  \end{center}
+  \footnotesize Each faint line is one repository's profile across the four
+  DORA dimensions; the bold line is the cluster mean. The two clusters cross
+  and overlap on every dimension except CFR --- there is no clean gap to
+  point to.
+\end{frame}
+
 % ----------------------------------------------------------------
 \section{RQ3 — Predictors of Tier}
 
@@ -190,17 +200,18 @@
   (\AiRatePct\%) — but \textbf{\PostWindowPct\% of adoptions post-date} the
   primary DORA window. Four analytic approaches, diverging by design:
   \begin{center}
-    \footnotesize
+    \scriptsize
     \begin{tabularx}{\textwidth}{lXr}
       \toprule
       \textbf{Design} & \textbf{Result} & \textbf{Verdict} \\
       \midrule
       Cross-sectional MWU ($n$=341) & Composite/DF \emph{higher}, CFR
         \emph{worse} for AI repos; LT/MTTR ns & mixed \\
-      PSM (\PsmPairsN\ matched pairs) & DF, CFR still significant after
-        matching; Composite/LT attenuate & mixed \\
-      Rosenbaum sensitivity & DF/CFR matched findings are \emph{fragile}
-        ($\Gamma_{\text{lose}}$=1.28/1.55); LT sturdiest null ($\Gamma\geq$1.52) & fragile \\
+      PSM (\PsmPairsN\ matched pairs) & DF/Composite/LT attenuate to ns
+        ($p$=\PsmDfP\ for DF); CFR persists, nominal only ($p$=\PsmCfrP) & mostly gone \\
+      Rosenbaum sensitivity & DF, CFR both matched nulls at $\Gamma$=1;
+        flip with modest hidden bias ($\Gamma^{*}$=\GammaDfBetter/\GammaCfrWorse);
+        LT sturdiest ($\Gamma\geq$1.60) & null at $\Gamma$=1 \\
       ITS (\ItsN\ repos, \ItsObsN\ obs.) & All 4 dimensions null,
         \emph{including DF and CFR}; LT
         \textbf{\ItsLtLevel\ h} ($p$=\ItsLtP, wrong direction) & null \\
@@ -208,10 +219,40 @@
     \end{tabularx}
   \end{center}
   \begin{alertblock}{H5: Not supported by the causal design}
-    Matching does not fully explain the DF/CFR association — but the causal
-    ITS design, controlling for each repo's own trend, finds nothing on any
-    dimension. That dissociation is the finding.
+    Matching alone already explains away DF; only a nominal, test-dependent
+    CFR gap survives it. The causal ITS design finds nothing on any
+    dimension either. That dissociation is the finding.
   \end{alertblock}
+\end{frame}
+
+\begin{frame}{RQ4 --- The Naive Comparison}
+  \begin{center}
+    \includegraphics[width=0.92\textwidth]{../dora-oss-dbt/analyses/h5_cross_sectional.png}
+  \end{center}
+  \footnotesize AI-signal repos (green, $n$=\AiReposN) vs.\ non-AI repos
+  (grey) on Deployment Frequency rank and Composite score: higher DF
+  ($p<$\MwuDfP) and worse CFR ($p<$\MwuCfrP, not shown) for AI-signal repos;
+  composite weakly higher ($p$=\MwuCompP). Read alone, this looks like a
+  real effect.
+\end{frame}
+
+\begin{frame}{RQ4 --- Matching Cleans Most of It Up}
+  \begin{center}
+    \includegraphics[width=0.92\textwidth]{../dora-oss-dbt/analyses/psm_results.png}
+  \end{center}
+  \footnotesize Pairing each AI-signal repo with its closest statistical twin
+  on 8 observable traits (\PsmPairsN\ pairs): the DF, Lead Time, and
+  Composite gaps all collapse toward zero. Only CFR does not.
+\end{frame}
+
+\begin{frame}{RQ4 --- The Test That Can't Be Fooled by ``Different Kind of Repo''}
+  \begin{center}
+    \includegraphics[width=0.72\textwidth]{../dora-oss-dbt/analyses/its_panel_results.png}
+  \end{center}
+  \footnotesize Interrupted Time Series compares each repo only to its own
+  pre-adoption trend. Across \ItsN\ eligible repositories: no significant
+  level or slope change, on any of the four dimensions --- including the one
+  (CFR) that survived matching.
 \end{frame}
 
 \begin{frame}{Why Trust the ITS Null?}
@@ -272,8 +313,8 @@
       discontinuous unmeasured confounders.
     \item[Statistical conclusion] \PostWindowPct\% of AI adopters
       post-date the primary window; ITS underpowered for $d<0.5$.
-    \item[External] Stratified random sample with a researcher-judgement
-      component (active, $\geq$24-month, 6-ecosystem);
+    \item[External] Stratified random sample across 6 ecosystems with a
+      substantial researcher-judgement component (38\% of ecosystem labels);
       does not generalise to small/new/non-English OSS communities.
   \end{description}
 \end{frame}
