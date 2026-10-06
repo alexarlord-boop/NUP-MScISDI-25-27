@@ -730,7 +730,24 @@ opinions on conflict.
 
 ## Session log (newest first)
 
-- **2026-10-06** — Defense postponed; ~3 months of runway. Reframed open
+- **2026-10-06 (b)** — **Roadmap Phase 0 done: compressed §6.6/§7.2
+  duplication into a new Appendix F, recovering 1,250 body words (19,917 →
+  18,667) without deleting content** — user's explicit instruction was
+  compress/relocate, not delete. Six already-fixed defects previously
+  narrated in full forensic detail in §6.6 are now one ~195-word summary
+  paragraph there, with the original prose moved near-verbatim to Appendix F
+  ("Pipeline Defect History"); §7.2 cut from 5 paragraphs to 1 summary +
+  the unique Sample-scope paragraph, cross-referencing §6.6 instead of
+  restating it. Checked all 14 `\ref{sec:limitations}` cross-references
+  still resolve to relevant content post-cut; fixed one positional wording
+  dependency ("immediately above") that broke under reordering. Smaller
+  word-count win than hoped (1,250 of an estimated 2,000–2,500) — B8's
+  overshoot is reduced, not closed; Ch5-vs-Appendix-E is the next candidate
+  if more is needed (ROADMAP.md Phase 0, unchecked). Rebuilt (80pp,
+  unchanged — relocated not cut), `check_thesis.py all` 49/49 green. See
+  DECISIONS.md D-40.
+
+- **2026-10-06 (a)** — Defense postponed; ~3 months of runway. Reframed open
   items into a phased plan: confirmed by direct code/text read (not just
   reasoning from memory) that §6.6/§7.2 substantially duplicate each other
   and that §6.6 spends ~1,500–2,000 words narrating already-fixed defect

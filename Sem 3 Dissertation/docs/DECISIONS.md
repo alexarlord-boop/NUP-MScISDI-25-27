@@ -2443,3 +2443,59 @@ ImageMagick/Ghostscript and inspected each visually -- text legible, images
 sized within frame margins, no clipping. `dora-oss-dbt` claims/build/notebook
 untouched by this round (`check_thesis.py all` still 49/49 green) since only
 `defense-deck/main.tex` changed.
+
+---
+
+**D-40 · Roadmap Phase 0: compressed the §6.6/§7.2 duplication into a new
+appendix, recovering ~1,250 body words without deleting any content.**
+Defense postponed (see D-39's follow-up), 3 months of runway now exists;
+`docs/ROADMAP.md` phases the remaining work, starting with this cut since it
+was lowest-risk. User's explicit instruction: compress, don't delete
+outright — move full detail to an appendix if that reads better than
+cutting it, rather than just pointing out to the external `DECISIONS.md` log
+(which isn't part of the submitted document).
+
+*What moved.* Six already-fixed defects previously narrated in full forensic
+detail in §6.6 Methodological Limitations (composite-score null-handling,
+DF denominator D-30, AI-signal coverage gap D-30, RQ3 predictor/outcome
+window mismatch D-37, CFR exact-match label semantics D-37, ecosystem-Unknown
+misassignment D-37) were compressed in §6.6 to one ~195-word paragraph
+naming each defect and its headline before/after numbers, with the full
+original prose (near-verbatim, all numbers preserved) relocated to a new
+Appendix F, "Pipeline Defect History" (`\label{app:defects}`). The
+Predictor-selection-stability paragraph was similarly compressed in place
+(kept its standing caveat about coefficient precision; moved the row-order/
+tie-breaking forensic detail to the same appendix). §7.2 Research
+Limitations in Ch7 was cut from 5 full paragraphs to 1 summary paragraph +
+the (kept, unique) Sample-scope paragraph, with a cross-reference back to
+§6.6/Appendix F instead of re-deriving the same content in different words.
+
+*Verified before cutting, not assumed.* Checked every `\ref{sec:limitations}`
+cross-reference in the document (14 sites) against what actually remained in
+§6.6 after compression, to make sure no pointer now dangles or supports a
+claim the compressed text no longer makes — all 14 still resolve to relevant
+content. One wording fix needed: "per the coverage-gap finding immediately
+above" (Single-signal detection ambiguity paragraph) no longer had the
+coverage-gap content immediately above it after consolidation, changed to
+"noted above." Confirmed the multiplicity-policy-inconsistency fact cut from
+§7.2's "Statistical power and inference" paragraph already exists
+independently in Ch3's ITS methodology section (line ~1081) before cutting
+it, so nothing was lost.
+
+*Result.* Body word count (Ch1 through Conclusions + bibliography, same
+`detex`-only measurement method as D-38 for direct comparability): 19,917 ->
+18,667, a reduction of 1,250 words -- smaller than the ~2,000-2,500 initially
+estimated, so the overshoot against the 13,000-15,000 target (B8) is reduced,
+not closed; a second pass (Ch5 per-dimension OLS prose vs. Appendix E, flagged
+but not yet checked) may find more. Page count unchanged at 80pp, as expected
+-- this relocated content into a new appendix rather than deleting it, so
+total document length didn't drop, only the body-only metric REQUIREMENTS.md
+actually constrains.
+
+*Verification.* Rebuilt twice (new cross-chapter label needs a second pass to
+resolve): zero undefined references, citations, or labels.
+`check_thesis.py all`: 49/49 claims verified, clean build, clean notebook.
+One macro (`MttrMissingN`) went unused when its only call site was cut from
+§7.2; restored by adding the exact missing-repo count back alongside the
+percentage in the new §7.2 summary paragraph, keeping both macros load-bearing
+rather than leaving an orphaned claim.

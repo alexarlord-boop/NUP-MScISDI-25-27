@@ -2495,71 +2495,26 @@ tracker projects. Measurement error in the outcomes attenuates estimated effects
 null, so the ITS null result is consistent with a true null and with attenuation from
 measurement noise.
 
-\textbf{Composite-score null-handling.} The composite score and performance tier
-combine four per-dimension percentile ranks, with missing dimensions (a repository
-with zero in-window merged pull requests has undefined Lead Time and Change Failure
-Rate; a repository with no closed bug issues has undefined MTTR) intended to be
-treated as neutral (rank 0.5) rather than penalised or rewarded. The original
-implementation used \texttt{percent\_rank() over (order by ... desc nulls last)},
-which does not actually return null for null-valued rows --- it ranks them as a
-single tied block placed at the highest-rank end of the ordering, the opposite of
-neutral. This silently inflated the composite score for the 6 repositories with no
-in-window pull requests (their undefined Lead Time and CFR ranks scored near-best,
-$\approx$0.98, instead of neutral) and, to a lesser extent, the 104 repositories with
-no bug-issue MTTR signal ($\approx$0.70 instead of neutral). The practical
-consequence reached this dissertation's own descriptive narrative: the previously
-reported top-ranked repository, facebook/flow, had zero merged pull requests in the
-primary window, and its \#1 ranking was entirely an artefact of this bug rather than
-genuine delivery performance. The fix ranks each dimension only over its own
-non-null population and then coalesces the genuinely absent rank to 0.5, matching
-the implementation's own documented intent. Correcting it changed the composite
-score and tier for approximately 30\% of the sample; every headline number in this
-dissertation reflects the corrected computation, and the practical effect on
-RQ2--RQ4's substantive conclusions was verified rather than assumed (Section~\ref{sec:rq2},
-Section~\ref{sec:rq3} and Section~\ref{sec:rq4} report the corrected values throughout).
-This is disclosed here as a limitation of the original implementation rather than of
-the corrected one: it is the kind of construct-validity defect that a percentile-rank
-composite is structurally exposed to whenever component dimensions can be
-legitimately undefined, and future extensions of this proxy design should treat
-null-handling as a first-class design decision, not an implementation detail.
-
-\textbf{Deployment Frequency denominator (D-30).} Deployment Frequency is documented
-throughout this dissertation as releases per calendar month, but the original
-implementation computed it as \texttt{total\_releases / months\_with\_releases} ---
-i.e.\ averaged only over months in which at least one release occurred, since the
-underlying release-cadence model has no zero-fill for release-inactive months. This is
-not the same quantity: 328 of 341 sample repositories (96\%) have fewer than 24
-release-active months in the 24-month primary window, so a repository that ships in
-occasional bursts (e.g.\ 8 releases in a single month, 0 for the rest of the window)
-scored a DF of 8.0 rather than the intended $8/24\approx0.33$. Correcting the
-denominator to the full 24-month window changed Deployment Frequency for the same 328
-repositories, changed the composite score (Spearman $\rho$\,=\,0.954 vs.\ the
-pre-correction values) and performance tier (17.3\% of repositories, 59/341) for a
-smaller but still material fraction of the sample than the null-handling fix above, and
-propagated into every RQ2/RQ3 result that depends on Deploy Frequency or the composite
-score, including the LASSO/RF/OLS coefficients in Section~\ref{sec:rq3} and the GMM
-clustering in Section~\ref{sec:rq2} (cluster membership itself was unaffected by this
-specific fix at the time: 182/55; the cluster split has since changed to 124/113
-under the D-37 CFR label-matching fix, a different and unrelated change,
-Section~\ref{sec:rq2}).
-As with the null-handling fix, this is disclosed as a limitation of the original
-implementation, now corrected throughout.
-
-\textbf{AI-signal detection coverage gap (D-30).} An earlier iteration of this pipeline
-never ran AI-signal detection against 41 of the 341 sample repositories at all --- not
-a design choice, but a coverage gap: those 41 repositories simply had zero rows in the
-raw AI-signals table, and were consequently, silently, scored as non-adopters
-(\texttt{has\_ai\_signal\,=\,false} is indistinguishable in the downstream marts from
-``never scanned''). Backfilling detection for exactly these 41 repositories found 29
-(\BackfillAdoptionRatePct\%) to be adopters --- a higher rate than any single ecosystem in the originally-scanned
-sample, and the unscanned set itself was dominated by AI-tooling repositories
-(\texttt{anthropic-sdk-python}, \texttt{openai-python}, \texttt{cline}, \texttt{langgraph},
-and similar). This confirms the coverage gap was \emph{differential}, not random: the
-missing repositories were disproportionately likely to be true adopters, so treating them
-as non-adopters would have biased every RQ4 comparison in this chapter toward finding AI
-adoption \emph{worse} than it is, not toward the null. All results in this dissertation
-reflect the corrected, complete \SampleN-repository scan; this is recorded here as a
-limitation of the detection pipeline's own operational history, not of the final numbers.
+\textbf{Measurement defects found and corrected during development.} Six defects were
+identified and corrected through this project's iterative verification process, each
+independently re-verified and each triggering a full pipeline recompute; full
+before/after quantification, dates, and propagation paths are in
+Appendix~\ref{app:defects}. In summary: a \texttt{percent\_rank()} null-handling bug
+scored structurally-missing dimensions as best-in-sample rather than neutral,
+materially changing the composite score and tier for approximately 30\% of the sample;
+a Deployment Frequency denominator averaged only over release-active months rather
+than the full window, affecting 328 of 341 repositories; a coverage gap left 41
+repositories entirely unscanned for AI-signal detection, which would have biased every
+RQ4 comparison toward finding AI adoption \emph{worse} than it is had it gone
+uncorrected (backfilling found a \BackfillAdoptionRatePct\% adoption rate among
+exactly these 41, higher than any originally-scanned ecosystem); an undisclosed window
+mismatch left four RQ3 predictors computed over the full ingest history while the
+outcomes they predict are measured over the 24-month primary window; an exact-match
+Change Failure Rate label missed 4.4$\times$ as many genuine hotfix PRs as the
+corrected case-insensitive match, reducing the share of repositories with
+CFR\,=\,0 from 81.5\% to 62.5\%; and an ecosystem-assignment gap silently inflated the
+regression models' Go baseline from 63 true-Go repositories to 104. Every headline
+number in this dissertation reflects the corrected pipeline throughout.
 
 \textbf{Temporal mismatch.} The \PostWindowPct\% post-window adoption rate means the cross-sectional
 H5 analysis is largely comparing the pre-adoption performance of AI early adopters to
@@ -2571,8 +2526,8 @@ the full \AiReposN\ AI-signal set.
 on the basis of a single \texttt{claude\_coauth} or \texttt{copilot\_coauth\_vs}
 match may be misclassified (3 of 7 Category-C repositories were unconfirmed on manual
 inspection). Misclassification of AI adopters as non-adopters (and vice versa) induces
-\emph{some} attenuation toward null, but --- per the coverage-gap finding immediately
-above --- this cannot be assumed non-differential: the one case where this dissertation
+\emph{some} attenuation toward null, but --- per the AI-signal coverage-gap finding
+noted above --- this cannot be assumed non-differential: the one case where this dissertation
 can actually measure whether misclassified repositories differ systematically from
 correctly-classified ones (the 41 backfilled repositories) shows they do, and in the
 direction that biases estimates toward the null. Any residual, unrecoverable
@@ -2586,80 +2541,17 @@ AI-signal detection (above) raised the achieved $N$ from 35 to \ItsN\ but this r
 below that target. The current sample provides power for effects of approximately
 $d$\,=\,0.45--0.5 or larger.
 
-\textbf{Predictor-selection stability.} The LASSO and Random Forest results
-(Section~\ref{sec:rq3}) originally depended on the row order in which repositories
-were passed to the cross-validated LASSO fit and the stratified train/test split,
-because at the time this was found, 144 of the 341 repositories (42\%) shared an exact
-tied composite score and
-the query feeding both models had no secondary sort key to break those ties
-deterministically. (The subsequent Deployment Frequency denominator fix, \S\ref{sec:limitations},
-made composite scores continuous for far more of the sample as a side effect; only
-35 repositories, 10\%, are tied under the current computation --- but the underlying
-non-determinism this fix addresses does not depend on how many ties currently exist,
-only on whether the query has a stable sort key, so the fix remains necessary regardless.)
-A fixed random seed (\texttt{random\_state=42}) alone does not
-guarantee reproducibility under this condition; a stable secondary sort key (ordering
-by repository slug as a tiebreaker) was added to the underlying queries to resolve
-it. Separately, and more substantively, correcting the percent\_rank null-handling
-bug described above changed the composite score and performance tier for
-approximately 30\% of the sample, which in turn changed the LASSO/RF coefficients
-reported in Section~\ref{sec:rq3} by a larger margin than the row-order issue alone
-would have (e.g.\ the has\_releases odds ratio moved from 3.78, computed on the
-pre-correction tier assignment, to \OrHasReleases\ on the corrected one). The
-qualitative conclusions of RQ3 are robust to both changes---release discipline
-remains the dominant predictor, and the Java-vs-Go ecosystem contrast still does not
-survive selection---but this history illustrates that a headline coefficient's
-precision should not be over-interpreted independent of the pipeline version that
+\textbf{Predictor-selection stability.} The LASSO and Random Forest fits
+(Section~\ref{sec:rq3}) previously depended on row order where composite scores tied
+(144 of 341 repositories at the time); this was resolved with a stable secondary sort
+key and remains necessary regardless of how many ties currently exist
+(full history in Appendix~\ref{app:defects}). Separately, correcting the
+null-handling bug above changed the composite score and tier for roughly 30\% of the
+sample, shifting several RQ3 coefficients materially (e.g.\ the has\_releases odds
+ratio moved from 3.78 to \OrHasReleases). RQ3's qualitative conclusions are robust to
+both changes --- release discipline remains the dominant predictor --- but a headline
+coefficient's precision should not be read independently of the pipeline version that
 produced it.
-
-\textbf{RQ3 predictor/outcome window mismatch (found 2026-09-08, corrected 2026-09-10,
-D-37).} Four of the 18 RQ3 predictors --- \texttt{lead\_time\_cv},
-\texttt{release\_regularity}, \texttt{bug\_rate}, \texttt{pr\_volume\_cv} --- were
-computed in \texttt{mart\_predictor\_features.sql} over the full, unfiltered
-raw-table ingest history (approximately 66 months, 2021-01 to 2026-06), while the
-outcomes they predict (\texttt{composite\_score}, \texttt{performance\_tier}) are
-measured over exactly the 24-month primary window --- an undisclosed
-predictor/outcome window mismatch, compounded by \texttt{bug\_rate}'s hardcoded
-\texttt{count(*)\,/\,24.0} divisor assuming a 24-month numerator it never had. Both are
-now fixed: all four CTEs are window-restricted to match \texttt{mart\_dora\_proxies}'
-own window. This was initially deferred because two of the four affected predictors
-(\texttt{release\_regularity}, \texttt{pr\_velocity}) are also among PSM's eight
-matching covariates, so re-windowing them alone (holding the CFR and ecosystem defects
-below unfixed) changed PSM's propensity-score model enough to flip Deployment
-Frequency's matched significance from $p$\,=\,0.0154 to $p$\,=\,0.0564. Fixing all
-three defects together, with one coordinated recompute rather than three sequential
-ones, avoided reopening RQ4 as an unintended side effect of an RQ3-only fix; the full,
-consistent post-fix results are reported throughout this dissertation. See D-37 in the
-project decision log for the complete before/after quantification.
-
-\textbf{CFR exact-match label semantics (found 2026-09-08, corrected 2026-09-10,
-D-37).} Change Failure Rate's label match (Section~\ref{sec:proxies}) previously used
-exact-string, case-sensitive equality against four literals, under which 98.4\% of all
-matched pull requests came from the single string \texttt{bug}. It now uses a
-case-insensitive, label-family match (catching e.g.\ \texttt{kind/bug},
-\texttt{Type: Bug}), which matches 4.4$\times$ more pull requests and reduces the
-proportion of repositories with CFR\,=\,0 from 81.5\% to 62.5\%. This substantially
-de-degenerates CFR as a measure: its per-dimension OLS $R^2$ rises from 0.086
-(essentially unpredictable) to \CfrRsq\ (Section~\ref{sec:rq3}), comparable to Lead
-Time. The construct-validity concern is not eliminated by this fix --- CFR still
-measures hotfix-\emph{labelling} behaviour, not directly-observed failure rate, and
-remains sensitive to each project's labelling conventions --- but is materially
-smaller than it was.
-
-\textbf{Ecosystem-Unknown misassignment (found 2026-09-08, corrected 2026-09-10,
-D-37).} 41 of the \SampleN\ sample repositories previously carried no ecosystem label
-because a hard-coded lookup table (Section~\ref{sec:sample}) was never extended when
-the sample grew past its original 300 entries, despite all 41 having known,
-high-purity primary-language data (16 Rust, 15 Python, 10 TypeScript). Because every
-ecosystem-dummy regression in this dissertation omits Go as the reference category,
-these 41 repositories were silently absorbed into what the fitted models presented as
-the ``Go'' baseline, inflating it from 63 true-Go repositories to 104 (of which 100\%
-were not actually Go). This biased ecosystem contrasts against that baseline --- most
-directly H1's Rust-vs-Go comparison (Section~\ref{sec:rq3}) --- toward null. Fixed by
-backfilling \texttt{ecosystem\,=\,primary\_lang} for all 41 (verified idempotent,
-zero ambiguous cases) and recomputing every ecosystem-dependent analysis; H1's
-Rust-vs-Go and Java-vs-Go contrasts are, if anything, more clearly null now that the
-comparison groups are correctly assigned (Section~\ref{sec:rq3}).
 
 \textbf{Composite-score CFR tie-block residual.} The intended-neutral imputed score
 (0.5) for a repository with no CFR data is not exactly neutral for CFR specifically:
@@ -2750,10 +2642,18 @@ the AI tooling transition that may be of independent interest.
 \section{Research Limitations}
 
 The study is subject to several limitations that bound the generalisability of its
-conclusions. \textbf{Observational design:} neither the cross-sectional nor the ITS
-analysis is a randomised experiment. The ITS controls for pre-existing trends and
-levels but cannot rule out unmeasured confounders that change discontinuously at the
-adoption date (e.g., a simultaneous change in team size or project governance).
+conclusions. Four of them --- observational design, proxy validity, AI-signal
+detection coverage, and statistical power --- are developed in full in
+Chapter~\ref{sec:discussion} (Section~\ref{sec:limitations}) and are only summarised
+here: neither the cross-sectional nor the ITS analysis is a randomised experiment;
+the four DORA proxies are approximations with known gaps (GitHub-Releases-blind
+deployments, labelling-dependent CFR, \MttrMissingPct\% MTTR missingness,
+\MttrMissingN/\SampleN\ repositories); the
+\AiRatePct\% pipeline AI-signal detection rate under-counts adoption differentially
+rather than randomly relative to the 62\% of developers reporting current AI tool use
+\citep{stackoverflow2024}; and the ITS at $N$\,=\,\ItsN\ is underpowered for effects
+smaller than $d$\,$\approx$\,0.45--0.5, with HC3 standard errors that are
+heteroscedasticity-consistent but not clustered at the repository level.
 
 \textbf{Sample scope:} the \SampleN\ repositories were drawn from six language ecosystems
 by stratified random sampling with a substantial researcher-judgement component
@@ -2766,38 +2666,6 @@ and 22 have fewer than five merged pull requests in the primary window
 differently to AI tool adoption---are not represented. The ITS sub-sample of \ItsN\
 repositories is a further restriction to AI adopters with sufficient observation
 windows, and may not represent the full population of AI-adopting projects.
-
-\textbf{Proxy validity:} the four DORA proxy measures are approximations. GitHub
-Releases misses deployments that use alternative distribution channels (npm, PyPI,
-Cargo, container registries); PR cycle time conflates deliberate code maturation with
-review queue latency; hotfix rate depends on labelling discipline that varies across
-maintainer cultures; and MTTR is unavailable for \MttrMissingPct\% of repositories (\MttrMissingN/\SampleN) ---
-6 using external issue trackers entirely and a further 98 with no bug-labelled
-issues on GitHub at all. Measurement error in the outcomes attenuates estimated
-effects toward null.
-
-\textbf{AI signal detection coverage:} the \AiRatePct\% pipeline detection rate falls well
-below the 62\% of developers reporting current AI tool use in the 2024 Stack Overflow
-Developer Survey \citep{stackoverflow2024}. Developers who use AI
-tools purely through IDE autocomplete interfaces, leaving no repository artefacts, are
-classified as non-adopters. This \textit{observability gap} means the treatment group
-is a non-representative sample of AI users, biased toward teams that produce visible
-AI-generated artefacts. This is not a purely hypothetical concern: an earlier version of
-this pipeline additionally never scanned 41 sample repositories at all, and backfilling
-them (Chapter~\ref{sec:results}, \S\ref{sec:limitations}) found a \BackfillAdoptionRatePct\% adoption rate among
-exactly the repositories the pipeline had been silently treating as non-adopters ---
-direct evidence that detection coverage gaps in this domain are differential, not random,
-and biased toward under-counting adoption rather than over-counting it.
-
-\textbf{Statistical power and inference.} The ITS at $N$\,=\,\ItsN\ is underpowered for
-small effect sizes (detects $d$\,$\approx$\,0.45--0.5 or larger; a well-powered design at
-$d$\,=\,0.3 would need approximately $N$\,=\,90), so a true small effect could go
-undetected regardless of the null result reported here. Its standard errors are also
-heteroscedasticity-consistent but not clustered at the repository level, leaving
-within-repository serial correlation --- the panel's dominant error-structure concern
---- unaddressed, and its four outcomes are tested uncorrected while the cross-sectional
-battery uses a Bonferroni correction, an inconsistency in multiplicity policy rather
-than a deliberate design choice (Section~\ref{sec:limitations} discusses both).
 
 \section{Future Perspectives}
 
@@ -3288,5 +3156,137 @@ the detected adoption month.
     \multicolumn{4}{l}{\footnotesize Was $R^2$\,=\,0.382 pre-D-18.}
   \end{tabular}
 \end{table}
+
+\chapter{Pipeline Defect History}
+\label{app:defects}
+
+This appendix gives the full before/after quantification for the measurement
+defects summarised in Section~\ref{sec:limitations}. Each was independently
+re-verified and each triggered a full pipeline recompute; every headline number
+elsewhere in this dissertation reflects the corrected computation throughout. Dates
+are found/corrected; session labels (D-NN) refer to the project's internal decision
+log.
+
+\textbf{Composite-score null-handling.} The composite score and performance tier
+combine four per-dimension percentile ranks, with missing dimensions (a repository
+with zero in-window merged pull requests has undefined Lead Time and Change Failure
+Rate; a repository with no closed bug issues has undefined MTTR) intended to be
+treated as neutral (rank 0.5) rather than penalised or rewarded. The original
+implementation used \texttt{percent\_rank() over (order by ... desc nulls last)},
+which does not actually return null for null-valued rows --- it ranks them as a
+single tied block placed at the highest-rank end of the ordering, the opposite of
+neutral. This silently inflated the composite score for the 6 repositories with no
+in-window pull requests (their undefined Lead Time and CFR ranks scored near-best,
+$\approx$0.98, instead of neutral) and, to a lesser extent, the 104 repositories with
+no bug-issue MTTR signal ($\approx$0.70 instead of neutral). The practical
+consequence reached this dissertation's own descriptive narrative: the previously
+reported top-ranked repository, facebook/flow, had zero merged pull requests in the
+primary window, and its \#1 ranking was entirely an artefact of this bug rather than
+genuine delivery performance. The fix ranks each dimension only over its own
+non-null population and then coalesces the genuinely absent rank to 0.5, matching
+the implementation's own documented intent. Correcting it changed the composite
+score and tier for approximately 30\% of the sample, and the practical effect on
+RQ2--RQ4's substantive conclusions was verified rather than assumed (Sections
+\ref{sec:rq2}--\ref{sec:rq4} report the corrected values throughout). This is the
+kind of construct-validity defect that a percentile-rank composite is structurally
+exposed to whenever component dimensions can be legitimately undefined, and future
+extensions of this proxy design should treat null-handling as a first-class design
+decision, not an implementation detail.
+
+\textbf{Deployment Frequency denominator (D-30).} Deployment Frequency is documented
+throughout this dissertation as releases per calendar month, but the original
+implementation computed it as \texttt{total\_releases / months\_with\_releases} ---
+i.e.\ averaged only over months in which at least one release occurred, since the
+underlying release-cadence model has no zero-fill for release-inactive months. This is
+not the same quantity: 328 of 341 sample repositories (96\%) have fewer than 24
+release-active months in the 24-month primary window, so a repository that ships in
+occasional bursts (e.g.\ 8 releases in a single month, 0 for the rest of the window)
+scored a DF of 8.0 rather than the intended $8/24\approx0.33$. Correcting the
+denominator to the full 24-month window changed Deployment Frequency for the same 328
+repositories, changed the composite score (Spearman $\rho$\,=\,0.954 vs.\ the
+pre-correction values) and performance tier (17.3\% of repositories, 59/341) for a
+smaller but still material fraction of the sample than the null-handling fix above, and
+propagated into every RQ2/RQ3 result that depends on Deploy Frequency or the composite
+score, including the LASSO/RF/OLS coefficients in Section~\ref{sec:rq3} and the GMM
+clustering in Section~\ref{sec:rq2} (cluster membership itself was unaffected by this
+specific fix at the time: 182/55; the cluster split has since changed to 124/113
+under the D-37 CFR label-matching fix, a different and unrelated change).
+
+\textbf{AI-signal detection coverage gap (D-30).} An earlier iteration of this pipeline
+never ran AI-signal detection against 41 of the 341 sample repositories at all --- not
+a design choice, but a coverage gap: those 41 repositories simply had zero rows in the
+raw AI-signals table, and were consequently, silently, scored as non-adopters
+(\texttt{has\_ai\_signal\,=\,false} is indistinguishable in the downstream marts from
+``never scanned''). Backfilling detection for exactly these 41 repositories found 29
+(\BackfillAdoptionRatePct\%) to be adopters --- a higher rate than any single ecosystem in the originally-scanned
+sample, and the unscanned set itself was dominated by AI-tooling repositories
+(\texttt{anthropic-sdk-python}, \texttt{openai-python}, \texttt{cline}, \texttt{langgraph},
+and similar). This confirms the coverage gap was \emph{differential}, not random: the
+missing repositories were disproportionately likely to be true adopters, so treating them
+as non-adopters would have biased every RQ4 comparison toward finding AI
+adoption \emph{worse} than it is, not toward the null. All results in this dissertation
+reflect the corrected, complete \SampleN-repository scan.
+
+\textbf{RQ3 predictor/outcome window mismatch (found 2026-09-08, corrected 2026-09-10,
+D-37).} Four of the 18 RQ3 predictors --- \texttt{lead\_time\_cv},
+\texttt{release\_regularity}, \texttt{bug\_rate}, \texttt{pr\_volume\_cv} --- were
+computed in \texttt{mart\_predictor\_features.sql} over the full, unfiltered
+raw-table ingest history (approximately 66 months, 2021-01 to 2026-06), while the
+outcomes they predict (\texttt{composite\_score}, \texttt{performance\_tier}) are
+measured over exactly the 24-month primary window --- an undisclosed
+predictor/outcome window mismatch, compounded by \texttt{bug\_rate}'s hardcoded
+\texttt{count(*)\,/\,24.0} divisor assuming a 24-month numerator it never had. Both are
+now fixed: all four CTEs are window-restricted to match \texttt{mart\_dora\_proxies}'
+own window. This was initially deferred because two of the four affected predictors
+(\texttt{release\_regularity}, \texttt{pr\_velocity}) are also among PSM's eight
+matching covariates, so re-windowing them alone (holding the CFR and ecosystem defects
+below unfixed) changed PSM's propensity-score model enough to flip Deployment
+Frequency's matched significance from $p$\,=\,0.0154 to $p$\,=\,0.0564. Fixing all
+three defects together, with one coordinated recompute rather than three sequential
+ones, avoided reopening RQ4 as an unintended side effect of an RQ3-only fix.
+
+\textbf{CFR exact-match label semantics (found 2026-09-08, corrected 2026-09-10,
+D-37).} Change Failure Rate's label match (Section~\ref{sec:proxies}) previously used
+exact-string, case-sensitive equality against four literals, under which 98.4\% of all
+matched pull requests came from the single string \texttt{bug}. It now uses a
+case-insensitive, label-family match (catching e.g.\ \texttt{kind/bug},
+\texttt{Type: Bug}), which matches 4.4$\times$ more pull requests and reduces the
+proportion of repositories with CFR\,=\,0 from 81.5\% to 62.5\%. This substantially
+de-degenerates CFR as a measure: its per-dimension OLS $R^2$ rises from 0.086
+(essentially unpredictable) to \CfrRsq\ (Section~\ref{sec:rq3}), comparable to Lead
+Time. The construct-validity concern is not eliminated by this fix --- CFR still
+measures hotfix-\emph{labelling} behaviour, not directly-observed failure rate, and
+remains sensitive to each project's labelling conventions --- but is materially
+smaller than it was.
+
+\textbf{Ecosystem-Unknown misassignment (found 2026-09-08, corrected 2026-09-10,
+D-37).} 41 of the \SampleN\ sample repositories previously carried no ecosystem label
+because a hard-coded lookup table (Section~\ref{sec:sample}) was never extended when
+the sample grew past its original 300 entries, despite all 41 having known,
+high-purity primary-language data (16 Rust, 15 Python, 10 TypeScript). Because every
+ecosystem-dummy regression in this dissertation omits Go as the reference category,
+these 41 repositories were silently absorbed into what the fitted models presented as
+the ``Go'' baseline, inflating it from 63 true-Go repositories to 104 (of which 100\%
+were not actually Go). This biased ecosystem contrasts against that baseline --- most
+directly H1's Rust-vs-Go comparison (Section~\ref{sec:rq3}) --- toward null. Fixed by
+backfilling \texttt{ecosystem\,=\,primary\_lang} for all 41 (verified idempotent,
+zero ambiguous cases) and recomputing every ecosystem-dependent analysis; H1's
+Rust-vs-Go and Java-vs-Go contrasts are, if anything, more clearly null now that the
+comparison groups are correctly assigned.
+
+\textbf{Predictor-selection row-order instability.} The LASSO and Random Forest
+results (Section~\ref{sec:rq3}) originally depended on the row order in which
+repositories were passed to the cross-validated LASSO fit and the stratified
+train/test split, because at the time this was found, 144 of the 341 repositories
+(42\%) shared an exact tied composite score and the query feeding both models had no
+secondary sort key to break those ties deterministically. (The subsequent Deployment
+Frequency denominator fix above made composite scores continuous for far more of the
+sample as a side effect; only 35 repositories, 10\%, are tied under the current
+computation --- but the underlying non-determinism this fix addresses does not depend
+on how many ties currently exist, only on whether the query has a stable sort key, so
+the fix remains necessary regardless.) A fixed random seed
+(\texttt{random\_state=42}) alone does not guarantee reproducibility under this
+condition; a stable secondary sort key (ordering by repository slug as a tiebreaker)
+was added to the underlying queries to resolve it.
 
 \end{document}

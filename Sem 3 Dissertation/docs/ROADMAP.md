@@ -26,27 +26,38 @@ detection coverage — in different words. Separately, §6.6 itself spends
 history already lives in full in `DECISIONS.md`, so none of it is lost by
 cutting it here.
 
-- [ ] §6.6: compress each *already-fixed* defect (composite-score
+- [x] §6.6: compressed each *already-fixed* defect (composite-score
       null-handling, DF denominator, AI-signal coverage gap, CFR
-      label-matching, ecosystem-Unknown, RQ3 window mismatch) to one sentence
-      + a pointer to `DECISIONS.md`. Keep the *standing* limitations in full
-      (proxy validity, statistical power, the still-open CFR tie-block
-      residual, serial correlation, temporal mismatch, predictor-selection
-      stability).
-- [ ] §7.2: cut to a short paragraph naming categories + cross-referencing
-      §6.6. Keep what's genuinely unique there (sample-scope provenance: 38%
-      researcher judgement, 41 post-cutoff repos, unrecoverable 300→341
-      history).
+      label-matching, ecosystem-Unknown, RQ3 window mismatch) to one ~195-word
+      paragraph. Decided against pointing only to `DECISIONS.md` (external to
+      the submitted document) — moved the full original prose, near-verbatim,
+      to a new Appendix F ("Pipeline Defect History", `\label{app:defects}`)
+      instead, so nothing is deleted, only relocated. Kept the *standing*
+      limitations in full (proxy validity, statistical power, the still-open
+      CFR tie-block residual, serial correlation, temporal mismatch).
+      Predictor-selection stability compressed similarly (caveat kept in
+      place, forensic detail moved to the same appendix). See DECISIONS.md
+      D-40.
+- [x] §7.2: cut to a short summary paragraph + cross-reference to §6.6/
+      Appendix F. Kept Sample-scope in full (genuinely unique: 38% researcher
+      judgement, 41 post-cutoff repos, unrecoverable 300→341 history).
 - [ ] Check Ch5 per-dimension OLS prose (§5.x, `sec:per_dim_ols`) against
       Appendix E for a second, smaller duplication pass — not yet confirmed,
       quick read needed.
-- [ ] Re-measure body word count (`texcount`/`detex`, both methods) against
-      the 13,000–15,000 target (B8) after cuts.
-- [ ] Rebuild + `check_thesis.py all` + propagate any touched claim text to
-      `paper-draft/main.tex` if it mirrors the cut sections.
+- [x] Re-measure body word count: 19,917 → 18,667 words (`detex`, same method
+      as D-38 for comparability — `texcount` still won't run on an extracted
+      snippet, a tooling quirk, not re-solved this round). Smaller reduction
+      than the ~2,000–2,500 estimated; overshoot against 13,000–15,000 (B8)
+      is reduced, not closed. The unchecked Ch5/Appendix E pass above is the
+      next-best lever if more is needed.
+- [x] Rebuilt (80pp, unchanged — content relocated to an appendix, not cut,
+      so total length didn't drop) + `check_thesis.py all` (49/49 green).
+- [ ] Propagate to `paper-draft/main.tex` if it mirrors the cut sections —
+      not yet checked this round.
 
-Target: recover most or all of the ~5,000–7,000 word overshoot without
-removing a single finding, table, or number.
+Target was recovering most or all of the ~5,000–7,000 word overshoot without
+removing a single finding, table, or number — partially met (1,250 of
+5,000–7,000). Content-preservation goal fully met (appendix, not deletion).
 
 ## Phase 1 — Exposition (from the plain-English read)
 
