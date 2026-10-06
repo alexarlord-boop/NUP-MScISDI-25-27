@@ -15,7 +15,7 @@ any of them, per repo hard constraints.
 
 ---
 
-## Phase 0 — Cut the duplication (do first, lowest risk)
+## Phase 0 — Cut the duplication (do first, lowest risk) — ✅ DONE 2026-10-06
 
 Confirmed by direct read (2026-10-06): §6.6 "Methodological Limitations"
 (Discussion) and §7.2 "Research Limitations" (Conclusions) restate the same
@@ -41,9 +41,15 @@ cutting it here.
 - [x] §7.2: cut to a short summary paragraph + cross-reference to §6.6/
       Appendix F. Kept Sample-scope in full (genuinely unique: 38% researcher
       judgement, 41 post-cutoff repos, unrecoverable 300→341 history).
-- [ ] Check Ch5 per-dimension OLS prose (§5.x, `sec:per_dim_ols`) against
-      Appendix E for a second, smaller duplication pass — not yet confirmed,
-      quick read needed.
+- [x] Checked Ch5 per-dimension OLS prose (§5.x, `sec:per_dim_ols`) against
+      Appendix E — turned out not to be duplication (they're complementary:
+      prose narrates headline coefficients, appendix tabulates the full
+      significant/marginal set), but the comparison surfaced a real
+      stale-data defect instead: Appendix E's DF/LT coefficient tables were
+      hand-typed and never refreshed after D-37, with one row (Lead Time's
+      `release_regularity`) asserting a marginal significance ($p$≈0.05) the
+      current data flatly contradicts ($p$=0.321). Fixed both tables against
+      `dimension_coefficients.csv`. See DECISIONS.md D-41.
 - [x] Re-measure body word count: 19,917 → 18,667 words (`detex`, same method
       as D-38 for comparability — `texcount` still won't run on an extracted
       snippet, a tooling quirk, not re-solved this round). Smaller reduction

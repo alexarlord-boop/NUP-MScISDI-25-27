@@ -2499,3 +2499,65 @@ One macro (`MttrMissingN`) went unused when its only call site was cut from
 §7.2; restored by adding the exact missing-repo count back alongside the
 percentage in the new §7.2 summary paragraph, keeping both macros load-bearing
 rather than leaving an orphaned claim.
+
+---
+
+**D-41 · Roadmap Phase 0's last item (Ch5 vs. Appendix E duplication check)
+found a stale-data defect instead, not duplication -- Appendix E's DF/LT
+coefficient tables were fixed.** Completing D-40's one unchecked Phase 0 item
+("check Ch5 per-dimension OLS prose against Appendix E for duplication") led
+somewhere unexpected: the two aren't duplicative (Ch5 narrates 2-3 headline
+coefficients in prose; Appendix E tabulates the full significant/marginal
+predictor set) -- but comparing Ch5's prose values against Appendix E's table
+values for the same predictors (e.g.\ has\_releases) turned up a mismatch:
+Ch5 said $\hat\beta$=+0.484, Appendix E's table said +0.475. Checked against
+`analyses/dimension_coefficients.csv` (the same source `check_thesis.py`
+verifies claims against) to see which was right: Ch5's prose matched the
+current CSV exactly; Appendix E's hand-typed table did not, on multiple rows.
+
+*What was actually wrong.* Appendix E's two tables (Deploy Frequency and Lead
+Time OLS, `app:perdim`) were hand-typed literals that were never refreshed
+after D-37's recompute, despite their own footnotes narrating D-30/D-18
+history as if current. Confirmed via direct CSV comparison: DF table had
+wrong coefficients/p-values on most rows and was missing 3 rows that are
+significant-or-marginal under the current data (TypeScript-vs-Go, log(Forks),
+lead\_time\_cv). LT table's most serious error: it listed `release_regularity`
+as marginally significant ($p$\,=\,0.054, matching its own footnote's claim of
+"$p$\,$\approx$\,0.05--0.1") when the current, verified data shows
+$p$\,=\,0.321 -- not significant, not marginal, nowhere close. That's not a
+rounding difference, it's the table asserting a predictor relationship the
+current pipeline doesn't support. The footnote itself was internally citing a
+number that no longer matches the table it's attached to -- exactly the kind
+of drift `check_thesis.py`'s claims check can't catch, because these cells
+were never macro-ized (hard constraint 1's blind spot: it only guards numbers
+that went through `claims.yaml`, and bulk supplementary-table cells like
+these are long-standing convention as hand-typed-but-CSV-sourced literals,
+not macros).
+
+*Fix.* Rebuilt both tables' coefficient/p-value/significance-star cells from
+`analyses/dimension_coefficients.csv` exactly: DF table now 10 rows (was 7),
+LT table stays at 4 rows but swaps `release_regularity` out for `log(Forks)`
+(now the actual marginal predictor). Rewrote the LT footnote to state the
+current, correct relationship instead of the stale one. Added a one-line
+disclosure to both tables' footnotes noting the 2026-10-06 refresh, so a
+reader comparing against an earlier PDF copy isn't left guessing why the
+numbers moved.
+
+*Verification.* Rebuilt clean: zero undefined references/citations.
+`check_thesis.py all`: 49/49 claims verified (unaffected -- these cells
+aren't claims-tracked, confirming the blind spot above), clean build, clean
+notebook. Body word count unchanged at 18,667 (fix was entirely inside the
+appendix, outside the body-word-count measurement range) -- this was a
+correctness fix, not a Phase 0 word-count lever, and is reported as such
+rather than folded into D-40's total. Page count unchanged at 80pp.
+
+*Process note, not acted on.* `check_thesis.py`'s claims check only verifies
+`claims.yaml`-sourced macros against CSVs; it has no mechanism to catch a
+hand-typed supplementary table drifting from its source CSV, which is
+exactly what happened here undetected since Appendix E was created. Worth a
+future ROADMAP item (not scoped this session) if other hand-typed tables in
+the appendices turn out to have the same problem -- not checked beyond the
+two tables this investigation covered.
+
+With this, Roadmap Phase 0 is complete: the §6.6/§7.2 compression (D-40) and
+this appendix correction (D-41) are both closed. See ROADMAP.md.

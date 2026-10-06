@@ -3116,22 +3116,27 @@ the detected adoption month.
 
 \begin{table}[H]
   \centering
-  \caption{Deploy Frequency OLS: significant predictors ($R^2$\,=\,\DfRsq)}
+  \caption{Deploy Frequency OLS: significant and marginal predictors ($R^2$\,=\,\DfRsq)}
   \label{tab:ols_df}
   \begin{tabular}{lrrl}
     \toprule
     \textbf{Feature} & \textbf{$\hat\beta$} & \textbf{p} & \textbf{Sig.} \\
     \midrule
-    has\_releases       & +0.475 & $<$0.001 & *** \\
-    release\_regularity & $-$0.328 & $<$0.001 & *** \\
-    log(Contributors)   & +0.140 & $<$0.001 & *** \\
-    repo\_age\_months   & $-$0.001 & 0.001 & ** \\
-    pr\_velocity        & +0.001 & 0.001 & ** \\
-    pr\_volume\_cv      & $-$0.095 & 0.031 & * \\
-    release\_to\_pr\_ratio & +0.018 & 0.047 & * \\
+    has\_releases       & +0.484 & $<$0.001 & *** \\
+    release\_regularity & $-$0.368 & $<$0.001 & *** \\
+    log(Contributors)   & +0.126 & $<$0.001 & *** \\
+    pr\_velocity        & +0.001 & 0.001 & *** \\
+    repo\_age\_months   & $-$0.001 & 0.002 & ** \\
+    lead\_time\_cv      & +0.014 & 0.020 & * \\
+    pr\_volume\_cv      & $-$0.096 & 0.026 & * \\
+    release\_to\_pr\_ratio & +0.017 & 0.056 & . \\
+    log(Forks)          & $-$0.063 & 0.072 & . \\
+    TypeScript vs Go    & +0.087 & 0.051 & . \\
     \bottomrule
     \multicolumn{4}{l}{\footnotesize Was $R^2$\,=\,0.648 pre-D-30 (Deployment Frequency denominator fix,}\\
-    \multicolumn{4}{l}{\footnotesize D-30 -- DF itself changed for 328/341 repos). Was $R^2$\,=\,0.675 pre-D-18.}
+    \multicolumn{4}{l}{\footnotesize D-30 -- DF itself changed for 328/341 repos). Was $R^2$\,=\,0.675 pre-D-18.}\\
+    \multicolumn{4}{l}{\footnotesize Coefficients refreshed 2026-10-06 against the post-D-37 pipeline; the}\\
+    \multicolumn{4}{l}{\footnotesize previous edition of this table carried stale pre-D-37 values.}
   \end{tabular}
 \end{table}
 
@@ -3143,17 +3148,16 @@ the detected adoption month.
     \toprule
     \textbf{Feature} & \textbf{$\hat\beta$} & \textbf{p} & \textbf{Sig.} \\
     \midrule
-    lead\_time\_cv      & +0.074 & $<$0.001 & *** \\
-    log(Contributors)   & $-$0.091 & 0.013 & * \\
-    release\_regularity & $-$0.130 & 0.054 & . \\
-    repo\_age\_months   & $-$0.001 & 0.052 & . \\
+    lead\_time\_cv      & +0.072 & $<$0.001 & *** \\
+    log(Contributors)   & $-$0.102 & 0.006 & ** \\
+    log(Forks)          & $-$0.074 & 0.082 & . \\
+    repo\_age\_months   & $-$0.001 & 0.054 & . \\
     \bottomrule
-    \multicolumn{4}{l}{\footnotesize Lead Time OLS is unaffected by the D-30 Deployment Frequency fix}\\
-    \multicolumn{4}{l}{\footnotesize (its own predictors and $R^2$ are numerically identical to pre-D-30).}\\
-    \multicolumn{4}{l}{\footnotesize repo\_age\_months and release\_regularity were significant}\\
-    \multicolumn{4}{l}{\footnotesize ($p$\,=\,0.011/0.039) under the pre-D-25 composite-score computation;}\\
-    \multicolumn{4}{l}{\footnotesize both are now marginal ($p$\,$\approx$\,0.05--0.1) under the corrected one.}\\
-    \multicolumn{4}{l}{\footnotesize Was $R^2$\,=\,0.382 pre-D-18.}
+    \multicolumn{4}{l}{\footnotesize release\_regularity, marginal ($p$\,$\approx$\,0.05) in an earlier pipeline}\\
+    \multicolumn{4}{l}{\footnotesize version, is no longer significant or marginal under the current}\\
+    \multicolumn{4}{l}{\footnotesize (post-D-37) computation ($p$\,=\,0.321); log(Forks) is marginal instead.}\\
+    \multicolumn{4}{l}{\footnotesize Was $R^2$\,=\,0.382 pre-D-18. Coefficients refreshed 2026-10-06; the}\\
+    \multicolumn{4}{l}{\footnotesize previous edition of this table carried stale pre-D-37 values.}
   \end{tabular}
 \end{table}
 

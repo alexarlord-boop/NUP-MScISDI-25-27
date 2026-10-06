@@ -730,6 +730,20 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-10-06 (c)** — **Roadmap Phase 0 complete.** Its last item (check
+  Ch5 per-dimension OLS prose vs. Appendix E for duplication) found a stale
+  appendix instead of duplication: Appendix E's DF/LT coefficient tables
+  were hand-typed and never refreshed after D-37, and one row (Lead Time's
+  `release_regularity`) claimed marginal significance ($p$≈0.05) that
+  current data contradicts ($p$=0.321, not even close). Fixed both tables
+  against `dimension_coefficients.csv`; DF table grew from 7 to 10 rows
+  (3 significant/marginal predictors were missing), LT table swapped the
+  wrong marginal predictor for the right one. This was a correctness fix,
+  not a word-count lever — body count unchanged at 18,667 (fix was entirely
+  inside the appendix). `check_thesis.py all` still 49/49 green (these
+  cells aren't claims-tracked, which is exactly how this went unnoticed —
+  noted as a process gap, not acted on). See DECISIONS.md D-41.
+
 - **2026-10-06 (b)** — **Roadmap Phase 0 done: compressed §6.6/§7.2
   duplication into a new Appendix F, recovering 1,250 body words (19,917 →
   18,667) without deleting content** — user's explicit instruction was
