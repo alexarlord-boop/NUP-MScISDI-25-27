@@ -3,7 +3,16 @@
 Update this file at the END of every working session (it is part of the definition of
 done — `mise run thesis-done` reminds you). New sessions: read this first.
 
-## Current status (2026-09-10)
+## Current status (2026-10-06)
+
+**Defense postponed; ~3 months of runway now.** See `docs/ROADMAP.md` for the
+phased plan this unlocked (text-only cuts first, then cheap rigor upgrades,
+then a pipeline-hardening fix, then two genuinely new pieces of research —
+an ITS data refresh and a CFR matched-DiD follow-up — with ecosystem
+expansion as a stretch item gated on the pipeline fix). Check there before
+picking up new work.
+
+## Status as of the postponed defense (2026-09-10)
 
 **All 3 Open Item 21 defects fixed together, one coordinated recompute (D-37,
 2026-09-10)**: user directive "fix 3 defects" after D-36 named them explicitly.
@@ -720,6 +729,24 @@ opinions on conflict.
 | | | | |
 
 ## Session log (newest first)
+
+- **2026-10-06** — Defense postponed; ~3 months of runway. Reframed open
+  items into a phased plan: confirmed by direct code/text read (not just
+  reasoning from memory) that §6.6/§7.2 substantially duplicate each other
+  and that §6.6 spends ~1,500–2,000 words narrating already-fixed defect
+  history that already lives in `DECISIONS.md` — largest single lever on
+  B8's word-count overshoot, costs no content. Also traced the ecosystem-
+  expansion question to ground truth: `sample_repos.py`'s stratified search
+  is genuinely reusable (config-driven ecosystem/star-bracket lists), but
+  the final sample was never purely automated (90/300 hand-curated noise
+  replacements, no tool for that step) and `ecosystem` assignment is still
+  architecturally fragile — written once at ingest from a hand-maintained
+  `eco_map`/`DEFAULT_ECO_MAP` dict that silently defaults new repos to
+  `"Unknown"`, the exact bug class D-37 already had to fix once. Proposed
+  fix: derive `ecosystem` from the already-ingested `primary_lang` column
+  instead, plus a dbt test against silent `"Unknown"` — scoped as a
+  prerequisite (Phase 3) before any new ecosystem is attempted (Phase 6).
+  Full phased plan, dependencies, and rationale in `docs/ROADMAP.md`.
 
 - **2026-09-12 (p)** — **D-39: defense deck got its first chart slides ever
   (4 added), plus 2 stale RQ4 claims fixed that D-37's recompute never

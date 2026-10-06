@@ -1,0 +1,162 @@
+# 3-month roadmap (started 2026-10-06)
+
+Defense was postponed; ~3 months of real runway now exist. This reframes
+open items from "disclosed limitations to defend" into "things worth
+actually fixing," and sequences them. Update checkboxes as phases close;
+log the *why* of any substantive change in `DECISIONS.md` as usual (next
+entry is D-40). This file is the plan; `DECISIONS.md` stays the record of
+what actually happened and why.
+
+Ordering logic: lowest-risk/highest-certainty first, new-research items
+last, because each phase's output can change what the next phase is worth
+doing. Phases 0–2 are prose/stats-only (no new data). Phases 3–6 touch the
+pipeline and/or warehouse — check the DuckDB write lock and back up before
+any of them, per repo hard constraints.
+
+---
+
+## Phase 0 — Cut the duplication (do first, lowest risk)
+
+Confirmed by direct read (2026-10-06): §6.6 "Methodological Limitations"
+(Discussion) and §7.2 "Research Limitations" (Conclusions) restate the same
+points — observational design, proxy validity, statistical power, AI
+detection coverage — in different words. Separately, §6.6 itself spends
+~1,500–2,000 words narrating the D-30/D-37 bug-fix history ("found
+2026-09-08, corrected 2026-09-10") for defects that are now fixed — that
+history already lives in full in `DECISIONS.md`, so none of it is lost by
+cutting it here.
+
+- [ ] §6.6: compress each *already-fixed* defect (composite-score
+      null-handling, DF denominator, AI-signal coverage gap, CFR
+      label-matching, ecosystem-Unknown, RQ3 window mismatch) to one sentence
+      + a pointer to `DECISIONS.md`. Keep the *standing* limitations in full
+      (proxy validity, statistical power, the still-open CFR tie-block
+      residual, serial correlation, temporal mismatch, predictor-selection
+      stability).
+- [ ] §7.2: cut to a short paragraph naming categories + cross-referencing
+      §6.6. Keep what's genuinely unique there (sample-scope provenance: 38%
+      researcher judgement, 41 post-cutoff repos, unrecoverable 300→341
+      history).
+- [ ] Check Ch5 per-dimension OLS prose (§5.x, `sec:per_dim_ols`) against
+      Appendix E for a second, smaller duplication pass — not yet confirmed,
+      quick read needed.
+- [ ] Re-measure body word count (`texcount`/`detex`, both methods) against
+      the 13,000–15,000 target (B8) after cuts.
+- [ ] Rebuild + `check_thesis.py all` + propagate any touched claim text to
+      `paper-draft/main.tex` if it mirrors the cut sections.
+
+Target: recover most or all of the ~5,000–7,000 word overshoot without
+removing a single finding, table, or number.
+
+## Phase 1 — Exposition (from the plain-English read)
+
+- [ ] Add a short framing paragraph (end of Ch1 or start of Ch3) previewing
+      "why four designs of increasing rigor, and why they might disagree" —
+      currently this logic only appears retrospectively in Ch6/Ch7.
+- [ ] Add a practitioner-implications paragraph to Ch7 (closes N4: currently
+      1 citation in 145 lines, no real-world takeaway). Core line: cross-
+      sectional adopter-vs-non-adopter comparisons aren't a reliable way to
+      know if AI tooling is helping *your* team — you need your own
+      before/after data.
+- [ ] Revisit N9 (Greek abstract missing the pre-registration-deviation
+      disclosure the English one has) once Phase 0's word budget is settled.
+- [ ] N10 (abstracts aren't full 1:1 translations) — lower priority, only if
+      time remains.
+
+## Phase 2 — Cheap rigor upgrades (from the hard-Q&A read)
+
+- [ ] Clustered standard errors for the ITS panel (cluster by `repo_id`,
+      compare to current HC3, report both). Directly answers the most
+      predictable defense pushback; closes a disclosed, not-yet-fixed gap.
+- [ ] Harmonize multiplicity policy: cross-sectional battery uses
+      Bonferroni, ITS doesn't. Apply one consistent correction across both,
+      report whether conclusions survive. Cheap, closes a disclosed
+      inconsistency outright.
+
+## Phase 3 — Pipeline hardening (prerequisite for Phase 6)
+
+Confirmed by direct read (2026-10-06): `ecosystem` is written once into
+`raw.repo_metadata` at ingest time from `eco_map.get(slug) or
+DEFAULT_ECO_MAP.get(slug, "Unknown")` — and `DEFAULT_ECO_MAP` is only
+populated for repos that went through the *original* automated
+`sample_repos.py` flow. Any repo added outside that flow (the 90
+hand-curated supplements, the 5 canonical additions, anything future) has
+no guaranteed entry and silently defaults to `"Unknown"` — the exact
+failure mode that caused D-37's 41-repo Ecosystem-Unknown defect. Nothing
+downstream re-derives or validates it. Adding a new ecosystem today would
+hit this a fourth time.
+
+The fix is small and already has the raw material: `raw.repo_metadata`
+already carries `primary_lang` (and `lang_pct_json`) for every ingested
+repo, fetched from the GitHub API — confirmed present in
+`stg_repo_metadata.sql`. This is literally what `fix_ecosystem_unknown.py`
+used to backfill the 41 repos last time, just not wired in as the default.
+
+- [ ] Derive `ecosystem` from `raw.repo_metadata.primary_lang` automatically
+      instead of the hand-maintained `eco_map`/`DEFAULT_ECO_MAP` dict.
+- [ ] Add a dbt test asserting `ecosystem` is never null / never `'Unknown'`
+      across the sample — fail the build instead of silently degrading.
+- [ ] Regression-check: confirm the new derivation reproduces current
+      ecosystem labels for all 341 existing repos before trusting it for new
+      ones.
+
+Worth doing regardless of whether Phase 6 happens — it closes a bug class
+that has already cost one full recompute round (D-37).
+
+## Phase 4 — Data refresh for ITS power
+
+Already flagged as D-16 ("deferred to 4–6 weeks pre-submission"). With real
+runway, this is the single best lever on the most-asked defense question
+(is the null just underpowered).
+
+- [ ] Re-run ingest closer to the actual submission date so more AI-adopting
+      repos cross the 12-month post-adoption threshold, pushing ITS-eligible
+      N from 49 toward the ~90 needed for d=0.3 power.
+- [ ] Full recompute; report the result honestly either way — this is a real
+      test, not a fishing trip for significance.
+
+## Phase 5 — CFR residual follow-up (new research, highest payoff)
+
+Ch7 §7.3 already proposes this as future work: a matched
+difference-in-differences estimator (combine the existing PSM matching with
+within-repo trend control) to test whether the one nominal, test-dependent
+CFR signal that survives matching is real or an artefact of which paired
+test is applied.
+
+- [ ] Implement and run it.
+- [ ] Report the result in Ch7 regardless of outcome — turns an open
+      question into an actual finding either way.
+
+## Phase 6 — Ecosystem expansion (stretch, only after Phase 3)
+
+`sample_repos.py`'s stratified search is genuinely reusable — `ECOSYSTEMS`
+and `STAR_BRACKETS` are plain config lists, and GitHub's search API supports
+language filters for PHP/C++/Ruby natively. But the *sample itself* was
+never purely automated: `repos_full.py`'s own docstring says 90 of the
+original 300 were hand-curated replacements for noise (tutorials, malware,
+research-paper code), done by manual inspection via one-off patch scripts —
+there's no tool to redo that step; it's real research labor each time, not
+pipeline debt.
+
+- [ ] Do not start before Phase 3 lands (same bug otherwise).
+- [ ] Pick one new ecosystem (PHP or Ruby look like the best GitHub-search
+      fit) rather than all three excluded ones, given remaining time.
+- [ ] Budget real hours for manual noise-filtering of the candidate list —
+      this is the part that doesn't automate.
+- [ ] Full re-ingest/dbt/detect/recompute; report whether central findings
+      hold, change, or are unaffected by the added ecosystem.
+
+## Phase 7 — Final verification pass
+
+- [ ] Second independent examiner pass for Ch3–Ch6 (pending since D-37's
+      rewrite — still ungraded as of D-38/D-39, see PROGRESS.md quality
+      board).
+- [ ] Final word-count and both-abstract re-check.
+- [ ] `check_thesis.py all` + full rebuild + close out `DECISIONS.md` /
+      `PROGRESS.md` for submission.
+
+---
+
+**Dependencies:** Phase 6 requires Phase 3. Phases 4 and 5 touch the same
+warehouse/pipeline machinery and are easiest done back-to-back. Phases 0–2
+have no dependency on 3–6 and can run in parallel with them if useful.
