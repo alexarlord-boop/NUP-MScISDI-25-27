@@ -13,6 +13,7 @@ adoption). Everything else (`Sem 1/2 Assignments`, `foundation`, `research`, `di
    - Reviewing quality → `docs/RUBRIC.md` (examiner criteria; separate session from writer)
    - "Why was it done this way?" → `docs/DECISIONS.md`
    - Pipeline/data/analysis work → `Sem 3 Dissertation/dora-oss-dbt/CLAUDE.md`
+   - Plain-English summary / defense Q&A → `docs/DEFENSE_QA.md`
 
 ## Hard constraints
 
