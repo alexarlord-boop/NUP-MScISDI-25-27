@@ -1,6 +1,6 @@
 # Results Provenance Registry (generated)
 
-Generated from `dora-oss-dbt/claims.yaml` on 2026-09-12 — do not edit;
+Generated from `dora-oss-dbt/claims.yaml` on 2026-10-08 — do not edit;
 edit claims.yaml and run `mise run thesis-gen`. Rows with ✓ are verified
 automatically against analysis CSVs by `mise run thesis-claims`.
 
@@ -104,6 +104,18 @@ automatically against analysis CSVs by `mise run thesis-claims`.
 | Change Failure Rate's actual ITS beta2 upper-tail share within its 500-permutation null distribution -- equals the one-sided p in CFR's own (positive) observed direction. Was 9.6% pre-D-37 (CFR label fix changes the ITS CFR outcome; LT/DF/MTTR's placebo shares are unaffected and unchanged). | 36.2% |  | analyses/dora_explorer.ipynb (ITS robustness, §27b). |  |
 | MTTR's actual ITS beta2 upper-tail share within its 500-permutation null distribution -- equals the one-sided p in MTTR's own (positive) observed direction. | 38.2% |  | analyses/dora_explorer.ipynb (ITS robustness, §27b). |  |
 | Repositories at the >=6-month sensitivity threshold (LT +16.6h, same direction, ns). Was 43 (LT +24.2h) pre-D-30. | 65 |  | analyses/dora_explorer.ipynb (ITS robustness, §27b). |  |
+| Bonferroni-adjusted alpha for the four main ITS outcomes (0.05/4), applied for consistency with the cross-sectional MWU battery's existing correction policy -- resolves a previously disclosed multiplicity-policy inconsistency. No dimension's significance conclusion changes under this threshold. | 0.0125 | `\ItsAlphaAdj` | analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv. |  |
+| Smallest clustered (cluster=repo_slug) p-value among the four main ITS outcomes (Lead Time) -- remains well above both the uncorrected 0.05 and the Bonferroni-adjusted 0.0125 threshold. | 0.1518 | `\ItsMinClP` | analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv. | ✓ |
+| Lead Time's main ITS regression HC3 standard error (hours), for direct comparison against the clustered SE below. | 19.47 | `\ItsSeHcLt` | analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv. | ✓ |
+| Lead Time's main ITS regression standard error clustered by repo_slug (hours) -- larger than HC3, confirming within-repository serial correlation was a real, previously-unaddressed feature of the panel; does not change the significance conclusion. | 23.87 | `\ItsSeClLt` | analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv. | ✓ |
+| Smallest formal Minimum Detectable Effect across the four ITS outcomes (Change Failure Rate), computed via the Duflo/Glennerster/Kremer (2007) formula (clustered SE x (z_0.975+z_0.80)), standardised by the fitted model's own residual SD post repo-FE -- NOT a population-level two-group Cohen's d. Smaller (more powerful) than the previously disclosed, unprovenanced d≈0.45-0.5 estimate on every dimension. | 0.110 | `\ItsMdeDMin` | analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv. | ✓ |
+| Largest formal Minimum Detectable Effect across the four ITS outcomes (MTTR), same method as its_mde_d_min. | 0.338 | `\ItsMdeDMax` | analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv. | ✓ |
+| Change Failure Rate's Minimum Detectable Effect in native units (fraction, i.e. ~1.9 percentage points) -- the most directly interpretable of the four native-unit MDEs since CFR is a clean 0-1 proxy. | 0.019 | `\ItsMdeCfrNative` | analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv. | ✓ |
+| Lead Time's Minimum Detectable Effect in native units (hours), using the clustered SE. | 66.9 | `\ItsMdeLtNative` | analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv. | ✓ |
+| Event-study battery size (4 outcomes x 7 non-reference quarterly-relative-time dummies, ref=q-1), used as the denominator for this battery's own Bonferroni correction. | 28 | `\ItsEventNTests` | analyses/dora_explorer.ipynb (§27d); analyses/its_event_study.csv. |  |
+| Bonferroni-adjusted alpha for the 28-test event-study battery (0.05/28). | 0.0018 | `\ItsEventAlphaAdj` | analyses/dora_explorer.ipynb (§27d); analyses/its_event_study.csv. |  |
+| MTTR's event-study coefficient p-value at quarter +2 relative to adoption (cluster-robust) -- nominally significant uncorrected, does not survive the battery's own 0.0018 Bonferroni threshold; disclosed as exploratory, not a robust finding. | 0.013 | `\ItsMttrQTwoP` | analyses/dora_explorer.ipynb (§27d); analyses/its_event_study.csv. | ✓ |
+| MTTR's event-study coefficient p-value at quarter +3 relative to adoption (cluster-robust) -- same disclosure as its_event_mttr_q2_p. | 0.010 | `\ItsMttrQThreeP` | analyses/dora_explorer.ipynb (§27d); analyses/its_event_study.csv. | ✓ |
 | Minimum activity for reliable LT estimation. Was "45% of sample" pre-D-18. | >=600 merged PRs (met by 32% of sample, 109/341) |  | analyses/dora_explorer.ipynb (proxy stability, RQ5); rq5_proxy_stability.png. |  |
 | Repositories with reliable (event-volume-sufficient) MTTR. Was "70%" pre-D-18 (different, non-null-coverage definition — see D-18 note). | >=50 events (met by 32% of sample, 108/341) |  | analyses/dora_explorer.ipynb (proxy stability, RQ5). |  |
 | Repositories meeting >=5 releases for reliable DF. Was 77% pre-D-18. | 69% (234/341) |  | analyses/dora_explorer.ipynb (proxy stability, RQ5). |  |

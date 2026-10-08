@@ -730,6 +730,39 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-10-08** — **D-42: Tier-1 priority done (clustered SEs, multiplicity
+  fix, staggered-adoption event-study check, formal MDE) — strengthens both
+  the dissertation and the CauSE/EASE paper from one recompute.** Venue
+  decided (CauSE 2027 primary, EASE 2027 fallback, see ROADMAP.md), which
+  reordered work so the causal-estimate-strengthening items came first.
+  Before writing any code, searched for the dissertation's existing
+  "d≈0.45–0.5" ITS power disclosure's source and found none anywhere in the
+  repo — no claims.yaml entry, no notebook cell ever computed it (a
+  one-sample paired-design formula solved at the pre-D-30 N=35 gives
+  d≈0.47, suggesting it was computed once and never updated when N grew to
+  49 — the same "stale disclosed number" failure class as D-41's Appendix E
+  and the B8 word count, a third instance). Added `rel_month` to
+  `mart_its_dataset.sql`, wrote 4 new notebook cells (clustered-SE
+  comparison, Bonferroni-adjusted main test, quarterly event-study, formal
+  MDE), caught and fixed two real bugs during execution (a notebook
+  namespace collision where an earlier cell's reused `OUTCOMES` variable
+  name silently fed the wrong data into mine; a LaTeX macro name containing
+  a digit that broke the entire document preamble since claims.tex loads
+  before `\begin{document}`). Results, both directions reported honestly:
+  clustered SEs are larger than HC3 on every dimension (confirms the
+  previously-disclosed-but-unaddressed serial correlation was real) but no
+  significance conclusion changes; the new formal MDE (0.110–0.338 SD) is
+  *smaller* (more powerful) than the old unprovenanced figure, not larger;
+  the 28-test event-study battery finds 2 nominal hits (both MTTR, longer
+  horizons) that don't survive its own Bonferroni correction — the pooled
+  null comes out corroborated, not undermined. Added one real, web-verified
+  bibliography entry (Goodman-Bacon 2021, DOI checked live before citing,
+  not from memory) rather than risk a repeat of this project's prior
+  fabricated-citation incident. Rewrote 5 dissertation sites + 2 paper-draft
+  sites that referenced the stale figure. `check_thesis.py all`: 58/58
+  claims (was 49/49), clean build (81pp), clean notebook. Full writeup in
+  DECISIONS.md D-42.
+
 - **2026-10-06 (c)** — **Roadmap Phase 0 complete.** Its last item (check
   Ch5 per-dimension OLS prose vs. Appendix E for duplication) found a stale
   appendix instead of duplication: Appendix E's DF/LT coefficient tables

@@ -59,6 +59,16 @@ joined as (
              else 0
         end                                                       as time_after,
 
+        -- Signed relative-time index (months since adoption; negative = pre,
+        -- 0 = adoption month, positive = post), unconditional on treated —
+        -- for event-study / staggered-adoption robustness checks only. Null
+        -- for repos with no detected adoption (never-treated, not in the
+        -- its_eligible sample by construction, see eligibility CTE below).
+        case when a.adoption_date is not null
+             then date_diff('month', a.adoption_date, m.month::date)
+             else null
+        end                                                       as rel_month,
+
         -- Calendar month index (shared across repos; use for panel regressions)
         date_diff(
             'month',

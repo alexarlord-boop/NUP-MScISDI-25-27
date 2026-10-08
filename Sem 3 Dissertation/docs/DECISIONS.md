@@ -2561,3 +2561,115 @@ two tables this investigation covered.
 
 With this, Roadmap Phase 0 is complete: the §6.6/§7.2 compression (D-40) and
 this appendix correction (D-41) are both closed. See ROADMAP.md.
+
+---
+
+**D-42 · Roadmap Tier 1 (post-venue-decision reprioritisation): clustered SEs,
+multiplicity fix, staggered-adoption event-study check, and a formal MDE --
+replaces a previously unprovenanced power disclosure, strengthens both the
+dissertation and the CauSE/EASE paper draft from one recompute.** Venue
+decision (CauSE 2027 primary, EASE 2027 fallback) reordered ROADMAP.md so
+that work strengthening the causal estimate comes first, since it serves
+both documents from the same `claims.yaml` and is the single most likely
+reviewer-reject reason at either venue (HARNESS_PLAN.md item 4b). This
+session executed that Tier-1 item.
+
+*What was actually found before any code was written.* Searching for the
+dissertation's existing "the design is estimated to detect effects of
+d≈0.45--0.5 or larger" power disclosure turned up **no computational
+provenance anywhere in this repository** -- no `claims.yaml` entry (unlike
+every other headline number), no notebook cell, nothing. Reverse-engineering
+a plausible origin: a one-sample paired-design power formula
+(n\,=\,(z_{1-a/2}+z_power)^2/d^2) solved for d at N=35 (ItsN's value
+*before* D-30's AI-signal backfill raised it to 49) gives d≈0.47 --
+matching the old disclosure almost exactly. This strongly suggests the
+figure was computed once, pre-D-30, and never recomputed when N changed --
+the same "disclosed number goes stale after a pipeline change, nothing
+catches it" failure class D-41 found in Appendix E's coefficient tables,
+now found a third time (after B8's word count, D-41's appendix) in this
+project's own history of self-audits.
+
+*What was built.* Added `rel_month` (signed months relative to each repo's
+own adoption date, unconditional on treatment status) to
+`mart_its_dataset.sql` -- one `dbt run -s mart_its_dataset`, verified against
+`treated`/`time_after` for consistency, range -54..+48 confirmed sane. Four
+new notebook cells (`analyses/dora_explorer.ipynb`, §27d, after the existing
+placebo-robustness section): (1) re-fits the main 4-outcome ITS panel
+regression with standard errors clustered by `repo_slug`, alongside the
+existing HC3, reporting both; (2) applies the cross-sectional battery's own
+Bonferroni policy (α=0.05/4=0.0125) to the main ITS test for the first time,
+closing a previously disclosed multiplicity-policy inconsistency; (3) a
+quarterly event-study specification (relative-time dummies, ref=q-1,
+balanced by construction since `its_eligible` requires ≥12 months pre AND
+post adoption -- every eligible repo has data for quarters -4..+3), testing
+for the adoption-cohort/calendar-time heterogeneity a pooled TWFE-style spec
+cannot detect (Goodman-Bacon 2021; added as a new, live-verified bibliography
+entry, DOI 10.1016/j.jeconom.2021.03.014 -- checked via web search before
+citing, not from memory, given this project's own prior fabricated-citation
+incident); (4) a formal Minimum Detectable Effect computed directly from
+each model's own clustered SE (Duflo/Glennerster/Kremer 2007 formula),
+replacing the unprovenanced disclosure.
+
+*Bug found and fixed during this work.* The first notebook-execution attempt
+crashed: my new cells' `for col, label, unit in OUTCOMES` loop silently read
+`unit` as a float, not a string, because an *earlier* cell in the shared
+notebook namespace (the pre-existing placebo-test cell, `997474c2`) also
+reassigns the global `OUTCOMES` with a different 3-tuple shape
+(`col, label, actual_b2`) and runs before my cells in execution order.
+Fixed by renaming to a collision-proof `OUTCOMES_D42` local constant inside
+both new cells rather than relying on the shared global. Re-executed the
+full notebook top-to-bottom after the fix; zero errors anywhere in all 99
+cells, confirmed by scanning every cell's outputs for `output_type: error`,
+not just eyeballing the new cells.
+
+*Results, reported honestly in both directions.* **Clustered SEs are larger
+than HC3 on every one of the four dimensions** (e.g. Lead Time: 19.47h HC3
+vs. 23.87h clustered) -- confirming the previously-disclosed-but-unaddressed
+serial-correlation concern was real, not hypothetical. **But no dimension's
+significance conclusion changes**, including under the newly-applied
+Bonferroni threshold (0.0125): the smallest clustered p-value (Lead Time,
+0.1518) stays far above it. The pooled null is *more*, not less, credible
+after this check. **The formal MDE is smaller (more powerful) than the old
+disclosure on every dimension** (0.110-0.338 SD vs. the old 0.45-0.5),
+because the old figure's likely one-sample-paired-design method ignored the
+additional power the panel's ~56 monthly observations per repo provide
+beyond a single pre/post comparison -- this is a second honest update in
+the dissertation's favour, not just a correction. **The event-study
+battery (28 tests) finds exactly 2 nominal hits, both MTTR, at longer
+post-adoption horizons (q=+2: p=0.013; q=+3: p=0.010) -- neither survives
+this battery's own Bonferroni correction (α=0.0018)**, and pre-adoption
+coefficients are not significantly different from the reference period for
+any dimension (an implicit parallel-pre-trends check the design had never
+explicitly run before). Three of four dimensions show no heterogeneity
+signal at all; MTTR's is disclosed transparently as exploratory and
+non-robust, not suppressed or inflated into a finding.
+
+*Propagation.* 13 new `claims.yaml` entries (9 machine-checked against the
+two new CSVs, `its_clustered_se.csv` and `its_event_study.csv`; 4 are
+simple derived constants like the Bonferroni thresholds, left unchecked
+per this project's existing convention for non-CSV-sourced constants, same
+as `its_n` itself). One macro-naming bug caught by the build itself:
+`\newcommand` names cannot contain digits, so `ItsEventMttrQ2P`/`Q3P`
+silently corrupted the entire preamble (since `claims.tex` is `\input` before
+`\begin{document}`) -- renamed to `ItsMttrQTwoP`/`ItsMttrQThreeP`, rebuilt
+clean. Rewrote all 5 sites in `dissertation.tex` that referenced the old
+"d≈0.45-0.5" figure or the "not addressed" serial-correlation disclosure
+(Ch3 methodology, Ch5 RQ4 results, Ch6's power + serial-correlation
+paragraphs -- merged into one, Ch7 summary) to report the real,
+provenanced numbers and the resolution rather than the open disclosure.
+Propagated to `paper-draft/main.tex` (2 sites: the placebo-robustness MDE
+mention, the Threats-to-Validity statistical-conclusion clause) since both
+mirrored the stale figure; `defense-deck/main.tex` not checked this round
+(out of scope for Tier 1 -- deck already covers the central RQ4 result,
+not this specific robustness detail).
+
+*Verification.* Rebuilt three times during this round (two were needed to
+fix real bugs: the `OUTCOMES` collision, then the digit-in-macro-name
+break) -- final build clean, zero undefined references/citations/labels,
+81pp (was 80). `check_thesis.py all`: 58/58 claims verified (was 49/49),
+clean build, clean notebook (stripped via `nb-clean` convention after the
+final execution). `paper-draft` rebuilds clean, 5pp (unchanged from
+pre-D-42; already over the originally-noted 4pp target, out of scope for
+this round -- Tier 3's scope/compression pass is where that gets addressed).
+ROADMAP.md Tier 1 marked done; Tier 2 (number gate, citation gate
+bootstrap) is next.

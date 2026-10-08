@@ -924,6 +924,98 @@ claims:
     statement: Repositories at the >=6-month sensitivity threshold (LT +16.6h, same direction, ns). Was 43 (LT +24.2h) pre-D-30.
     source: analyses/dora_explorer.ipynb (ITS robustness, §27b).
 
+  # 2026-10-08 (D-42): clustered SEs, event-study heterogeneity check, and a
+  # formal Minimum Detectable Effect, run as ROADMAP.md's Tier-1 priority
+  # (serves both this dissertation's disclosed-but-unaddressed limitations
+  # and the CauSE/EASE paper draft's robustness requirements). Replaces the
+  # previously disclosed "d≈0.45-0.5" power estimate, which had NO
+  # computational provenance anywhere in this repository (no claims.yaml
+  # entry, no notebook cell) and was never updated when ItsN grew from 35
+  # (pre-D-30) to 49 (post-D-30) -- a one-sample paired-design power formula
+  # solved for d at N=35 gives d≈0.47, matching the old disclosure almost
+  # exactly, which is the likely (though unconfirmed, since no code exists)
+  # origin of the stale figure.
+  - id: its_cluster_alpha_adj
+    macro: ItsAlphaAdj
+    value: "0.0125"
+    statement: Bonferroni-adjusted alpha for the four main ITS outcomes (0.05/4), applied for consistency with the cross-sectional MWU battery's existing correction policy -- resolves a previously disclosed multiplicity-policy inconsistency. No dimension's significance conclusion changes under this threshold.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+
+  - id: its_cluster_min_p
+    macro: ItsMinClP
+    value: "0.1518"
+    statement: Smallest clustered (cluster=repo_slug) p-value among the four main ITS outcomes (Lead Time) -- remains well above both the uncorrected 0.05 and the Bonferroni-adjusted 0.0125 threshold.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+    check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Lead Time}, col: p_cl}
+
+  - id: its_se_hc3_lt
+    macro: ItsSeHcLt
+    value: "19.47"
+    statement: Lead Time's main ITS regression HC3 standard error (hours), for direct comparison against the clustered SE below.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+    check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Lead Time}, col: se_hc3}
+
+  - id: its_se_cl_lt
+    macro: ItsSeClLt
+    value: "23.87"
+    statement: Lead Time's main ITS regression standard error clustered by repo_slug (hours) -- larger than HC3, confirming within-repository serial correlation was a real, previously-unaddressed feature of the panel; does not change the significance conclusion.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+    check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Lead Time}, col: se_cl}
+
+  - id: its_mde_d_min
+    macro: ItsMdeDMin
+    value: "0.110"
+    statement: Smallest formal Minimum Detectable Effect across the four ITS outcomes (Change Failure Rate), computed via the Duflo/Glennerster/Kremer (2007) formula (clustered SE x (z_0.975+z_0.80)), standardised by the fitted model's own residual SD post repo-FE -- NOT a population-level two-group Cohen's d. Smaller (more powerful) than the previously disclosed, unprovenanced d≈0.45-0.5 estimate on every dimension.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+    check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Change Failure Rate}, col: mde_cl_d}
+
+  - id: its_mde_d_max
+    macro: ItsMdeDMax
+    value: "0.338"
+    statement: Largest formal Minimum Detectable Effect across the four ITS outcomes (MTTR), same method as its_mde_d_min.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+    check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: MTTR}, col: mde_cl_d}
+
+  - id: its_mde_cfr_native
+    macro: ItsMdeCfrNative
+    value: "0.019"
+    statement: Change Failure Rate's Minimum Detectable Effect in native units (fraction, i.e. ~1.9 percentage points) -- the most directly interpretable of the four native-unit MDEs since CFR is a clean 0-1 proxy.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+    check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Change Failure Rate}, col: mde_cl_native}
+
+  - id: its_mde_lt_native
+    macro: ItsMdeLtNative
+    value: "66.9"
+    statement: Lead Time's Minimum Detectable Effect in native units (hours), using the clustered SE.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+    check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Lead Time}, col: mde_cl_native}
+
+  - id: its_event_n_tests
+    macro: ItsEventNTests
+    value: "28"
+    statement: Event-study battery size (4 outcomes x 7 non-reference quarterly-relative-time dummies, ref=q-1), used as the denominator for this battery's own Bonferroni correction.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_event_study.csv.
+
+  - id: its_event_alpha_adj
+    macro: ItsEventAlphaAdj
+    value: "0.0018"
+    statement: Bonferroni-adjusted alpha for the 28-test event-study battery (0.05/28).
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_event_study.csv.
+
+  - id: its_event_mttr_q2_p
+    macro: ItsMttrQTwoP
+    value: "0.013"
+    statement: MTTR's event-study coefficient p-value at quarter +2 relative to adoption (cluster-robust) -- nominally significant uncorrected, does not survive the battery's own 0.0018 Bonferroni threshold; disclosed as exploratory, not a robust finding.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_event_study.csv.
+    check: {type: row_value, file: analyses/its_event_study.csv, where: {label: MTTR, quarter: "2"}, col: p}
+
+  - id: its_event_mttr_q3_p
+    macro: ItsMttrQThreeP
+    value: "0.010"
+    statement: MTTR's event-study coefficient p-value at quarter +3 relative to adoption (cluster-robust) -- same disclosure as its_event_mttr_q2_p.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_event_study.csv.
+    check: {type: row_value, file: analyses/its_event_study.csv, where: {label: MTTR, quarter: "3"}, col: p}
+
   # ── Proxy validity (RQ5) ───────────────────────────────────────────────
   # 2026-08-26 (D-18): re-sourced from the single minimum-event-volume
   # threshold table (rq5_proxy_stability.png / cell 81), superseding the

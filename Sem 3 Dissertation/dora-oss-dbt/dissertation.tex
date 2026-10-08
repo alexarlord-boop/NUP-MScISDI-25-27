@@ -1063,23 +1063,21 @@ $(t - T_0^i) \cdot \text{Treated}_{it}$ is the post-adoption slope shift,
 and $\alpha_i$ is a repository fixed effect estimated by within-group mean-centring.
 $\beta_2$ (the ``level change'') is the primary coefficient of interest; $\beta_3$
 is the slope change after adoption. Both are estimated jointly. Standard errors are
-HC3 heteroscedasticity-consistent (White-type) \citep{mackinnon1985}, \emph{not} clustered at the
-repository level --- a limitation given the panel's dominant error-structure
-concern is within-repository serial correlation across the \ItsEligibleObsN-observation,
-\ItsN-repository monthly panel; HC3 corrects for heteroscedasticity but not for this.
-Reported inference is therefore conservative on the heteroscedasticity dimension
-addressed but not on serial correlation, which is not addressed
-(Section~\ref{sec:limitations}).
+primarily HC3 heteroscedasticity-consistent (White-type) \citep{mackinnon1985}; because
+the panel's dominant error-structure concern is within-repository serial correlation
+across the \ItsEligibleObsN-observation, \ItsN-repository monthly panel, which HC3 does
+not address, every main result was also re-fit with standard errors clustered by
+repository (Section~\ref{sec:limitations}). Clustered SEs are larger than HC3 on every
+dimension but change no dimension's significance conclusion, including under a
+Bonferroni-adjusted threshold of \ItsAlphaAdj\ matching the cross-sectional battery's
+own correction policy --- resolving, rather than merely disclosing, the multiplicity
+and serial-correlation concerns raised in earlier versions of this chapter.
 
 The model is estimated via OLS within the demeaned panel. This panel is
 \textbf{unbalanced}: \texttt{pre\_months}/\texttt{post\_months} vary per
 repository, and the four outcome models each drop their own null rows, so the
 ``equivalent to the within-estimator'' approximation is not exact and residual
-degrees of freedom are not adjusted for the \ItsN\ absorbed fixed effects. Inference
-uses two-sided t-tests with $\alpha$\,=\,0.05, uncorrected for the four outcomes
-tested (unlike the cross-sectional MWU battery above); this is a design
-inconsistency in the multiplicity policy, not a deliberate choice, and is
-disclosed here rather than silently applied.
+degrees of freedom are not adjusted for the \ItsN\ absorbed fixed effects.
 
 \textbf{Robustness.} Two robustness checks accompany the ITS: (a) a placebo test
 in which, for each repository independently, a synthetic adoption date is drawn
@@ -2185,9 +2183,14 @@ two-sided placebo test would need to flag as anomalous, confirming
 that the null result is not a design artefact --- an actual adoption date produces
 nothing distinguishable from a randomly assigned one. This does not by itself establish
 that the design would detect a genuine effect if one existed; that is a power question,
-addressed separately in \S\ref{sec:limitations} (the design is estimated to detect
-effects of $d$\,$\approx$\,0.45--0.5 or larger, below which a true effect could go undetected
-regardless of the placebo result). Lead Time sits closest to its own tail
+addressed separately in \S\ref{sec:limitations} (the design's formal Minimum Detectable
+Effect ranges \ItsMdeDMin--\ItsMdeDMax\ standard deviations across the four dimensions,
+below which a true effect could go undetected regardless of the placebo result). A
+separate event-study specification (quarterly relative-time dummies, \S\ref{sec:limitations})
+further checks for adoption-cohort heterogeneity the pooled model above cannot detect; it
+corroborates the pooled null on three of the four dimensions and shows pre-adoption
+coefficients statistically indistinguishable from the reference period, consistent with
+the parallel-pre-trends assumption this design relies on. Lead Time sits closest to its own tail
 of the four dimensions, consistent with it having the largest (still non-significant)
 point estimate relative to its null distribution in Table~\ref{tab:its}; CFR's upper-tail
 share moved further from its tail under the corrected label-matching proxy (was 9.6\%,
@@ -2534,12 +2537,48 @@ direction that biases estimates toward the null. Any residual, unrecoverable
 misclassification among repositories that generate no detectable artefact at all should
 be read with that asymmetry in mind rather than assumed to cancel out.
 
-\textbf{Statistical power.} The ITS analysis at $N$\,=\,\ItsN\ is underpowered for small
-effect sizes. A power calculation (target 80\%, $\alpha$\,=\,0.05, effect
-$d$\,=\,0.3) requires approximately $N$\,=\,90 ITS-eligible repositories; the backfilled
-AI-signal detection (above) raised the achieved $N$ from 35 to \ItsN\ but this remains
-below that target. The current sample provides power for effects of approximately
-$d$\,=\,0.45--0.5 or larger.
+\textbf{Statistical power (D-42).} The ITS analysis at $N$\,=\,\ItsN\ is underpowered
+for small effect sizes. Rather than rely on a generic textbook formula, the design's
+Minimum Detectable Effect (MDE) was computed directly from each fitted model's own
+clustered standard error (Duflo, Glennerster \& Kremer 2007: MDE\,=\,SE\,$\times$\,$(z_{1-\alpha/2}+z_{\text{power}})$,
+target 80\% power, $\alpha$\,=\,0.05), standardised by each model's own residual SD
+after repository fixed effects --- not a population-level two-group Cohen's $d$. This
+ranges \ItsMdeDMin\ (Change Failure Rate) to \ItsMdeDMax\ (MTTR) across the four
+dimensions, smaller (more powerful) than this project's previously disclosed
+$d$\,$\approx$\,0.45--0.5 estimate, which had no computational provenance anywhere in
+this codebase (no \texttt{claims.yaml} entry, no notebook cell) and was never updated
+when the backfilled AI-signal detection raised $N$ from 35 to \ItsN. In native units,
+the design can detect a Change Failure Rate shift of at least \ItsMdeCfrNative\
+(a fraction) or a Lead Time shift of at least \ItsMdeLtNative\ hours; smaller true
+effects could go undetected.
+
+\textbf{ITS standard errors, serial correlation, and multiplicity (D-42).} The ITS's
+main results use HC3 heteroscedasticity-consistent standard errors, which do not
+address the panel's dominant error-structure concern: within-repository serial
+correlation across the 2,756-observation, \ItsN-repository monthly panel. Rather than
+leave this unaddressed, every main result was re-fit with standard errors clustered by
+repository. Clustered SEs are larger than HC3 on every dimension (e.g.\ Lead Time:
+\ItsSeHcLt\,h HC3 vs.\ \ItsSeClLt\,h clustered) --- confirming serial
+correlation was a real, previously-unaddressed feature of the data --- but no
+dimension's significance conclusion changes, including under a Bonferroni-adjusted
+threshold of \ItsAlphaAdj\ (matching the cross-sectional battery's own correction
+policy, resolving a previously disclosed multiplicity inconsistency): the smallest
+clustered $p$-value, \ItsMinClP\ (Lead Time), remains well above this threshold. A
+supplementary event-study specification (quarterly relative-time dummies relative to
+each repository's own adoption date, balanced by construction since \texttt{its\_eligible}
+requires $\geq$12 months pre and post adoption) tests for adoption-cohort or
+calendar-time heterogeneity the pooled model cannot detect --- a concern the recent
+staggered-adoption literature raises for two-way-fixed-effects designs
+\citep{goodmanbacon2021}, and directly relevant here given \PostWindowPct\% of
+detected adoptions post-date the primary DORA window. Of \ItsEventNTests\ tests in this
+battery (4 outcomes $\times$ 7 non-reference quarters, Bonferroni $\alpha$\,=\,\ItsEventAlphaAdj),
+2 are nominally significant uncorrected, both MTTR at longer post-adoption horizons
+($q$\,=\,+2: $p$\,=\,\ItsMttrQTwoP; $q$\,=\,+3: $p$\,=\,\ItsMttrQThreeP) ---
+neither survives this battery's own Bonferroni correction. Pre-adoption coefficients
+are not significantly different from the reference period for any dimension, consistent
+with the parallel-pre-trends assumption the pooled design relies on. The panel remains
+unbalanced (each outcome's estimation sample drops its own null rows), so residual
+degrees of freedom are not adjusted for the \ItsN\ absorbed repository fixed effects.
 
 \textbf{Predictor-selection stability.} The LASSO and Random Forest fits
 (Section~\ref{sec:rq3}) previously depended on row order where composite scores tied
@@ -2652,8 +2691,10 @@ deployments, labelling-dependent CFR, \MttrMissingPct\% MTTR missingness,
 \AiRatePct\% pipeline AI-signal detection rate under-counts adoption differentially
 rather than randomly relative to the 62\% of developers reporting current AI tool use
 \citep{stackoverflow2024}; and the ITS at $N$\,=\,\ItsN\ is underpowered for effects
-smaller than $d$\,$\approx$\,0.45--0.5, with HC3 standard errors that are
-heteroscedasticity-consistent but not clustered at the repository level.
+smaller than \ItsMdeDMin--\ItsMdeDMax\ standard deviations (a formal, clustered-SE-based
+Minimum Detectable Effect), though every main result holds under both HC3 and
+repository-clustered standard errors, and under a supplementary event-study check for
+adoption-cohort heterogeneity (D-42; full detail in Section~\ref{sec:limitations}).
 
 \textbf{Sample scope:} the \SampleN\ repositories were drawn from six language ecosystems
 by stratified random sampling with a substantial researcher-judgement component
@@ -2800,6 +2841,12 @@ GitHub. (2022).
   productivity and happiness}.
 \newblock GitHub Blog.
 \newblock Retrieved from \url{https://github.blog/2022-09-07-research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/}.
+
+\bibitem[Goodman-Bacon(2021)]{goodmanbacon2021}
+Goodman-Bacon, A. (2021).
+\newblock Difference-in-differences with variation in treatment timing.
+\newblock \textit{Journal of Econometrics}, 225(2):254--277.
+\newblock \url{https://doi.org/10.1016/j.jeconom.2021.03.014}.
 
 \bibitem[Gousios et al.(2014)]{gousios2014}
 Gousios, G., Pinzger, M., and van~Deursen, A. (2014).

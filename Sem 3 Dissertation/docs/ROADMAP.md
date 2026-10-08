@@ -31,10 +31,21 @@ Phase numbers below are unchanged for reference; execution order is now:
 
 1. **Phase 2 (clustered SEs, multiplicity harmonization) + HARNESS_PLAN 4b
    (staggered-adoption/event-study check) + 4c (power/MDE statement) —
-   do first, together.** These are one body of work (strengthening the ITS
-   estimate), feed both documents from the same source, and 4b is the
-   single most likely reviewer-reject reason at either venue — not
-   deferrable regardless of venue choice.
+   do first, together.** ✅ DONE 2026-10-08 (D-42). Clustered SEs computed
+   and reported alongside HC3 (larger on every dimension — serial
+   correlation confirmed real — but no significance conclusion changes);
+   Bonferroni applied to the main 4-outcome ITS test for the first time
+   (α=0.0125, resolves the disclosed multiplicity inconsistency); a
+   quarterly event-study specification (28 tests) finds 2 nominal hits
+   (both MTTR, longer horizons), neither surviving its own Bonferroni
+   correction — pooled null corroborated, not undermined; a formal MDE
+   (0.110–0.338 SD) replaces the previously unprovenanced "d≈0.45–0.5"
+   disclosure and is *more* favorable (smaller/more powerful), not less.
+   Propagated to the dissertation (5 sites) and paper-draft (2 sites). See
+   DECISIONS.md D-42 for the full writeup, including two real bugs caught
+   and fixed along the way (an `OUTCOMES` namespace collision in the
+   notebook, and a LaTeX macro name containing a digit that silently broke
+   the entire preamble).
 2. **HARNESS_PLAN 1 + 2 (number gate, citation gate bootstrap)** — cheap,
    and the citation gate guards a failure mode this project already had
    once (fabricated bib entry, caught by a human examiner, PROGRESS.md
