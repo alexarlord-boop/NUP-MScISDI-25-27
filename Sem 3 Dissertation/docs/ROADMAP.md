@@ -15,6 +15,58 @@ any of them, per repo hard constraints.
 
 ---
 
+## Superseded by a paper deadline (2026-10-08)
+
+**Venue decision: CauSE 2027 (ICSE workshop) primary, deadline 2026-11-13
+(36 days from today) — EASE 2027 (deadline 2027-01-22) as fallback if CauSE
+isn't reachable.** See `HARNESS_PLAN.md` for the full venue comparison
+(MSR 2027 Technical Track's 17-day-out deadline was ruled out as
+infeasible).
+
+This reorders the phases below by merging them with `HARNESS_PLAN.md`'s
+backlog. The logic: some items serve *both* the paper and the still-open
+dissertation (same `claims.yaml`, same underlying estimate) — those move to
+the front regardless of which document they were originally filed under.
+Phase numbers below are unchanged for reference; execution order is now:
+
+1. **Phase 2 (clustered SEs, multiplicity harmonization) + HARNESS_PLAN 4b
+   (staggered-adoption/event-study check) + 4c (power/MDE statement) —
+   do first, together.** These are one body of work (strengthening the ITS
+   estimate), feed both documents from the same source, and 4b is the
+   single most likely reviewer-reject reason at either venue — not
+   deferrable regardless of venue choice.
+2. **HARNESS_PLAN 1 + 2 (number gate, citation gate bootstrap)** — cheap,
+   and the citation gate guards a failure mode this project already had
+   once (fabricated bib entry, caught by a human examiner, PROGRESS.md
+   2026-08-09). Better in place before the paper gets edited under deadline
+   pressure.
+3. **HARNESS_PLAN 3 (scope/compression, the actual paper draft)** — can't
+   meaningfully start until step 1's numbers are final.
+4. **HARNESS_PLAN 6 + 7 + 5-fast-path (double-blind hygiene, AI disclosure,
+   replication package fast path)** — pre-submission gates.
+5. **Deferred, with reasons:**
+   - Phase 1 (exposition additions) — dissertation-only, no deadline
+     pressure.
+   - Phase 3 + Phase 6 (ecosystem pipeline hardening + expansion) — not
+     needed for either target.
+   - **Phase 4 (ITS data refresh)** — explicitly not useful on this
+     timeline: 36 days isn't enough additional calendar time to meaningfully
+     grow the post-adoption-months panel. Revisit for the dissertation's
+     eventual resubmission, not this paper.
+   - Phase 5 (CFR matched-DiD follow-up) — good future-work material to
+     *mention* in the paper, not implement under this deadline.
+   - Phase 7 (second examiner pass) — only relevant once the dissertation
+     itself is being finalized, after the paper deadline passes.
+   - HARNESS_PLAN's full 3-persona adversarial-reviewer agent — its
+     highest-value specific probes are already captured in steps 1 and 4
+     above; the full simulation is worth building if CauSE's timeline
+     allows, otherwise save for EASE's longer runway.
+
+Phase checklists below are kept as-is for reference; the ordering above is
+what's actually being executed now.
+
+---
+
 ## Phase 0 — Cut the duplication (do first, lowest risk) — ✅ DONE 2026-10-06
 
 Confirmed by direct read (2026-10-06): §6.6 "Methodological Limitations"
