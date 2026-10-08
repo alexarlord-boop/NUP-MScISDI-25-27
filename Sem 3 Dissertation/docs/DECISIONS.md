@@ -2673,3 +2673,90 @@ pre-D-42; already over the originally-noted 4pp target, out of scope for
 this round -- Tier 3's scope/compression pass is where that gets addressed).
 ROADMAP.md Tier 1 marked done; Tier 2 (number gate, citation gate
 bootstrap) is next.
+
+---
+
+**D-43 · Roadmap Tier 2: built the number gate and citation gate proposed in
+HARNESS_PLAN.md items 1-2, before any paper drafting begins.** User's
+explicit instruction: "start building the number and citation verification
+gates before drafting the paper itself." Both gates are now real, tested,
+and wired into mise + slash commands -- this is the first actual code in
+`.claude/` for this project (HARNESS_AUDIT.md's Phase-1 finding was that no
+`.claude/agents`, `commands`, or `skills` existed at all).
+
+*Number gate (`scripts/check_paper_numbers.py`).* Regex-scans
+`paper-draft/main.tex` for bare numeric literals outside structural contexts
+(strips comments, the bibliography block, and known layout/structural
+command arguments -- `\vspace`, `\includegraphics`, `\cite`, `\ref`, `\label`,
+`\url`, font-size commands, etc. -- before scanning). Cross-checks each
+surviving bare number against `claims.yaml`'s registered values. First run
+against the real draft surfaced a real calibration bug, not a hypothetical
+one: `'100'` was flagged FAIL because it coincidentally equals some unrelated
+claim's value, when the actual text says "a Fortune 100 firm" -- an external
+citation, not this project's own data. Added a distinctiveness filter
+(thousands-separated numbers, 3+ digit integers, or values with 2+ decimal
+digits trigger FAIL; shorter/rounder numbers downgrade to WARN, since they
+collide with unrelated claims far too often to treat as high-confidence
+evidence) before trusting the tool's output. Even after that fix, one
+legitimate 3-decimal-digit coincidence slipped through (an MDE claim's value
+"0.019" coincidentally matching an unrelated CI bound already correctly
+expressed via its own macro on the same line) -- left as FAIL rather than
+further special-cased, since the tool's own documented behaviour is "verify
+by hand," not "trust blindly." Run against the current, pre-Tier-3-compression
+`paper-draft/main.tex`: 5 FAIL, 99 WARN. This volume is expected, not a
+regression -- this draft has never been through the macro-discipline passes
+the dissertation has had across 40+ rounds, and Tier 3 (scope/compression,
+not yet started) is where that actually gets fixed, not this session.
+
+*Citation gate (`citations.yaml` + `scripts/check_citations.py`).*
+Bootstrapped the registry for all 24 `\bibitem` entries in
+`paper-draft/main.tex` (HARNESS_PLAN.md's original planning pass said 23;
+miscounted, corrected here). Verification work was forked out to a
+background agent (keeps 30 tool-call's worth of search/fetch noise out of
+main context) with explicit instructions not to rubber-stamp anything, given
+this exact project's own history: `PROGRESS.md`'s 2026-08-09 examiner-session
+entry records one fabricated bibliography entry and two unlocatable
+references that were caught by a human reading closely, not by any tool,
+because no tool existed. Result: **all 24 entries verified clean against live
+sources** (Crossref API, arXiv abstract pages, publisher sites, or the
+citing organisation's own site) -- zero fabricated, zero unlocatable, zero
+misattributed, on the first pass. One entry (`vasilescu2015`) was flagged by
+the verification agent itself as needing a second check -- its DOI had only
+been found via search-aggregation, not an independent resolver query --
+re-confirmed directly against `api.crossref.org/works/10.1145/2786805.2786850`
+before being marked verified, matching title/authors/venue/pages exactly.
+
+*Online liveness check needed a real fix too.* The first `--online` run hit
+publisher pages directly (`doi.org` redirecting to ACM/IEEE/Oxford Academic)
+and returned HTTP 403 on 12 of 24 entries. These are NOT broken DOIs --
+publishers routinely bot-wall anonymous scripts even for perfectly live
+content; confirmed independently (a second fetch client also got 403 from
+the same URLs). Fixed by querying the Crossref API directly instead of the
+publisher page, which is what HARNESS_PLAN.md's own original design said to
+do and I had deviated from -- re-run came back clean except one genuine,
+investigated-and-confirmed-harmless exception: `gitclear2024`'s URL
+(identifier_type=url, not doi, so no Crossref route exists) returns 403 to
+automated fetchers specifically; confirmed via WebSearch that the exact URL
+is live and indexed (Google, Hacker News, Twitter all reference it).
+Documented this in the citation's own `notes` field so a future `--online`
+run doesn't get "fixed" by someone replacing a perfectly correct URL.
+
+*Wiring.* `mise.toml` gained `paper-numbers`, `check-citations`,
+`check-citations-online`, and a composite `paper-done` task. Two slash
+commands, `.claude/commands/number-gate.md` and
+`.claude/commands/citation-gate.md` -- both explicitly tell a future session
+to call the scripts directly rather than via `mise run`, since this
+environment's mise Python toolchain is already known-broken (confirmed
+again this session: `mise run paper-done` failed at Python install with
+"Python installation is missing a `lib` directory" -- a pre-existing,
+documented environment issue, not something this round introduced; the
+underlying commands all run cleanly via `.venv/bin/python` directly).
+
+*Verification.* Both gates run clean against their own test cases (24/24
+citations offline, 23/24 online with the one documented exception). Existing
+dissertation checks unaffected: `check_thesis.py all` still 58/58 claims,
+clean build, clean notebook -- this round touched only `paper-draft/`,
+`citations.yaml`, and new `scripts/`/`mise.toml`/`.claude/commands/` files,
+nothing in `dissertation.tex` or `claims.yaml`. ROADMAP.md Tier 2 marked
+done; Tier 3 (scope/compression -- the actual paper drafting pass) is next,
+and is exactly what these two gates exist to run against as it happens.

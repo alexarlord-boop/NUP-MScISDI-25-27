@@ -46,11 +46,16 @@ Phase numbers below are unchanged for reference; execution order is now:
    and fixed along the way (an `OUTCOMES` namespace collision in the
    notebook, and a LaTeX macro name containing a digit that silently broke
    the entire preamble).
-2. **HARNESS_PLAN 1 + 2 (number gate, citation gate bootstrap)** — cheap,
-   and the citation gate guards a failure mode this project already had
-   once (fabricated bib entry, caught by a human examiner, PROGRESS.md
-   2026-08-09). Better in place before the paper gets edited under deadline
-   pressure.
+2. **HARNESS_PLAN 1 + 2 (number gate, citation gate bootstrap)** — ✅ DONE
+   2026-10-08 (D-43). `scripts/check_paper_numbers.py` and
+   `scripts/check_citations.py` built and wired into `mise.toml`
+   (`paper-numbers`, `check-citations`, `check-citations-online`,
+   `paper-done`) and two slash commands. `citations.yaml` bootstrapped for
+   all 24 bibliography entries — all verified clean against live sources,
+   zero fabricated/unlocatable/misattributed. Number gate run against the
+   current pre-compression draft: 5 FAIL, 99 WARN, expected given Tier 3
+   hasn't happened yet. Full detail: DECISIONS.md D-43,
+   HARNESS_PLAN.md items 1-2.
 3. **HARNESS_PLAN 3 (scope/compression, the actual paper draft)** — can't
    meaningfully start until step 1's numbers are final.
 4. **HARNESS_PLAN 6 + 7 + 5-fast-path (double-blind hygiene, AI disclosure,

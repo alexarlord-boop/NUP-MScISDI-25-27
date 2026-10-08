@@ -730,7 +730,32 @@ opinions on conflict.
 
 ## Session log (newest first)
 
-- **2026-10-08** — **D-42: Tier-1 priority done (clustered SEs, multiplicity
+- **2026-10-08 (b)** — **D-43: Tier-2 done — built the number gate and
+  citation gate (HARNESS_PLAN items 1-2) before any paper drafting, per
+  explicit instruction.** First real code in `.claude/` for this project
+  (previously zero agents/commands/skills). `scripts/check_paper_numbers.py`
+  scans `paper-draft/main.tex` for hand-typed numbers that should be
+  `claims.yaml` macros — caught a real calibration bug during build (a
+  bare "100" matched some unrelated claim by coincidence while the text
+  actually said "Fortune 100 firm," an external citation) before trusting
+  its FAIL tier; now 5 FAIL / 99 WARN against the current, pre-compression
+  draft, expected since this draft was never macro-disciplined. Bootstrapped
+  `citations.yaml` for all 24 bibliography entries (forked the verification
+  work out to keep the search noise out of context) — all 24 verified clean
+  against live sources, zero fabricated/unlocatable/misattributed, directly
+  motivated by this project's own 2026-08-09 examiner-session history (one
+  fabricated bib entry, two unlocatable refs, caught by a human, not a
+  tool — this gate exists so that can't happen silently again). The
+  `--online` liveness check itself needed a real fix: it originally hit
+  publisher pages directly and got HTTP 403 on half the entries (publisher
+  bot-walls, not broken DOIs); fixed by querying the Crossref API instead,
+  which is what the original plan said to do. Wired both into `mise.toml`
+  (`paper-numbers`, `check-citations`, `check-citations-online`,
+  `paper-done`) and two slash commands. Existing dissertation checks
+  unaffected (`check_thesis.py all` still 58/58, clean). Full writeup:
+  DECISIONS.md D-43.
+
+- **2026-10-08 (a)** — **D-42: Tier-1 priority done (clustered SEs, multiplicity
   fix, staggered-adoption event-study check, formal MDE) — strengthens both
   the dissertation and the CauSE/EASE paper from one recompute.** Venue
   decided (CauSE 2027 primary, EASE 2027 fallback, see ROADMAP.md), which

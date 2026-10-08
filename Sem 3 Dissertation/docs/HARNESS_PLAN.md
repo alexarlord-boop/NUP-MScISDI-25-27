@@ -1,8 +1,9 @@
 # Harness plan — conference submission
 
-Proposal only. Nothing in this document has been implemented — no script,
-agent, or file described below exists yet. Per the task rules: stop after
-this document and wait for approval before editing anything.
+Originally proposal-only (nothing implemented, approval pending). **Status as
+of 2026-10-08: items 1 (number gate) and 2 (citation gate) are built and
+running — see each section's status line below.** Items 3–7 remain proposals;
+do not implement those without a separate go-ahead.
 
 ## Phase 0 result: the timeline changes the plan
 
@@ -59,7 +60,18 @@ Other findings, noted for completeness:
 
 ---
 
-## 1. Number gate
+## 1. Number gate — ✅ BUILT 2026-10-08 (D-43)
+
+Running against the current (pre-compression) `paper-draft/main.tex`: 5 FAIL,
+99 WARN. This is expected, not alarming — this draft predates Tier 3's
+scope/compression pass and was never macro-disciplined the way the
+dissertation has been across 40+ rounds. The FAIL tier needed one real
+calibration fix during build: naive exact-value matching flagged "100" as
+drift because it coincidentally equals some unrelated claim's value, when the
+text actually says "Fortune 100 firm" (an external reference, not this
+project's own data) — added a distinctiveness filter (thousands-separators,
+3+ digit integers, or 2+ decimal digits) so short/round numbers downgrade to
+WARN instead of blocking the gate. Full detail: DECISIONS.md D-43.
 
 **What it is.** The same discipline `claims.yaml` + `check_thesis.py claims`
 already enforces for the dissertation, applied to `paper-draft/main.tex`.
@@ -84,7 +96,22 @@ will likely be edited in many short bursts under deadline pressure.
 **How it fails loudly.** Non-zero exit, prints every orphan number with
 file:line, same style as `check_thesis.py`'s `FAIL` lines.
 
-## 2. Citation gate
+## 2. Citation gate — ✅ BUILT 2026-10-08 (D-43)
+
+Bootstrapped `citations.yaml` for all 24 `\bibitem` entries in
+`paper-draft/main.tex` (not 23 — miscounted in this document's original
+planning pass). All 24 verified clean against live sources (Crossref API,
+arXiv, publisher pages, organisation sites) — zero fabricated, zero
+unlocatable, zero misattributed. One entry (`vasilescu2015`) needed a
+second, independent Crossref confirmation after the first verification pass
+flagged its DOI as found only via search aggregation, not a direct resolver
+query. The `--online` liveness check itself needed one real fix: it
+originally hit publisher pages (doi.org → ACM/IEEE/Oxford Academic) directly
+and got HTTP 403 on 12 of 24 — not broken DOIs, but publisher bot-walls
+blocking anonymous scripts; switched to querying the Crossref API instead
+(which is what this document's own original design said to do), leaving one
+genuine, confirmed-harmless exception (`gitclear2024`, documented in its
+`citations.yaml` notes). Full detail: DECISIONS.md D-43.
 
 **Why this is the highest-priority item.** This isn't hypothetical risk
 management. `PROGRESS.md`'s own log (the 2026-08-09 Examiner Session #1

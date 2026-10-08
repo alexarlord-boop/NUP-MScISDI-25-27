@@ -100,6 +100,30 @@ run = """
 cd ../defense-deck && latexmk -pdf -interaction=nonstopmode main.tex
 """
 
+# ── paper verification gates ─────────────────────────────────────────────────
+
+[tasks.paper-numbers]
+description = "Number gate: flag bare numbers in paper-draft/main.tex not sourced from claims.yaml"
+run = ".venv/bin/python scripts/check_paper_numbers.py"
+
+[tasks.check-citations]
+description = "Citation gate (offline): every \\bibitem in paper-draft has a verified citations.yaml entry"
+run = ".venv/bin/python scripts/check_citations.py"
+
+[tasks.check-citations-online]
+description = "Citation gate (online): re-confirms every DOI/arXiv-ID/URL still resolves (run before submission, not every session)"
+run = ".venv/bin/python scripts/check_citations.py --online"
+
+[tasks.paper-done]
+description = "Definition of done for the paper draft: numbers + citations + build clean"
+run = """
+.venv/bin/python scripts/gen_claims.py
+cd ../paper-draft && latexmk -pdf -interaction=nonstopmode main.tex
+cd ../dora-oss-dbt
+.venv/bin/python scripts/check_paper_numbers.py
+.venv/bin/python scripts/check_citations.py
+"""
+
 [tasks.thesis-done]
 description = "Definition of done: claims + build + clean notebook (run before ending a session)"
 run = """

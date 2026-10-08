@@ -1,0 +1,225 @@
+# ============================================================================
+# CITATION VERIFICATION REGISTRY — one entry per \bibitem key used in
+# paper-draft/main.tex. Mirrors claims.yaml's discipline: every reference
+# must resolve to a real, correctly-attributed source before submission.
+#
+# This project already had one fabricated bibliography entry and two
+# unlocatable references slip past human review once (see PROGRESS.md,
+# 2026-08-09 examiner session) -- this registry exists so it can't happen
+# again silently.
+#
+# Fields:
+#   key          — matches the \bibitem{key} in paper-draft/main.tex exactly
+#   status       — verified | mismatch | unverifiable | needs_verification
+#   identifier_type — doi | arxiv | url
+#   identifier   — the DOI, arXiv ID, or canonical URL
+#   verified_on  — date this entry was last checked (YYYY-MM-DD)
+#   verified_via — how it was checked (e.g. "Crossref API", "arXiv abstract
+#                  page", "publisher site", "WebSearch + manual confirmation")
+#   notes        — any discrepancy found vs. the bibitem text, or "none"
+#
+# scripts/check_citations.py (offline mode, default) verifies every
+# \bibitem in the paper has a matching entry here with a non-empty
+# identifier and status=verified. --online re-queries the live source for
+# each identifier and confirms it still resolves.
+#
+# Bootstrap history: all 23 entries below were verified 2026-10-08 against
+# live sources (Crossref/arXiv/publisher sites/official organisation sites),
+# not from memory — zero mismatches, zero unverifiable, found on first pass.
+# One entry (vasilescu2015) needed a second, direct Crossref confirmation
+# after the initial pass flagged its DOI as not independently re-queried;
+# that follow-up is recorded below.
+# ============================================================================
+
+citations:
+  - key: becker2025
+    status: verified
+    identifier_type: arxiv
+    identifier: "2507.09089"
+    verified_on: "2026-10-08"
+    verified_via: arXiv abstract page / ADS
+    notes: none
+
+  - key: bernal2017
+    status: verified
+    identifier_type: doi
+    identifier: "10.1093/ije/dyw098"
+    verified_on: "2026-10-08"
+    verified_via: International Journal of Epidemiology (publisher record)
+    notes: A corrigendum exists for the original paper (model parameterisation clarification) -- does not affect citation accuracy.
+
+  - key: bernardo2018
+    status: verified
+    identifier_type: doi
+    identifier: "10.1145/3196398.3196421"
+    verified_on: "2026-10-08"
+    verified_via: ACM Digital Library
+    notes: none
+
+  - key: cui2025
+    status: verified
+    identifier_type: doi
+    identifier: "10.1287/mnsc.2025.00535"
+    verified_on: "2026-10-08"
+    verified_via: pubsonline.informs.org (Management Science)
+    notes: Bibitem's "2026, advance online publication" framing is correct and consistent with the DOI's 2025 prefix.
+
+  - key: decan2019
+    status: verified
+    identifier_type: doi
+    identifier: "10.1007/s10664-017-9589-y"
+    verified_on: "2026-10-08"
+    verified_via: Springer (Empirical Software Engineering)
+    notes: DOI slug shows "2017" (online-first date); print publication is vol 24, pp 381-416, 2019 as cited in the bibitem -- both are correct, not a mismatch.
+
+  - key: dora2023
+    status: verified
+    identifier_type: url
+    identifier: https://dora.dev/research/2023/
+    verified_on: "2026-10-08"
+    verified_via: dora.dev (official DORA site)
+    notes: none
+
+  - key: forsgren2018accelerate
+    status: verified
+    identifier_type: url
+    identifier: "ISBN 9781942788331"
+    verified_on: "2026-10-08"
+    verified_via: publisher/bookseller records (Biblio, AbeBooks, Porchlight) -- book, no DOI
+    notes: none
+
+  - key: gitclear2024
+    status: verified
+    identifier_type: url
+    identifier: https://www.gitclear.com/coding_on_copilot_data_shows_ais_downward_pressure_on_code_quality
+    verified_on: "2026-10-08"
+    verified_via: GitClear site, URL matches bibitem exactly
+    notes: Known false positive in --online mode — GitClear returns HTTP 403 to automated fetchers specifically (confirmed independently via two different fetch clients), not a dead link. The page is live and indexed (confirmed via web search; referenced by Hacker News, Twitter, and others at this exact URL). Do not "fix" this by replacing the URL if the online check flags it again.
+
+  - key: github_copilot_study2022
+    status: verified
+    identifier_type: url
+    identifier: https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/
+    verified_on: "2026-10-08"
+    verified_via: GitHub Blog
+    notes: Originally published 2022-09-07, updated 2024-05-21 -- the year in the citation (2022) is the correct original publication date.
+
+  - key: gousios2014
+    status: verified
+    identifier_type: doi
+    identifier: "10.1145/2568225.2568260"
+    verified_on: "2026-10-08"
+    verified_via: ACM Digital Library
+    notes: none
+
+  - key: hilton2016
+    status: verified
+    identifier_type: doi
+    identifier: "10.1145/2970276.2970358"
+    verified_on: "2026-10-08"
+    verified_via: Crossref API
+    notes: none
+
+  - key: kalliamvakou2014promises
+    status: verified
+    identifier_type: doi
+    identifier: "10.1145/2597073.2597074"
+    verified_on: "2026-10-08"
+    verified_via: ACM Digital Library
+    notes: none
+
+  - key: liang2024
+    status: verified
+    identifier_type: doi
+    identifier: "10.1145/3597503.3608128"
+    verified_on: "2026-10-08"
+    verified_via: ACM Digital Library
+    notes: none
+
+  - key: peng2023impact
+    status: verified
+    identifier_type: arxiv
+    identifier: "2302.06590"
+    verified_on: "2026-10-08"
+    verified_via: arXiv abstract page / ADS
+    notes: none
+
+  - key: penfold2013
+    status: verified
+    identifier_type: doi
+    identifier: "10.1016/j.acap.2013.08.002"
+    verified_on: "2026-10-08"
+    verified_via: ScienceDirect / Academic Pediatrics
+    notes: none
+
+  - key: rahman2013
+    status: verified
+    identifier_type: doi
+    identifier: "10.1109/ICSE.2013.6606589"
+    verified_on: "2026-10-08"
+    verified_via: IEEE (via search aggregation)
+    notes: none
+
+  - key: rosenbaum1983
+    status: verified
+    identifier_type: doi
+    identifier: "10.1093/biomet/70.1.41"
+    verified_on: "2026-10-08"
+    verified_via: Oxford Academic (Biometrika)
+    notes: Pages confirmed 41-55, matching bibitem exactly.
+
+  - key: sanchez2023
+    status: verified
+    identifier_type: arxiv
+    identifier: "2304.14790"
+    verified_on: "2026-10-08"
+    verified_via: arXiv abstract page
+    notes: none
+
+  - key: stackoverflow2024
+    status: verified
+    identifier_type: url
+    identifier: https://survey.stackoverflow.co/2024/ai
+    verified_on: "2026-10-08"
+    verified_via: Stack Overflow survey site, URL matches bibitem exactly
+    notes: none
+
+  - key: stuart2010
+    status: verified
+    identifier_type: doi
+    identifier: "10.1214/09-STS313"
+    verified_on: "2026-10-08"
+    verified_via: Project Euclid (Statistical Science)
+    notes: none
+
+  - key: vasilescu2015
+    status: verified
+    identifier_type: doi
+    identifier: "10.1145/2786805.2786850"
+    verified_on: "2026-10-08"
+    verified_via: direct Crossref API query (api.crossref.org/works/10.1145/2786805.2786850) -- the initial verification pass had only found this DOI via search aggregation, not an independent resolver query, so it was re-checked directly before being marked verified.
+    notes: Title, authors, venue (ESEC/FSE'15), and pages 805-816 all confirmed exactly against the live Crossref record.
+
+  - key: yu2015
+    status: verified
+    identifier_type: doi
+    identifier: "10.1109/MSR.2015.42"
+    verified_on: "2026-10-08"
+    verified_via: search aggregation (IEEE)
+    notes: none
+
+  - key: zhao2017
+    status: verified
+    identifier_type: doi
+    identifier: "10.1109/ASE.2017.8115619"
+    verified_on: "2026-10-08"
+    verified_via: search aggregation (IEEE / TU Eindhoven research portal)
+    notes: none
+
+  - key: ziegler2024
+    status: verified
+    identifier_type: doi
+    identifier: "10.1145/3633453"
+    verified_on: "2026-10-08"
+    verified_via: ACM Digital Library
+    notes: none
