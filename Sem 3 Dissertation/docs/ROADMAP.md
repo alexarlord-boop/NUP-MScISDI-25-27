@@ -56,8 +56,22 @@ Phase numbers below are unchanged for reference; execution order is now:
    current pre-compression draft: 5 FAIL, 99 WARN, expected given Tier 3
    hasn't happened yet. Full detail: DECISIONS.md D-43,
    HARNESS_PLAN.md items 1-2.
-3. **HARNESS_PLAN 3 (scope/compression, the actual paper draft)** — can't
-   meaningfully start until step 1's numbers are final.
+3. **HARNESS_PLAN 3 (scope/compression, the actual paper draft)** — ✅ DONE
+   2026-10-11 (D-44). Premise check first: `paper-draft/main.tex` turned out
+   to already be a complete, well-written 5pp draft, and CauSE 2027's own
+   limit is 8pp — so this was rightsizing with ~3pp of headroom, not an
+   aggressive cut. Verified the exact ICSE 2027 format live
+   (`\documentclass[10pt,conference]{IEEEtran}`, confirmed against the live
+   Research Track page, not assumed) before touching anything; one real
+   ambiguity (does CauSE's 8pp include references?) resolved conservatively
+   and documented in the file header rather than guessed silently. Used the
+   headroom to expand the one-sentence D-42 mention into two full
+   paragraphs + a new double-column event-study figure — exactly what a
+   causal-methods-specific audience wants to see, not what pure compression
+   would have cut. Fixed the one genuine number-gate finding from a dry run
+   (hand-typed `2,756` → `\ItsEligibleObsN`). Rebuilt clean: 6pp (within
+   budget), 25/25 citations, dissertation side unaffected. Full detail:
+   DECISIONS.md D-44.
 4. **HARNESS_PLAN 6 + 7 + 5-fast-path (double-blind hygiene, AI disclosure,
    replication package fast path)** — pre-submission gates.
 5. **Deferred, with reasons:**

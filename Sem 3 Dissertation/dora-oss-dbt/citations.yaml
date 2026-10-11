@@ -104,6 +104,14 @@ citations:
     verified_via: GitHub Blog
     notes: Originally published 2022-09-07, updated 2024-05-21 -- the year in the citation (2022) is the correct original publication date.
 
+  - key: goodmanbacon2021
+    status: verified
+    identifier_type: doi
+    identifier: "10.1016/j.jeconom.2021.03.014"
+    verified_on: "2026-10-11"
+    verified_via: WebSearch, confirmed Journal of Econometrics vol 225(2) pp 254-277 (same citation already live-verified and added to dissertation.tex under D-42)
+    notes: Added to paper-draft alongside the expanded Robustness section discussing the event-study / staggered-adoption check, mirroring the dissertation's Appendix F treatment.
+
   - key: gousios2014
     status: verified
     identifier_type: doi

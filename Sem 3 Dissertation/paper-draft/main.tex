@@ -1,11 +1,24 @@
 % ============================================================
-% Condensed paper draft — target venues: MSR / ICSME (IEEE format);
-% ESEM/EMSE possible with reformat. Companion to the MSc dissertation.
+% Condensed paper draft — primary target: CauSE 2027 (Causal Methods in SE,
+% ICSE 2027 workshop), full-paper track, max 8pp, deadline 2026-11-13.
+% Fallback: EASE 2027 (deadline 2027-01-22, ACM acmart format — would need
+% reformatting from this IEEEtran base). Companion to the MSc dissertation.
+% Format verified live against the ICSE 2027 Research Track page
+% (conf.researchr.org/track/icse-2027/icse-2027-research-track), which
+% CauSE's own CFP defers to: \documentclass[10pt,conference]{IEEEtran},
+% no compsoc/compsocconf options, 10pp main text + 2pp refs for the main
+% ICSE track. CauSE's own CFP states its own "max 8 pages" for full papers
+% without stating whether refs count separately — treat 8pp as the total
+% budget (main text + references) until confirmed otherwise; this is the
+% conservative reading, since the CFP explicitly warns of desk rejection
+% for non-conforming submissions.
 % Numbers come from ../dora-oss-dbt/claims.yaml via generated claims.tex —
 % never hand-edit a statistic here (see repo CLAUDE.md).
-% MSR is double-blind: strip the author block before submission.
+% Double-anonymous review: strip the author block and any self-identifying
+% text before submission (not yet done — tracked separately, ROADMAP.md
+% Tier 4 / HARNESS_PLAN item 6). Third-person for any self-citation.
 % ============================================================
-\documentclass[conference]{IEEEtran}
+\documentclass[10pt,conference]{IEEEtran}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -228,7 +241,7 @@ for the \EventStudyN repositories with $\geq$3 months on each side of adoption.
 
 \textbf{Interrupted time series.} Segmented regression~\cite{bernal2017} with
 repository fixed effects and HC3 robust errors over an extended 2021--2026 panel
-(\ItsObsN repository-months across all sample repositories, 2,756 in the estimation
+(\ItsObsN repository-months across all sample repositories, \ItsEligibleObsN in the estimation
 sample), estimating level ($\beta_2$) and slope ($\beta_3$)
 changes at adoption for each DORA outcome. Eligibility: $\geq$12 months pre- and
 post-adoption (\ItsN repositories). The pre-registered $\geq$30-repository feasibility
@@ -319,6 +332,43 @@ LT level shift remains positive (+16.6\,h) and DF's direction is now stable acro
 thresholds ($-$1.13 at $\geq$6 vs.\ $-$1.63 at $\geq$12, both negative), unlike an
 earlier iteration of this analysis in which DF's sign reversed across thresholds.
 
+\textbf{Clustered standard errors.} The main results use HC3
+(heteroscedasticity-robust) errors, which do not address the panel's dominant
+error-structure concern: within-repository serial correlation. Every outcome was
+re-fit with errors clustered by repository. Clustered SEs are larger than HC3 on
+every dimension (e.g.\ Lead Time: \ItsSeHcLt\,h $\to$ \ItsSeClLt\,h) but change no
+significance conclusion, including under a Bonferroni-adjusted threshold
+($\alpha$\,=\,\ItsAlphaAdj, matching the cross-sectional policy): the smallest
+clustered $p$-value (Lead Time, \ItsMinClP) remains far above it.
+
+\textbf{Staggered-adoption heterogeneity.} The pooled $\beta_2$/$\beta_3$
+specification assumes a treatment effect homogeneous across adoption timing---a
+concern the recent difference-in-differences literature raises for two-way-fixed-%
+effects designs under staggered treatment~\cite{goodmanbacon2021}, directly
+relevant here given \PostWindowPct\% of adoptions post-date the primary window. We
+test for this with a quarterly event-study specification (relative-time dummies,
+reference quarter $q=-1$; balanced by construction, since ITS eligibility already
+requires $\geq$12 months on each side). Of \ItsEventNTests\ tests (4 outcomes
+$\times$ 7 non-reference quarters, Bonferroni $\alpha$\,=\,\ItsEventAlphaAdj), 2 are
+nominally significant uncorrected---both MTTR, at longer post-adoption horizons
+($q$\,=\,+2: $p$\,=\,\ItsMttrQTwoP; $q$\,=\,+3: $p$\,=\,\ItsMttrQThreeP)---and
+neither survives the battery's own correction (Fig.~\ref{fig:event}).
+Pre-adoption coefficients are statistically indistinguishable from the reference
+quarter for every dimension, consistent with the parallel-pre-trends assumption the
+pooled design relies on: the pooled null is corroborated, not undermined, by this
+heterogeneity-robust check.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{../dora-oss-dbt/analyses/its_event_study.png}
+\caption{Event-study coefficients by quarter relative to adoption (reference
+$q=-1$), repository fixed effects, cluster-robust SEs. Red markers: nominally
+significant uncorrected ($p<0.05$); none survives the battery's own Bonferroni
+correction. Pre-adoption quarters ($q\leq-2$) are statistically indistinguishable
+from the reference across all four dimensions.}
+\label{fig:event}
+\end{figure*}
+
 \section{Discussion}
 
 \textbf{Matching mostly works, and the causal design still finds nothing.} The central
@@ -380,10 +430,8 @@ nulls, requiring $\Gamma\geq1.60$ in either direction to overturn. \emph{Externa
 results generalise to active, release-using OSS repositories, not to enterprise
 settings where field experiments report gains~\cite{cui2025}. \emph{Statistical
 conclusion:} \PostWindowPct\% of adopters adopted after the primary window; many
-post-adoption series remain short. Repository-clustered standard errors (vs.\ the
-main HC3 results) and a quarterly event-study specification both corroborate the
-pooled null and change no significance conclusion; full detail in the replication
-package.
+post-adoption series remain short (clustered SEs and a staggered-adoption check
+are reported in Section~IV-C above).
 
 \section{Conclusion}
 
@@ -450,6 +498,10 @@ quality,'' 2024. [Online]. Available:
 \bibitem{github_copilot_study2022}
 GitHub, ``Research: Quantifying GitHub Copilot's impact on developer productivity
 and happiness,'' GitHub Blog, 2022.
+
+\bibitem{goodmanbacon2021}
+A.~Goodman-Bacon, ``Difference-in-differences with variation in treatment timing,''
+\emph{Journal of Econometrics}, vol.~225, no.~2, pp. 254--277, 2021.
 
 \bibitem{gousios2014}
 G.~Gousios, M.~Pinzger, and A.~van~Deursen, ``An exploratory study of the pull-based

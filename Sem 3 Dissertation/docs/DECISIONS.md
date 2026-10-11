@@ -2760,3 +2760,80 @@ clean build, clean notebook -- this round touched only `paper-draft/`,
 nothing in `dissertation.tex` or `claims.yaml`. ROADMAP.md Tier 2 marked
 done; Tier 3 (scope/compression -- the actual paper drafting pass) is next,
 and is exactly what these two gates exist to run against as it happens.
+
+---
+
+**D-44 · Roadmap Tier 3: rightsized `paper-draft/main.tex` for CauSE
+2027 -- found the draft needed expansion, not compression, and verified the
+exact venue format live before touching anything.** User's instruction:
+"start Tier 3, compressing the dissertation into the actual paper draft."
+
+*The premise needed checking first.* HARNESS_PLAN.md's original §3 cut-map
+was written assuming a from-scratch dissertation-to-paper compression
+("~60-70% cut from the dissertation body"). Before cutting anything, I
+checked `paper-draft/main.tex`'s actual current state: it already existed as
+a complete, well-written, self-contained 5-page condensed paper (not a rough
+draft), and CauSE 2027's own CFP states an 8-page full-paper limit -- so the
+draft was already *under* budget with ~3pp of headroom, not over it. This
+inverted the task from "cut aggressively" to "rightsize for the specific
+venue, using the headroom for what a causal-methods audience specifically
+wants to see." Flagging this because acting on the original framing without
+re-checking it would have meant cutting a draft that needed expanding.
+
+*Verified the exact format live, not from the Phase-0 research cached
+earlier.* CauSE's own CFP states only "must conform to the ICSE 2027 format
+and submission guidelines" without naming a document class. Fetched the
+live ICSE 2027 Research Track page directly
+(conf.researchr.org/track/icse-2027/icse-2027-research-track):
+confirmed `\documentclass[10pt,conference]{IEEEtran}`, no
+compsoc/compsocconf options -- matching what `paper-draft/main.tex` already
+used, minus the explicit `10pt`. Added that. One real ambiguity found and
+resolved conservatively, not silently assumed: ICSE's own Research Track
+allows "10pp main text + 2pp references," but CauSE's own CFP states its
+"max 8 pages" for full papers without saying whether references count
+separately. Treated 8pp as the total budget (main text + refs) -- the
+conservative reading, given the ICSE page's own explicit warning that
+non-conforming submissions risk "desk rejection without further review."
+Documented this assumption directly in the file's own header comment so a
+future session doesn't have to re-derive it, and flagged it as worth
+confirming directly with CauSE organizers before final submission.
+
+*What actually changed.* (1) Replaced the stale "MSR/ICSME" header framing
+with the verified CauSE/ICSE spec and the EASE fallback. (2) Fixed the one
+genuine number-gate finding from a dry run (`2,756` hand-typed instead of
+using the already-registered `\ItsEligibleObsN` macro -- the other 4 FAIL-tier
+matches, re-checked, are the same pre-existing coincidental collisions
+documented in D-43, not new issues). (3) Expanded the one-sentence D-42
+mention in "Robustness" into two full paragraphs plus a new double-column
+figure (`\begin{figure*}`, reusing the existing `its_event_study.png`
+asset -- no new figure generated) covering clustered SEs and the
+staggered-adoption event-study check in the depth a causal-methods-specific
+venue audience would expect, rather than deferring to "full detail in the
+replication package" as the pre-Tier-3 draft did. (4) Added the
+Goodman-Bacon (2021) citation to both `paper-draft/main.tex`'s bibliography
+and `citations.yaml` (re-using the same already-live-verified DOI from
+D-42's dissertation-side addition, not re-verified from scratch since it's
+the identical source). (5) Simplified the now-duplicate clustered-SE/
+event-study mention in Threats to Validity to a cross-reference instead of
+restating the content.
+
+*Verification.* Rebuilt clean: zero undefined references/citations, 6 pages
+(was 5) -- comfortably within the 8pp budget with ~2pp of margin remaining.
+Visually inspected the new figure's render at full double-column width
+(`magick` page export): legible, correctly shows the 2 nominally-significant
+MTTR markers in red, renders identically to the dissertation's own version
+of this figure. `check_paper_numbers.py`: 4 FAIL (all pre-existing,
+re-confirmed as coincidental), 110 WARN (up from 99, expected -- new content
+adds new descriptive numbers like "4 outcomes" / "7 quarters" in the same
+style the existing draft already used). `check_citations.py`: 25/25 verified
+offline (new Goodman-Bacon entry picked up correctly). `check_thesis.py
+all`: unaffected, still 58/58 claims, clean build, clean notebook -- this
+round touched only `paper-draft/main.tex` and `citations.yaml`, nothing in
+`dissertation.tex` or `claims.yaml`.
+
+*Not done this round, deliberately.* Double-blind anonymization (stripping
+the author block, checking for self-identifying text) is ROADMAP.md Tier 4 /
+HARNESS_PLAN item 6, a distinct pass -- the file's header comment now notes
+this explicitly rather than leaving it implicit. AI-use disclosure statement
+(item 7) and the replication-package fast path (item 5) are also still
+pending, same tier.

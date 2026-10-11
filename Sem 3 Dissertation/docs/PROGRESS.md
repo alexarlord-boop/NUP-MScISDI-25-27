@@ -730,6 +730,26 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-10-11** — **D-44: Tier-3 done — rightsized paper-draft/main.tex for
+  CauSE 2027; found it needed expansion, not compression.** Checked the
+  premise before cutting: the draft was already a complete, well-written
+  5pp paper, and CauSE's own limit is 8pp — so there was ~3pp of headroom,
+  inverting the original "aggressive cut" framing from HARNESS_PLAN.md.
+  Verified the exact ICSE 2027 format live (fetched the Research Track page
+  directly: `\documentclass[10pt,conference]{IEEEtran}`, matching what the
+  draft already used) rather than trusting the earlier cached research.
+  One real ambiguity found (does CauSE's 8pp include references? — its CFP
+  doesn't say) resolved conservatively and documented in the file header,
+  not silently assumed. Used the headroom where it mattered most for this
+  specific venue: expanded the one-sentence D-42 mention into two full
+  paragraphs plus a new double-column event-study figure, since a
+  causal-methods workshop audience wants to see the staggered-adoption
+  robustness check, not a pointer to "the replication package." Fixed the
+  one genuine number-gate finding (hand-typed "2,756" → `\ItsEligibleObsN`).
+  Rebuilt clean: 6pp (within budget), 25/25 citations verified (new
+  Goodman-Bacon entry added), dissertation side completely unaffected
+  (58/58 claims, clean build). Full writeup: DECISIONS.md D-44.
+
 - **2026-10-08 (b)** — **D-43: Tier-2 done — built the number gate and
   citation gate (HARNESS_PLAN items 1-2) before any paper drafting, per
   explicit instruction.** First real code in `.claude/` for this project
