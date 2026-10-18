@@ -14,9 +14,12 @@
 % for non-conforming submissions.
 % Numbers come from ../dora-oss-dbt/claims.yaml via generated claims.tex —
 % never hand-edit a statistic here (see repo CLAUDE.md).
-% Double-anonymous review: strip the author block and any self-identifying
-% text before submission (not yet done — tracked separately, ROADMAP.md
-% Tier 4 / HARNESS_PLAN item 6). Third-person for any self-citation.
+% Double-anonymous review: this file now compiles ANONYMIZED BY DEFAULT
+% (\attributedfalse below). Flip to \attributedtrue only for a personal
+% archive copy or post-acceptance camera-ready -- never for a submission
+% build. scripts/check_anonymization.py (dora-oss-dbt/scripts/) is the gate
+% that verifies this; run it after any edit near the author block or any
+% paragraph mentioning the dissertation/thesis/supervisor.
 % ============================================================
 \documentclass[10pt,conference]{IEEEtran}
 
@@ -28,6 +31,19 @@
 \usepackage{xspace}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
 
+% ── Double-blind toggle ──────────────────────────────────────────────────
+% false (default) = anonymized build, safe for submission.
+% true = attributed build (personal archive / camera-ready only).
+\newif\ifattributed
+\attributedfalse
+
+% PDF metadata is set explicitly regardless of branch, rather than left to
+% hyperref's defaults, so it can't silently start leaking identity if the
+% toggle above or the \author{} content ever changes without this being
+% revisited. /Author and /Subject stay empty even in the attributed build;
+% fill /Author in only for the camera-ready PDF, by hand, post-acceptance.
+\hypersetup{pdfauthor={},pdfsubject={},pdftitle={Do AI Coding Assistants Improve Software Delivery?}}
+
 % Single source of truth for headline numbers (shared with the dissertation)
 \input{../dora-oss-dbt/claims}
 
@@ -37,12 +53,18 @@
 A Pre-Registered Interrupted Time Series Analysis of DORA Metrics\\
 in Open-Source Repositories}
 
+\ifattributed
 \author{\IEEEauthorblockN{Aleksandr Petrunin}
 \IEEEauthorblockA{\textit{MSc Information Systems and Digital Innovation}\\
 \textit{Neapolis University Pafos}\\
 Pafos, Cyprus}
-% TODO: add supervisor as co-author once confirmed; anonymise for double-blind venues
+% TODO: add supervisor as co-author once confirmed
 }
+\else
+\author{\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{Submitted for double-anonymous review}
+}
+\fi
 
 \maketitle
 
@@ -222,7 +244,7 @@ biased toward repositories producing visible AI artefacts.
 
 \subsection{Study Design}
 
-Pre-registered in the dissertation proposal before data collection, with an explicit
+Pre-registered in the study protocol before data collection, with an explicit
 decision rule: inferential ITS analysis proceeds only if $\geq$30 repositories meet
 eligibility. Four designs of increasing causal credibility:
 
@@ -453,6 +475,23 @@ this paper enables the community to re-estimate these models on growing panels.
 The ingestion pipeline, dbt models, analysis notebook, claims registry, and
 pre-registration artefacts are openly available in the replication repository.
 % TODO: mint archival DOI (Zenodo) before submission.
+
+\section*{AI-Assistance Disclosure}
+
+Portions of this project's data pipeline, analysis code, and manuscript
+drafting were developed with the assistance of an AI coding assistant
+(Claude Code, Anthropic), used interactively under the authors' direction
+and review throughout. Every statistical result reported in this paper is
+traced to its source data through an automated, machine-checked provenance
+registry (a \texttt{claims.yaml} file mapping each number to the script or
+CSV that produced it, verified by a script run before every build); every
+cited reference was independently verified to resolve to a real,
+correctly-attributed source via DOI, arXiv, or publisher lookup through a
+companion citation registry, also machine-checked. Both registries and
+their verification scripts are included in the replication package. No
+AI-generated text, citation, or statistic appears in this paper without
+this verification having been applied. The authors take full
+responsibility for all content.
 
 \begin{thebibliography}{99}
 

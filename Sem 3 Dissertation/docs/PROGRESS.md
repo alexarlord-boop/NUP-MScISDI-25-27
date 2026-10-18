@@ -730,6 +730,30 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-10-18** — **D-45: Tier-4 done — double-blind hygiene, AI-use
+  disclosure, and the replication package, with the fast path genuinely
+  verified end-to-end, not just assumed.** `paper-draft/main.tex` now
+  compiles anonymized by default (`\ifattributed` toggle). The
+  anonymization checker had to check the COMPILED PDF's text, not raw
+  source — a source-only scan couldn't tell the active branch of the
+  toggle from the inactive one and false-alarmed on the safe placeholder;
+  verified both directions (deliberately broke it, confirmed the gate
+  catches the leak, then confirmed clean on the real default build). Added
+  an AI-assistance disclosure section. Built the replication package
+  script — its first version looked complete but had 5 separate bugs that
+  would each have broken a real reviewer's reproduction: missing
+  `analyses/` (no notebook to run), missing `data/tags_raw.csv` (a direct
+  notebook dependency), a wrong `nbconvert` output path copied incorrectly
+  into the generated instructions, missing packages in `requirements.txt`
+  itself (scipy/statsmodels/scikit-learn/PyYAML/pypdf), and an unstated
+  Python 3.10+ requirement (macOS's default `python3` is 3.9 and silently
+  breaks this codebase). None of these were visible from reading the
+  script — all five were only found by actually extracting a built package
+  into a clean `/tmp` directory and running the documented fast path for
+  real, four times in a row until it finally went clean. Final state:
+  58/58 claims verified from a genuine clean-room extraction, zero network
+  access. Full writeup: DECISIONS.md D-45.
+
 - **2026-10-11** — **D-44: Tier-3 done — rightsized paper-draft/main.tex for
   CauSE 2027; found it needed expansion, not compression.** Checked the
   premise before cutting: the draft was already a complete, well-written

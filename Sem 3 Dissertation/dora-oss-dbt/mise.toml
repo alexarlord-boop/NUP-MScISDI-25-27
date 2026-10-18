@@ -114,14 +114,27 @@ run = ".venv/bin/python scripts/check_citations.py"
 description = "Citation gate (online): re-confirms every DOI/arXiv-ID/URL still resolves (run before submission, not every session)"
 run = ".venv/bin/python scripts/check_citations.py --online"
 
+[tasks.check-anon]
+description = "Double-blind gate: checks the COMPILED paper-draft PDF (text + metadata) for identity leaks — build main.tex first"
+run = ".venv/bin/python scripts/check_anonymization.py"
+
+[tasks.package-replication]
+description = "Build the replication package zip (fast path: ships the warehouse snapshot, no GitHub token needed). Add --anon for the double-blind submission version."
+run = ".venv/bin/python scripts/package_replication.py"
+
+[tasks.package-replication-anon]
+description = "Build the anonymized replication package zip for double-blind submission"
+run = ".venv/bin/python scripts/package_replication.py --anon"
+
 [tasks.paper-done]
-description = "Definition of done for the paper draft: numbers + citations + build clean"
+description = "Definition of done for the paper draft: numbers + citations + anonymization + build clean"
 run = """
 .venv/bin/python scripts/gen_claims.py
 cd ../paper-draft && latexmk -pdf -interaction=nonstopmode main.tex
 cd ../dora-oss-dbt
 .venv/bin/python scripts/check_paper_numbers.py
 .venv/bin/python scripts/check_citations.py
+.venv/bin/python scripts/check_anonymization.py
 """
 
 [tasks.thesis-done]

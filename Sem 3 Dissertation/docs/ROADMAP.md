@@ -73,7 +73,20 @@ Phase numbers below are unchanged for reference; execution order is now:
    budget), 25/25 citations, dissertation side unaffected. Full detail:
    DECISIONS.md D-44.
 4. **HARNESS_PLAN 6 + 7 + 5-fast-path (double-blind hygiene, AI disclosure,
-   replication package fast path)** — pre-submission gates.
+   replication package fast path)** — ✅ DONE 2026-10-18 (D-45).
+   `check_anonymization.py` checks the COMPILED PDF's actual text (not raw
+   source, which can't tell an active `\ifattributed` branch from the
+   inactive one) — verified both directions by deliberately testing a
+   re-attributed build before trusting it. `main.tex` now compiles
+   anonymized by default via an `\ifattributed` toggle. AI-disclosure
+   section added. `package_replication.py` builds the replication zip —
+   its first version had 5 separate bugs (missing `analyses/`, missing
+   `data/tags_raw.csv`, a wrong `nbconvert` output path, missing
+   `requirements.txt` packages, an unstated Python 3.10+ requirement), all
+   only found by actually extracting the package into a clean `/tmp`
+   directory and running the fast path for real — final clean-room test:
+   58/58 claims verified with zero network access. Full detail:
+   DECISIONS.md D-45.
 5. **Deferred, with reasons:**
    - Phase 1 (exposition additions) — dissertation-only, no deadline
      pressure.

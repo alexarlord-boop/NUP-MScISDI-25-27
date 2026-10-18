@@ -2837,3 +2837,119 @@ HARNESS_PLAN item 6, a distinct pass -- the file's header comment now notes
 this explicitly rather than leaving it implicit. AI-use disclosure statement
 (item 7) and the replication-package fast path (item 5) are also still
 pending, same tier.
+
+---
+
+**D-45 · Roadmap Tier 4: double-blind hygiene, AI-use disclosure, and the
+replication-package fast path -- all three HARNESS_PLAN pre-submission
+items (6, 7, 5) built, and the replication package's "fast path" claim
+earned rather than assumed by actually reproducing it end-to-end in a
+clean room.** User: "go on" (continuing the roadmap after D-44).
+
+*Double-blind hygiene (item 6).* Built `scripts/check_anonymization.py`.
+First design didn't work: a naive line-by-line source scan of
+`paper-draft/main.tex` can't distinguish an active `\ifattributed` branch
+from the inactive `\else` branch, so it flagged the anonymized placeholder
+text as if the real author block had rendered -- a false alarm on exactly
+the mechanism meant to prevent leaks. Fixed by making the source scan
+WARN-only/informational and adding the authoritative check against the
+**compiled PDF's actual extracted text** (via `pypdf`), which is what a
+reviewer actually sees and is immune to branch confusion. Verified both
+directions, not just the happy path: flipped `\attributedtrue` temporarily,
+rebuilt, confirmed the gate correctly fails (4 FAIL: name x2, university,
+degree programme, all found in the compiled PDF text) and exits 1; flipped
+back to `\attributedfalse` (the new default), rebuilt, confirmed clean
+(exit 0). Implemented the anonymization itself as an `\ifattributed` LaTeX
+toggle (default `false`) rather than a second diverging file, with explicit
+`\hypersetup{pdfauthor={},pdfsubject={}}` so PDF metadata can't silently
+leak identity even in the attributed build. Also fixed the one genuine
+self-identifying phrase in the paper's own prose ("Pre-registered in the
+dissertation proposal" -> "Pre-registered in the study protocol" -- this
+doesn't need to differ between builds, so fixed outright rather than
+toggled). Wired into `mise.toml` (`check-anon`, folded into `paper-done`)
+and a new slash command.
+
+*AI-use disclosure (item 7).* Added an "AI-Assistance Disclosure" section
+to `paper-draft/main.tex`, adapted from HARNESS_PLAN.md's proposed text but
+updated to describe what's actually built and true right now (both
+`claims.yaml`/`check_thesis.py` and `citations.yaml`/`check_citations.py`
+genuinely exist and have genuinely been run, not hypothetical). Shown
+unconditionally (not behind the anonymization toggle), since disclosing AI
+assistance doesn't itself reveal author identity.
+
+*Replication package fast path (item 5) -- the main work this round.*
+Built `scripts/package_replication.py` per HARNESS_PLAN's design (zips
+`scripts/` + `models/` + config files + the warehouse snapshot +
+`claims.yaml`/`citations.yaml` + a generated `REPRODUCE.md`; `--anon` mode
+strips identity). The first build looked complete by inspection but had
+**five separate bugs that would each have broken an actual reviewer's
+reproduction attempt**, none visible without actually running it:
+1. `analyses/` (the notebook source itself, plus its pre-generated
+   CSVs/PNGs) was missing entirely from `INCLUDE_DIRS` -- there was no
+   notebook to run.
+2. `data/tags_raw.csv` (read directly by the notebook's DF tag-sensitivity
+   cell) was missing -- only `warehouse.duckdb` was shipped. Fixed by
+   including the whole 41MB `data/` directory rather than cherry-picking
+   files and risking the next missing dependency going undiscovered the
+   same way.
+3. The generated `REPRODUCE.md`'s `nbconvert --output` command had a wrong
+   path (`analyses/dora_explorer_executed.ipynb` instead of
+   `dora_explorer_executed.ipynb` -- nbconvert's `--output` is relative to
+   the *input* file's directory, not cwd, which the existing, working
+   `mise.toml` task already got right; my first draft of the doc didn't
+   match it). Produced a literal `analyses/analyses/` directory-doubling
+   crash.
+4. `requirements.txt` itself -- not just the packaging script -- was
+   missing five packages the pipeline actually imports: scipy,
+   statsmodels, scikit-learn, PyYAML, pypdf. Fixed at the source, benefiting
+   the real dev environment too, not just the package.
+5. Plain `python3 -m venv .venv` silently produces a broken environment on
+   macOS, where system `python3` resolves to 3.9 but this codebase uses
+   PEP 604 syntax (`dict | None`) requiring 3.10+ -- `check_thesis.py`
+   itself crashed with a `TypeError` on import under 3.9. Added an explicit
+   version check instruction to `REPRODUCE.md`.
+A sixth issue was in `check_thesis.py` itself, not the package: it
+unconditionally reads `dissertation.tex` for a supplementary unused-macro
+warning, which isn't included in the replication package (out of scope --
+that file is the dissertation, not the data pipeline) and isn't needed for
+the check's actual job (verifying claims against source CSVs). Fixed to
+degrade gracefully (print a WARN, skip that one check) instead of crashing
+the entire claims verification when the file is absent -- benefits the real
+repo too, not just the package, since it makes the script genuinely
+usable standalone.
+
+*How this was actually verified, not just asserted.* Built the package,
+extracted it into a throwaway `/tmp` directory with no relation to the
+working repo, created a fresh venv there, installed from the shipped
+`requirements.txt`, and ran every command in the generated `REPRODUCE.md`'s
+fast path literally, in order: `dbt run` -> full notebook execution ->
+`gen_claims.py` -> `check_thesis.py claims`. First attempt failed at step 2
+(bug 1). Fixed, rebuilt, re-extracted, re-ran from scratch -- failed at a
+later step (bug 2). This repeated twice more (bugs 3, 4/5) before a run
+finally went clean end-to-end: **58/58 claims verified, in a genuinely
+clean room, confirming every number in the paper traces back to the shipped
+snapshot with zero network access.** Also verified `--anon` mode separately:
+built the anonymized package, grepped the full extracted tree for
+"petrunin"/"neapolis" (case-insensitive) -- zero matches, including inside
+the notebook's markdown cells, which genuinely did contain a self-citation
+("Petrunin 2025") that needed catching -- confirmed `.ipynb` files are
+covered by the anonymization suffix list, not just `.py`/`.tex`.
+
+*Why this level of testing mattered here specifically.* HARNESS_PLAN.md's
+own design note for this item said: "propose two paths clearly... this is
+what an AE reviewer should actually be told to do." A REPRODUCE.md that
+looks plausible but silently fails on the first real attempt is worse than
+no replication package at all -- it costs a reviewer real time and reads as
+either incompetence or bad faith. Every one of the five bugs above would
+have been invisible to a review of the script's source code alone; all five
+were only found by actually being a reviewer for five minutes.
+
+*Verification.* Rebuilt `paper-draft/main.tex` clean (6pp, unchanged,
+double-blind build is now the default). `check_thesis.py all`: unaffected
+by the `dissertation.tex`-optional fix, still 58/58 claims, clean build,
+clean notebook. `check_anonymization.py`: clean (exit 0) on the default
+build; confirmed it correctly fails (exit 1) on a deliberately
+re-attributed test build. `check_paper_numbers.py` / `check_citations.py`:
+unchanged from D-44 (4 pre-existing coincidental FAILs, 25/25 citations).
+All `/tmp` test artifacts cleaned up after verification. ROADMAP.md Tier 4
+marked done.

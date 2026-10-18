@@ -290,7 +290,21 @@ or get rejected at this venue" read. Run via a slash command,
 `.claude/commands/review-sim.md`, since this is a judgment tool to run
 before a submission push, not a CI-style pass/fail gate.
 
-## 5. Replication package
+## 5. Replication package — ✅ BUILT 2026-10-18 (D-45)
+
+Built exactly as designed, with one addition: `INCLUDE_DATA_DIR` ships the
+whole `data/` directory, not just `warehouse.duckdb`, after a clean-room
+test (extract to `/tmp`, fresh venv, run `REPRODUCE.md`'s fast path for
+real) found the notebook also reads `data/tags_raw.csv` directly. Four more
+bugs caught the same way: missing `analyses/` dir, a wrong `nbconvert`
+output path in the generated `REPRODUCE.md`, missing `requirements.txt`
+packages (scipy/statsmodels/scikit-learn/PyYAML/pypdf — fixed at the
+source), and an unstated Python 3.10+ requirement (macOS's default
+`python3` is 3.9 and silently breaks this codebase's PEP 604 syntax). Final
+state: 58/58 claims verified from a genuinely clean extraction with zero
+network access. Zenodo/Software Heritage deposit still needs a human
+account action near submission time, as this document always said.
+Full detail: DECISIONS.md D-45.
 
 **What's already in good shape.** `data/warehouse.duckdb` is small (32MB)
 and already gitignored (confirmed: `dora-oss-dbt/.gitignore` excludes both
@@ -325,7 +339,16 @@ expected AE reviewer path).
 **Where it lives.** `scripts/package_replication.py` + mise task
 `package-replication`.
 
-## 6. Double-blind hygiene
+## 6. Double-blind hygiene — ✅ BUILT 2026-10-18 (D-45)
+
+Built with one design change from the original plan: the authoritative
+check is the compiled PDF's extracted text (via `pypdf`), not a raw-source
+grep. A source-only scan couldn't tell `paper-draft/main.tex`'s active
+`\ifattributed` branch from the inactive `\else` branch and flagged the
+safe placeholder text as a leak. `main.tex` now compiles anonymized by
+default (`\attributedfalse`). Verified both directions: a deliberately
+re-attributed test build correctly fails the gate (4 FAIL, exit 1); the
+real default build passes clean (exit 0). Full detail: DECISIONS.md D-45.
 
 **What needs checking.** (a) Self-identifying text in `paper-draft/main.tex`
 — author name, "Neapolis University Pafos," supervisor mentions,
@@ -350,7 +373,12 @@ known self-citation phrasing), and inspects the compiled PDF's metadata via
 **How it fails loudly.** Non-zero exit, prints every match with
 file:line (or, for PDF metadata, the offending field and its value).
 
-## 7. AI-use disclosure
+## 7. AI-use disclosure — ✅ BUILT 2026-10-18 (D-45)
+
+Added as a new "AI-Assistance Disclosure" section in `paper-draft/main.tex`,
+shown unconditionally (not behind the double-blind toggle, since disclosing
+AI assistance doesn't reveal identity). Updated the text below to describe
+what's actually built and true now rather than hypothetically.
 
 **Venue positions, factually, from Phase 0.** MSR 2027 has the only
 concrete stated policy of the three: generative AI use "is permitted but

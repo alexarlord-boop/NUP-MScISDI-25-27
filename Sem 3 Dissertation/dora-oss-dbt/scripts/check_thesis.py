@@ -98,12 +98,20 @@ def check_claims() -> int:
             failures += 1
 
     # Macros defined but never used in the .tex → likely a literal that should migrate
-    tex = (ROOT / "dissertation.tex").read_text()
-    unused = [c["macro"] for c in claims
-              if c.get("macro") and f"\\{c['macro']}" not in tex]
-    if unused:
-        print(f"{WARN}macros defined but unused in dissertation.tex "
-              f"(literals not yet migrated): {', '.join(unused)}")
+    # (optional: dissertation.tex isn't part of the replication package, since
+    # that's the data pipeline's own provenance check, not a dissertation-only
+    # concern — skip gracefully rather than crash when it's absent)
+    dissertation_path = ROOT / "dissertation.tex"
+    if dissertation_path.exists():
+        tex = dissertation_path.read_text()
+        unused = [c["macro"] for c in claims
+                  if c.get("macro") and f"\\{c['macro']}" not in tex]
+        if unused:
+            print(f"{WARN}macros defined but unused in dissertation.tex "
+                  f"(literals not yet migrated): {', '.join(unused)}")
+    else:
+        print(f"{WARN}dissertation.tex not found — skipping unused-macro check "
+              f"(expected outside the full repo, e.g. in the replication package)")
 
     print(f"claims: {checked - failures}/{checked} verified"
           + (f" — {failures} FAILED" if failures else ""))
