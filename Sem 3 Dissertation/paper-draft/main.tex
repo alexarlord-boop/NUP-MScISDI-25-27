@@ -87,7 +87,7 @@ composite, Lead Time, and Deployment Frequency ($p$\,=\,\PsmDfP) differences to
 non-significance; only the Change Failure Rate gap ($p$\,=\,\PsmCfrP) persists at
 $p<0.05$ uncorrected (not surviving Bonferroni correction, and not significant under
 a stricter paired test) --- observable confounders explain away the Deployment
-Frequency association, and the one remaining CFR signal is itself only suggestive. A pre-registered
+Frequency association entirely. A pre-registered
 interrupted time series analysis over
 \ItsObsN repository-months (\ItsN repositories with $\geq$12 months pre- and
 post-adoption) finds no significant level or slope change on \emph{any} DORA dimension
@@ -96,14 +96,18 @@ positive, non-significant level shift
 (\ItsLtLevel\,h, 95\%~CI \ItsLtCi, $p$\,=\,\ItsLtP)---directionally opposite to
 vendor claims and consistent with recent experimental evidence that AI assistance
 slows experienced maintainers. Placebo permutation tests (\PlaceboN permutations) and
-eligibility-threshold sensitivity checks confirm the null is not a design artefact.
-Our results show that matching on observable confounders is not a reliable substitute
-for a design that also accounts for each repository's own pre-adoption trend: even the
+eligibility-threshold sensitivity checks confirm the null is not a design artefact, but
+the design's detection floor is substantial: the formal Minimum Detectable Effect is
+\ItsMdeLtNative\,h for Lead Time---more than four times the \LtMedianH\,h sample
+median---and \ItsMdeCfrNative\ (a fraction) for Change Failure Rate, so a true effect
+smaller than this would go undetected regardless of the null reported here.
+Matching on observable confounders is not a reliable substitute
+for a design that also accounts for each repository's own pre-adoption trend---even the
 one association that nominally survives matching disappears entirely once we control
-for trend, a
-cautionary methodological finding for observational studies of AI coding tools'
-effect on open-source delivery performance, alongside an open, reproducible DORA proxy
-pipeline for replication.
+for trend---but the within-repository design is adequately powered to demonstrate that
+methodological point while remaining underpowered for the substantive question of
+whether small AI-adoption effects exist on delivery performance; we report both
+honestly, alongside an open, reproducible DORA proxy pipeline for replication.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -348,8 +352,11 @@ outcome), each real estimate's one-sided permutation $p$-value (LT 17.4\%, DF 74
 CFR 36.2\%, MTTR 38.2\%) stays within the 5--95\% range a two-sided test would flag as
 anomalous, confirming the real adoption date produces nothing distinguishable from a
 random one; this does not by itself establish the design's power to detect a true
-effect (formal Minimum Detectable Effect \ItsMdeDMin--\ItsMdeDMax\ SD across the four
-dimensions; see Threats to Validity below). Under the $\geq$6-month eligibility threshold ($n$\,=\,65), the
+effect. In native units, the formal Minimum Detectable Effect is \ItsMdeLtNative\,h for
+Lead Time (sample median \LtMedianH\,h), \ItsMdeCfrNative\ for Change Failure Rate, and
+\ItsMdeDMin--\ItsMdeDMax\ SD standardised across all four dimensions relative to each
+model's own residual variation---smaller true effects would go undetected regardless of
+the null reported here. Under the $\geq$6-month eligibility threshold ($n$\,=\,65), the
 LT level shift remains positive (+16.6\,h) and DF's direction is now stable across
 thresholds ($-$1.13 at $\geq$6 vs.\ $-$1.63 at $\geq$12, both negative), unlike an
 earlier iteration of this analysis in which DF's sign reversed across thresholds.
@@ -404,11 +411,16 @@ own pre-adoption trend, finds no significant effect on either dimension, or on a
 DORA dimension. A design that stopped at the cross-sectional comparison alone would
 have reported two real-looking associations; matching resolves one of them
 by itself, and the addition of within-repository trend control confirms neither
-survives as a causal effect. The study cannot confirm the
-ITS null with high power---heterogeneous OSS repositories and short post-adoption
-windows limit sensitivity---but it supplies no causal evidence for vendor
-productivity claims at the delivery level, and its strongest ITS point estimate runs
-the other way.
+survives as a causal effect. The design is adequately powered to support that
+methodological conclusion, but it is not adequately powered to confirm the ITS null
+as a substantive finding about effect size: heterogeneous OSS repositories and short
+post-adoption windows mean the Minimum Detectable Effect (\ItsMdeLtNative\,h for Lead
+Time, over four times the \LtMedianH\,h sample median; \ItsMdeCfrNative\ for Change
+Failure Rate) is large relative to the effect sizes vendor studies report. The paper's
+contribution is therefore the dissociation itself, not a claim that AI tools have no
+effect at any size---it supplies no causal evidence for vendor productivity claims at
+the delivery level within the window this design can see, and its strongest ITS point
+estimate runs the other way.
 
 \textbf{The volume mechanism.} The positive LT shift is theoretically coherent: AI
 tools raise contribution volume while human review capacity is fixed, so queues
@@ -439,7 +451,7 @@ initially missed by detection entirely and, on backfilling, showed a
 \BackfillAdoptionRatePct\% adoption
 rate, confirming this gap under-counts rather than over-counts adoption. Unmeasured
 confounding survives PSM by construction~\cite{stuart2010}; a
-Rosenbaum sensitivity analysis~\cite{rosenbaum1983} quantifies rather than merely
+Rosenbaum sensitivity analysis~\cite{rosenbaum1987} quantifies rather than merely
 flags this: under the paired test this analysis requires, all four matched outcomes
 --- including DF and CFR --- are non-significant at zero assumed hidden bias, and
 would need only modest hidden bias to become significant in the direction the
@@ -453,7 +465,11 @@ results generalise to active, release-using OSS repositories, not to enterprise
 settings where field experiments report gains~\cite{cui2025}. \emph{Statistical
 conclusion:} \PostWindowPct\% of adopters adopted after the primary window; many
 post-adoption series remain short (clustered SEs and a staggered-adoption check
-are reported in Section~IV-C above).
+are reported in Section~IV-C above). The design is adequately powered to support its
+methodological conclusion---that matching alone cannot substitute for within-repository
+trend control---but is underpowered for the substantive question of whether small
+AI-adoption effects exist: a Lead Time change smaller than \ItsMdeLtNative\,h or a
+Change Failure Rate change smaller than \ItsMdeCfrNative\ would not have been detected.
 
 \section{Conclusion}
 
@@ -466,9 +482,14 @@ Change Failure Rate gap, itself not significant under a stricter paired test; th
 causal ITS design finds no effect on any dimension; lead time, if anything, lengthens
 at adoption. The gap between the cross-sectional and causal answers is itself the paper's central result:
 for AI coding tools in OSS, matching on observables is not a reliable substitute for
-a design that also accounts for each repository's own trajectory. As AI
+a design that also accounts for each repository's own trajectory. This is a claim
+about which \emph{method} is trustworthy, not a claim that AI tools have no effect at
+any size: the design's own Minimum Detectable Effect (\ItsMdeLtNative\,h for Lead
+Time, \ItsMdeCfrNative\ for Change Failure Rate) means effects at the scale several
+vendor studies report would not have been detected. As AI
 adoption matures and post-adoption windows lengthen, the open pipeline released with
-this paper enables the community to re-estimate these models on growing panels.
+this paper enables the community to re-estimate these models on growing panels with
+greater power.
 
 \section*{Data Availability}
 
@@ -580,6 +601,11 @@ F.~Rahman and P.~Devanbu, ``How, and why, process metrics are better,'' in
 P.~R. Rosenbaum and D.~B. Rubin, ``The central role of the propensity score in
 observational studies for causal effects,'' \emph{Biometrika}, vol.~70, no.~1, pp.
 41--55, 1983.
+
+\bibitem{rosenbaum1987}
+P.~R. Rosenbaum, ``Sensitivity analysis for certain permutation inferences in
+matched observational studies,'' \emph{Biometrika}, vol.~74, no.~1, pp. 13--26,
+1987.
 
 \bibitem{sanchez2023}
 J.~M. S\'anchez~Ruiz, F.~J. Dom\'inguez~Mayo, X.~Oriol, J.~F. Crespo, D.~Benavides,

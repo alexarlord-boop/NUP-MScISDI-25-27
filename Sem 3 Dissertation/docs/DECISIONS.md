@@ -2953,3 +2953,102 @@ re-attributed test build. `check_paper_numbers.py` / `check_citations.py`:
 unchanged from D-44 (4 pre-existing coincidental FAILs, 25/25 citations).
 All `/tmp` test artifacts cleaned up after verification. ROADMAP.md Tier 4
 marked done.
+
+---
+
+**D-46 · Optional adversarial-review simulation (HARNESS_PLAN item 4), run
+as a fresh independent agent, plus the two fixes it most urgently called
+for.** User: "run an optional adversarial-review simulation — give me
+status," then "yes, start with the MDE reframe and Rosenbaum citation
+fix." Ran as a single fresh `general-purpose` agent (not a fork — fork
+would have inherited this session's own drafting context and biases,
+defeating the point of an independent review), instructed to read
+`mart_its_dataset.sql`, `DECISIONS.md`, `claims.yaml`/`citations.yaml`,
+and the detection/validation scripts before critiquing, simulating three
+personas (methods/causal-inference expert, MSR/empirical-SE expert,
+skeptical practitioner) against `paper-draft/main.tex`. Report written to
+`docs/REVIEW_SIM_2026-10-18.md`: 28 findings, 15 MAJOR. Simulated verdict:
+reject after review, with a real path to weak accept.
+
+*Verified, not trusted blindly, before acting on it.* Per this project's
+own standing discipline (don't trust an examiner's report without
+checking it against source), independently re-verified the four most
+consequential/surprising claims before reporting them to the user:
+(1) direct read of `mart_its_dataset.sql` confirms `post_months =
+sum(treated=1)` and non-adopters always have `treated=0`, so they can
+never satisfy `its_eligible` -- the ITS estimation sample structurally
+contains only adopters, no comparison group; (2) confirmed Results §A's
+heading ("Matched Associations Survive Confounder Control") literally
+contradicts its own content (DF and Composite both attenuate to
+non-significance); (3) confirmed `\ItsMdeLtNative`/`\ItsMdeCfrNative`
+exist as registered macros and were genuinely unused anywhere in the
+paper; (4) confirmed via a live Crossref query that the Rosenbaum
+sensitivity-analysis method (Γ/hidden-bias) is Rosenbaum (1987), not
+Rosenbaum & Rubin (1983) -- the paper was citing the wrong Rosenbaum paper
+for that specific method (1983 is the foundational propensity-score
+paper, a different contribution, and the correct citation for the PSM
+covariate list elsewhere in the same paper).
+
+*Rosenbaum citation fix.* Added a new bibitem (`rosenbaum1987`, DOI
+10.1093/biomet/74.1.13, "Sensitivity analysis for certain permutation
+inferences in matched observational studies," Biometrika 74(1):13-26) to
+`paper-draft/main.tex` and a matching `citations.yaml` entry, then swapped
+the one wrong-usage citation (line ~442, the Γ-sensitivity-analysis
+sentence) from `rosenbaum1983` to `rosenbaum1987`; left the PSM-covariate
+usage (line ~257) as `rosenbaum1983`, which is correct. Checked whether
+the dissertation shared the same bug: it did, at one of three
+`rosenbaum1983` occurrences (line 1046, the Γ-bounds sentence in the
+Methodology's analysis-plan list) -- but a correct `rosenbaum1987` bibitem
+**already existed** in `dissertation.tex`'s own bibliography, genuinely
+cited correctly once already (line 1965, in Discussion) and simply never
+used at the earlier Methodology mention of the same method. Fixed the one
+wrong usage to match the already-correct one, closing an internal
+inconsistency (same concept, two different citations, two chapters) that
+existed in the dissertation independently of this review round. A
+one-line citation-key swap, no new dissertation bibitem needed.
+
+*MDE reframe.* The review's own top pick: put the native-unit MDE numbers
+(Lead Time \ItsMdeLtNative\,h against a \LtMedianH\,h sample median;
+\ItsMdeCfrNative\ for CFR) in front of the reader instead of only the
+abstract SD-based figure (0.11-0.34 SD), which reads as far more powerful
+than the design is. Touched four places in `paper-draft/main.tex`: (1)
+Abstract -- added the native-unit sentence, trimmed one redundant clause
+elsewhere to partially offset the length increase (restating that DF
+attenuates and CFR is suggestive was already said one clause earlier).
+(2) Results §IV-C "Robustness" -- the existing sentence had a broken
+forward-reference ("see Threats to Validity below" pointing to a
+paragraph that, per the review, contains no MDE discussion); made it
+self-contained with native units directly instead of relying on the
+cross-reference. (3) Discussion's central-finding paragraph -- added the
+"adequately powered for the methodological conclusion, not for the
+substantive null" framing the review specifically recommended, with the
+concrete native-unit numbers. (4) Threats to Validity's "Statistical
+conclusion" clause and the Conclusion's closing paragraph -- both gained
+one sentence stating the same reframe, so a reader hitting any of the
+paper's four "headline" moments (abstract, Results, Discussion,
+Conclusion) sees the power caveat stated as a number, not a hedge.
+
+*Honest limitation.* This round did NOT address MAJOR-1/2 (no comparison
+group, no calendar-time controls) or MAJOR-15/16 (the sample-construction
+disclosure gap between the paper and the dissertation) -- those are
+larger, open scope decisions (bring the 160 non-adopters into the design;
+decide how much of the dissertation's sample-construction history to
+disclose in an 8pp paper) that need the user's direction before acting,
+not something to resolve unilaterally mid-fix-round. Flagged for a
+follow-up conversation, not silently deferred.
+
+*Verification.* Rebuilt both documents clean: zero undefined
+refs/citations in either. Paper: 6pp (unchanged, still within the 8pp
+budget), abstract word count 332 -> 381 -> 372 after the partial trim
+(measured, not estimated). `check_paper_numbers.py`: 4 FAIL (same
+pre-existing coincidental matches, unaffected), 110 WARN.
+`check_citations.py`: 26/26 verified offline (up from 25, the new
+rosenbaum1987 entry). One real bug caught by running the citation gate
+immediately after adding the new entry, not after drafting blind: the
+first `citations.yaml` edit had invalid YAML (an embedded comma
+inside a double-quoted scalar followed by more unquoted text broke the
+parser) -- caught by `check_citations.py` crashing rather than silently
+passing, fixed by switching to a YAML block-folded scalar (`>-`).
+`check_anonymization.py`: clean (exit 0). `check_thesis.py all`: 58/58
+claims, clean build, clean notebook, 81pp (unchanged) -- confirms the
+dissertation-side Rosenbaum fix didn't disturb anything else.

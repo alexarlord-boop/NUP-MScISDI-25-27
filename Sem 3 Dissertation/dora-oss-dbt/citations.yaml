@@ -174,7 +174,23 @@ citations:
     identifier: "10.1093/biomet/70.1.41"
     verified_on: "2026-10-08"
     verified_via: Oxford Academic (Biometrika)
-    notes: Pages confirmed 41-55, matching bibitem exactly.
+    notes: Pages confirmed 41-55, matching bibitem exactly. This is the Rosenbaum & Rubin propensity-score paper -- correct for PSM-covariate citations, NOT for the Rosenbaum sensitivity-analysis (Gamma/hidden-bias) method. See rosenbaum1987 below for that; a 2026-10-18 adversarial review simulation found this exact misattribution live in both paper-draft/main.tex and dissertation.tex before this entry existed.
+
+  - key: rosenbaum1987
+    status: verified
+    identifier_type: doi
+    identifier: "10.1093/biomet/74.1.13"
+    verified_on: "2026-10-18"
+    verified_via: Crossref API (api.crossref.org/works/10.1093/biomet/74.1.13), confirmed resolving
+    notes: >-
+      Sensitivity analysis for certain permutation inferences in matched
+      observational studies -- Biometrika 74(1):13-26, 1987 -- the correct
+      citation for the Rosenbaum Gamma/hidden-bias sensitivity-analysis
+      method used in this paper's Threats to Validity section. Added to fix
+      a real misattribution (rosenbaum1983, the propensity-score paper, was
+      being cited for this instead) found by the 2026-10-18 adversarial
+      review simulation and independently re-verified via a direct Crossref
+      query before being added here.
 
   - key: sanchez2023
     status: verified

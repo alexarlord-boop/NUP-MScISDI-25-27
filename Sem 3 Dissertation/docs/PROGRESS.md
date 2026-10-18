@@ -730,7 +730,39 @@ opinions on conflict.
 
 ## Session log (newest first)
 
-- **2026-10-18** — **D-45: Tier-4 done — double-blind hygiene, AI-use
+- **2026-10-18 (b)** — **D-46: optional adversarial-review simulation run
+  (HARNESS_PLAN item 4), fixed its top two calls — MDE reframe and a real
+  Rosenbaum citation error.** Ran as a fresh, independent agent (not a
+  fork, to avoid inheriting this session's own drafting bias), simulating
+  3 reviewer personas against `paper-draft/main.tex`, grounded in the
+  actual SQL/code/decision-log, not assumptions. 28 findings, 15 MAJOR.
+  Simulated verdict: reject after review, real path to weak accept.
+  Independently re-verified the 4 most consequential claims before
+  trusting them — all checked out, including a genuinely serious one: the
+  ITS estimation sample structurally contains zero non-adopters (confirmed
+  directly in `mart_its_dataset.sql` — `post_months=sum(treated=1)`, and
+  non-adopters always have `treated=0`), so the "causal" design currently
+  has no comparison group at all. Fixed the two items asked for: (1) the
+  Rosenbaum citation — the paper was citing Rosenbaum & Rubin 1983 (the
+  propensity-score paper) for the Γ-sensitivity-analysis method, which is
+  actually Rosenbaum 1987 (confirmed live via Crossref); fixed in both the
+  paper (new bibitem + citations.yaml entry) and the dissertation, which
+  had the identical bug — a correct `rosenbaum1987` bibitem already
+  existed there, cited correctly once, just not at the one place that
+  needed it. (2) MDE reframe — put the native-unit detectable-effect
+  numbers (67h for Lead Time against a 15h sample median; 1.9 percentage
+  points for CFR) into the abstract, Results, Discussion, and Conclusion,
+  replacing a single hedged SD-only figure that read as far more powerful
+  than the design actually is. Left the two largest findings (no
+  comparison group; the paper's sample-construction disclosure not
+  matching the dissertation's own) as open, flagged for the user's
+  direction rather than resolved unilaterally. Both documents rebuild
+  clean (paper 6pp, dissertation 81pp), all three gates green (26/26
+  citations, clean anon check, 4 pre-existing coincidental number-gate
+  FAILs unchanged), `check_thesis.py all` 58/58. Full writeup: DECISIONS.md
+  D-46; full review: `docs/REVIEW_SIM_2026-10-18.md`.
+
+- **2026-10-18 (a)** — **D-45: Tier-4 done — double-blind hygiene, AI-use
   disclosure, and the replication package, with the fast path genuinely
   verified end-to-end, not just assumed.** `paper-draft/main.tex` now
   compiles anonymized by default (`\ifattributed` toggle). The
