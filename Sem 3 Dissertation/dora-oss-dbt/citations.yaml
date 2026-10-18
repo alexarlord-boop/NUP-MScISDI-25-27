@@ -56,6 +56,14 @@ citations:
     verified_via: ACM Digital Library
     notes: none
 
+  - key: callawaysantanna2021
+    status: verified
+    identifier_type: doi
+    identifier: "10.1016/j.jeconom.2020.12.001"
+    verified_on: "2026-10-18"
+    verified_via: Crossref API
+    notes: Journal of Econometrics vol 225(2) pp 200-230 -- "Difference-in-Differences with Multiple Time Periods." Added under D-47 alongside the dissertation's TWFE DiD extension (heterogeneity-robust alternative, not implemented); now also cited in paper-draft/main.tex's Discussion/Threats section.
+
   - key: cui2025
     status: verified
     identifier_type: doi
@@ -215,6 +223,14 @@ citations:
     verified_on: "2026-10-08"
     verified_via: Project Euclid (Statistical Science)
     notes: none
+
+  - key: sunabraham2021
+    status: verified
+    identifier_type: doi
+    identifier: "10.1016/j.jeconom.2020.09.006"
+    verified_on: "2026-10-18"
+    verified_via: Crossref API
+    notes: Journal of Econometrics vol 225(2) pp 175-199 -- "Estimating Dynamic Treatment Effects in Event Studies with Heterogeneous Treatment Effects." Added under D-47 alongside the dissertation's TWFE DiD extension (heterogeneity-robust alternative, not implemented); now also cited in paper-draft/main.tex's Discussion/Threats section.
 
   - key: vasilescu2015
     status: verified

@@ -104,7 +104,13 @@ smaller than this would go undetected regardless of the null reported here.
 Matching on observable confounders is not a reliable substitute
 for a design that also accounts for each repository's own pre-adoption trend---even the
 one association that nominally survives matching disappears entirely once we control
-for trend---but the within-repository design is adequately powered to demonstrate that
+for trend. Because the ITS has no comparison group, we additionally fit a two-way
+fixed-effects difference-in-differences model against the full \TwfeN-repository panel's
+\TwfeNeverTreatedN never-treated repositories: it likewise finds no significant effect on
+any dimension and reverses the sign of the ITS's own Lead Time and Change Failure Rate
+point estimates ($\hat\delta_{LT}$\,=\,\TwfeDidLtBeta\,h, $p$\,=\,\TwfeDidLtP), so neither
+design's point estimates support a directional claim---what is stable across both is the
+null itself. The within-repository designs are adequately powered to demonstrate that
 methodological point while remaining underpowered for the substantive question of
 whether small AI-adoption effects exist on delivery performance; we report both
 honestly, alongside an open, reproducible DORA proxy pipeline for replication.
@@ -157,11 +163,14 @@ reliable.
 commit co-authorship trailers, with manual ground-truth validation (82\% precision),
 identifying \AiReposN adopters (\AiRatePct\% of the sample).
 \item \textbf{A pre-registered multi-method causal analysis.} Combining
-cross-sectional comparison, propensity score matching, an event study, and an
-interrupted time series over \ItsObsN repository-months, we find that raw performance
-gaps are selection artefacts and that adoption produces no detectable improvement on
-any DORA dimension---with a Lead Time point estimate in the \emph{opposite}
-direction.
+cross-sectional comparison, propensity score matching, an event study, an
+interrupted time series over \ItsObsN repository-months, and---closing the ITS's
+own missing-comparison-group limitation---a two-way fixed-effects
+difference-in-differences extension against the full panel's never-treated
+repositories, we find that raw performance gaps are selection artefacts and that
+adoption produces no detectable improvement on any DORA dimension across either
+causal design, with the two designs' own Lead Time point estimates disagreeing even
+in sign.
 \end{enumerate}
 
 \section{Background and Related Work}
@@ -280,6 +289,22 @@ estimation~\cite{penfold2013}. Robustness: placebo permutation of adoption dates
 (\PlaceboN permutations per outcome) and threshold sensitivity ($\geq$6 months,
 $n$\,=\,65).
 
+\textbf{Two-way fixed-effects extension.} The ITS's \texttt{its\_eligible} sample is,
+by construction, adopters only (post-window length is defined only for repositories
+that adopt), so it has no comparison group and cannot rule out a common calendar-time
+shock. We close this gap with a standard panel DiD---repository and calendar-month
+fixed effects, $\mathrm{Treated}_i\times\mathrm{Post}_{it}$, two-way clustered
+SEs---fit on the full \TwfeN-repository panel (\TwfeNeverTreatedN\ never-treated
+controls). A pair-synchronized matched-DiD (assigning each PSM-matched control its
+treated partner's pseudo-adoption date) was attempted first and found infeasible: only
+\TwfePairMatchedN\ of \PsmPairsN\ matched pairs have both members meeting the
+$\geq$12-month pre/post bar, since PSM's matching pool and the ITS's eligibility
+criterion barely overlap. The pooled design avoids this constraint at the cost of
+retaining the standard (not heterogeneity-robust) TWFE estimator, which can be biased
+under staggered treatment timing~\cite{goodmanbacon2021}; we do not implement a
+Callaway--Sant'Anna~\cite{callawaysantanna2021} or Sun--Abraham~\cite{sunabraham2021}
+correction here.
+
 \section{Results}
 
 \subsection{Matched Associations Survive Confounder Control}
@@ -315,9 +340,11 @@ cross-sectional association only nominally survived confounder control above
 test). Lead Time shows the most informative pattern: a positive
 level shift of \ItsLtLevel\,h (95\%~CI \ItsLtCi, $p$\,=\,\ItsLtP)---review cycles
 \emph{lengthening} at adoption---with a small negative slope suggesting gradual
-reversion. CFR shows a small positive (worsening) level change (\ItsCfrLevel, $p$\,=\,\ItsCfrP),
+reversion (this sign does not survive the comparison-group extension in
+Section~IV-D below). CFR shows a small positive (worsening) level change (\ItsCfrLevel, $p$\,=\,\ItsCfrP),
 directionally consistent with the cross-sectional and matched CFR findings and with
-industry code-churn reports~\cite{gitclear2024}, though not itself significant.
+industry code-churn reports~\cite{gitclear2024}, though not itself significant (nor
+under the comparison-group extension).
 
 \begin{table}[t]
 \centering
@@ -398,6 +425,36 @@ from the reference across all four dimensions.}
 \label{fig:event}
 \end{figure*}
 
+\subsection{Two-Way Fixed-Effects Extension with a Genuine Comparison Group}
+
+Table~\ref{tab:twfe} reports the panel DiD fit against the full \TwfeN-repository
+panel. All four dimensions are null, and the Lead Time and CFR point estimates both
+reverse sign relative to the single-group ITS in Table~\ref{tab:its}
+(\ItsLtLevel\,h\,$\to$\,\TwfeDidLtBeta\,h for Lead Time), so the ITS's own Lead Time
+level-shift interpretation in Section~IV-B should not be read as directional evidence:
+the sign is not stable across the two causal designs, while the null itself is. The
+design's own formal Minimum Detectable Effect is \TwfeMdeDMin--\TwfeMdeDMax\,SD
+(\TwfeMdeLtNative\,h for Lead Time, \TwfeMdeCfrNative\ for CFR), comparable to the
+ITS's own detection floor.
+
+\begin{table}[t]
+\centering
+\caption{Two-way fixed-effects DiD: $\mathrm{Treated}_i\times\mathrm{Post}_{it}$
+coefficient ($\hat\delta$), repository and calendar-month fixed effects, two-way
+clustered SEs. $N$\,=\,\TwfeN\ repositories (\TwfeNeverTreatedN\ never-treated).}
+\label{tab:twfe}
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Outcome} & \textbf{$\hat\delta$} & \textbf{p} & \textbf{Sig.} \\
+\midrule
+DF (rel/mo) & $-$0.0042 & \TwfeDidDfP & \\
+LT (h)      & \TwfeDidLtBeta & \TwfeDidLtP & \\
+CFR         & \TwfeDidCfrBeta & \TwfeDidCfrP & \\
+MTTR (h)    & $-$10.11 & \TwfeDidMttrP & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Discussion}
 
 \textbf{Matching mostly works, and the causal design still finds nothing.} The central
@@ -419,18 +476,25 @@ Time, over four times the \LtMedianH\,h sample median; \ItsMdeCfrNative\ for Cha
 Failure Rate) is large relative to the effect sizes vendor studies report. The paper's
 contribution is therefore the dissociation itself, not a claim that AI tools have no
 effect at any size---it supplies no causal evidence for vendor productivity claims at
-the delivery level within the window this design can see, and its strongest ITS point
-estimate runs the other way.
+the delivery level within the window either design can see. The two-way fixed-effects
+extension (Section~IV-D) independently corroborates this null against a genuine
+comparison group and additionally shows the ITS's own Lead Time and CFR point
+estimates are not sign-stable once that comparison group is added, so no directional
+reading of either point estimate is warranted.
 
-\textbf{The volume mechanism.} The positive LT shift is theoretically coherent: AI
-tools raise contribution volume while human review capacity is fixed, so queues
-lengthen---the same mechanism by which CI adoption failed to speed delivery for half
-of the projects studied by Bernardo et al.~\cite{bernardo2018}, and consistent with
-experienced maintainers being slowed in the METR trial~\cite{becker2025} and with
-practitioners' reported review burden~\cite{liang2024}. It is also consistent with
-the significantly higher Deployment Frequency found cross-sectionally, even though
-that gap does not survive matching or the ITS itself finding no significant DF level
-change.
+\textbf{The volume mechanism, reconsidered.} The ITS's positive LT shift was initially
+read as consistent with AI tools raising contribution volume while human review
+capacity stays fixed---the same mechanism by which CI adoption failed to speed
+delivery for half of the projects studied by Bernardo et al.~\cite{bernardo2018}, and
+consistent with experienced maintainers being slowed in the METR
+trial~\cite{becker2025} and with practitioners' reported review
+burden~\cite{liang2024}. That reading does not survive the comparison-group
+extension, which reverses the sign ($\hat\delta_{LT}$\,=\,\TwfeDidLtBeta\,h,
+not significant). Neither design finds a significant Lead Time effect, and the
+volume-mechanism story should not be read off either point estimate's direction; it
+is also consistent with the significantly higher Deployment Frequency found
+cross-sectionally, even though that gap does not survive matching or either causal
+design.
 
 \textbf{Matching alone can be misleading in this setting, in both directions.} Raw
 AI-vs-non-AI gaps on Composite, Lead Time, and (now) Deployment Frequency are
@@ -465,11 +529,20 @@ results generalise to active, release-using OSS repositories, not to enterprise
 settings where field experiments report gains~\cite{cui2025}. \emph{Statistical
 conclusion:} \PostWindowPct\% of adopters adopted after the primary window; many
 post-adoption series remain short (clustered SEs and a staggered-adoption check
-are reported in Section~IV-C above). The design is adequately powered to support its
+are reported in Section~IV-C above). The two-way fixed-effects extension
+(Section~IV-D) closes the ITS's missing-comparison-group gap but still relies on the
+standard TWFE estimator, which remains exposed to bias under staggered treatment
+timing when effects are heterogeneous across adoption cohorts~\cite{goodmanbacon2021};
+a Callaway--Sant'Anna~\cite{callawaysantanna2021} or
+Sun--Abraham~\cite{sunabraham2021} estimator would close this residual gap but was not
+implemented here. Both designs are adequately powered to support their shared
 methodological conclusion---that matching alone cannot substitute for within-repository
-trend control---but is underpowered for the substantive question of whether small
-AI-adoption effects exist: a Lead Time change smaller than \ItsMdeLtNative\,h or a
-Change Failure Rate change smaller than \ItsMdeCfrNative\ would not have been detected.
+trend control, and that neither point estimate alone supports a directional
+claim---but are underpowered for the substantive question of whether small
+AI-adoption effects exist: a Lead Time change smaller than \ItsMdeLtNative\,h
+(single-group ITS) or \TwfeMdeLtNative\,h (TWFE extension), or a Change Failure Rate
+change smaller than \ItsMdeCfrNative\ or \TwfeMdeCfrNative, would not have been
+detected by either design.
 
 \section{Conclusion}
 
@@ -478,18 +551,26 @@ assistant adoption changes DORA delivery metrics in open source. Cross-sectional
 comparisons find real-looking associations --- higher Deployment
 Frequency, worse Change Failure Rate --- of which matching on observable confounders
 explains away Deployment Frequency entirely and leaves only a nominal, test-dependent
-Change Failure Rate gap, itself not significant under a stricter paired test; the
-causal ITS design finds no effect on any dimension; lead time, if anything, lengthens
-at adoption. The gap between the cross-sectional and causal answers is itself the paper's central result:
-for AI coding tools in OSS, matching on observables is not a reliable substitute for
-a design that also accounts for each repository's own trajectory. This is a claim
-about which \emph{method} is trustworthy, not a claim that AI tools have no effect at
-any size: the design's own Minimum Detectable Effect (\ItsMdeLtNative\,h for Lead
-Time, \ItsMdeCfrNative\ for Change Failure Rate) means effects at the scale several
-vendor studies report would not have been detected. As AI
+Change Failure Rate gap, itself not significant under a stricter paired test. Two
+independent causal designs then find no effect on any dimension: a single-group ITS,
+and---closing that design's own missing-comparison-group limitation---a two-way
+fixed-effects extension against the full panel's never-treated repositories. The two
+causal designs disagree even on the sign of their (non-significant) Lead Time and CFR
+point estimates, so neither should be read directionally; what is stable across every
+design applied here is the null itself. The gap between the cross-sectional and
+causal answers, and the sign instability between the two causal designs, is itself
+the paper's central result: for AI coding tools in OSS, matching on observables is
+not a reliable substitute for a design that also accounts for each repository's own
+trajectory, and a single causal specification should not be over-read. This is a
+claim about which \emph{method} is trustworthy, not a claim that AI tools have no
+effect at any size: each design's own Minimum Detectable Effect
+(\ItsMdeLtNative\,h / \TwfeMdeLtNative\,h for Lead Time, \ItsMdeCfrNative\ /
+\TwfeMdeCfrNative\ for Change Failure Rate) means effects at the scale several vendor
+studies report would not have been detected by either. As AI
 adoption matures and post-adoption windows lengthen, the open pipeline released with
-this paper enables the community to re-estimate these models on growing panels with
-greater power.
+this paper enables the community to re-estimate these models---ideally with a
+heterogeneity-robust estimator~\cite{callawaysantanna2021,sunabraham2021}---on
+growing panels with greater power.
 
 \section*{Data Availability}
 
@@ -530,6 +611,10 @@ Journal of Epidemiology}, vol.~46, no.~1, pp. 348--355, 2017.
 J.~H. Bernardo, D.~A. da~Costa, and U.~Kulesza, ``Studying the impact of adopting
 continuous integration on the delivery time of pull requests,'' in \emph{Proc. 15th
 Int. Conf. Mining Software Repositories (MSR)}, 2018, pp. 131--141.
+
+\bibitem{callawaysantanna2021}
+B.~Callaway and P.~H.~C. Sant'Anna, ``Difference-in-differences with multiple time
+periods,'' \emph{Journal of Econometrics}, vol.~225, no.~2, pp. 200--230, 2021.
 
 \bibitem{cui2025}
 K.~Z. Cui, M.~Demirer, S.~Jaffe, L.~Musolff, S.~Peng, and T.~Salz, ``The effects of
@@ -619,6 +704,11 @@ Stack~Overflow, ``2024 Developer Survey: AI,'' 2024. [Online]. Available:
 \bibitem{stuart2010}
 E.~A. Stuart, ``Matching methods for causal inference: A review and a look
 forward,'' \emph{Statistical Science}, vol.~25, no.~1, pp. 1--21, 2010.
+
+\bibitem{sunabraham2021}
+L.~Sun and S.~Abraham, ``Estimating dynamic treatment effects in event studies with
+heterogeneous treatment effects,'' \emph{Journal of Econometrics}, vol.~225, no.~2,
+pp. 175--199, 2021.
 
 \bibitem{vasilescu2015}
 B.~Vasilescu, Y.~Yu, H.~Wang, P.~Devanbu, and V.~Filkov, ``Quality and productivity

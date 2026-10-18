@@ -730,6 +730,54 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-10-18 (c)** — **D-47: closed MAJOR-1/MAJOR-2 from D-46 (no ITS
+  comparison group) with a real empirical design, not a reframe.** User
+  directive: "do 2nd right away we want empirical results. if it somehow
+  fails, we know the 1st as backup" — build the actual matched/pooled DiD
+  rather than just reword the limitation, with the reframe as fallback
+  only. It didn't fail. First tried a pair-synchronized matched-DiD
+  (assign each PSM-matched control its treated partner's pseudo-adoption
+  date) and found it empirically infeasible — only 1/57 matched pairs (2/57
+  loosened) have both members meeting the eligibility bar, since PSM's
+  matching pool and the ITS's eligibility criterion barely overlap.
+  Pivoted to a pooled two-way fixed-effects DiD on the full 341-repo panel
+  (161 never-treated genuine controls): repo + calendar-month fixed
+  effects, two-way clustered SEs (new dependency `linearmodels>=6.0`), plus
+  a companion event-study against the real control population and the
+  same D-42-style MDE formula applied to the new design. Result: null on
+  all four DORA dimensions (corroborating the ITS), but the Lead Time and
+  CFR point estimates **reverse sign** relative to the single-group ITS —
+  so the "positive LT shift ~ volume mechanism" interpretation standing in
+  both documents since before D-42 does not survive and is retracted, not
+  left standing alongside the new contradicting result. Event-study: 3/28
+  nominal hits, all pre-adoption (a pre-trends check, not a treatment
+  effect), none surviving Bonferroni — same "null corroborated" verdict as
+  D-42. Added two new citations (Callaway & Sant'Anna 2021, Sun & Abraham
+  2021 — both Crossref-verified) disclosing the heterogeneity-robust
+  estimator this pooled TWFE does *not* implement, per Goodman-Bacon's
+  staggered-treatment-bias concern. Propagated everywhere the single-group
+  ITS's causal credibility or the LT mechanism story was asserted, not just
+  the new analysis's home section: dissertation Methodology, Results/RQ4,
+  H5 Adjudication, Discussion (a renamed section retracting the mechanism
+  claim, plus new Limitations paragraphs), Conclusions §7.2/§7.3 (the
+  Future Perspectives "causal mechanism research" paragraph rewritten,
+  since it previously proposed exactly the matched-DiD now shown
+  infeasible), and both Abstracts (English 396 words, Greek 393-395 —
+  both measured, both within the 250-400 limit after trimming
+  lower-priority clauses for headroom). Paper-draft `main.tex`: Abstract,
+  Intro contribution bullet, new Study Design paragraph, new Results
+  §IV-D with its own table, Discussion rewrite, Threats, Conclusion.
+  Self-caught one dangling cross-reference (wrote "TWFE's own MDE is
+  reported in Section X" before that content existed) and fixed it by
+  actually computing the number rather than leaving the promise unfilled.
+  Verification: `check_thesis.py claims` 74/74 (up from 58/58, 16 new
+  entries against 3 new CSVs); dissertation rebuilds clean at 87pp (up
+  from 81); paper rebuilds clean at 7pp (up from 6, within the 8pp
+  budget); `check_citations.py` 28/28 (up from 26); `check_paper_numbers.py`
+  same 4 pre-existing coincidental FAILs, unaffected; `check_anonymization.py`
+  0 FAIL. Full writeup: DECISIONS.md D-47. Not yet committed as of this
+  entry — that's the immediate next step.
+
 - **2026-10-18 (b)** — **D-46: optional adversarial-review simulation run
   (HARNESS_PLAN item 4), fixed its top two calls — MDE reframe and a real
   Rosenbaum citation error.** Ran as a fresh, independent agent (not a

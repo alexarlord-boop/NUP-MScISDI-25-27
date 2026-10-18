@@ -3052,3 +3052,140 @@ passing, fixed by switching to a YAML block-folded scalar (`>-`).
 `check_anonymization.py`: clean (exit 0). `check_thesis.py all`: 58/58
 claims, clean build, clean notebook, 81pp (unchanged) -- confirms the
 dissertation-side Rosenbaum fix didn't disturb anything else.
+
+**D-47 · Closed MAJOR-1/MAJOR-2 from the D-46 review (no ITS comparison
+group) with real empirical results, not a reframe.** User: "do 2nd right
+away we want empirical results. if it somehow fails, we know the 1st as
+backup" -- choosing, between two options put to them, to actually build a
+matched/pooled difference-in-differences design using the existing PSM
+machinery rather than merely rewording the limitation disclosure, with the
+reframe kept only as a fallback if the empirical attempt failed. It didn't
+fail.
+
+*Why this was needed.* D-46's independently-verified finding: the ITS's
+`its_eligible` sample is adopters only by construction (`post_months =
+sum(treated=1)`, and non-adopters always have `treated=0`), so the
+headline causal design has no comparison group and cannot rule out a
+common 2024-2025 shock -- a real gap, not a cosmetic one, since
+`\PostWindowPct`\% of adoptions post-date the primary window.
+
+*First attempt: pair-synchronized matched-DiD, found infeasible.* The
+natural cheap fix -- reuse the 58 existing PSM-matched pairs, assign each
+control its matched treated partner's adoption date, run the same
+event-study machinery pair-by-pair -- was tried first and empirically
+rejected: only 1 of 57 matched pairs (2/57 at a loosened >=6/>=6-month
+threshold) has BOTH members meeting the >=12-month pre/post eligibility
+bar. Root cause: PSM draws its treated side from all 181 AI-signal
+repositories, while ITS eligibility is a stricter sub-criterion (49
+repositories) -- the two selection criteria barely overlap. This was a
+genuine data-constraint discovery, not a coding error, and is disclosed
+as such everywhere the attempt is mentioned (notebook, both documents)
+rather than silently dropped.
+
+*Pivot: pooled two-way fixed-effects DiD, which worked.* Built a standard
+panel DiD on the FULL 341-repo panel (180 ever-treated + 161 never-treated
+genuine controls) instead of the its_eligible-restricted 49: repository
+fixed effects + calendar-month fixed effects +
+`Treated_i x Post_it`, two-way clustered SEs (`linearmodels.panel.PanelOLS`,
+new dependency `linearmodels>=6.0`). This differences out exactly the
+common calendar-time shock the ITS couldn't rule out. Companion
+event-study (quarterly relative-time dummies, treated-only indicators,
+identified against the real never-treated population this time, not just
+a within-treated-group reference quarter as in D-42's version) tests the
+actual parallel-pre-trends assumption. Also extended with the same
+Duflo/Glennerster/Kremer MDE formula D-42 used, so the new design's own
+detection floor is reported, not just asserted.
+
+*Results, reported honestly in both directions.* All four DORA dimensions
+null (DF p=0.9924, LT p=0.0842, CFR p=0.1380, MTTR p=0.9871) -- the null
+is corroborated, not just repeated. But the Lead Time and CFR point
+estimates both REVERSE SIGN relative to the single-group ITS
+(LT: \ItsLtLevel\,h single-group -> \TwfeDidLtBeta\,h with a comparison
+group), so the ITS's own "positive LT shift is consistent with a volume
+mechanism" interpretation -- live in the dissertation and paper since
+before D-42 -- no longer survives and is retracted in both documents
+rather than left standing alongside the contradicting new result. Event
+study: 3/28 nominal hits (CFR q=-4, MTTR q=-4, MTTR q=-3), all
+PRE-adoption (a parallel-pre-trends concern, not a treatment-effect
+finding), none surviving Bonferroni (alpha=0.0018) -- same "pooled null
+corroborated, not undermined" verdict as D-42's version. New design's own
+MDE: 0.070-0.465 SD (Lead Time most sensitive at 50.25h, MTTR least at a
+d of 0.465), reported as its own number rather than assumed comparable to
+the single-group ITS's 0.110-0.338 SD range.
+
+*Added two new citations the heterogeneity-robust literature required
+disclosing.* The pooled design is a standard (not heterogeneity-robust)
+TWFE estimator, which Goodman-Bacon (2021, already cited since D-42) shows
+can be biased under staggered treatment timing when effects vary by
+adoption cohort. Added Callaway & Sant'Anna (2021, DOI
+10.1016/j.jeconom.2020.12.001) and Sun & Abraham (2021, DOI
+10.1016/j.jeconom.2020.09.006) as the heterogeneity-robust alternatives
+that would close this residual gap but were not implemented (timeline),
+both verified live via Crossref before being added to either document's
+bibliography, and both added to `citations.yaml` (previously only
+covered `paper-draft/main.tex`'s own bibitems; backfilled now since both
+keys are shared with `dissertation.tex`).
+
+*Propagation, not a one-section patch.* Both documents were updated
+everywhere the single-group ITS's causal credibility, or the LT
+mechanism story, was asserted -- not just the Methodology/Results section
+where the new analysis lives: dissertation Methodology (RQ4 design list
++ new TWFE subsection), Results/RQ4 (new TWFE subsection + a forward-
+reference caveat on the old LT paragraph), H5 Adjudication ("six of seven"
+designs, explicit LT sign-instability sentence), Discussion's renamed
+"Lead Time Level-Change: Sign Instability Across Designs" section (old
+mechanism interpretation kept as historical context, new section
+retracts it), Discussion/Limitations (new TWFE-under-staggered-treatment
+paragraph + new TWFE-specific MDE paragraph), Conclusions §7.2 Summary of
+Findings, §7.2 Research Limitations (new 5th limitation), §7.3 Future
+Perspectives ("Causal mechanism research" paragraph rewritten -- it
+previously proposed exactly the matched-DiD now shown infeasible; genuine
+remaining future work narrowed to a heterogeneity-robust estimator), and
+both Abstracts (English + Greek). Paper-draft `main.tex`: Abstract,
+Introduction's 3rd contribution bullet, a new Study Design paragraph, a
+new Results §IV-D with its own table, Discussion's "volume mechanism,
+reconsidered" rewrite, Threats to Validity, and Conclusion -- plus the
+two new bibitems.
+
+*Self-caught issue.* While revising the dissertation's Conclusions, wrote
+a cross-reference to "the TWFE design's own formal detectable-effect
+floor, reported in Section~\ref{sec:limitations}" before that content
+existed anywhere -- caught before moving on (not user-flagged), fixed by
+actually computing the TWFE MDE (extending the notebook cell, adding 4
+new claims.yaml entries) rather than leaving a dangling promise.
+
+*Word-count discipline on both abstracts.* The 250-400 word limit
+(REQUIREMENTS.md) left ~38 words of headroom on the English abstract and
+essentially none on the Greek one (already near its ceiling per D-4x
+precedent). Added the TWFE finding to both, trimming lower-priority
+clauses elsewhere (secondary LASSO predictors, a redundant "ασθενέστερα"
+qualifier, some PSM-paragraph aside detail) to stay within budget rather
+than overrunning it: final counts 396 words (English, texcount) and
+393-395 words (Greek, texcount/detex agree within rounding).
+
+*Verification.* `check_thesis.py claims`: 74/74 verified (up from 58/58
+before this round; 16 new claims.yaml entries, all checked against new
+CSVs: `twfe_did_results.csv`, `twfe_event_study.csv`,
+`twfe_pair_match_feasibility.csv`). `check_thesis.py build`: zero
+undefined refs/citations; dissertation 87pp (up from 81pp). Paper:
+rebuilt clean, zero undefined refs/citations, 7pp (within the 8pp
+budget, up from 6pp). `check_citations.py` (offline): 28/28 verified (up
+from 26, the two new entries). `check_paper_numbers.py`: same 4
+pre-existing coincidental FAILs (Fortune~100, Bonferroni alpha=0.010, SMD
+0.13, a CI bound -0.019 -- all unrelated to this round's edits, same
+accepted class as D-45/D-46), 113 WARN; the new TWFE table's two literal
+point estimates (DF -0.0042, MTTR -10.11) correctly WARN as unregistered
+single-use numbers rather than FAIL, consistent with how the ITS table's
+own non-headline cells are treated. `check_anonymization.py`: 0 FAIL in
+both the compiled-PDF text scan and PDF metadata (the 11 source-text
+warnings are the same pre-existing comment-block/`\ifattributed`-dead-
+branch items as every prior round). Notebook re-executed top-to-bottom
+after every change, zero error cells across all 103 cells each time,
+outputs stripped before leaving it.
+
+*Honest limitation.* A full Callaway-Sant'Anna/Sun-Abraham
+heterogeneity-robust re-estimation was not implemented -- flagged as the
+genuinely open future-work item in both documents (narrower than the
+matched-DiD future-work item it replaces, since that one is now shown
+infeasible rather than merely unattempted). Nothing has been committed to
+git yet as of this entry; that is the next step.

@@ -87,7 +87,20 @@ Phase numbers below are unchanged for reference; execution order is now:
    directory and running the fast path for real — final clean-room test:
    58/58 claims verified with zero network access. Full detail:
    DECISIONS.md D-45.
-5. **Deferred, with reasons:**
+5. **(originally deferred, later run anyway)** HARNESS_PLAN's full
+   adversarial-reviewer simulation — ✅ DONE 2026-10-18 (D-46), run on
+   explicit request ahead of this deferred slot. Produced
+   `docs/REVIEW_SIM_2026-10-18.md`; its two most tractable findings
+   (a Rosenbaum-paper citation mix-up, and an unprovenanced MDE framing)
+   were fixed the same session. Its two MAJOR findings (no ITS comparison
+   group; TWFE-vs-heterogeneity-robust estimator choice) fed directly into
+   item 7 below.
+6. **(originally deferred Phase 5, later run anyway)** CFR residual
+   follow-up / matched-DiD — ✅ DONE 2026-10-18 (D-47), run on explicit
+   request ("we want empirical results") rather than left as a paper
+   future-work mention. Full detail in the Phase 5 section below and
+   DECISIONS.md D-47.
+7. **Still deferred, with reasons:**
    - Phase 1 (exposition additions) — dissertation-only, no deadline
      pressure.
    - Phase 3 + Phase 6 (ecosystem pipeline hardening + expansion) — not
@@ -96,14 +109,11 @@ Phase numbers below are unchanged for reference; execution order is now:
      timeline: 36 days isn't enough additional calendar time to meaningfully
      grow the post-adoption-months panel. Revisit for the dissertation's
      eventual resubmission, not this paper.
-   - Phase 5 (CFR matched-DiD follow-up) — good future-work material to
-     *mention* in the paper, not implement under this deadline.
    - Phase 7 (second examiner pass) — only relevant once the dissertation
      itself is being finalized, after the paper deadline passes.
-   - HARNESS_PLAN's full 3-persona adversarial-reviewer agent — its
-     highest-value specific probes are already captured in steps 1 and 4
-     above; the full simulation is worth building if CauSE's timeline
-     allows, otherwise save for EASE's longer runway.
+   - A full Callaway-Sant'Anna/Sun-Abraham heterogeneity-robust estimator
+     (the natural next step after D-47's standard TWFE) — flagged as
+     genuinely open future work in both documents, not implemented here.
 
 Phase checklists below are kept as-is for reference; the ordering above is
 what's actually being executed now.
@@ -227,17 +237,32 @@ runway, this is the single best lever on the most-asked defense question
 - [ ] Full recompute; report the result honestly either way — this is a real
       test, not a fishing trip for significance.
 
-## Phase 5 — CFR residual follow-up (new research, highest payoff)
+## Phase 5 — CFR residual follow-up (new research, highest payoff) — ✅ DONE 2026-10-18 (D-47)
 
-Ch7 §7.3 already proposes this as future work: a matched
-difference-in-differences estimator (combine the existing PSM matching with
-within-repo trend control) to test whether the one nominal, test-dependent
-CFR signal that survives matching is real or an artefact of which paired
-test is applied.
+Ch7 §7.3 proposed this as future work: a matched difference-in-differences
+estimator (combine the existing PSM matching with within-repo trend control)
+to test whether the one nominal, test-dependent CFR signal that survives
+matching is real or an artefact of which paired test is applied. Also
+addresses MAJOR-1/MAJOR-2 from the 2026-10-18 adversarial review simulation
+(docs/REVIEW_SIM_2026-10-18.md): the single-group ITS has no comparison
+group.
 
-- [ ] Implement and run it.
-- [ ] Report the result in Ch7 regardless of outcome — turns an open
-      question into an actual finding either way.
+- [x] Implement and run it. The pair-synchronized version (assign each
+      PSM-matched control its treated partner's pseudo-adoption date) was
+      tried first and found empirically infeasible — only 1/57 matched
+      pairs (2/57 loosened) have both members meeting the eligibility bar,
+      since PSM's matching pool and the ITS's eligibility criterion barely
+      overlap. Pivoted to a pooled two-way fixed-effects DiD on the full
+      341-repo panel (161 never-treated controls) instead.
+- [x] Report the result in Ch7 regardless of outcome — turns an open
+      question into an actual finding either way. Result: null on all four
+      DORA dimensions, and the Lead Time/CFR point estimates reverse sign
+      relative to the single-group ITS — corroborates the null, undermines
+      any directional reading of either design's point estimates. Written
+      into dissertation.tex (Methodology, Results/RQ4, H5 Adjudication,
+      Discussion/Limitations, Conclusions §7.2/§7.3, both Abstracts) and
+      propagated to paper-draft/main.tex (Abstract, Method, new Results
+      §IV-D, Discussion, Threats, Conclusion). See DECISIONS.md D-47.
 
 ## Phase 6 — Ecosystem expansion (stretch, only after Phase 3)
 
