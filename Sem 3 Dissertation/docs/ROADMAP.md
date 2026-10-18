@@ -100,7 +100,17 @@ Phase numbers below are unchanged for reference; execution order is now:
    request ("we want empirical results") rather than left as a paper
    future-work mention. Full detail in the Phase 5 section below and
    DECISIONS.md D-47.
-7. **Still deferred, with reasons:**
+7. **(originally deferred, later run anyway)** A Callaway-Sant'Anna
+   heterogeneity-robust estimator (the natural next step after D-47's
+   standard TWFE) — ✅ DONE 2026-10-19 (D-48), run on explicit request ("go
+   on with [this]") rather than left as future-work. Implemented via the
+   `differences` Python package (Dionisi, v0.3.0), same no-covariate panel
+   as D-47. Corroborates the TWFE null on 3/4 dimensions (DF, LT, MTTR) and
+   agrees with the TWFE (not the single-group ITS) on Lead Time's sign;
+   surfaces one nominal, Bonferroni-fragile Change Failure Rate effect that
+   joins rather than overturns the already-nominal CFR pattern seen
+   elsewhere in this dissertation. Full detail: DECISIONS.md D-48.
+8. **Still deferred, with reasons:**
    - Phase 1 (exposition additions) — dissertation-only, no deadline
      pressure.
    - Phase 3 + Phase 6 (ecosystem pipeline hardening + expansion) — not
@@ -111,9 +121,10 @@ Phase numbers below are unchanged for reference; execution order is now:
      eventual resubmission, not this paper.
    - Phase 7 (second examiner pass) — only relevant once the dissertation
      itself is being finalized, after the paper deadline passes.
-   - A full Callaway-Sant'Anna/Sun-Abraham heterogeneity-robust estimator
-     (the natural next step after D-47's standard TWFE) — flagged as
-     genuinely open future work in both documents, not implemented here.
+   - A doubly-robust, covariate-adjusted extension of the D-48
+     Callaway-Sant'Anna design, and an independent Sun-Abraham cross-check
+     — narrower remaining future work now that the plain heterogeneity-robust
+     estimator has been implemented and reported.
 
 Phase checklists below are kept as-is for reference; the ordering above is
 what's actually being executed now.

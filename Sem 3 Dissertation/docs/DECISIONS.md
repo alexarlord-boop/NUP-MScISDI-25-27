@@ -3189,3 +3189,157 @@ genuinely open future-work item in both documents (narrower than the
 matched-DiD future-work item it replaces, since that one is now shown
 infeasible rather than merely unattempted). Nothing has been committed to
 git yet as of this entry; that is the next step.
+
+**D-48 · Implemented the Callaway & Sant'Anna (2021) heterogeneity-robust
+group-time ATT estimator D-47 had flagged but not built.** User, after the
+D-47 commit: "yes please, go on with A full Callaway-Sant'Anna/Sun-Abraham
+heterogeneity-robust estimator" -- the item ROADMAP.md had logged as
+"still deferred, with reasons" (the natural next step after D-47's standard
+TWFE, which remains exposed to Goodman-Bacon-style bias under staggered
+treatment timing when effects are cohort-heterogeneous).
+
+*Why Callaway-Sant'Anna over Sun-Abraham.* Both close the same gap; C&S was
+implemented first because a mature, directly-applicable Python
+implementation exists (the `differences` package, Dionisi v0.3.0,
+github.com/bernardodionisi/differences -- confirmed via its own README,
+fetched live, to implement "the estimation procedures suggested by
+Callaway and Sant'Anna (2021)" directly, with the exact DOI already
+verified in D-47). Sun-Abraham remains the one genuinely open item for
+future work (ROADMAP.md), now narrower than before since the
+heterogeneity-robust *concept* has been tested, not merely proposed.
+
+*Design.* Same full 341-repo panel as D-47 (180 ever-treated, 161
+never-treated), same four outcomes, no covariates -- deliberately
+apples-to-apples against D-47's no-covariate pooled TWFE, isolating the
+effect of the estimator choice alone from any covariate-adjustment effect.
+`ATTgt(cohort_column='cohort').fit(formula=col, control_group=
+'never_treated')`, `aggregate('simple')` for the headline ATT,
+`aggregate('event')` for the dynamic/pre-trends check (restricted to a
+[-12,+11]-month window -- the same >=12-month bar used as the eligibility
+threshold everywhere else in this project, to avoid the extreme, single-
+cohort, high-variance relative periods at the panel's edges). A
+`control_group='not_yet_treated'` run served as a robustness check on the
+comparison-group choice itself, mirroring D-47's own clustering-choice
+robustness check.
+
+*Verified the tool before trusting it.* Installed `differences==0.3.0`,
+confirmed via `ATTgt`'s own docstring ("Group-Time ATT") and a live fetch
+of the package's GitHub README that it implements Callaway & Sant'Anna
+(2021) specifically (not a generic DiD label), with the DOI matching the
+citation already verified and added to both documents' bibliographies in
+D-47. Sanity-tested on the package's own `generate_data()` synthetic panel
+first to learn the real output schema (a 3-level, inconsistently-populated
+column MultiIndex -- `columns.get_level_values(-1)` was needed to flatten
+it reliably) before running it on real data, avoiding a repeat of D-47's
+column-schema surprises.
+
+*Results, reported honestly in both directions.* Deployment Frequency
+(ATT=-0.87, p=0.5708) and MTTR (ATT=+1924.6h, p=0.1735) null, matching
+D-47. Lead Time null (ATT=-47.24h, p=0.4389) with the SAME negative sign
+as D-47's TWFE (-30.98h) -- both comparison-group designs now agree with
+each other and disagree with the single-group ITS's positive +34.2h,
+which *strengthens* the "ITS sign should not be read directionally"
+argument rather than merely repeating it: two methodologically different
+ways of adding a comparison group converge on the same answer. Change
+Failure Rate is the one dimension where the estimator choice changes the
+qualitative picture: ATT=+0.0207 (worsening), nominally significant
+uncorrected (p=0.0334) -- D-47's TWFE found this null and slightly
+negative. A not-yet-treated robustness check *strengthens* this signal
+(p=0.0185) rather than erasing it, so it is not an artefact of the
+never-treated control-group choice specifically. It does NOT survive the
+same 4-outcome Bonferroni correction (alpha=0.0125) used for the
+cross-sectional battery throughout this dissertation -- it joins, rather
+than resolves or overturns, the already-established "nominal but
+test-dependent CFR signal" pattern recurring across the cross-sectional,
+PSM-matched, and now this heterogeneity-robust analysis. Event-study
+(window [-12,+11], 96 tests): 3 nominal hits, 0 Bonferroni survivors, 1 of
+3 in a pre-adoption month -- same "pooled null corroborated, not
+undermined" verdict as D-42's and D-47's event-studies.
+
+*Power cost of robustness, disclosed rather than glossed over.* CS's own
+Minimum Detectable Effect in native units is larger than D-47's TWFE on
+both outcomes compared (Lead Time: 170.95h vs. 50.25h; CFR: 0.0273 vs.
+0.0142 fraction) -- the expected efficiency cost of a heterogeneity-robust
+estimator when, as here, the cohort heterogeneity it guards against does
+not turn out to be severe. No SD-standardized MDE ("d") is reported for
+this design: CS has no single residual-variance scalar the way a
+fixed-effects regression does (which nets out between-repo variance via
+entity FE), so a "d" built from the outcome's raw panel SD would not sit
+on the same basis as the ITS's and TWFE's residual-based d values, and
+reporting one risked implying a comparison this dissertation cannot
+actually support -- flagged explicitly rather than silently included for
+symmetry with the other two designs' tables.
+
+*Propagation, not a one-section patch.* Both documents updated everywhere
+the TWFE's residual staggered-timing exposure, or the comparison-group
+designs' agreement on Lead Time's sign, was discussed: dissertation
+Methodology (RQ4 design list now "eight" designs + new CS methodology
+paragraph), Results/RQ4 (new CS subsection + table, mirroring D-47's TWFE
+subsection exactly in structure), H5 Adjudication ("seven of eight"
+designs; CS credited as most causally credible since it additionally
+drops the homogeneous-effect assumption), Discussion's "Sign Instability"
+section (CS's agreement with TWFE added), Discussion/Limitations (the
+D-47 "TWFE under staggered treatment" paragraph rewritten to report what
+D-48 actually found rather than that heterogeneity-robust re-estimation
+"was not implemented"; new CS-specific MDE paragraph), Conclusions SS7.2
+Summary of Findings (three causal designs now, not two) and Research
+Limitations (sixth limitation: TWFE's residual risk, closed rather than
+merely disclosed), SS7.3 Future Perspectives (the "Causal mechanism
+research" paragraph rewritten a second time -- D-47 had narrowed the open
+future work from "a matched DiD" to "a heterogeneity-robust estimator";
+D-48 narrows it again to "a doubly-robust covariate-adjusted version, or
+an independent Sun-Abraham cross-check"), and both Abstracts. Paper-draft
+`main.tex`: Abstract, Introduction's contribution bullet, a new Method
+paragraph, a new Results subsection + table (mirroring Table~tab:twfe),
+Discussion's volume-mechanism paragraph, Threats to Validity, Conclusion
+-- no new citations needed since callawaysantanna2021 and sunabraham2021
+were already added to both bibliographies in D-47.
+
+*Two real mistakes caught and fixed before they reached a build.* (1) Used
+natbib-style `\citet`/`\citeauthor` commands in two places in
+`paper-draft/main.tex`, copying the dissertation's citation style by
+habit -- but this paper has no natbib loaded and uses plain numeric
+`\cite{}` throughout (confirmed by every other citation in the file); both
+instances produced "Undefined control sequence" errors on the very next
+build and were fixed by rewriting as prose + `\cite{}`, the pattern the
+rest of the paper already uses. (2) Hand-typed the literal `0.0125`
+Bonferroni-alpha value directly into new paper prose instead of using the
+already-registered `\ItsAlphaAdj` macro -- caught by `check_paper_numbers.py`
+flagging a new, real FAIL (not one of the four pre-existing coincidental
+ones) the very next run, fixed with a one-line macro swap. Both caught by
+the project's own build-then-verify discipline working as intended, not
+by a human catching them first.
+
+*Verification.* `check_thesis.py claims`: 84/84 verified (up from 74/74
+before this round; 10 new claims.yaml entries plus one retroactive fix --
+`twfe_ever_treated_n`/`TwfeEverTreatedN`, backfilling a number D-47 had
+hand-typed in dissertation prose before this macro existed -- all checked
+against three new CSVs: `cs_did_results.csv`, `cs_robustness.csv`,
+`cs_panel_summary.csv`; `cs_event_study.csv` and `cs_event_study.png`
+produced but not claims-registered beyond the battery-size/alpha numbers,
+same convention as D-47's event-study). `check_thesis.py build`: zero
+undefined refs/citations; dissertation 90pp (up from 87pp). Paper:
+rebuilt clean after the two fixes above, zero undefined refs/citations,
+7pp (unchanged -- still within the 8pp budget, meaning D-48's net page
+cost was absorbed by the existing margin with no trimming needed
+elsewhere). `check_citations.py` (offline): 28/28 (unchanged -- no new
+citations). `check_paper_numbers.py`: same 4 pre-existing coincidental
+FAILs, unaffected; 115 WARN. `check_anonymization.py`: 0 FAIL in both the
+compiled-PDF text scan and PDF metadata. Both abstracts re-measured after
+the addition: English 397 words (texcount), Greek 397-398 words
+(texcount/detex), both safely within the 250-400 limit after trimming
+lower-priority clauses (a redundant date range, a parenthetical sample
+percentage, a CI bracket in the Greek-only LT sentence) to make room, the
+same discipline as D-47's abstract edits. Notebook re-executed
+top-to-bottom after every change (new cells added, then the findings
+markdown filled in with real numbers), zero error cells across all 109
+cells, outputs stripped before leaving it.
+
+*Honest limitation.* The headline CS specification used no covariates and
+the simplest ("reg") outcome-regression estimation method, matching D-47's
+no-covariate TWFE for a clean apples-to-apples comparison -- but this means
+D-48 does NOT yet realize the original Future-Perspectives idea of
+*combining* matching's covariate adjustment with trend control in one
+design; that doubly-robust extension is now the narrower, still-open future
+work (ROADMAP.md, dissertation SS7.3). Nothing has been pushed anywhere;
+awaiting the user's go-ahead to commit.

@@ -1,0 +1,5 @@
+label,col,unit,control_group,att,se,p,sig
+Deployment Frequency,df_monthly,releases/month,not_yet_treated,-1.1231784917902379,1.663993946288024,0.4996824168940672,False
+Lead Time,lt_p50_hours,hours,not_yet_treated,-35.46440496357179,57.81350012581415,0.5395935458532906,False
+Change Failure Rate,cfr_monthly,fraction,not_yet_treated,0.022969959179766953,0.00975498203141076,0.018538161039410417,True
+MTTR,mttr_p50_hours,hours,not_yet_treated,1909.8409832446368,1323.6008261471204,0.14904494985586747,False

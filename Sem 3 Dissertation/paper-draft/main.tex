@@ -109,7 +109,12 @@ fixed-effects difference-in-differences model against the full \TwfeN-repository
 \TwfeNeverTreatedN never-treated repositories: it likewise finds no significant effect on
 any dimension and reverses the sign of the ITS's own Lead Time and Change Failure Rate
 point estimates ($\hat\delta_{LT}$\,=\,\TwfeDidLtBeta\,h, $p$\,=\,\TwfeDidLtP), so neither
-design's point estimates support a directional claim---what is stable across both is the
+design's point estimates support a directional claim. A Callaway-Sant'Anna
+heterogeneity-robust re-estimation on the identical panel agrees with the TWFE on three
+of four dimensions---including Lead Time's reversed sign---but finds one nominal,
+non-Bonferroni-surviving Change Failure Rate effect ($p$\,=\,\CsDidCfrP), joining rather
+than resolving a nominal CFR signal that recurs across the cross-sectional and matched
+comparisons as well. What is stable across all three causal designs is the
 null itself. The within-repository designs are adequately powered to demonstrate that
 methodological point while remaining underpowered for the substantive question of
 whether small AI-adoption effects exist on delivery performance; we report both
@@ -164,13 +169,15 @@ commit co-authorship trailers, with manual ground-truth validation (82\% precisi
 identifying \AiReposN adopters (\AiRatePct\% of the sample).
 \item \textbf{A pre-registered multi-method causal analysis.} Combining
 cross-sectional comparison, propensity score matching, an event study, an
-interrupted time series over \ItsObsN repository-months, and---closing the ITS's
-own missing-comparison-group limitation---a two-way fixed-effects
+interrupted time series over \ItsObsN repository-months, a two-way fixed-effects
 difference-in-differences extension against the full panel's never-treated
-repositories, we find that raw performance gaps are selection artefacts and that
-adoption produces no detectable improvement on any DORA dimension across either
-causal design, with the two designs' own Lead Time point estimates disagreeing even
-in sign.
+repositories (closing the ITS's own missing-comparison-group limitation), and a
+Callaway-Sant'Anna heterogeneity-robust re-estimation on the same panel (closing the
+TWFE's residual exposure to staggered-treatment bias), we find that raw performance
+gaps are selection artefacts and that adoption produces no detectable improvement on
+any DORA dimension across any of the three causal designs, with Lead Time's point
+estimate disagreeing in sign between the single-group ITS and both
+comparison-group designs.
 \end{enumerate}
 
 \section{Background and Related Work}
@@ -301,9 +308,15 @@ treated partner's pseudo-adoption date) was attempted first and found infeasible
 $\geq$12-month pre/post bar, since PSM's matching pool and the ITS's eligibility
 criterion barely overlap. The pooled design avoids this constraint at the cost of
 retaining the standard (not heterogeneity-robust) TWFE estimator, which can be biased
-under staggered treatment timing~\cite{goodmanbacon2021}; we do not implement a
-Callaway--Sant'Anna~\cite{callawaysantanna2021} or Sun--Abraham~\cite{sunabraham2021}
-correction here.
+under staggered treatment timing~\cite{goodmanbacon2021}.
+
+\textbf{Callaway-Sant'Anna extension.} We test the staggered-timing concern directly
+rather than only disclosing it: the Callaway-Sant'Anna group-time ATT
+estimator~\cite{callawaysantanna2021}, robust to cohort-heterogeneous effects by construction, is
+fit on the identical panel, same four outcomes, no covariates---an apples-to-apples
+test of the estimator choice alone, with a not-yet-treated control-group
+specification as a robustness check. We do not implement
+Sun--Abraham~\cite{sunabraham2021} as an independent cross-check here.
 
 \section{Results}
 
@@ -455,6 +468,42 @@ MTTR (h)    & $-$10.11 & \TwfeDidMttrP & \\
 \end{tabular}
 \end{table}
 
+\subsection{Callaway-Sant'Anna Heterogeneity-Robust Re-estimation}
+
+The TWFE estimator above is only a sensible average effect if treatment effects are
+homogeneous across the \TwfeEverTreatedN\ adoption cohorts, which
+Goodman-Bacon~\cite{goodmanbacon2021} shows need not hold. Table~\ref{tab:cs} reports
+the Callaway-Sant'Anna group-time ATT estimator~\cite{callawaysantanna2021} on the
+identical panel, which
+removes this requirement. DF, LT, and MTTR remain null, and LT's sign
+(\CsDidLtAtt\,h) agrees with the TWFE, not the single-group ITS---two independent
+ways of adding a comparison group agree with each other. CFR is the exception: a
+nominal, positive effect (\CsDidCfrAtt, $p$\,=\,\CsDidCfrP) that strengthens under a
+not-yet-treated control group ($p$\,=\,\CsRobustCfrP) but does not survive the same
+Bonferroni correction ($\alpha$\,=\,\ItsAlphaAdj) used for the cross-sectional battery,
+joining rather than resolving the nominal CFR signal already seen there and in the
+matched comparison. The estimator's own Minimum Detectable Effect is wider than the
+TWFE's (\CsMdeLtNative\,h LT, \CsMdeCfrNative\ CFR vs.\ \TwfeMdeLtNative\,h,
+\TwfeMdeCfrNative)---the expected efficiency cost of robustness to cohort
+heterogeneity that, on this evidence, is not severe in this panel.
+
+\begin{table}[t]
+\centering
+\caption{Callaway-Sant'Anna group-time ATT (simple aggregation,
+never-treated controls). $N$\,=\,\TwfeN\ (\TwfeEverTreatedN\ ever-treated).}
+\label{tab:cs}
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Outcome} & \textbf{ATT} & \textbf{p} & \textbf{Sig.} \\
+\midrule
+DF (rel/mo) & $-$0.87 & \CsDidDfP & \\
+LT (h)      & \CsDidLtAtt & \CsDidLtP & \\
+CFR         & \CsDidCfrAtt & \CsDidCfrP & nominal \\
+MTTR (h)    & $+$1924.6 & \CsDidMttrP & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Discussion}
 
 \textbf{Matching mostly works, and the causal design still finds nothing.} The central
@@ -476,11 +525,16 @@ Time, over four times the \LtMedianH\,h sample median; \ItsMdeCfrNative\ for Cha
 Failure Rate) is large relative to the effect sizes vendor studies report. The paper's
 contribution is therefore the dissociation itself, not a claim that AI tools have no
 effect at any size---it supplies no causal evidence for vendor productivity claims at
-the delivery level within the window either design can see. The two-way fixed-effects
+the delivery level within the window any design can see. The two-way fixed-effects
 extension (Section~IV-D) independently corroborates this null against a genuine
 comparison group and additionally shows the ITS's own Lead Time and CFR point
 estimates are not sign-stable once that comparison group is added, so no directional
-reading of either point estimate is warranted.
+reading of either point estimate is warranted. The Callaway-Sant'Anna
+heterogeneity-robust re-estimation (Section~IV-E) on the same panel agrees with the
+TWFE, not the ITS, on Lead Time's sign, and corroborates the overall null on three of
+four dimensions; its one partial exception, a nominal Change Failure Rate effect that
+does not survive this paper's own Bonferroni standard, joins rather than resolves the
+nominal CFR signal already present in the matched comparison above.
 
 \textbf{The volume mechanism, reconsidered.} The ITS's positive LT shift was initially
 read as consistent with AI tools raising contribution volume while human review
@@ -489,11 +543,12 @@ delivery for half of the projects studied by Bernardo et al.~\cite{bernardo2018}
 consistent with experienced maintainers being slowed in the METR
 trial~\cite{becker2025} and with practitioners' reported review
 burden~\cite{liang2024}. That reading does not survive the comparison-group
-extension, which reverses the sign ($\hat\delta_{LT}$\,=\,\TwfeDidLtBeta\,h,
-not significant). Neither design finds a significant Lead Time effect, and the
-volume-mechanism story should not be read off either point estimate's direction; it
+extensions, which both reverse the sign ($\hat\delta_{LT}$\,=\,\TwfeDidLtBeta\,h TWFE,
+\CsDidLtAtt\,h Callaway-Sant'Anna, neither significant). No design finds a
+significant Lead Time effect, and the
+volume-mechanism story should not be read off any point estimate's direction; it
 is also consistent with the significantly higher Deployment Frequency found
-cross-sectionally, even though that gap does not survive matching or either causal
+cross-sectionally, even though that gap does not survive matching or any causal
 design.
 
 \textbf{Matching alone can be misleading in this setting, in both directions.} Raw
@@ -530,19 +585,24 @@ settings where field experiments report gains~\cite{cui2025}. \emph{Statistical
 conclusion:} \PostWindowPct\% of adopters adopted after the primary window; many
 post-adoption series remain short (clustered SEs and a staggered-adoption check
 are reported in Section~IV-C above). The two-way fixed-effects extension
-(Section~IV-D) closes the ITS's missing-comparison-group gap but still relies on the
+(Section~IV-D) closes the ITS's missing-comparison-group gap but relies on the
 standard TWFE estimator, which remains exposed to bias under staggered treatment
-timing when effects are heterogeneous across adoption cohorts~\cite{goodmanbacon2021};
-a Callaway--Sant'Anna~\cite{callawaysantanna2021} or
-Sun--Abraham~\cite{sunabraham2021} estimator would close this residual gap but was not
-implemented here. Both designs are adequately powered to support their shared
+timing when effects are heterogeneous across adoption cohorts~\cite{goodmanbacon2021}.
+We test this directly rather than only disclosing it: the Callaway-Sant'Anna
+(Section~IV-E) heterogeneity-robust estimator corroborates the TWFE conclusion on
+three of four dimensions, substantially narrowing, though not eliminating, this
+residual risk (its own specification used no covariates and a slightly different
+control-group definition than a fully doubly-robust estimator would;
+Sun--Abraham~\cite{sunabraham2021} was not implemented as an independent
+cross-check). All three designs are adequately powered to support their shared
 methodological conclusion---that matching alone cannot substitute for within-repository
-trend control, and that neither point estimate alone supports a directional
+trend control, and that no single point estimate alone supports a directional
 claim---but are underpowered for the substantive question of whether small
 AI-adoption effects exist: a Lead Time change smaller than \ItsMdeLtNative\,h
-(single-group ITS) or \TwfeMdeLtNative\,h (TWFE extension), or a Change Failure Rate
-change smaller than \ItsMdeCfrNative\ or \TwfeMdeCfrNative, would not have been
-detected by either design.
+(single-group ITS), \TwfeMdeLtNative\,h (TWFE), or \CsMdeLtNative\,h
+(Callaway-Sant'Anna), or a Change Failure Rate
+change smaller than \ItsMdeCfrNative, \TwfeMdeCfrNative, or \CsMdeCfrNative, would not
+have been detected by any of the three designs.
 
 \section{Conclusion}
 
@@ -551,25 +611,34 @@ assistant adoption changes DORA delivery metrics in open source. Cross-sectional
 comparisons find real-looking associations --- higher Deployment
 Frequency, worse Change Failure Rate --- of which matching on observable confounders
 explains away Deployment Frequency entirely and leaves only a nominal, test-dependent
-Change Failure Rate gap, itself not significant under a stricter paired test. Two
-independent causal designs then find no effect on any dimension: a single-group ITS,
-and---closing that design's own missing-comparison-group limitation---a two-way
-fixed-effects extension against the full panel's never-treated repositories. The two
-causal designs disagree even on the sign of their (non-significant) Lead Time and CFR
-point estimates, so neither should be read directionally; what is stable across every
-design applied here is the null itself. The gap between the cross-sectional and
-causal answers, and the sign instability between the two causal designs, is itself
+Change Failure Rate gap, itself not significant under a stricter paired test. Three
+causal designs of increasing robustness then find essentially no effect on any
+dimension: a single-group ITS; a two-way fixed-effects extension against the full
+panel's never-treated repositories, closing the ITS's missing-comparison-group
+limitation; and a Callaway-Sant'Anna heterogeneity-robust re-estimation on the same
+panel, closing the TWFE's residual exposure to staggered-treatment bias. The two
+comparison-group designs agree with each other, not with the single-group ITS, on the
+sign of its (non-significant) Lead Time estimate, so no single point estimate should
+be read directionally; what is stable across every design applied here is the null
+itself---with one partial exception, a nominal, non-Bonferroni-surviving Change
+Failure Rate effect under Callaway-Sant'Anna that joins rather than resolves the
+matched comparison's own already-nominal CFR signal. The gap between the
+cross-sectional and causal answers, and the sign instability between the single-group
+and comparison-group designs, is itself
 the paper's central result: for AI coding tools in OSS, matching on observables is
 not a reliable substitute for a design that also accounts for each repository's own
-trajectory, and a single causal specification should not be over-read. This is a
+trajectory, a genuine comparison group, and robustness to cohort-heterogeneous
+effects---and a single causal specification should not be over-read. This is a
 claim about which \emph{method} is trustworthy, not a claim that AI tools have no
 effect at any size: each design's own Minimum Detectable Effect
-(\ItsMdeLtNative\,h / \TwfeMdeLtNative\,h for Lead Time, \ItsMdeCfrNative\ /
-\TwfeMdeCfrNative\ for Change Failure Rate) means effects at the scale several vendor
-studies report would not have been detected by either. As AI
+(\ItsMdeLtNative\,h / \TwfeMdeLtNative\,h / \CsMdeLtNative\,h for Lead Time,
+\ItsMdeCfrNative\ / \TwfeMdeCfrNative\ / \CsMdeCfrNative\ for Change Failure Rate)
+means effects at the scale several vendor
+studies report would not have been detected by any of them. As AI
 adoption matures and post-adoption windows lengthen, the open pipeline released with
 this paper enables the community to re-estimate these models---ideally with a
-heterogeneity-robust estimator~\cite{callawaysantanna2021,sunabraham2021}---on
+doubly-robust, covariate-adjusted extension of the Callaway-Sant'Anna design or an
+independent Sun--Abraham~\cite{sunabraham2021} cross-check---on
 growing panels with greater power.
 
 \section*{Data Availability}

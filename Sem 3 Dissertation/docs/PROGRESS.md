@@ -730,6 +730,58 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-10-19** — **D-48: implemented the Callaway-Sant'Anna (2021)
+  heterogeneity-robust estimator D-47 had flagged but not built.** User:
+  "yes please, go on with A full Callaway-Sant'Anna/Sun-Abraham
+  heterogeneity-robust estimator" — the item ROADMAP.md had logged as
+  deferred future work after D-47's standard (staggered-timing-exposed)
+  TWFE. Implemented via the `differences` Python package (Dionisi v0.3.0),
+  verified live via its GitHub README to implement Callaway & Sant'Anna
+  (2021) specifically before trusting it. Same no-covariate 341-repo panel
+  as D-47 (180 ever-treated, 161 never-treated) — an apples-to-apples test
+  of the estimator choice alone. Result: corroborates D-47's null on
+  Deployment Frequency, Lead Time, and MTTR, and agrees with the TWFE (not
+  the single-group ITS) on Lead Time's negative sign — two independent
+  comparison-group designs now converge, strengthening the "ITS sign
+  shouldn't be read directionally" argument. Surfaces one new wrinkle: a
+  nominal, positive Change Failure Rate effect (p=0.0334, strengthening to
+  p=0.0185 under a not-yet-treated robustness check) that does **not**
+  survive the same 4-outcome Bonferroni correction (alpha=0.0125) used
+  throughout this dissertation — it joins, rather than overturns, the
+  already-established "nominal but test-dependent CFR signal" pattern seen
+  in the cross-sectional and PSM-matched analyses. Event-study (96 tests,
+  window [-12,+11] months): 3 nominal hits, 0 Bonferroni survivors, same
+  "null corroborated" verdict as D-42/D-47. Disclosed honestly: CS's own
+  Minimum Detectable Effect is wider (less powerful) than the TWFE's in
+  native units (Lead Time 170.95h vs. 50.25h; CFR 0.0273 vs. 0.0142) — the
+  expected efficiency cost of robustness to cohort heterogeneity that, on
+  this evidence, isn't severe here; no SD-standardized "d" is reported for
+  this design since CS has no single residual-variance scalar comparable to
+  a fixed-effects regression's. Caught and fixed two real build errors
+  before they reached a final build: natbib-style `\citet`/`\citeauthor`
+  used by habit in a paper that has no natbib loaded (two "Undefined
+  control sequence" errors, fixed to prose + `\cite{}`), and one hand-typed
+  `0.0125` literal caught by `check_paper_numbers.py` as a genuinely new
+  FAIL (not one of the 4 pre-existing coincidental ones), fixed with the
+  already-registered `\ItsAlphaAdj` macro. Propagated to both documents
+  everywhere D-47's TWFE limitation or the Lead Time sign-agreement was
+  discussed: dissertation Methodology/Results/H5-Adjudication/Discussion/
+  Limitations/Conclusions §7.2–7.3 (Future Perspectives' "causal mechanism
+  research" paragraph narrowed a second time — now points at a
+  doubly-robust covariate-adjusted CS extension or an independent
+  Sun-Abraham cross-check as the genuinely open future work) and both
+  Abstracts (English 397 words, Greek 397–398, both re-measured and within
+  the 250–400 limit); paper-draft `main.tex` Abstract/Method/new Results
+  subsection+table/Discussion/Threats/Conclusion (no new citations needed —
+  both estimators were already added to the bibliography in D-47).
+  Verification: `check_thesis.py claims` 84/84 (up from 74/74, 10 new
+  entries + one retroactive fix backfilling a D-47 hand-typed "180"
+  literal with a proper macro); dissertation 90pp, paper 7pp (unchanged,
+  within the 8pp budget); 28/28 citations (unchanged); same 4 pre-existing
+  coincidental number-gate FAILs; clean anonymization check; clean
+  notebook (109 cells, 0 errors). Full writeup: DECISIONS.md D-48. Not yet
+  committed as of this entry.
+
 - **2026-10-18 (c)** — **D-47: closed MAJOR-1/MAJOR-2 from D-46 (no ITS
   comparison group) with a real empirical design, not a reframe.** User
   directive: "do 2nd right away we want empirical results. if it somehow

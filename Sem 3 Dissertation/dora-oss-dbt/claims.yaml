@@ -1162,6 +1162,105 @@ claims:
     source: analyses/dora_explorer.ipynb (§27e); analyses/twfe_did_results.csv.
     check: {type: row_value, file: analyses/twfe_did_results.csv, where: {label: Change Failure Rate}, col: mde_native}
 
+  # 2026-10-19 (D-48): Callaway & Sant'Anna (2021) group-time ATT(g,t)
+  # estimator, closing the "standard TWFE can be biased under staggered
+  # treatment timing" gap D-47 disclosed but did not fix. Same full
+  # 341-repo panel as D-47 (180 ever-treated + 161 never-treated), same
+  # four outcomes, no covariates -- an apples-to-apples comparison against
+  # D-47's pooled TWFE isolating the effect of the estimator choice alone.
+  # Implementation: the `differences` package (Dionisi v0.3.0), which
+  # implements the Callaway & Sant'Anna estimation procedure directly.
+  - id: twfe_ever_treated_n
+    macro: TwfeEverTreatedN
+    value: "180"
+    statement: Ever-treated (AI-adopting, with a usable adoption date) repositories in the shared full-panel design used by both the D-47 TWFE DiD and the D-48 Callaway-Sant'Anna estimator (180 + the 161 never-treated TwfeNeverTreatedN = the 341 TwfeN total). Also backfills a number that was hand-typed in D-47's dissertation prose before this macro existed.
+    source: analyses/dora_explorer.ipynb (§27e, §27f); analyses/cs_panel_summary.csv.
+    check: {type: row_value, file: analyses/cs_panel_summary.csv, col: n_ever_treated}
+
+  - id: cs_did_lt_att
+    macro: CsDidLtAtt
+    value: "-47.24"
+    statement: Lead Time Callaway-Sant'Anna group-time ATT (hours, simple aggregation, control_group=never_treated) -- same negative sign as D-47's TWFE estimate (TwfeDidLtBeta, -30.98h), both opposite the single-group ITS's positive +34.2h (ItsLtLevel). Not significant.
+    source: analyses/dora_explorer.ipynb (§27f); analyses/cs_did_results.csv.
+    check: {type: row_value, file: analyses/cs_did_results.csv, where: {label: Lead Time}, col: att}
+
+  - id: cs_did_lt_p
+    macro: CsDidLtP
+    value: "0.4389"
+    statement: Lead Time Callaway-Sant'Anna ATT p-value -- not significant, same qualitative conclusion as both other designs.
+    source: analyses/dora_explorer.ipynb (§27f); analyses/cs_did_results.csv.
+    check: {type: row_value, file: analyses/cs_did_results.csv, where: {label: Lead Time}, col: p}
+
+  - id: cs_did_cfr_att
+    macro: CsDidCfrAtt
+    value: "0.0207"
+    statement: Change Failure Rate Callaway-Sant'Anna group-time ATT (fraction) -- positive (worsening), nominally significant uncorrected (cs_did_cfr_p). Unlike D-47's TWFE estimate (TwfeDidCfrBeta, negative and null), the heterogeneity-robust estimator finds a signal here -- consistent with the recurring nominal-but-fragile CFR pattern seen in the cross-sectional and PSM-matched analyses (Section RQ4), not a new, independently robust finding.
+    source: analyses/dora_explorer.ipynb (§27f); analyses/cs_did_results.csv.
+    check: {type: row_value, file: analyses/cs_did_results.csv, where: {label: Change Failure Rate}, col: att}
+
+  - id: cs_did_cfr_p
+    macro: CsDidCfrP
+    value: "0.0334"
+    statement: Change Failure Rate Callaway-Sant'Anna ATT p-value -- nominally significant uncorrected, but does NOT survive the same 4-outcome Bonferroni correction (alpha=0.0125) used for the cross-sectional battery elsewhere in this dissertation.
+    source: analyses/dora_explorer.ipynb (§27f); analyses/cs_did_results.csv.
+    check: {type: row_value, file: analyses/cs_did_results.csv, where: {label: Change Failure Rate}, col: p}
+
+  - id: cs_did_df_p
+    macro: CsDidDfP
+    value: "0.5708"
+    statement: Deployment Frequency Callaway-Sant'Anna ATT p-value -- not significant, same qualitative conclusion as D-47's TWFE and the single-group ITS.
+    source: analyses/dora_explorer.ipynb (§27f); analyses/cs_did_results.csv.
+    check: {type: row_value, file: analyses/cs_did_results.csv, where: {label: Deployment Frequency}, col: p}
+
+  - id: cs_did_mttr_p
+    macro: CsDidMttrP
+    value: "0.1735"
+    statement: MTTR Callaway-Sant'Anna ATT p-value -- not significant.
+    source: analyses/dora_explorer.ipynb (§27f); analyses/cs_did_results.csv.
+    check: {type: row_value, file: analyses/cs_did_results.csv, where: {label: MTTR}, col: p}
+
+  - id: cs_robust_cfr_p
+    macro: CsRobustCfrP
+    value: "0.0185"
+    statement: Change Failure Rate Callaway-Sant'Anna ATT p-value under the not_yet_treated control-group robustness check (vs. never_treated for the headline cs_did_cfr_p) -- the nominal CFR signal strengthens slightly rather than disappearing, so it is not an artefact of the never-treated control-group choice specifically; it still does not survive the same Bonferroni correction.
+    source: analyses/dora_explorer.ipynb (§27f); analyses/cs_robustness.csv.
+    check: {type: row_value, file: analyses/cs_robustness.csv, where: {label: Change Failure Rate}, col: p}
+
+  - id: cs_event_n_tests
+    macro: CsEventNTests
+    value: "96"
+    statement: Event-study battery size for the Callaway-Sant'Anna design (4 outcomes x 24 relative months, window [-12,+11]) -- a monthly, not quarterly, event-study since CS's event aggregation operates at the panel's native time granularity.
+    source: analyses/dora_explorer.ipynb (§27f); analyses/cs_event_study.csv.
+
+  - id: cs_event_alpha_adj
+    macro: CsEventAlphaAdj
+    value: "0.00052"
+    statement: Bonferroni-adjusted alpha for the 96-test Callaway-Sant'Anna event-study battery (0.05/96).
+    source: analyses/dora_explorer.ipynb (§27f); analyses/cs_event_study.csv.
+
+  - id: cs_mde_lt_native
+    macro: CsMdeLtNative
+    value: "170.95"
+    statement: >-
+      Lead Time's Callaway-Sant'Anna Minimum Detectable Effect in native
+      units (hours) -- substantially larger (less powerful) than D-47's TWFE
+      MDE (TwfeMdeLtNative, 50.25h), the expected efficiency cost of a
+      heterogeneity-robust estimator relative to a pooled TWFE. No
+      SD-standardized ("d") version is reported for this design: CS has no
+      single residual-variance scalar the way a fixed-effects regression
+      does, so a "d" computed from the outcome's raw panel SD is not on the
+      same basis as the TWFE/ITS designs' residual-based d and would not be
+      a safe cross-design comparison.
+    source: analyses/dora_explorer.ipynb (§27f); analyses/cs_did_results.csv.
+    check: {type: row_value, file: analyses/cs_did_results.csv, where: {label: Lead Time}, col: mde_native}
+
+  - id: cs_mde_cfr_native
+    macro: CsMdeCfrNative
+    value: "0.0273"
+    statement: Change Failure Rate's Callaway-Sant'Anna Minimum Detectable Effect in native units (fraction) -- larger than D-47's TWFE MDE (TwfeMdeCfrNative, 0.0142), same efficiency-cost caveat as cs_mde_lt_native.
+    source: analyses/dora_explorer.ipynb (§27f); analyses/cs_did_results.csv.
+    check: {type: row_value, file: analyses/cs_did_results.csv, where: {label: Change Failure Rate}, col: mde_native}
+
   # ── Proxy validity (RQ5) ───────────────────────────────────────────────
   # 2026-08-26 (D-18): re-sourced from the single minimum-event-volume
   # threshold table (rq5_proxy_stability.png / cell 81), superseding the
