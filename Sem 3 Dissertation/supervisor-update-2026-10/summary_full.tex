@@ -1,0 +1,252 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+\documentclass[
+  11pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{STIX Two Text}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\onehalfspacing
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[R]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  colorlinks=true,
+  linkcolor={black},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\thispagestyle{empty}
+\begin{center}
+  \includegraphics[width=4cm]{../../shared/nup_logo.png}\\[0.6cm]
+  {\large\bfseries Neapolis University Pafos}\\[0.2cm]
+  {\normalsize MSc in Information Systems and Digital Innovation}\\[0.8cm]
+  {\large\bfseries Dissertation Results Summary --- October 2026}\\[1.2cm]
+\end{center}
+
+\textbf{Candidate:} Aleksandr Petrunin (1251114137) \textbf{Title:}
+Measuring DevOps Performance in Open-Source Software: A DORA Proxy
+Pipeline with an Interrupted Time Series Analysis of AI Tool Adoption
+\textbf{Status:} \textasciitilde90-page draft; data pipeline and full
+analysis complete. Prepared as a short orientation ahead of the full
+draft --- see the attached PDF for complete detail, citations, and
+figures.
+
+This note updates the preliminary results circulated earlier (the June
+``Research Proposal and Preliminary Analysis'' brief), which predates
+the AI-adoption analysis entirely. RQ4 --- the central empirical
+question --- is now fully worked through five analytic designs.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{1. Data and pipeline}\label{data-and-pipeline}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{341} GitHub repositories (grown from the proposed 300), six
+  language ecosystems (Go, Java, JavaScript, Python, Rust, TypeScript),
+  stratified sample.
+\item
+  Reproducible pipeline: GitHub API \(\to\) DuckDB \(\to\) dbt \(\to\) Python/Jupyter
+  analysis, with an automated provenance registry (\texttt{claims.yaml})
+  tracing every number in the dissertation to the script and CSV that
+  produced it, checked before every build.
+\item
+  Four DORA metrics operationalised as monthly proxies: Deployment
+  Frequency, Lead Time for Changes, Change Failure Rate, Mean Time to
+  Restore --- each with an explicit validity boundary (e.g.~Deployment
+  Frequency is blind to repositories that deploy continuously without
+  tagging GitHub Releases; quantified and disclosed, not just noted).
+\item
+  AI tool adoption detected via \textbf{44} observable channels
+  (assistant config files, PR reviewer bots, commit co-authorship
+  trailers): \textbf{181} repositories (\textbf{53.1\%}) show at least
+  one signal, manually validated at 82\% precision on a stratified
+  sample.
+\end{itemize}
+
+\subsection{2. RQ1--RQ3: tier structure and predictors
+(descriptive)}\label{rq1rq3-tier-structure-and-predictors-descriptive}
+
+\begin{itemize}
+\tightlist
+\item
+  Gaussian Mixture Model clustering finds \textbf{weak tier structure}
+  (Silhouette = 0.149): OSS DORA performance looks like a continuous
+  spectrum, not the discrete Elite/High/Medium/Low bands the original
+  DORA survey literature proposes.
+\item
+  LASSO-penalised ordinal logistic regression: \textbf{release
+  discipline} (whether and how regularly a project uses GitHub Releases)
+  is the dominant predictor of composite performance tier (McFadden
+  \(R^2\) = 0.136) --- not behavioural features like PR cycle time, and
+  not raw project size.
+\end{itemize}
+
+\subsection{3. RQ4: does AI tool adoption improve DORA metrics? (the
+central
+question)}\label{rq4-does-ai-tool-adoption-improve-dora-metrics-the-central-question}
+
+Five analytic designs of increasing causal credibility were applied, and
+they disagree with each other in an informative way:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Design
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Headline finding
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Cross-sectional (Mann-Whitney) & 341 & AI-signal repos rank
+significantly \textbf{higher} on Deployment Frequency (\(p<.0001\)) and
+composite performance (\(p=.027\)), significantly \textbf{worse} on
+Change Failure Rate (\(p<.0001\)) \\
+Propensity-score matching (58 pairs) & 58 & All differences attenuate to
+non-significance \textbf{except} a nominal, uncorrected CFR gap
+(\(p=.041\)) \\
+Rosenbaum sensitivity (matched-pairs test) & 58 & Even that one nominal
+CFR gap is \textbf{not significant} under the stricter test appropriate
+to paired data, at zero assumed hidden bias \\
+Interrupted Time Series & 49 & \textbf{No significant level or slope
+change on any of the four dimensions.} Lead Time shows a positive,
+non-significant level-shift (+34.2 h, \(p=.079\)) \\
+Two-way fixed-effects DiD (adds a genuine never-treated comparison
+group) & 341 & \textbf{Null on all four dimensions}; the Lead Time and
+CFR point estimates \textbf{reverse sign} relative to the ITS (Lead
+Time: \(-31.0\) h) \\
+Callaway--Sant'Anna heterogeneity-robust re-estimation (robust to
+staggered-adoption-timing bias) & 341 & Corroborates the null on three
+of four dimensions; \textbf{agrees with the TWFE, not the ITS}, on Lead
+Time's sign (\(-47.2\) h); finds one nominal Change Failure Rate effect
+(\(p=.033\)) that does \textbf{not} survive the same multiple-testing
+correction (\(\alpha=.0125\)) used throughout \\
+\end{longtable}
+}
+
+\textbf{Central finding.} No causal design --- at any level of
+methodological rigor --- finds a robust effect of AI tool adoption on
+delivery performance. The cross-sectional associations that look real in
+isolation are substantially explained away once observable confounders
+and each repository's own trend are accounted for. Where a residual
+signal persists (Change Failure Rate), it is consistently nominal and
+has never survived the strictest applicable test across three
+independent checks (the matched-pairs test, the two-way fixed-effects
+design, and the heterogeneity-robust re-estimation). This dissociation
+between cross-sectional and causal evidence is treated as the
+dissertation's central methodological contribution, not a null result to
+explain away: cross-sectional and even matched comparisons of AI tool
+use in OSS are not a reliable guide to its causal effect on delivery
+performance.
+
+Full detail --- equations, standard-error treatment, placebo and
+threshold-sensitivity checks, event-study pre-trends tests, and the
+formal Minimum Detectable Effect for every design --- is in the attached
+draft (Results §RQ4, H5 Adjudication, Discussion, and Conclusions).
+
+\subsection{4. What's genuinely still
+open}\label{whats-genuinely-still-open}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Internal verification:} automated (numbers vs.~source data,
+  citations vs.~live DOI lookups, build integrity) --- currently passing
+  clean.
+\item
+  \textbf{Independent examiner pass:} a second methodological review of
+  Ch3--Ch6 has not yet been run since the last major rewrite.
+\item
+  \textbf{Word count:} currently running long against the programme's
+  stated 13,000--15,000-word target band, given how much substantive
+  methodology has accumulated --- open question of whether to trim or
+  whether the target itself should flex given the added rigor. Would
+  value your view here specifically.
+\item
+  \textbf{Scope/depth checks} you flagged in your reply --- DORA proxy
+  validity, AI-signal interpretation, whether the five-design chain
+  actually supports the conclusions drawn --- are exactly what I'd like
+  to walk through with you before anything is locked in further.
+\end{itemize}
+
+\end{document}
