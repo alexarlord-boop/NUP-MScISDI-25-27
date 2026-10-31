@@ -35,16 +35,17 @@ select
 from {{ ref('mart_dora_proxies') }}      p
 join {{ ref('mart_performance_index') }} pi using (repo_slug)
 join {{ ref('stg_repo_metadata') }}      m  using (repo_slug)
--- Secondary sort key (D-20/item 9): 144/341 repos share an exact tied
--- composite_score. Without a tiebreaker, row order feeding LassoCV's
--- unshuffled CV folds, train_test_split's stratified split, and
+-- Secondary sort key (D-20/item 9, hardened D-21): 144/341 repos share an
+-- exact tied composite_score. Without a tiebreaker, row order feeding
+-- LassoCV's unshuffled CV folds, train_test_split's stratified split, and
 -- GaussianMixture.fit_predict isn't guaranteed stable across rebuilds, even
 -- with fixed random_state values. repo_slug is a verified-unique key, so this
 -- makes the row order -- and everything computed from it -- fully
--- deterministic. NOTE: this changes the canonical row order from what
--- produced the currently-committed LASSO/RF/GMM numbers in claims.yaml; a
--- rebuild after this change will very likely shift those coefficients again
--- (a *third* set of values). Deliberately not recomputed here -- see
--- DECISIONS.md D-20 and PROGRESS.md item 9: the recompute + §5 RQ3 prose pass
--- is deferred to the D-16 pre-submission refresh, which rebuilds anyway.
+-- deterministic. The D-30 full pipeline recompute (and every full recompute
+-- since: D-37, D-42, D-47, D-48) ran `dbt run` fresh against this already-
+-- fixed SQL, so the currently-committed LASSO/RF/GMM numbers in claims.yaml
+-- already reflect the deterministic row order -- this is not an open item.
+-- (The separate D-16 pre-submission data refresh -- pulling fresher calendar
+-- data closer to submission -- is unrelated and still pending; see
+-- ROADMAP.md Phase 4.)
 order by pi.composite_score desc, p.repo_slug

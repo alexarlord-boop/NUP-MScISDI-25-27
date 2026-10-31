@@ -1,0 +1,2 @@
+composite_mean_300,composite_sd_300,composite_min_300,composite_max_300,ai_rate_pct_300,mwu_composite_p_300,mwu_df_p_300,mwu_lt_p_300,mwu_cfr_p_300,mwu_mttr_p_300,gmm_n_300,gmm_silhouette_k2_300,lasso_alpha_300,lasso_n_selected_300
+0.4422,0.1331,0.11,0.8,50.7,0.0519,0.0,0.7066,0.0,0.5144,215,0.143,0.00786,9

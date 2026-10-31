@@ -1,0 +1,6 @@
+Outcome,p,r_rb,sig,n_ai,n_non
+Composite score,0.0519,-0.13,ns,152,148
+Deploy Freq rank,0.0,-0.36,**,152,148
+Lead Time rank,0.7066,0.025,ns,152,148
+Change Failure rank,0.0,0.39,**,152,148
+MTTR rank,0.5144,0.043,ns,152,148

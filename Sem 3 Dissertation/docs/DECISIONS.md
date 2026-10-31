@@ -3343,3 +3343,77 @@ D-48 does NOT yet realize the original Future-Perspectives idea of
 design; that doubly-robust extension is now the narrower, still-open future
 work (ROADMAP.md, dissertation SS7.3). Nothing has been pushed anywhere;
 awaiting the user's go-ahead to commit.
+
+**D-49 · Supervisor-requested N=300 vs.\ N=341 sensitivity check -- one
+headline finding (composite-score association) is not robust to the
+undisclosed sample extension; four others are (2026-10-31)**
+
+*Directive.* Dr. Kakoulli's dissertation-PDF feedback (p28): "Could you
+provide the list and selection rationale for the 41 additional
+repositories, then compare the principal findings for the original 300 and
+the final 341?" Three parallel subagents had just finished wording-only
+fixes to both documents (paper, dissertation, replication package); this is
+the one item from her feedback that is genuine new analysis rather than
+presentation, done directly rather than delegated given this project's
+history of subtle pipeline bugs on exactly this kind of change.
+
+*The 41, identified exactly.* `scripts/repos_full.py`'s `FULL_REPOS` is the
+frozen, approved-proposal (2026-06-22) N=300 list. Diffing it against the
+current 341-sample (345 warehouse rows minus the 4 anchor-validation repos)
+gives exactly 41 extension repos in one direction and zero mismatches in
+the other -- confirming this is the same "41" already named in DECISIONS.md
+B12 and the D-37 ecosystem-backfill script's own docstring. 29/41 (70.7%)
+carry an AI tier vs.\ 50.7% for the original 300 (exact match to B12's
+earlier disclosure); 15/41 (37%) violate the sample's own Jan-2023
+inclusion criterion. The list is thematically, not just statistically,
+skewed: a large share are AI/LLM-industry repos themselves (Anthropic,
+OpenAI, Cohere, HuggingFace, LangChain, crewAI, `cline` -- an AI coding
+agent), for which AI-tool-adoption-signal detection is close to definitional
+rather than incidental. No script or record documents why these specific 41
+were chosen; stated as a disclosed reproducibility gap, not inferred.
+
+*Recomputation, not filtering.* The composite score and its four dimension
+ranks are `percent_rank()` values taken relative to the sample
+(`models/marts/mart_performance_index.sql`), so filtering the existing
+N=341 ranks down to 300 rows would still carry 341-relative ranks. Built
+`scripts/sensitivity_300_vs_341.py`, read-only against the warehouse, which
+re-derives that exact formula (and the notebook's own GMM/LASSO/Mann-Whitney
+U code, cells 22/27-28/44) from first principles on the 300-repo population.
+
+*Result.* Four of five headline results are robust to the extension:
+composite mean 0.4422 (300) vs.\ 0.44 (341); Deploy Frequency and Change
+Failure Rate cross-sectional associations both remain Bonferroni-significant
+at both N; Lead Time and MTTR remain non-significant at both; GMM
+Silhouette 0.143 (300) vs.\ 0.149 (341), same weak-separation conclusion;
+LASSO selects the same 9 core RQ3 predictors at both N (the 10th at N=341,
+`eco_JavaScript`, was itself non-significant at $p$=0.74). **One is not
+robust**: the composite-score cross-sectional association -- already the
+weakest of the four, significant only uncorrected even at N=341 (p=0.0274)
+-- crosses the 0.05 threshold at N=300 (p=0.0519). Read together with the
+extension's 20-point AI-adoption skew and the fact that the composite score
+is a mean of the four dimension ranks including the two robust ones, this is
+the expected signature of a sample-composition artefact, not a materially
+different association.
+
+*Fixes applied.* `claims.yaml`: 12 new entries (`ExtN`, `ExtAiRatePct`, and
+10 `...Orig`-suffixed N=300 parallels of the composite/MWU/GMM/LASSO
+macros -- first attempt used a `...300` suffix, which silently produces
+LaTeX errors because TeX control words stop at the first digit
+(`\CompositeMean300` parses as `\CompositeMean`, already defined, plus
+literal text "300"); renamed before the first successful build). New
+appendix (`app:ext41`) lists all 41 with ecosystem/AI-tier/Jan-2023 flag.
+New Results section (`sec:sample-sensitivity`, between Tier-1 Sensitivity
+and PSM) reports the full comparison with a summary table. Sample section
+(`sec:sample`) now cross-references the appendix instead of naming only 5
+examples. `claims: 98/98 verified`; build clean, 0 undefined refs/citations,
+94 pages (was 91 pre-D-49).
+
+*Paper updated too.* User chose "trim elsewhere, add the caveat, stay at
+8pp" over accepting 9pp or a footnote-only fix. Added the same qualification
+(ExtN/ExtAiRatePct/AiRatePctOrig/MwuCompPOrig macros) as a new sentence at
+the end of the Results subsection reporting the composite-score finding;
+trimmed the Introduction's novelty-claim sentence to make room. Rebuilt:
+still exactly 8pp. Gates re-run clean: same 4 pre-existing coincidental
+check_paper_numbers.py FAILs (Fortune 100, Bonferroni alpha=0.010, SMD 0.13,
+CI bound -0.019 -- none new), 28/28 citations, 0 anonymization FAIL. Nothing
+pushed; awaiting direction on committing.

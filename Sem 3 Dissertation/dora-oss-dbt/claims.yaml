@@ -948,6 +948,40 @@ claims:
     source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
     check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Lead Time}, col: p_cl}
 
+  # 2026-10-31 (supervisor review round 1): per-outcome clustered p-values for
+  # all four ITS dimensions, registered individually so the clustered
+  # specification can be reported as primary throughout (dissertation + paper),
+  # not just cited as a single cross-outcome minimum. Values already existed in
+  # analyses/its_clustered_se.csv since D-42 -- no new computation, just
+  # previously-unregistered macros for the other three outcomes.
+  - id: its_cl_df_p
+    macro: ItsClDfP
+    value: "0.4157"
+    statement: Deployment Frequency's main ITS regression p-value, clustered by repo_slug -- not significant, same conclusion as HC3.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+    check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Deployment Frequency}, col: p_cl}
+
+  - id: its_cl_lt_p
+    macro: ItsClLtP
+    value: "0.1518"
+    statement: Lead Time's main ITS regression p-value, clustered by repo_slug (identical value to ItsMinClP, registered separately for direct use as the primary-specification number in tables/prose rather than only as "the smallest across outcomes").
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+    check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Lead Time}, col: p_cl}
+
+  - id: its_cl_cfr_p
+    macro: ItsClCfrP
+    value: "0.7940"
+    statement: Change Failure Rate's main ITS regression p-value, clustered by repo_slug -- not significant, same conclusion as HC3.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+    check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Change Failure Rate}, col: p_cl}
+
+  - id: its_cl_mttr_p
+    macro: ItsClMttrP
+    value: "0.8398"
+    statement: MTTR's main ITS regression p-value, clustered by repo_slug -- not significant, same conclusion as HC3.
+    source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
+    check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: MTTR}, col: p_cl}
+
   - id: its_se_hc3_lt
     macro: ItsSeHcLt
     value: "19.47"
@@ -1304,3 +1338,97 @@ claims:
     statement: Sample repos with neither DF_releases nor tag-based versioning activity in-window — no proxy artefact, genuinely no DF signal.
     source: analyses/tag_df_summary.csv
     check: {type: row_value, file: analyses/tag_df_summary.csv, col: both_zero_n}
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # D-49 (2026-10-31): supervisor-requested sensitivity check -- compare
+  # principal findings on the original, approved-proposal N=300 sample
+  # (scripts/repos_full.py FULL_REPOS, frozen 2026-06-22) against the final
+  # N=341 (the 300 plus a 41-repo extension added later to reach the target
+  # sample size, never formally re-approved). Recomputed by hand in
+  # scripts/sensitivity_300_vs_341.py, which replicates mart_performance_index
+  # .sql's own percent_rank()/ntile(4)/composite formula and the notebook's
+  # GMM/LASSO/Mann-Whitney U code exactly, restricted to the 300-repo
+  # population -- not a post-hoc filter of the already-341-relative ranks.
+  # Does not touch claims.yaml for any existing N=341 entry; these are new,
+  # parallel entries for the sensitivity comparison only.
+  - id: ext_n
+    macro: ExtN
+    value: "41"
+    statement: Repositories added after the approved-proposal N=300 sample to reach the final N=341, never formally re-approved. Exact set = (current 341-sample repo_slugs) minus (scripts/repos_full.FULL_REPOS); diff resolves to exactly 41 with zero mismatches in either direction.
+    source: scripts/sensitivity_300_vs_341.py (diff against scripts/repos_full.py).
+
+  - id: ext_ai_rate_pct
+    macro: ExtAiRatePct
+    value: "70.7"
+    statement: AI-signal rate within the 41-repo extension alone (29/41) -- 20 points above the original 300's own rate (AiRatePctOrig), concentrated entirely on RQ4's treatment variable. Previously disclosed qualitatively (DECISIONS.md B12); this is the exact recomputed figure.
+    source: scripts/sensitivity_300_vs_341.py.
+
+  - id: composite_mean_300
+    macro: CompositeMeanOrig
+    value: "0.4422"
+    statement: Mean composite DORA score, original N=300 sample only (sensitivity check). Materially unchanged from the full N=341 (CompositeMean, 0.44) -- the sample extension does not distort the composite score's central tendency.
+    source: analyses/sensitivity_300_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_300_summary.csv, col: composite_mean_300}
+
+  - id: ai_rate_pct_300
+    macro: AiRatePctOrig
+    value: "50.7"
+    statement: AI-signal repositories as % of the original N=300 sample only (152/300). Matches the figure already disclosed in DECISIONS.md B12 for the pre-extension sample, confirming this recompute is consistent with that earlier finding.
+    source: analyses/sensitivity_300_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_300_summary.csv, col: ai_rate_pct_300}
+
+  - id: mwu_composite_p_300
+    macro: MwuCompPOrig
+    value: "0.0519"
+    statement: MWU p, composite score, AI vs non-AI, N=300 only -- the ONE headline cross-sectional result that does NOT survive this sensitivity check. Significant uncorrected at N=341 (MwuCompP, 0.0274) but crosses the p=0.05 threshold once the 41-repo extension is excluded, i.e. this specific finding is not robust to the known, undisclosed AI-adoption skew in the extension batch (ExtAiRatePct). Deploy Frequency and Change Failure Rate associations (below) are unaffected.
+    source: analyses/sensitivity_300_mannwhitney.csv
+    check: {type: row_value, file: analyses/sensitivity_300_mannwhitney.csv, where: {Outcome: Composite score}, col: p}
+
+  - id: mwu_df_p_300
+    macro: MwuDfPOrig
+    value: "0.0001"
+    statement: MWU p, Deploy Freq rank, AI vs non-AI, N=300 only -- unchanged in substance from N=341 (MwuDfP, both <0.0001, Bonferroni-significant). Robust to the sample extension.
+    source: analyses/sensitivity_300_mannwhitney.csv
+    check: {type: row_value_lt, file: analyses/sensitivity_300_mannwhitney.csv, where: {Outcome: Deploy Freq rank}, col: p}
+
+  - id: mwu_cfr_p_300
+    macro: MwuCfrPOrig
+    value: "0.0001"
+    statement: MWU p, Change Failure rank, AI vs non-AI, N=300 only -- unchanged in substance from N=341 (MwuCfrP, both <0.0001, Bonferroni-significant). Robust to the sample extension.
+    source: analyses/sensitivity_300_mannwhitney.csv
+    check: {type: row_value_lt, file: analyses/sensitivity_300_mannwhitney.csv, where: {Outcome: Change Failure rank}, col: p}
+
+  - id: mwu_lt_p_300
+    macro: MwuLtPOrig
+    value: "0.7066"
+    statement: MWU p, Lead Time rank, AI vs non-AI, N=300 only -- remains non-significant (unchanged qualitative conclusion from the N=341 figure of 0.8558).
+    source: analyses/sensitivity_300_mannwhitney.csv
+    check: {type: row_value, file: analyses/sensitivity_300_mannwhitney.csv, where: {Outcome: Lead Time rank}, col: p}
+
+  - id: mwu_mttr_p_300
+    macro: MwuMttrPOrig
+    value: "0.5144"
+    statement: MWU p, MTTR rank, AI vs non-AI, N=300 only -- remains non-significant (unchanged qualitative conclusion from the N=341 figure, MwuMttrP, 0.4981).
+    source: analyses/sensitivity_300_mannwhitney.csv
+    check: {type: row_value, file: analyses/sensitivity_300_mannwhitney.csv, where: {Outcome: MTTR rank}, col: p}
+
+  - id: gmm_n_300
+    macro: GmmNOrig
+    value: "215"
+    statement: Repositories with non-null MTTR used for GMM, N=300 only (vs GmmN, 237, at N=341 -- the extension's own MTTR-observed repos account for the 22-repo difference).
+    source: analyses/sensitivity_300_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_300_summary.csv, col: gmm_n_300}
+
+  - id: gmm_silhouette_300
+    macro: GmmSilhouetteOrig
+    value: "0.143"
+    statement: Silhouette at k=2, N=300 only -- essentially unchanged from the N=341 figure (GmmSilhouette, 0.149); the weak-tier-separation conclusion (H3) is robust to the sample extension.
+    source: analyses/sensitivity_300_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_300_summary.csv, col: gmm_silhouette_k2_300}
+
+  - id: lasso_n_selected_300
+    macro: LassoNSelectedOrig
+    value: "9"
+    statement: LASSO-selected predictors out of 18, N=300 only (vs 10/18 at N=341). The same 9 core predictors survive in both; the single predictor present at N=341 but not N=300 (eco_JavaScript) was itself far from significant in the N=341 Stage-2 regression (p=0.74), so this is not a substantive change to the RQ3 finding.
+    source: analyses/sensitivity_300_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_300_summary.csv, col: lasso_n_selected_300}

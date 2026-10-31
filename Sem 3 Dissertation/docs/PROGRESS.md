@@ -730,6 +730,93 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-10-31 (b)** — **Supervisor feedback: wording fixes dispatched to 3 parallel
+  subagents (all CONFIRMED complete); D-49 sensitivity check (300 vs 341) done directly.**
+  User: "Let's start fixing it. I think you can spawn subagents for separate tasks."
+  Pre-dispatch, registered 4 new claims.yaml macros myself (ItsClDfP/ItsClCfrP/ItsClMttrP,
+  plus ItsClLtP as a named alias of the existing ItsMinClP) so the paper- and dissertation-
+  fixing agents wouldn't race on the same file. Three agents ran in parallel, each scoped
+  to non-overlapping files: (1) CauSE paper (`paper-draft/main.tex`) — all 14 items from
+  her feedback applied (clustered SEs now primary ITS spec, pre-registration disclosure,
+  renamed overstated §IV-A heading, "stable null" reworded, etc.); build clean, 28/28
+  citations, 0 anonymization leaks, **now at exactly 8pp, the stated cap, zero margin**.
+  (2) Dissertation (`dissertation.tex`) — all 18 items applied (2025→2026 pre-registration
+  bibliography fix, H3 reformulation explained, GMM/H3 continuity softened, release-cadence
+  overclaim removed, 181-vs-179 AI-signal gap root-caused to the `agents_md` file-presence
+  signal's failed date lookup for 2 specific repos, clustered SEs promoted dissertation-wide,
+  paired test foregrounded over unpaired in §5.14); 98/98 claims (then), 91pp. (3)
+  Replication package + row-order comment — ZIP rebuilt and clean-room verified (fresh venv,
+  dbt 13/13, 88/88 claims); caught and I fixed a real bug (`requirements.txt` had no upper
+  bound on `duckdb`/`dbt-duckdb`, so a fresh install today pulls a version that breaks
+  `dbt run` on deprecated lambda syntax — pinned to `<1.6.0`/`<1.11.0`, matching the working
+  `.venv`); stale "deferred to D-16" row-order comment in `mart_analysis_base.sql` confirmed
+  via DECISIONS.md D-21/D-30/D-37 as genuinely stale (fix was absorbed D-30 onward), corrected.
+  **D-49 (done directly, not delegated — genuine new analysis, not wording):** the user asked
+  "do we have blockers?" and "where did new-analysis come from?" before approving —
+  confirmed all 6 new-analysis items trace to her verbatim PDF comments, and that the 41
+  extension repos ARE exactly identifiable (`scripts/repos_full.py`'s frozen 300 vs the
+  current 341, clean diff) despite the dissertation's own "not recoverable" disclosure about
+  the *rationale* (still true — only the *list* is recoverable). Built
+  `scripts/sensitivity_300_vs_341.py` to recompute (not filter) composite/GMM/LASSO/MWU on
+  the clean N=300 population from first principles. **Result: 4 of 5 headline findings are
+  robust to the extension (DF, CFR, Lead Time, MTTR, GMM, LASSO); the composite-score
+  cross-sectional association is NOT — p=0.0519 at N=300 vs p=0.0274 at N=341, crossing
+  significance.** Added 12 new claims.yaml entries, a new Results section
+  (`sec:sample-sensitivity`) with a comparison table, and a new appendix (`app:ext41`)
+  listing all 41 with ecosystem/AI-tier/Jan-2023-violation flags, cross-referenced from
+  §Sample. Hit one real bug along the way: macro names ending in digits (`\CompositeMean300`)
+  silently break in LaTeX because control words stop at the first digit — parsed as
+  `\CompositeMean` (already defined) plus literal text; renamed the whole batch to an
+  `...Orig` suffix before the first clean build. Dissertation build clean, 98/98 claims,
+  94pp. **Not yet done: the CauSE paper (already at its 8pp cap) doesn't carry this
+  qualification** — flagged to the user as a page-budget decision, not resolved
+  unilaterally. Also hit (and diagnosed, not a real bug): numpy/sklearn imports hung for
+  several minutes mid-session due to genuine swap-thrashing (5.78GB/7.17GB swap used) from
+  the three concurrent subagents' notebook executions plus background browser/IDE load —
+  resolved once memory pressure eased, no code issue. Both Obsidian tracking files
+  (`1st Revision 31.10.2026.md`, `Revision Board.md`) updated throughout by each agent and
+  by this session directly. Nothing committed or pushed.
+
+- **2026-10-31** — **First substantive supervisor feedback received (two emails +
+  annotated PDFs); not yet actioned.** Dr. Kakoulli reviewed the dissertation draft,
+  results summary, and CauSE paper (sent 2026-10-21/25), plus independently examined the
+  public GitHub repo — cross-checked 17 registered claims against their CSVs (all
+  agreed), and asked for the `package_replication.py` ZIP (with the frozen warehouse,
+  no credentials) to go further than that. **Official deadline confirmed**: Fall
+  2026-2027 semester registration → submission deadline **15 January 2027**, defence
+  expected January (not December) — supersedes the proposal's own June-August sketch,
+  which was never an official deadline. She explicitly reprioritised the work: fix the
+  CauSE paper's methodological points first, then apply the same corrections to the
+  dissertation; "no need to make extensive changes to the entire dissertation" right now.
+  **One real bug found**: the dissertation's pre-registration citation/bibliography says
+  `Petrunin (2025)`, but the actual approved proposal is dated June 2026 — a
+  pre-registration can't predate itself. Likely a stale placeholder year, not an
+  earlier real protocol (none exists). Needs a one-line fix (date correction or softened
+  wording) in both the dissertation and, more importantly, the CauSE paper's title/abstract
+  (which claims "Pre-Registered" unqualified). Initial pass extracted the action list from
+  the two emails plus PDF *highlight locations* only; corrected the same session once it
+  became clear the actual comment text was retrievable too -- `pypdf`'s annotation objects
+  (`/Text` subtype, `.get_object()["/Contents"]`) carry the full note body, not just the
+  highlight span, and the Read tool's own PDF rendering doesn't surface it. Re-extracted all
+  **42 verbatim comments** (28 dissertation + 14 paper) this way and rebuilt the tracker doc
+  and Kanban board around her actual wording rather than inference. Full, itemised,
+  now-verbatim action list lives in a tracking doc **outside this repo**: `~/Desktop/Master
+  Dissertation/1st Revision 31.10.2026.md` (an Obsidian vault with the Kanban community
+  plugin — board set up alongside it, `Revision Board.md`, for progress tracking). Her other
+  substantive asks, now confirmed word-for-word rather than guessed: a 300-vs-341-vs-
+  eligibility-subset sensitivity re-run for RQ2-RQ4 (flagged as the single biggest new
+  empirical-effort item), an MTTR-imputation-choice sensitivity check, an RQ3 predictor
+  sensitivity excluding `has_releases`/`release_regularity` to address the already-disclosed
+  circularity more rigorously, softened H3/GMM conclusion language, and an investigation
+  into a "deterministic row order" staleness note she says the repo itself surfaces (best
+  current guess: related to the already-documented Appendix F predictor-selection
+  row-order fix, but not confirmed — needs its own check before assuming it's resolved).
+  Also: she's supportive of the CauSE-then-journal publication sequencing and open to
+  co-authorship, but wants the methodology reviewed as rigorous first and the
+  novelty/overlap policy for a later journal extension checked. No dissertation or paper
+  files touched this session — this entry is the received-feedback record only; the
+  itemised fixes are tracked in the external doc above, not here.
+
 - **2026-10-19** — **D-48: implemented the Callaway-Sant'Anna (2021)
   heterogeneity-robust estimator D-47 had flagged but not built.** User:
   "yes please, go on with A full Callaway-Sant'Anna/Sun-Abraham

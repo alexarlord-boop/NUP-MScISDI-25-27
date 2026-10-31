@@ -87,13 +87,15 @@ composite, Lead Time, and Deployment Frequency ($p$\,=\,\PsmDfP) differences to
 non-significance; only the Change Failure Rate gap ($p$\,=\,\PsmCfrP) persists at
 $p<0.05$ uncorrected (not surviving Bonferroni correction, and not significant under
 a stricter paired test) --- observable confounders explain away the Deployment
-Frequency association entirely. A pre-registered
-interrupted time series analysis over
-\ItsObsN repository-months (\ItsN repositories with $\geq$12 months pre- and
-post-adoption) finds no significant level or slope change on \emph{any} DORA dimension
+Frequency association entirely. The full extended panel comprises
+\ItsObsN repository-months. A pre-registered
+interrupted time series analysis, estimated on the subset of \ItsN repositories with
+$\geq$12 months pre- and post-adoption (\ItsEligibleObsN repository-months), finds no
+significant level or slope change on \emph{any} DORA dimension
 at adoption, including Deployment Frequency and Change Failure Rate. Lead Time shows a
 positive, non-significant level shift
-(\ItsLtLevel\,h, 95\%~CI \ItsLtCi, $p$\,=\,\ItsLtP)---directionally opposite to
+(\ItsLtLevel\,h, 95\%~CI \ItsLtCi, $p$\,=\,\ItsClLtP, repository-clustered SEs;
+HC3 $p$\,=\,\ItsLtP)---directionally opposite to
 vendor claims and consistent with recent experimental evidence that AI assistance
 slows experienced maintainers. Placebo permutation tests (\PlaceboN permutations) and
 eligibility-threshold sensitivity checks confirm the null is not a design artefact, but
@@ -114,8 +116,11 @@ heterogeneity-robust re-estimation on the identical panel agrees with the TWFE o
 of four dimensions---including Lead Time's reversed sign---but finds one nominal,
 non-Bonferroni-surviving Change Failure Rate effect ($p$\,=\,\CsDidCfrP), joining rather
 than resolving a nominal CFR signal that recurs across the cross-sectional and matched
-comparisons as well. What is stable across all three causal designs is the
-null itself. The within-repository designs are adequately powered to demonstrate that
+comparisons as well. Across all three causal designs---observational specifications
+run on overlapping panels under different identifying assumptions, not independent
+experiments---no statistically robust effect was detected under any evaluated
+specification; small effects remain possible. The within-repository designs are
+adequately powered to demonstrate that
 methodological point while remaining underpowered for the substantive question of
 whether small AI-adoption effects exist on delivery performance; we report both
 honestly, alongside an open, reproducible DORA proxy pipeline for replication.
@@ -152,10 +157,10 @@ Mean Time to Restore (MTTR)---validated across a decade of industry surveys but 
 sampled in open-source contexts~\cite{dora2023}, and prior work argues they cannot be
 applied to OSS as-is~\cite{sanchez2023}.
 
-We bridge these two literatures. To the best of our knowledge, this paper provides
-the first repository-level evidence on whether AI coding assistant adoption changes
-DORA delivery metrics in real-world open-source projects, using observable adoption
-signals and a pre-registered quasi-experimental design. We make three contributions:
+We bridge these two literatures, to our knowledge the first to combine a
+repository-level DORA proxy pipeline with a multi-design causal chain
+(cross-sectional, matched, interrupted-time-series, heterogeneity-robust DiD) for AI
+tool adoption in OSS. We make three contributions:
 
 \begin{enumerate}
 \item \textbf{An open DORA proxy pipeline.} We operationalise all four DORA metrics
@@ -165,7 +170,8 @@ proxy stability analysis quantifying the minimum event volumes at which each pro
 reliable.
 \item \textbf{Observable AI adoption detection.} We detect AI tool adoption through
 \AiChannelsN artefact channels spanning configuration files, PR reviewer bots, and
-commit co-authorship trailers, with manual ground-truth validation (82\% precision),
+commit co-authorship trailers, with manual ground-truth validation (14 of 17
+manually inspected repositories verified, 82\%),
 identifying \AiReposN adopters (\AiRatePct\% of the sample).
 \item \textbf{A pre-registered multi-method causal analysis.} Combining
 cross-sectional comparison, propensity score matching, an event study, an
@@ -255,7 +261,10 @@ definitions); (ii)~12 PR reviewer bots (CodeRabbit, Gemini Code Assist, Copilot
 reviews); (iii)~11 commit co-authorship trailer patterns (Claude, Copilot, Gemini).
 \AiReposN repositories (\AiRatePct\%) show at least one signal; \TierOneN meet
 high-confidence (Tier-1) criteria. Manual validation of 17 repositories across
-confidence strata confirmed 82\% precision. Signals are dated, giving each adopter an
+confidence strata found 14 verified positives (82\%, 14/17); this is a small
+validation sample, and signal-\emph{detection} accuracy is a separate problem from
+estimating the true adoption \emph{month} for each detected adopter, which is not
+independently validated here. Signals are dated, giving each adopter an
 adoption month; \PostWindowPct\% of datable adopters first show signals after the
 primary window, reflecting the late-2024/2025 adoption inflection. Detection is
 conservative by construction: it captures observable traces, not self-reported use
@@ -266,7 +275,17 @@ biased toward repositories producing visible AI artefacts.
 
 Pre-registered in the study protocol before data collection, with an explicit
 decision rule: inferential ITS analysis proceeds only if $\geq$30 repositories meet
-eligibility. Four designs of increasing causal credibility:
+eligibility. ``Pre-registered'' here means registered before analysis, with disclosed
+later amendments, not an unqualified guarantee of prospective registration: three
+aspects of the executed design deviate from that protocol and are disclosed rather
+than only separately noted where each arises --- the sample was extended from the
+pre-registered $n$\,=\,300 to \SampleN by an undocumented process after the initial
+freeze; the ITS window was extended from the pre-registered 2023--2024 primary window
+to the 2021--2026 extended panel specifically to reach the pre-registered feasibility
+threshold (detailed below); and the two-way fixed-effects and Callaway-Sant'Anna
+extensions (Sections~IV-D, IV-E) were added post-hoc, after an adversarial review
+found the original single-group ITS had no comparison group. Four designs of
+increasing causal credibility:
 
 \textbf{Cross-sectional.} Mann-Whitney U comparisons of AI-signal vs.\ non-AI
 repositories on the four ranks and composite (Bonferroni $\alpha$\,=\,0.010), plus
@@ -320,7 +339,7 @@ Sun--Abraham~\cite{sunabraham2021} as an independent cross-check here.
 
 \section{Results}
 
-\subsection{Matched Associations Survive Confounder Control}
+\subsection{Matched Comparison: Most Associations Attenuate, CFR Nominal Only}
 
 Cross-sectionally, AI-signal repositories score significantly \emph{higher} on
 composite delivery performance ($r_{rb}$\,=\,\MwuCompR, $p$\,=\,\MwuCompP) and
@@ -340,7 +359,14 @@ attenuation dimension-by-dimension: Composite ($p$\,=\,0.971), Lead Time
 non-significance; only CFR ($p$\,=\,\PsmCfrP) remains nominally significant among matched
 pairs under this test, though not under a stricter paired test (below). Observable confounders explain the composite-tier association and, now,
 the Deployment Frequency association as well, leaving CFR the sole outcome whose
-matched signal is even nominal.
+matched signal is even nominal. The composite-score association above is also the
+least robust to sample composition: \ExtN\ of the \SampleN\ repositories were added
+after the approved-proposal $N$\,=\,300 sample with no recoverable selection
+rationale and a 20-point-higher AI-adoption rate (\ExtAiRatePct\% vs.\
+\AiRatePctOrig\%); recomputed on the original 300 alone, DF and CFR are unchanged
+but the composite association loses significance ($p$\,=\,\MwuCompPOrig), consistent
+with it being a sample-composition artefact of the two robust dimension-level
+findings rather than an independent effect.
 
 \subsection{No Detectable Effect in the Causal Design}
 
@@ -351,10 +377,12 @@ on all four dimensions --- consistent with CFR, the one dimension whose matched
 cross-sectional association only nominally survived confounder control above
 (uncorrected under one test, and not significant at all under a stricter paired
 test). Lead Time shows the most informative pattern: a positive
-level shift of \ItsLtLevel\,h (95\%~CI \ItsLtCi, $p$\,=\,\ItsLtP)---review cycles
-\emph{lengthening} at adoption---with a small negative slope suggesting gradual
-reversion (this sign does not survive the comparison-group extension in
-Section~IV-D below). CFR shows a small positive (worsening) level change (\ItsCfrLevel, $p$\,=\,\ItsCfrP),
+level shift of \ItsLtLevel\,h (95\%~CI \ItsLtCi, $p$\,=\,\ItsClLtP,
+repository-clustered SEs, the primary specification; HC3 $p$\,=\,\ItsLtP)---review
+cycles \emph{lengthening} at adoption---with a small negative slope suggesting
+gradual reversion (this sign does not survive the comparison-group extension in
+Section~IV-D below). CFR shows a small positive (worsening) level change
+(\ItsCfrLevel, $p$\,=\,\ItsClCfrP, clustered; HC3 $p$\,=\,\ItsCfrP),
 directionally consistent with the cross-sectional and matched CFR findings and with
 industry code-churn reports~\cite{gitclear2024}, though not itself significant (nor
 under the comparison-group extension).
@@ -363,16 +391,21 @@ under the comparison-group extension).
 \centering
 \caption{ITS segmented regression: level ($\hat\beta_2$) and slope
 ($\hat\beta_3$) change at AI adoption. $N$\,=\,\ItsN repositories, repo fixed
-effects, HC3 errors.}
+effects. Repository-clustered SEs are reported as the primary specification
+(p~(cl.)); HC3 heteroscedasticity-robust SEs are shown alongside as a
+secondary sensitivity check (p~(HC3)); point estimates are identical under
+both.}
 \label{tab:its}
-\begin{tabular}{lrrrl}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrrrll}
 \toprule
-\textbf{Outcome} & \textbf{$\hat\beta_2$} & \textbf{95\% CI} & \textbf{$\hat\beta_3$} & \textbf{p} \\
+\textbf{Outcome} & \textbf{$\hat\beta_2$} & \textbf{95\% CI} & \textbf{$\hat\beta_3$} & \textbf{p (cl.)} & \textbf{p (HC3)} \\
 \midrule
-DF (rel/mo) & $-$1.628 & [$-$4.552, +1.295] & $-$0.140 & 0.275 \\
-LT (h)      & \ItsLtLevel & \ItsLtCi & $-$1.584 & \ItsLtP \\
-CFR         & \ItsCfrLevel & [$-$0.019, +0.023] & +0.002 & \ItsCfrP \\
-MTTR (h)    & +173.8 & [$-$1152.3, +1499.9] & +91.98 & 0.797 \\
+DF (rel/mo) & $-$1.628 & [$-$4.552, +1.295] & $-$0.140 & \ItsClDfP & 0.275 \\
+LT (h)      & \ItsLtLevel & \ItsLtCi & $-$1.584 & \ItsClLtP & \ItsLtP \\
+CFR         & \ItsCfrLevel & [$-$0.019, +0.023] & +0.002 & \ItsClCfrP & \ItsCfrP \\
+MTTR (h)    & +173.8 & [$-$1152.3, +1499.9] & +91.98 & \ItsClMttrP & 0.797 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -401,14 +434,17 @@ LT level shift remains positive (+16.6\,h) and DF's direction is now stable acro
 thresholds ($-$1.13 at $\geq$6 vs.\ $-$1.63 at $\geq$12, both negative), unlike an
 earlier iteration of this analysis in which DF's sign reversed across thresholds.
 
-\textbf{Clustered standard errors.} The main results use HC3
-(heteroscedasticity-robust) errors, which do not address the panel's dominant
-error-structure concern: within-repository serial correlation. Every outcome was
-re-fit with errors clustered by repository. Clustered SEs are larger than HC3 on
-every dimension (e.g.\ Lead Time: \ItsSeHcLt\,h $\to$ \ItsSeClLt\,h) but change no
-significance conclusion, including under a Bonferroni-adjusted threshold
-($\alpha$\,=\,\ItsAlphaAdj, matching the cross-sectional policy): the smallest
-clustered $p$-value (Lead Time, \ItsMinClP) remains far above it.
+\textbf{Clustered vs.\ HC3 standard errors.} As reported above, Table~\ref{tab:its}
+and the surrounding results use repository-clustered SEs as the primary
+specification, because observations are repeated within repositories and HC3
+(heteroscedasticity-robust) errors alone do not address the panel's dominant
+error-structure concern: within-repository serial correlation. Clustered SEs are
+larger than HC3 on every dimension (e.g.\ Lead Time: \ItsSeHcLt\,h $\to$
+\ItsSeClLt\,h), retained throughout as a secondary sensitivity comparison; the
+difference changes no significance conclusion, including under a
+Bonferroni-adjusted threshold ($\alpha$\,=\,\ItsAlphaAdj, matching the
+cross-sectional policy): the smallest clustered $p$-value (Lead Time, \ItsMinClP)
+remains far above it.
 
 \textbf{Staggered-adoption heterogeneity.} The pooled $\beta_2$/$\beta_3$
 specification assumes a treatment effect homogeneous across adoption timing---a
@@ -416,16 +452,18 @@ concern the recent difference-in-differences literature raises for two-way-fixed
 effects designs under staggered treatment~\cite{goodmanbacon2021}, directly
 relevant here given \PostWindowPct\% of adoptions post-date the primary window. We
 test for this with a quarterly event-study specification (relative-time dummies,
-reference quarter $q=-1$; balanced by construction, since ITS eligibility already
-requires $\geq$12 months on each side). Of \ItsEventNTests\ tests (4 outcomes
+reference quarter $q=-1$; approximately balanced given the $\geq$12-month
+eligibility window, though outcome-specific missing data means exact balance across
+all four outcomes is not guaranteed). Of \ItsEventNTests\ tests (4 outcomes
 $\times$ 7 non-reference quarters, Bonferroni $\alpha$\,=\,\ItsEventAlphaAdj), 2 are
 nominally significant uncorrected---both MTTR, at longer post-adoption horizons
 ($q$\,=\,+2: $p$\,=\,\ItsMttrQTwoP; $q$\,=\,+3: $p$\,=\,\ItsMttrQThreeP)---and
 neither survives the battery's own correction (Fig.~\ref{fig:event}).
 Pre-adoption coefficients are statistically indistinguishable from the reference
-quarter for every dimension, consistent with the parallel-pre-trends assumption the
-pooled design relies on: the pooled null is corroborated, not undermined, by this
-heterogeneity-robust check.
+quarter for every dimension. This does not contradict the parallel-pre-trends
+assumption the pooled design relies on, though a non-significant test with limited
+power cannot establish it outright; taken as supporting evidence rather than
+confirmation, this heterogeneity-robust check does not undermine the pooled null.
 
 \begin{figure*}[t]
 \centering
@@ -445,7 +483,9 @@ panel. All four dimensions are null, and the Lead Time and CFR point estimates b
 reverse sign relative to the single-group ITS in Table~\ref{tab:its}
 (\ItsLtLevel\,h\,$\to$\,\TwfeDidLtBeta\,h for Lead Time), so the ITS's own Lead Time
 level-shift interpretation in Section~IV-B should not be read as directional evidence:
-the sign is not stable across the two causal designs, while the null itself is. The
+the sign is not stable across the two causal designs, and no statistically robust
+effect was detected under either specification---though small effects remain
+possible. The
 design's own formal Minimum Detectable Effect is \TwfeMdeDMin--\TwfeMdeDMax\,SD
 (\TwfeMdeLtNative\,h for Lead Time, \TwfeMdeCfrNative\ for CFR), comparable to the
 ITS's own detection floor.
@@ -476,8 +516,9 @@ Goodman-Bacon~\cite{goodmanbacon2021} shows need not hold. Table~\ref{tab:cs} re
 the Callaway-Sant'Anna group-time ATT estimator~\cite{callawaysantanna2021} on the
 identical panel, which
 removes this requirement. DF, LT, and MTTR remain null, and LT's sign
-(\CsDidLtAtt\,h) agrees with the TWFE, not the single-group ITS---two independent
-ways of adding a comparison group agree with each other. CFR is the exception: a
+(\CsDidLtAtt\,h) agrees with the TWFE, not the single-group ITS---two methodologically
+distinct (not independent: both are fit on the identical panel) ways of adding a
+comparison group agree with each other. CFR is the exception: a
 nominal, positive effect (\CsDidCfrAtt, $p$\,=\,\CsDidCfrP) that strengthens under a
 not-yet-treated control group ($p$\,=\,\CsRobustCfrP) but does not survive the same
 Bonferroni correction ($\alpha$\,=\,\ItsAlphaAdj) used for the cross-sectional battery,
@@ -606,7 +647,8 @@ have been detected by any of the three designs.
 
 \section{Conclusion}
 
-We provide the first repository-level, pre-registered evidence on whether AI coding
+We combine, to the best of our knowledge for the first time, a repository-level DORA
+proxy pipeline with a multi-design causal analysis chain to ask whether AI coding
 assistant adoption changes DORA delivery metrics in open source. Cross-sectional
 comparisons find real-looking associations --- higher Deployment
 Frequency, worse Change Failure Rate --- of which matching on observable confounders
@@ -619,10 +661,11 @@ limitation; and a Callaway-Sant'Anna heterogeneity-robust re-estimation on the s
 panel, closing the TWFE's residual exposure to staggered-treatment bias. The two
 comparison-group designs agree with each other, not with the single-group ITS, on the
 sign of its (non-significant) Lead Time estimate, so no single point estimate should
-be read directionally; what is stable across every design applied here is the null
-itself---with one partial exception, a nominal, non-Bonferroni-surviving Change
-Failure Rate effect under Callaway-Sant'Anna that joins rather than resolves the
-matched comparison's own already-nominal CFR signal. The gap between the
+be read directionally; no statistically robust effect was detected under any of the
+designs applied here---with one partial exception, a nominal, non-Bonferroni-surviving
+Change Failure Rate effect under Callaway-Sant'Anna that joins rather than resolves
+the matched comparison's own already-nominal CFR signal---and small effects remain
+possible on every other dimension. The gap between the
 cross-sectional and causal answers, and the sign instability between the single-group
 and comparison-group designs, is itself
 the paper's central result: for AI coding tools in OSS, matching on observables is
@@ -643,9 +686,13 @@ growing panels with greater power.
 
 \section*{Data Availability}
 
-The ingestion pipeline, dbt models, analysis notebook, claims registry, and
-pre-registration artefacts are openly available in the replication repository.
-% TODO: mint archival DOI (Zenodo) before submission.
+The ingestion pipeline source code, dbt models, analysis notebook, claims registry,
+and pre-registration artefacts are openly available in the public GitHub
+repository. The frozen data warehouse and a fully reproducible execution
+environment are packaged separately as a replication package, available on
+request, pending preparation of an archival release.
+% TODO: mint archival DOI (Zenodo) before submission; confirm replication-package
+% contents/link with the agent preparing it before camera-ready.
 
 \section*{AI-Assistance Disclosure}
 

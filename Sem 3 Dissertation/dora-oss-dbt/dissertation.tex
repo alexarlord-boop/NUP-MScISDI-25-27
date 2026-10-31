@@ -67,7 +67,7 @@
     \begin{tabular}{@{}rl@{}}
       \textbf{Student:}    & Aleksandr Petrunin \\[0.3cm]
       \textbf{Student ID:} & 1251114137 \\[0.3cm]
-      \textbf{Supervisor:} & \textit{Supervisor Name} \\
+      \textbf{Supervisor:} & Elena Kakoulli \\
     \end{tabular}\\[2cm]
 
     {\large Pafos, July 2026}
@@ -97,7 +97,7 @@
   \begin{tabular}{@{}rl@{}}
     \textbf{Student:}    & Aleksandr Petrunin \\[0.2cm]
     \textbf{Student ID:} & 1251114137 \\[0.2cm]
-    \textbf{Supervisor:} & \textit{Supervisor Name} \\
+    \textbf{Supervisor:} & Elena Kakoulli \\
   \end{tabular}\\[0.8cm]
 
   \begin{tabular}{@{}l@{}}
@@ -207,12 +207,15 @@ addresses.
 
 \vspace{0.5em}
 \noindent
-We constructed a reproducible data pipeline (GitHub API, dbt, DuckDB) that operationalised
-all four DORA metrics as monthly proxy measures for \SampleN GitHub repositories spanning six
+We constructed a reproducible data pipeline (GitHub API, dbt, DuckDB) that computed
+monthly DORA proxy measures for all four constructs across \SampleN GitHub
+repositories spanning six
 programming-language ecosystems (Go, Java, JavaScript, Python, Rust, TypeScript) over
-2023--2024. Gaussian Mixture Model (GMM) clustering found
-weak tier structure (Silhouette\,=\,\GmmSilhouette), suggesting OSS DORA performance forms a
-continuous spectrum rather than discrete elite/laggard bands. LASSO-penalised ordinal
+2023--2024. Gaussian Mixture Model (GMM)
+clustering found
+weak tier structure (Silhouette\,=\,\GmmSilhouette, $n$\,=\,\GmmN), showing only weak
+support for sharply separated elite/laggard tiers, not proof of a continuous
+population. LASSO-penalised ordinal
 logistic regression identified release discipline (use and regularity of GitHub
 Releases) as the dominant predictor of composite tier
 (McFadden~$R^2$\,=\,\McFaddenR).
@@ -238,7 +241,7 @@ $n$\,=\,{\ItsN}\,>\,30) found no significant level or slope change on any DORA d
 at AI adoption; Lead Time showed
 a positive but non-significant level-shift ($\hat\beta_2$\,=\,{\ItsLtLevel}\,h,
 95\%~CI\,\ItsLtCi, $p$\,=\,\ItsLtP). Placebo and threshold-sensitivity
-tests confirmed the null is not a design artefact. Because the ITS has no comparison
+tests support the null not being a design artefact. Because the ITS has no comparison
 group, a two-way fixed-effects difference-in-differences extension was added against
 the full panel's \TwfeNeverTreatedN never-treated repositories: it likewise found no
 significant effect on any dimension, reversing the Lead Time and Change
@@ -464,8 +467,8 @@ an interrupted time series design---is the primary question this dissertation ad
 
 \section{Hypotheses}
 
-Five hypotheses were pre-registered in the dissertation proposal
-\citep{petrunin2025proposal}:
+Five hypotheses were registered in the approved proposal
+\citep{petrunin2025proposal}, prior to the causal analyses reported in Chapter~5:
 
 \begin{description}[leftmargin=2em]
   \item[H1.] Repositories in Rust and Go ecosystems demonstrate higher Deployment
@@ -474,6 +477,8 @@ Five hypotheses were pre-registered in the dissertation proposal
   \item[H2.] PR review cycle time is the single strongest behavioural predictor of
     overall DORA tier.
   \item[H3.] At least two empirically distinct performance tiers exist across the sample.
+    H3 is stated here in its revised, weaker form; the original proposal's stronger
+    four-tier framing is addressed directly in the H3 adjudication (\S\ref{sec:rq2}).
   \item[H4.] Repository structural characteristics (contributor count, star count) predict
     DORA tier independent of ecosystem.
   \item[H5.] Repositories that adopt AI coding tools show improved DORA metrics after
@@ -794,15 +799,30 @@ repositories (\texttt{golang/go}, \texttt{torvalds/linux}, \texttt{chromium/chro
 \texttt{llvm/llvm-project} --- mirrors of Gerrit- or non-GitHub-hosted development that
 would not have meaningful PR data). This produced 300 automated candidates. The
 achieved automated draw was not used directly: 115 of the 300 (38\%) were replaced by
-researcher judgement --- some removed after manual inspection (research-paper code,
-tutorials, malware, deprecated projects) and backfilled with a hand-curated supplement
-of well-known, actively-maintained OSS projects meeting the same activity criteria by
-inspection rather than by the automated filter, and a further 10 swapped for
-replacements on 2026-06-22 after proving low-signal in practice --- leaving 185 of the
+researcher judgement, for a concise and reproducible record of inclusion/exclusion
+reasons:
+
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Removed after manual inspection} (automated-filter false positives
+    the stars/forks/size thresholds did not catch): research-paper code, tutorials,
+    malware, and deprecated projects.
+  \item \textbf{Backfilled, hand-curated}: well-known, actively-maintained OSS
+    projects meeting the same activity criteria as the automated filter, identified
+    by inspection rather than by the automated search itself.
+  \item \textbf{Swapped on 2026-06-22}: a further 10 replacements, made after the
+    originally-drawn candidates proved low-signal in practice (insufficient PR or
+    release activity for reliable DORA estimation).
+\end{itemize}
+
+\noindent This leaves 185 of the
 300 (62\%) selected by the stratified random draw and never subsequently touched. This
-is a deliberate popularity/maturity skew with external-validity consequences (the
-sample is not representative of typical OSS activity levels) that the automated-only
-185-repository subset does not share; none of this selection process was previously
+is a deliberate popularity/maturity skew with external-validity consequences: because
+judgement-based replacement systematically favours well-known, actively-maintained
+projects over the automated draw's unfiltered population, the achieved sample
+over-represents mature, popular OSS relative to typical OSS activity levels, and any
+generalisation of this dissertation's findings to the broader OSS population should
+be read with that skew in mind --- a skew the automated-only 185-repository subset
+does not share; none of this selection process was previously
 disclosed in this chapter. (These figures are derived directly from set comparison
 between \texttt{scripts/candidate\_repos.json}'s 300 automated candidates and
 \texttt{scripts/repos\_full.py}'s frozen \texttt{FULL\_REPOS} list, not from either
@@ -811,16 +831,20 @@ script's own summary comments, which understate the researcher-judgement share.)
 The sample was subsequently extended from 300 to 341 repositories. The process by which
 the 41 additional repositories were selected is not recoverable from the current
 codebase (no script or record documents it), which is itself a reproducibility gap
-this dissertation discloses rather than papers over. Two properties of this extension
+this dissertation discloses rather than papers over; the full list, with each
+repository's ecosystem, AI tier, and Jan-2023 flag, is given in
+Appendix~\ref{app:ext41} (Table~\ref{tab:ext41}). Two properties of this extension
 are independently verifiable and both matter for interpreting results that condition
 on ecosystem or AI-tool adoption: first, the 41 repositories are disproportionately
 AI-coding-tool projects themselves (e.g.\ \texttt{anthropics/anthropic-sdk-python},
 \texttt{openai/openai-python}, \texttt{cline/cline}, \texttt{langchain-ai/langgraph},
-\texttt{pydantic/pydantic-ai}), and their measured AI-signal adoption rate is 70.7\%
-(29/41) versus 50.7\% (152/300) for the original 300 --- a 20-point differential in
-RQ4's treatment variable concentrated entirely in this extension, disclosed here and
-carried forward to Section~\ref{sec:rq4}. Second, several were created after the
-sample's own stated availability cutoff (below), including one (\texttt{tadata-org/}
+\texttt{pydantic/pydantic-ai}), and their measured AI-signal adoption rate is
+\ExtAiRatePct\% (29/41) versus \AiRatePctOrig\% (152/300) for the original 300 --- a
+20-point differential in RQ4's treatment variable concentrated entirely in this
+extension, disclosed here and carried forward to Section~\ref{sec:rq4} and to the
+sample-composition sensitivity check in Section~\ref{sec:sample-sensitivity}. Second,
+several were created after the sample's own stated availability cutoff (below),
+including one (\texttt{tadata-org/}
 \texttt{fastapi\_mcp}, created 2025-03-08) created after the primary analysis window
 itself has closed.
 
@@ -983,6 +1007,7 @@ composite (\CompositeMean) sits below the 0.5 a true equal-weighted mean of four
 $[0,1]$ ranks would center on.
 
 \section{Statistical Analysis Plan}
+\label{sec:stats-plan}
 
 \textbf{RQ2 --- Clustering.} Gaussian Mixture Model (GMM) \citep{fraley2002} with the
 number of components $k$ selected by the Silhouette coefficient
@@ -1081,11 +1106,14 @@ $(t - T_0^i) \cdot \text{Treated}_{it}$ is the post-adoption slope shift,
 and $\alpha_i$ is a repository fixed effect estimated by within-group mean-centring.
 $\beta_2$ (the ``level change'') is the primary coefficient of interest; $\beta_3$
 is the slope change after adoption. Both are estimated jointly. Standard errors are
-primarily HC3 heteroscedasticity-consistent (White-type) \citep{mackinnon1985}; because
-the panel's dominant error-structure concern is within-repository serial correlation
-across the \ItsEligibleObsN-observation, \ItsN-repository monthly panel, which HC3 does
-not address, every main result was also re-fit with standard errors clustered by
-repository (Section~\ref{sec:limitations}). Clustered SEs are larger than HC3 on every
+primarily clustered by repository, the appropriate choice for repeated monthly
+observations drawn from the same repository across the \ItsEligibleObsN-observation,
+\ItsN-repository monthly panel, since this directly addresses the panel's dominant
+error-structure concern of within-repository serial correlation. HC3
+heteroscedasticity-consistent (White-type) standard errors \citep{mackinnon1985} are
+retained as a secondary sensitivity comparison (Section~\ref{sec:limitations}), since
+HC3 alone does not address serial correlation. Clustered SEs are larger than HC3 on
+every
 dimension but change no dimension's significance conclusion, including under a
 Bonferroni-adjusted threshold of \ItsAlphaAdj\ matching the cross-sectional battery's
 own correction policy --- resolving, rather than merely disclosing, the multiplicity
@@ -1526,8 +1554,10 @@ releases per month (a highly active library).
   \centering
   \includegraphics[width=0.85\textwidth]{analyses/composite_scores.png}
   \caption{Distribution of composite DORA scores across 341 repositories.
-    The approximately normal, close-to-symmetric shape confirms a continuous
-    performance spectrum rather than discrete elite/laggard bands.}
+    The approximately normal, close-to-symmetric shape is consistent with a
+    continuous performance spectrum rather than sharply discrete elite/laggard bands,
+    though the GMM clustering analysis below (\S\ref{sec:rq2}) is needed to assess
+    tier separation formally; this descriptive shape alone does not establish it.}
   \label{fig:composite_dist}
 \end{figure}
 
@@ -1539,7 +1569,9 @@ components $k$ by Silhouette coefficient (Table~\ref{tab:gmm}).
 
 \begin{table}[H]
   \centering
-  \caption{GMM model selection by Silhouette and BIC}
+  \caption{GMM model selection by Silhouette and BIC ($n$\,=\,\GmmN\ repositories with
+    non-null MTTR; see \S\ref{sec:missing_data} for the complete-case restriction this
+    imposes relative to the full $N$\,=\,\SampleN\ sample)}
   \label{tab:gmm}
   \begin{tabular}{lrr}
     \toprule
@@ -1591,10 +1623,20 @@ MTTR specifically, but do not correspond to a consistent ``better on every dimen
 ordering; a repository can be assigned to the nominally weaker cluster while
 outperforming the nominally stronger one on Deploy Frequency. The key finding for H3
 is accordingly still nuanced, for a more specific reason than before: two clusters are
-identifiable and are no longer merely a statistical artefact of weak separation, but
-OSS DORA performance remains predominantly a continuous, multi-dimensional spectrum
-rather than a bimodal distribution with clearly separate, uniformly-ordered elite and
-laggard populations.
+identifiable and are not merely a statistical artefact of weak separation in the sense
+of being indistinguishable on every dimension, but a Silhouette of \GmmSilhouette\ is
+itself weak evidence of separation on any reading, and the two-component solution
+should not be read as proof that OSS DORA performance forms a continuous,
+multi-dimensional spectrum. The more restrained reading this evidence supports is that
+the sample shows weak support for sharply separated tiers under these specific proxies
+on the \GmmN-repository complete-case subset; it does not establish that OSS delivery
+performance is intrinsically continuous, only that this analysis does not find a
+clean bimodal split with clearly separate, uniformly-ordered elite and laggard
+populations. A one-component ($k$\,=\,1, no-cluster) baseline was not fitted in this
+pass; the comparison would help calibrate how much the $k$\,=\,2 solution's BIC and
+Silhouette actually improve on the null model of a single undifferentiated population,
+and is flagged here as a direction for the next analysis iteration rather than asserted
+either way.
 
 \begin{figure}[H]
   \centering
@@ -1605,10 +1647,15 @@ laggard populations.
   \label{fig:gmm_profiles}
 \end{figure}
 
-\textbf{H3 adjudication.} Partially supported. Two clusters are found, but the weak
-Silhouette (\GmmSilhouette) confirms that OSS performance does not segregate into sharply distinct
-tiers. The data-adaptive quartile tiers (ntile-4) used for RQ3 are therefore defined
-by rank order rather than by natural discontinuities in the data.
+\textbf{H3 adjudication.} Partially supported, in a restrained sense: two clusters are
+identifiable on the \GmmN-repository complete-case sample, but the weak Silhouette
+(\GmmSilhouette) indicates the sample shows only weak support for sharply separated
+tiers under these specific proxies, not that OSS performance segregates cleanly into
+distinct tiers. This revises the original proposal's stronger four-tier framing
+downward to a weaker two-tier claim, and even that weaker claim rests on modest
+evidence; the analysis cannot establish that OSS delivery performance is intrinsically
+continuous either. The data-adaptive quartile tiers (ntile-4) used for RQ3 are
+therefore defined by rank order rather than by natural discontinuities in the data.
 
 \section{RQ3: Predictors of Performance Tier (H1, H2, H4)}
 \label{sec:rq3}
@@ -1624,6 +1671,10 @@ With 18 candidate predictors and a LASSO regularisation parameter
 $\alpha$\,=\,0.00646 (selected by 5-fold CV), 10 predictors survive regularisation.
 The full ordinal logistic model achieves McFadden $R^2$\,=\,\McFaddenR\ (AIC\,=\,843.3,
 BIC\,=\,893.1). Table~\ref{tab:lasso} shows the statistically significant predictors.
+As throughout this section, these Stage-2 odds ratios, confidence intervals, and
+$p$-values follow Stage-1 LASSO feature selection on the same data and should be read
+descriptively, not as valid frequentist inference on a pre-specified model
+(Section~\ref{sec:stats-plan}).
 
 \begin{table}[H]
   \centering
@@ -1650,14 +1701,23 @@ predictor. Repositories that use GitHub Releases at all have 6.45$\times$ higher
 of being in a higher tier (OR\,=\,\OrHasReleases, $p$\,$<$\,0.001). Among repositories that do
 release, lower inter-release intervals (higher regularity) predict higher tier
 (OR\,=\,\OrReleaseReg, $p$\,$<$\,0.01). These two predictors largely capture the Deployment
-Frequency dimension, which has the highest variance across repositories.
+Frequency dimension, which has the highest variance across repositories. Because
+Deploy Frequency is itself constructed from release activity, part of this
+association is prediction of a constructed score rather than discovery of an
+independent driver of delivery performance; \S\ref{sec:release-discipline} discusses
+this overlap and its implications in full.
 
 \textbf{Lead time CV} (coefficient of variation of PR cycle times) is positively
 associated with higher tier (OR\,=\,\OrLeadTimeCv, $p$\,$<$\,0.001). This is counterintuitive:
 higher variability in PR cycle times predicts better performance. The interpretation is
 that high-performing repositories have a bimodal PR distribution---fast trivial patches
 and slow complex features---producing a high CV, while low-performing repositories
-have uniformly slow PRs regardless of complexity.
+have uniformly slow PRs regardless of complexity. The same circularity caveat raised
+for release discipline and Deploy Frequency above applies here: lead time CV is
+computed from the same underlying PR cycle-time data that constructs the Lead Time
+DORA proxy itself, so part of this association is prediction of a constructed score
+from a transform of itself rather than discovery of an independent driver of
+delivery performance.
 
 \textbf{Ecosystem}: under the regularisation strength selected by cross-validation
 ($\alpha$\,=\,0.00646), the Java-vs-Go dummy does not survive LASSO selection on the
@@ -1761,6 +1821,9 @@ fall out of the top five entirely.
 
 \section{Hypothesis Adjudications for RQ3}
 
+The $p$-values cited below inherit the same descriptive, post-selection caveat as
+the LASSO results they adjudicate (Section~\ref{sec:stats-plan}).
+
 \textbf{H1} (Rust/Go\,$>$\,Java on DF): \textbf{Refuted.} The per-dimension DF OLS
 shows no significant difference between Java and Go ($\hat\beta$\,=\,$-$0.010,
 $p$\,=\,\HOneDfJavaGoP), and no significant difference between Rust and Go
@@ -1828,7 +1891,12 @@ The most prevalent signals were (Figure~\ref{fig:ai_signals}):
 \end{itemize}
 
 A manual validation of 17 repositories across four confidence categories confirmed
-14 of 17 as true positives (82\% precision). The three unconfirmed positives in the
+14 of 17 as true positives (82\% precision) --- a preliminary precision estimate
+from a small validation sample, not a settled accuracy figure, and one that speaks
+only to whether the pipeline correctly detects \emph{that} AI tooling is present, not
+to the separate question of whether the \emph{adoption month} it assigns is correct
+(Section~\ref{sec:rq4} discusses the latter directly, including why 2 of the 181
+AI-signal repositories have no datable adoption month at all). The three unconfirmed positives in the
 single-signal borderline category (helix-editor/helix, restic/restic, aws/aws-sdk-java-v2)
 had no corroborating evidence on inspection. The observability gap between the \AiRatePct\%
 pipeline detection rate and the 62\% of developers reporting current AI tool use in the
@@ -1836,6 +1904,20 @@ pipeline detection rate and the 62\% of developers reporting current AI tool use
 reflects that the pipeline detects \textit{observable traces} of AI tools in the
 repository artefacts, not self-reported usage. Tools used only in the developer's editor
 without generating commit or PR artefacts are invisible to the pipeline.
+
+\textbf{Why 181 have a signal but only 179 are datable.} Two of the \AiReposN\
+AI-signal repositories --- LibreTranslate/LibreTranslate and traefik/traefik --- have
+no datable adoption month even though both meet Tier-1 criteria. Both are flagged
+solely via the \texttt{agents\_md} signal (presence of an \texttt{AGENTS.md}
+configuration file, detected via the Contents API), and for these two repositories
+specifically the secondary Commits-API lookup used to date that file's first commit
+to the repository returned no result, decoupling \emph{whether} the file was adopted
+(confirmed) from \emph{when} it was first added (not recoverable for these two). This
+is a property of the file-presence detection channel, not a random data gap: any
+Tier-1 signal based on confirming a file's current existence inherits this risk,
+whereas commit-trailer and PR-reviewer signals carry their own timestamp directly.
+A Tier-1-only timing analysis, restricted to the highest-confidence channels, would
+sidestep this specific gap and is noted as a direction for further analysis.
 
 \textbf{Adoption timing.} Of the 179 repositories with a datable adoption signal, 6
 had their first signal before the DORA measurement window, 17 had it within the window
@@ -1941,6 +2023,73 @@ in this chapter, unaffected by any of this session's fixes), and significantly w
 Lead Time or MTTR --- consistent with the all-AI cross-sectional result, and with the
 matched PSM comparison below.
 
+\section{Sample-Composition Sensitivity: N=300 vs.\ N=341}
+\label{sec:sample-sensitivity}
+
+Section~\ref{sec:sample} and Appendix~\ref{app:ext41} disclose that \ExtN\ of the
+\SampleN\ sample repositories were added after the approved-proposal $N$\,=\,300 list
+was frozen, with no recoverable selection rationale, and that this extension's AI-signal
+rate (\ExtAiRatePct\%) is 20 points above the original 300's own rate
+(\AiRatePctOrig\%) --- concentrated entirely in RQ4's treatment variable. This section
+tests directly whether the principal findings above depend on this undisclosed
+extension, by recomputing them on the original 300-repository sample alone.
+Recomputation, not post-hoc filtering, is required here: the composite score and its
+four dimension ranks (Section~\ref{sec:composite}) are percentile ranks taken
+\emph{relative to the sample}, so simply dropping the 41 extension repositories from
+the existing $N$\,=\,341 ranks would still leave 341-relative ranks in place; instead,
+\texttt{scripts/sensitivity\_300\_vs\_341.py} re-derives the identical
+percent-rank/ntile(4)/composite formula, and the identical GMM, LASSO, and
+Mann-Whitney U code, restricted to the 300-repository population from first principles.
+
+Table~\ref{tab:sample-sensitivity} summarises the comparison. Four of the five
+headline results are robust: the composite score's distribution is essentially
+unchanged (mean \CompositeMeanOrig\ vs.\ \CompositeMean\ at $N$\,=\,341), the Deploy
+Frequency and Change Failure Rate cross-sectional associations remain
+Bonferroni-significant in the same direction at both sample sizes, Lead Time and MTTR
+remain non-significant at both, the GMM weak-tier-separation finding is essentially
+unchanged (Silhouette \GmmSilhouetteOrig\ vs.\ \GmmSilhouette), and the RQ3 LASSO
+predictor set is unchanged apart from one marginal predictor (\texttt{eco\_JavaScript},
+itself far from significant in the $N$\,=\,341 Stage-2 regression at $p$\,=\,0.74).
+
+One headline result is \textbf{not} robust. The composite-score cross-sectional
+association --- already the weakest of the four dimension-level findings, significant
+only uncorrected and not Bonferroni-significant even at $N$\,=\,341
+($p$\,=\,\MwuCompP) --- crosses the conventional significance threshold once the
+41-repository extension is excluded ($p$\,=\,\MwuCompPOrig, $N$\,=\,300). Because the
+extension's own AI-adoption rate is 20 points higher than the original sample's, and
+the composite score is itself (Section~\ref{sec:composite}) a simple mean of the four
+dimension ranks including the two robust ones (Deploy Frequency, Change Failure Rate),
+this is the expected signature of a sample-composition artefact rather than a
+genuinely different underlying association: a composite built partly from two robust,
+unchanged associations loses significance only because 41 non-randomly-selected,
+disproportionately AI-adopting repositories were removed from the denominator. This
+dissertation's Abstract, Discussion (Section~\ref{sec:discussion}), and the
+companion CauSE paper are written to reflect this qualification: the composite-score
+cross-sectional finding is sample-composition-dependent and should not be read with
+the same confidence as the Deploy Frequency and Change Failure Rate findings it is
+built from.
+
+\begin{table}[htbp]
+\centering
+\caption{Principal findings, $N$\,=\,300 (original sample) vs.\ $N$\,=\,341 (full sample)}
+\label{tab:sample-sensitivity}
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Result} & \textbf{N=300} & \textbf{N=341} & \textbf{Robust?} \\
+\midrule
+AI-signal rate (\%) & \AiRatePctOrig & \AiRatePct & --- \\
+Composite score mean & \CompositeMeanOrig & \CompositeMean & Yes \\
+MWU composite, $p$ & \MwuCompPOrig & \MwuCompP & \textbf{No} \\
+MWU Deploy Freq, $p$ & $<$\,\MwuDfPOrig & $<$\,\MwuDfP & Yes \\
+MWU Lead Time, $p$ & \MwuLtPOrig & 0.8558 & Yes \\
+MWU Change Failure, $p$ & $<$\,\MwuCfrPOrig & $<$\,\MwuCfrP & Yes \\
+MWU MTTR, $p$ & \MwuMttrPOrig & \MwuMttrP & Yes \\
+GMM Silhouette ($k$=2) & \GmmSilhouetteOrig & \GmmSilhouette & Yes \\
+LASSO predictors selected & \LassoNSelectedOrig/18 & 10/18 & Yes (9 of 10 identical) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Propensity Score Matching}
 \label{sec:psm}
 
@@ -1983,19 +2132,34 @@ predictor now has substantially more missing data requiring median imputation (8
 the 24-month primary window than across the full ingest history) --- itself a
 consequence of the same predictor-window fix.
 
-After matching, CFR still shows a statistically significant difference between AI
-adopters and matched controls under this test; Deploy Frequency, Composite, and Lead
-Time do not (Table~\ref{tab:psm_outcomes}) --- a change from an earlier pipeline
-version, in which Deploy Frequency also nominally survived matching:
+\textbf{Headline result: the paired test, which matches the design.} Because PSM
+creates matched pairs, the matched-pairs-appropriate test is the paired Wilcoxon
+signed-rank test used for the Rosenbaum bounds below (\S\ref{sec:rosenbaum}), not an
+independent-samples test, and it is this paired result that should be read as RQ4's
+primary matched-comparison finding: at zero assumed hidden bias, \emph{none} of the
+four outcomes is significant, including CFR (Deploy Frequency $p$\,=\,0.154, CFR
+$p$\,=\,0.297; full detail in \S\ref{sec:rosenbaum}). This is the central finding of
+RQ4's matched-comparison evidence in its current, corrected form: matching on eight
+observable confounders does \emph{not} leave any of the four outcomes reliably
+significant under the test the matched design actually calls for, a materially
+different, and if anything more decisive, conclusion than an earlier pipeline
+version's account of two ``fragile but nominally surviving'' matched findings.
+
+\textbf{Secondary, complementary result: the unpaired test.} Table~\ref{tab:psm_outcomes}
+additionally reports an independent-samples Mann-Whitney U comparison on the same
+matched groups. This unpaired test is reported alongside the paired test for
+comparability with the cross-sectional Mann-Whitney comparison in
+Table~\ref{tab:h5_mwu}, which uses the same independent-samples test; it is not the
+test the matched-pairs design itself calls for, and the difference matters for CFR
+specifically (below).
 
 \begin{table}[H]
   \centering
-  \caption{PSM matched comparison: AI adopters ($n$\,=\,\PsmPairsN) vs.\ matched controls
-    ($n$\,=\,\PsmPairsN), Mann-Whitney U test on the matched groups. (The separate
-    Rosenbaum-bounds table, Table~\ref{tab:rosenbaum}, uses a paired Wilcoxon
-    signed-rank test on the matched differences instead, as required for its
-    sensitivity-bound computation --- the two tests are not expected to agree exactly,
-    and here they diverge further: see the discussion below the table.)}
+  \caption{PSM matched comparison (secondary, unpaired): AI adopters ($n$\,=\,\PsmPairsN) vs.\ matched controls
+    ($n$\,=\,\PsmPairsN), Mann-Whitney U test on the matched groups. (The
+    Rosenbaum-bounds table, Table~\ref{tab:rosenbaum}, uses the matched-pairs-appropriate
+    paired Wilcoxon signed-rank test instead, and is the primary result for this
+    section; see the headline above.)}
   \label{tab:psm_outcomes}
   \begin{tabular}{lrrrrl}
     \toprule
@@ -2007,31 +2171,27 @@ version, in which Deploy Frequency also nominally survived matching:
     Composite score  & 0.446 & 0.437 & $-$0.004 & 0.971 & ns \\
     \bottomrule
     \multicolumn{6}{l}{\footnotesize $r_{rb}$: positive = control repositories rank higher on this dimension.}\\
-    \multicolumn{6}{l}{\footnotesize \dag: $p$\,$<$\,0.05 uncorrected; does not survive the Bonferroni threshold}\\
-    \multicolumn{6}{l}{\footnotesize ($\alpha$\,=\,0.010) applied to the cross-sectional comparison, Table~\ref{tab:h5_mwu}.}
+    \multicolumn{6}{l}{\footnotesize \dag: $p$\,$<$\,0.05 uncorrected under this unpaired test; does not survive the}\\
+    \multicolumn{6}{l}{\footnotesize Bonferroni threshold ($\alpha$\,=\,0.010) applied to the cross-sectional comparison,}\\
+    \multicolumn{6}{l}{\footnotesize Table~\ref{tab:h5_mwu} --- and is not significant at all under the paired test above.}
   \end{tabular}
 \end{table}
 
-\noindent Under this independent-samples test, matching now fully explains away the
+\noindent Under this secondary, unpaired test, matching fully explains away the
 Deployment Frequency association with AI adoption ($p$\,=\,\PsmDfP, ns): the
 propensity-score model's covariates (Section~\ref{sec:rq3}'s window-restricted
 predictors and the corrected ecosystem assignment, Section~\ref{sec:sample}, both feed
 into it) shift which controls fall within caliper of which treated repositories
 enough that Deploy Frequency's previously-nominal matched gap no longer clears
-$p$\,=\,0.05 at all. The matched CFR gap remains nominally significant
+$p$\,=\,0.05 at all. The matched CFR gap remains nominally significant under this
+unpaired test
 ($r_{rb}$\,=\,+0.188 favouring lower hotfix-labelling incidence for controls;
 $p$\,=\,\PsmCfrP, uncorrected), but does not survive the Bonferroni threshold
 ($\alpha$\,=\,0.010) this dissertation applies to the cross-sectional comparison
-(Table~\ref{tab:h5_mwu}); at four matched outcomes even a same-family correction
-($\alpha$\,=\,0.0125) is not cleared. The more conservative, matched-pairs-appropriate
-paired Wilcoxon signed-rank test used for the Rosenbaum analysis below goes one step
-further: under that test, at zero assumed hidden bias, \emph{neither} Deploy Frequency
-nor CFR is significant (\S\ref{sec:rosenbaum}). This is the central finding of RQ4's
-matched-comparison evidence in its current, corrected form: matching on eight
-observable confounders does \emph{not} leave any of the four outcomes reliably
-significant, a materially different, and if anything more decisive, conclusion than
-an earlier pipeline version's account of two ``fragile but nominally surviving''
-matched findings. The remaining 123 AI repositories
+(Table~\ref{tab:h5_mwu}) even before considering that the paired test above --- the
+test the matched design actually calls for --- already finds CFR non-significant; at
+four matched outcomes even a same-family correction
+($\alpha$\,=\,0.0125) is not cleared either way. The remaining 123 AI repositories
 that could not be matched (too large or too active to find comparable non-adopter
 controls, or excluded by the non-AI side's own common-support limits) represent a
 further
@@ -2189,19 +2349,24 @@ eligible repositories enter the ITS estimation sample below.
 \begin{table}[H]
   \centering
   \caption{ITS segmented regression: AI adoption effect on DORA dimensions.
-    $N$\,=\,\ItsN\ repositories; HC3 robust standard errors; repo fixed effects.}
+    $N$\,=\,\ItsN\ repositories; repo fixed effects. Repository-clustered standard
+    errors are the primary specification, since repeated monthly observations from
+    the same repository make within-repository serial correlation the dominant
+    error-structure concern; HC3 heteroscedasticity-consistent standard errors are
+    retained as a secondary sensitivity comparison.}
   \label{tab:its}
-  \begin{tabular}{lrrrrl}
+  \begin{tabular}{lrrrrrl}
     \toprule
-    \textbf{Dimension} & \textbf{$\hat\beta_2$ (level)} & \textbf{95\% CI} & \textbf{$\hat\beta_3$ (slope)} & \textbf{p} & \textbf{Sig.} \\
+    \textbf{Dimension} & \textbf{$\hat\beta_2$ (level)} & \textbf{95\% CI} & \textbf{$\hat\beta_3$ (slope)} & \textbf{p (clustered)} & \textbf{p (HC3)} & \textbf{Sig.} \\
     \midrule
-    Deploy Freq (rel/mo)  & $-$1.628 & [$-$4.552, +1.295] & $-$0.140 & 0.275 & ns \\
-    Lead Time (h)         & \ItsLtLevel  & \ItsLtCi    & $-$1.584 & \ItsLtP & ns \\
-    Change Failure Rate   & \ItsCfrLevel & [$-$0.019, +0.023] & +0.002   & \ItsCfrP & ns \\
-    MTTR (h)              & +173.8 & [$-$1152.3, +1499.9]   & +91.98   & 0.797 & ns \\
+    Deploy Freq (rel/mo)  & $-$1.628 & [$-$4.552, +1.295] & $-$0.140 & \ItsClDfP & 0.275 & ns \\
+    Lead Time (h)         & \ItsLtLevel  & \ItsLtCi    & $-$1.584 & \ItsClLtP & \ItsLtP & ns \\
+    Change Failure Rate   & \ItsCfrLevel & [$-$0.019, +0.023] & +0.002   & \ItsClCfrP & \ItsCfrP & ns \\
+    MTTR (h)              & +173.8 & [$-$1152.3, +1499.9]   & +91.98   & \ItsClMttrP & 0.797 & ns \\
     \bottomrule
-    \multicolumn{6}{l}{\footnotesize $\hat\beta_2$: estimated level change at adoption (positive = metric worsens for LT, CFR, MTTR).}\\
-    \multicolumn{6}{l}{\footnotesize $\hat\beta_3$: monthly slope change post-adoption. ns: non-significant at $p$\,=\,0.05.}
+    \multicolumn{7}{l}{\footnotesize $\hat\beta_2$: estimated level change at adoption (positive = metric worsens for LT, CFR, MTTR).}\\
+    \multicolumn{7}{l}{\footnotesize $\hat\beta_3$: monthly slope change post-adoption. ns: non-significant at $p$\,=\,0.05 under either specification.}\\
+    \multicolumn{7}{l}{\footnotesize ``p (clustered)'' is the primary specification used for significance; ``p (HC3)'' is the secondary comparison.}
   \end{tabular}
 \end{table}
 
@@ -2224,11 +2389,12 @@ the $\geq$6-month threshold sensitivity below) --- stronger evidence against the
 association reflecting a true causal effect than a same-signed null would have been.
 Lead Time shows the
 most interesting pattern: the estimated level change is \ItsLtLevel\ hours (95\% CI:
-\ItsLtCi, $p$\,=\,\ItsLtP), directionally opposite to the H5 hypothesis that AI
+\ItsLtCi, $p$\,=\,\ItsClLtP\ clustered, \ItsLtP\ HC3), directionally opposite to the H5
+hypothesis that AI
 tools reduce lead time. The negative slope change $\hat\beta_3$\,=\,$-$1.58\,h/month
 suggests a gradual return toward baseline in subsequent months, but this is also
 non-significant. Change Failure Rate shows a small positive level change
-(\ItsCfrLevel, $p$\,=\,\ItsCfrP)
+(\ItsCfrLevel, $p$\,=\,\ItsClCfrP\ clustered, \ItsCfrP\ HC3)
 directionally consistent with the cross-sectional and matched findings of higher CFR among
 AI adopters, though it does not reach significance within the causal ITS design, and is
 considerably closer to a true null than an earlier pipeline version's reading of this
@@ -2263,9 +2429,11 @@ actual estimates, so the upper-tail share is also the one-sided $p$-value in the
 observed direction; Deploy Frequency's actual estimate is negative, so its 74.2\%
 upper-tail share corresponds to a $\sim$25.8\% \emph{lower}-tail share in its own
 observed direction. All four are within the 5--95\% range a
-two-sided placebo test would need to flag as anomalous, confirming
-that the null result is not a design artefact --- an actual adoption date produces
-nothing distinguishable from a randomly assigned one. This does not by itself establish
+two-sided placebo test would need to flag as anomalous, consistent with
+the null result not being a design artefact --- an actual adoption date produces
+nothing distinguishable from a randomly assigned one. This is a statement about what
+the design could detect, not evidence that the true effect is zero: it does not by
+itself establish
 that the design would detect a genuine effect if one existed; that is a power question,
 addressed separately in \S\ref{sec:limitations} (the design's formal Minimum Detectable
 Effect ranges \ItsMdeDMin--\ItsMdeDMax\ standard deviations across the four dimensions,
@@ -2371,7 +2539,16 @@ is only a sensible average effect if the treatment effect is homogeneous across
 the \TwfeEverTreatedN\ adoption cohorts --- a requirement \citet{goodmanbacon2021}
 shows need not hold. Table~\ref{tab:cs} reports \citet{callawaysantanna2021}'s
 group-time ATT estimator on the identical panel, same four outcomes, no
-covariates, which removes this requirement by construction.
+covariates, which removes this requirement by construction. No covariates are
+included deliberately (\S\ref{sec:methodology}'s D-48 discussion): this keeps the
+specification identical to the no-covariate TWFE above apart from the estimator
+itself, isolating the effect of the estimator choice from any effect of covariate
+adjustment. The trade-off is that this specific design does not adjust for observed
+confounders, so residual confounding on the same covariates used for propensity-score
+matching (ecosystem, size, release regularity, PR velocity; \S\ref{sec:psm}) may
+remain in this comparison-group design specifically, even though it already improves
+on the single-group ITS by differencing out calendar-time shocks against a real
+control population.
 
 \begin{table}[H]
   \centering
@@ -2475,7 +2652,10 @@ stable in sign across the single-group ITS and either comparison-group design
 Callaway-Sant'Anna), but the two comparison-group designs agree with each other, not
 with the design that has no comparison group --- so no directional claim should be
 drawn from any single point estimate alone; what is stable across all three causal
-designs is the null itself. H5 is therefore not supported by any design equipped to
+designs is the null itself, holding despite each design being powered to detect
+effects as small as \ItsMdeLtNative\,h on Lead Time or \ItsMdeCfrNative\ on Change
+Failure Rate in native units (the full native-unit MDE table is in
+\S\ref{sec:limitations}). H5 is therefore not supported by any design equipped to
 test it causally, and --- in this corrected pipeline version --- is also not robustly
 supported by the matched comparison that once seemed to partially corroborate it. The
 practical implication is methodological as much as substantive: for AI
@@ -2558,23 +2738,31 @@ have understated DF, not the sample as a whole.
 \chapter{Discussion}
 \label{sec:discussion}
 
-\section{OSS DORA as a Continuous Spectrum}
+\section{Weak Support for Sharply Separated Tiers}
 
-The weak GMM structure (Silhouette\,=\,\GmmSilhouette) is the most striking descriptive finding.
-Enterprise DORA research posits discrete ``elite'' and ``low'' performance buckets
-with observable performance gaps between them \citep{forsgren2018accelerate}. In OSS,
-this dichotomy does not appear. Performance is approximately continuously distributed
-across repositories, with the highest composite scores achieved by small, disciplined
-projects (e.g., dtolnay/syn, serde-rs/serde) that are not structurally comparable
-to the large enterprise systems that DORA surveys typically cover.
+The weak GMM structure (Silhouette\,=\,\GmmSilhouette, on the \GmmN-repository
+complete-case subset) is the most striking descriptive finding. Enterprise DORA
+research posits discrete ``elite'' and ``low'' performance buckets with observable
+performance gaps between them \citep{forsgren2018accelerate}. The selected sample
+shows only weak support for that kind of sharply separated tier structure under
+these specific proxies: the two-component solution is statistically identifiable
+(\S\ref{sec:rq2}) but weakly separated, with the highest composite scores achieved
+by small, disciplined projects (e.g., dtolnay/syn, serde-rs/serde) that are not
+structurally comparable to the large enterprise systems that DORA surveys typically
+cover. This is evidence against a clean, enterprise-style elite/low dichotomy in this
+sample; it is not evidence that OSS delivery performance is intrinsically continuous,
+which this analysis cannot establish --- a one-component baseline and a replication on
+a less restricted sample than the 237-repository MTTR complete-case subset would be
+needed to make that stronger claim.
 
-The continuous distribution implies that the ``data-adaptive tier'' approach used in
+The absence of a clean dichotomy implies that the ``data-adaptive tier'' approach used in
 this study (quartile assignment) is the appropriate one for OSS research, and that
 comparisons to enterprise DORA thresholds will consistently find OSS projects in the
 ``Low'' category---not because OSS development is poor, but because the thresholds
 were calibrated on a different population.
 
 \section{Release Discipline as the Dominant Predictor}
+\label{sec:release-discipline}
 
 The finding that \texttt{has\_releases} (OR\,=\,\OrHasReleases) and release regularity are the
 dominant predictors of composite tier is noteworthy but partially tautological. Deploy
@@ -2589,9 +2777,16 @@ features that enable that activity. The finding should therefore be read as: ``a
 OSS projects that are comparable in activity level, using GitHub Releases and releasing
 frequently is the single strongest determinant of DORA composite tier.''
 
-The practical implication is robust: OSS project maintainers seeking to improve their
-measured DORA tier should, as a first priority, adopt a regular release cadence using
-GitHub Releases. This is independent of whether AI tools are used.
+Given the partially tautological relationship between release discipline and the
+Deploy Frequency component of the composite score, this finding should not be read as
+a causal recommendation that adopting a regular release cadence will improve delivery
+performance --- association does not establish that changing cadence would improve
+performance, and release activity is partly used to construct the outcome itself. The
+finding is only that release-disciplined projects measure higher on this particular
+composite, by construction in part. A sensitivity model excluding release-based
+predictors from the composite's own construction would help separate genuine
+prediction of delivery performance from this definitional overlap, and would
+strengthen this conclusion further.
 
 \section{Why the Matched Association Does Not Survive the Causal Design}
 \label{sec:why-not-survive}
@@ -2608,7 +2803,10 @@ of the four matched outcomes, including CFR, are significant at zero assumed hid
 bias. Consistent with this, the ITS analysis
 (\S\ref{sec:its}), which additionally exploits each
 repository's own pre-adoption trend, finds no significant level or slope change on
-either dimension --- and for Deploy Frequency specifically, the ITS point estimate runs
+either dimension --- while still able to detect effects as small as
+\ItsMdeDMin--\ItsMdeDMax\ SD across the four outcomes (\S\ref{sec:limitations} gives
+the native-unit figures) --- and for Deploy Frequency specifically, the ITS point
+estimate runs
 opposite in sign to the cross-sectional finding, which is stronger evidence
 against a true causal effect than a same-signed null would be. Several mechanisms may
 explain why a cross-sectional association this pronounced does not survive either a
@@ -2688,7 +2886,8 @@ cross-sectional signal.
 \section{The Lead Time Level-Change: Sign Instability Across Designs}
 
 The single-group ITS's estimated +34.2-hour Lead Time increase at AI adoption
-($p$\,=\,\ItsLtP) initially merited attention even at non-significance: if the sign
+($p$\,=\,\ItsClLtP\ clustered, \ItsLtP\ HC3) initially merited attention even at
+non-significance: if the sign
 were correct, it would suggest AI tools increase PR volume faster than the review
 capacity to process them---a deployment of more code with the same human review
 bandwidth producing longer queues and higher median cycle times, consistent with
@@ -2867,17 +3066,26 @@ fixed-effects regression, the Callaway-Sant'Anna estimator has no single
 residual-variance scalar to standardise against, so a $d$ built from the outcome's raw
 (unconditional) panel standard deviation would not sit on the same basis as the ITS's
 and TWFE's residual-based $d$ values above, and reporting one risked implying a
-comparison this dissertation cannot actually support.
+comparison this dissertation cannot actually support. The design also carries no
+covariates, by deliberate choice (\S\ref{sec:methodology}, \S\ref{sec:rq4}): this
+isolates the estimator-choice effect from any covariate-adjustment effect, but it
+also means residual confounding on the covariates used for propensity-score matching
+(ecosystem, size, release regularity, PR velocity) is not ruled out for this
+comparison-group design specifically, only for the PSM comparison that does adjust
+for them.
 
 \textbf{ITS standard errors, serial correlation, and multiplicity (D-42).} The ITS's
-main results use HC3 heteroscedasticity-consistent standard errors, which do not
-address the panel's dominant error-structure concern: within-repository serial
-correlation across the 2,756-observation, \ItsN-repository monthly panel. Rather than
-leave this unaddressed, every main result was re-fit with standard errors clustered by
-repository. Clustered SEs are larger than HC3 on every dimension (e.g.\ Lead Time:
+main results use repository-clustered standard errors as the primary specification,
+since repeated monthly observations from the same repository make
+within-repository serial correlation across the 2,756-observation, \ItsN-repository
+monthly panel the dominant error-structure concern, which HC3
+heteroscedasticity-consistent standard errors do not address on their own. HC3 is
+retained as a secondary sensitivity comparison. Clustered SEs are larger than HC3 on
+every dimension (e.g.\ Lead Time:
 \ItsSeHcLt\,h HC3 vs.\ \ItsSeClLt\,h clustered) --- confirming serial
 correlation was a real, previously-unaddressed feature of the data --- but no
-dimension's significance conclusion changes, including under a Bonferroni-adjusted
+dimension's significance conclusion changes under either specification, including
+under a Bonferroni-adjusted
 threshold of \ItsAlphaAdj\ (matching the cross-sectional battery's own correction
 policy, resolving a previously disclosed multiplicity inconsistency): the smallest
 clustered $p$-value, \ItsMinClP\ (Lead Time), remains well above this threshold. A
@@ -2997,9 +3205,12 @@ weaker designs --- that would report an AI-performance association from an unmat
 or loosely-tested comparison alone.
 
 The study also produces three substantive findings beyond the H5 adjudication, and
-these adjudicate the remaining hypotheses. First, OSS DORA performance is a continuous
-spectrum, not a bimodal distribution with distinct elite and laggard tiers, which
-supports H3. Second, the dominant predictor of composite DORA performance
+these adjudicate the remaining hypotheses. First, the selected sample shows only weak
+support for sharply separated elite and laggard tiers under these specific proxies
+(Silhouette\,=\,\GmmSilhouette, $n$\,=\,\GmmN), which partially supports H3 in its
+revised, weaker form; the analysis cannot establish that OSS delivery performance is
+intrinsically continuous, only that it does not find a clean bimodal split. Second,
+the dominant predictor of composite DORA performance
 is release discipline---whether and how regularly a project uses GitHub Releases---not
 behavioural features like PR cycle time, which refutes H2; ecosystem membership
 (H1: Rust/Go outperform Java on Deployment Frequency) is also refuted, while structural
@@ -3285,8 +3496,8 @@ Peng, S., Kalliamvakou, E., Cihon, P., and Demirer, M. (2023).
   Copilot.
 \newblock \textit{arXiv preprint arXiv:2302.06590}.
 
-\bibitem[Petrunin(2025)]{petrunin2025proposal}
-Petrunin, A. (2025).
+\bibitem[Petrunin(2026)]{petrunin2025proposal}
+Petrunin, A. (2026).
 \newblock \textit{Dissertation Proposal: Measuring DevOps Performance in
   Open-Source Software Using DORA Proxy Metrics}.
 \newblock Neapolis University Pafos.
@@ -3430,7 +3641,8 @@ Ziegler, A., Kalliamvakou, E., Li, X.~A., Rice, A., Rifkin, D., Simister, S.,
   \addlinespace
   H5 & AI adoption improves DORA metrics &
     ITS $N$\,=\,\ItsN: all null (the causally credible design). LT level-change
-    \ItsLtLevel h ($p$\,=\,\ItsLtP), directionally opposite to hypothesis.
+    \ItsLtLevel h ($p$\,=\,\ItsClLtP\ clustered, \ItsLtP\ HC3), directionally opposite
+    to hypothesis.
     PSM $n$\,=\,\PsmPairsN: under an independent-samples test, only CFR persists
     nominally ($p$\,=\,\PsmCfrP, uncorrected; DF no longer does, $p$\,=\,\PsmDfP);
     under the more conservative paired test used for Rosenbaum bounds, neither DF
@@ -3514,6 +3726,80 @@ the detected adoption month.
   \multicolumn{4}{l}{\footnotesize \textit{(37 additional repositories not listed for brevity)}} \\
   \bottomrule
 \end{longtable}
+
+\chapter{Sample Extension: The 41 Added Repositories}
+\label{app:ext41}
+
+The \ExtN\ repositories added after the approved-proposal $N$\,=\,300 sample
+(Section~\ref{sec:sample}) to reach the final \SampleN, identified by set comparison
+between \texttt{scripts/repos\_full.py}'s frozen \texttt{FULL\_REPOS} list and the
+current sample. No script or record in the codebase documents why these specific 41
+were chosen over any other candidates meeting the stated inclusion criteria, which
+this dissertation discloses as a reproducibility gap rather than inferring a rationale
+that cannot be verified. ``AI tier'' follows the same three-tier detection scheme used
+throughout Section~\ref{sec:rq4}; ``Jan-2023'' flags repositories created on or after
+the sample's own stated availability cutoff (Section~\ref{sec:sample}).
+
+\begin{longtable}{lp{2.1cm}cc}
+  \caption{The 41-repository sample extension}
+  \label{tab:ext41} \\
+  \toprule
+  \textbf{Repository} & \textbf{Ecosystem} & \textbf{AI tier} & \textbf{Jan-2023} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Repository} & \textbf{Ecosystem} & \textbf{AI tier} & \textbf{Jan-2023} \\
+  \midrule
+  \endhead
+  BuilderIO/mitosis               & TypeScript &     &   \\
+  Portkey-AI/gateway              & TypeScript & T2  & Y \\
+  Wilfred/difftastic               & Rust       & T1  &   \\
+  ajeetdsouza/zoxide               & Rust       &     &   \\
+  anthropics/anthropic-sdk-python  & Python     & T2  & Y \\
+  apify/crawlee-python             & Python     & T1  & Y \\
+  casey/just                       & Rust       &     &   \\
+  cline/cline                      & TypeScript & T1  & Y \\
+  cohere-ai/cohere-python          & Python     & T2  &   \\
+  continuedev/continue             & TypeScript & T2  & Y \\
+  crewAIInc/crewAI                 & Python     & T1  & Y \\
+  elie222/inbox-zero                & TypeScript & T1  & Y \\
+  eza-community/eza                & Rust       &     & Y \\
+  gleam-lang/gleam                 & Rust       &     &   \\
+  googleapis/google-cloud-python   & Python     & T1  &   \\
+  hoppscotch/hoppscotch             & TypeScript & T1  &   \\
+  huggingface/accelerate           & Python     & T2  &   \\
+  huggingface/peft                 & Python     & T1  &   \\
+  huggingface/trl                  & Python     & T1  &   \\
+  langchain-ai/langgraph           & Python     & T1  & Y \\
+  lapce/lapce                      & Rust       &     &   \\
+  lm-sys/FastChat                  & Python     &     & Y \\
+  midday-ai/midday                 & TypeScript & T1  & Y \\
+  modelcontextprotocol/typescript-sdk & TypeScript & T2 & Y \\
+  nickel-lang/nickel                & Rust       & T2  &   \\
+  nomic-ai/nomic                   & Python     & T1  &   \\
+  openai/openai-python             & Python     & T1  &   \\
+  pnpm/pnpm                        & Rust       & T1  &   \\
+  pydantic/pydantic-ai             & Python     & T1  & Y \\
+  rome/tools                       & Rust       &     &   \\
+  sharkdp/bat                      & Rust       & T2  &   \\
+  sharkdp/fd                       & Rust       & T2  &   \\
+  starship/starship                & Rust       & T2  &   \\
+  steven-tey/novel                 & TypeScript &     & Y \\
+  tadata-org/fastapi\_mcp          & Python     &     & Y \\
+  tauri-apps/tauri                 & Rust       & T2  &   \\
+  typst/typst                      & Rust       &     &   \\
+  umami-software/umami             & TypeScript & T1  &   \\
+  unionai-oss/pandera               & Python     & T1  &   \\
+  yoav-lavi/melody                 & Rust       &     &   \\
+  zellij-org/zellij                & Rust       & T2  &   \\
+  \bottomrule
+\end{longtable}
+
+\noindent 29 of the 41 (70.7\%) carry an AI tier, versus 50.7\% for the original 300
+(Section~\ref{sec:sample}); 15 of the 41 (37\%) were created on or after the sample's
+own January 2023 availability cutoff. Both figures match the disclosure in
+Section~\ref{sec:sample} exactly, confirming the two independent derivations (the
+earlier narrative disclosure and this appendix's direct set comparison) agree.
 
 \chapter{AI Detection Signals}
 \label{app:signals}

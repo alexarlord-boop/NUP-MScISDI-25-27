@@ -126,8 +126,46 @@ Phase numbers below are unchanged for reference; execution order is now:
      — narrower remaining future work now that the plain heterogeneity-robust
      estimator has been implemented and reported.
 
-Phase checklists below are kept as-is for reference; the ordering above is
-what's actually being executed now.
+---
+
+## Superseded again by supervisor feedback (2026-10-31)
+
+Everything in the "Still deferred" list above (item 8) remains deferred —
+nothing here changes that. What changes is that a new, higher-priority
+input now exists: Dr. Kakoulli's first substantive review (two emails +
+annotated PDFs, full detail in `docs/PROGRESS.md`'s 2026-10-31 entry and
+the itemised external tracker `~/Desktop/Master Dissertation/1st Revision
+31.10.2026.md`). **Official deadline is now known**: 15 January 2027
+submission, January defence — this roadmap's original "~3 months of real
+runway" framing (2026-10-06) undersold it; there is more room than that
+framing assumed, so there's no reason to rush fixes at the expense of
+getting them right.
+
+Her own explicit priority order, which supersedes everything else in this
+file until closed: **(1)** the CauSE 2027 paper's methodological points
+(abstract panel/ITS-sample distinction, clustered-SE-as-primary
+presentation, the "Pre-Registered" title/claim wording, three passages
+marked in the annotated PDF, don't overclaim the null), **then (2)** the
+corresponding corrections applied to the dissertation. One concrete bug
+surfaced in her review that sits outside both lists and should just be
+fixed outright: the dissertation's pre-registration citation says
+`Petrunin (2025)` but the actual proposal is dated June 2026 (see
+PROGRESS.md 2026-10-31 and the tracker doc's item 0).
+
+- [ ] Work through the external tracker doc's numbered items in order
+      (§1 CauSE paper, §2 dissertation, §3 replication/repo, §4 logistics).
+- [ ] Keep the Kanban board (same Obsidian vault) in sync as items move;
+      it exists specifically so progress is visible without re-reading
+      this file or the tracker doc each time.
+- [ ] The 300-vs-341-vs-eligibility-subset sensitivity re-run (tracker
+      §2b) is the one item here with real new-analysis effort comparable
+      to a past roadmap phase — scope it explicitly with her (full
+      3-way re-run on all of RQ2-RQ4, or a narrower RQ4-only version)
+      rather than assuming the larger scope silently.
+
+Phase checklists below are kept as-is for reference; neither the ordering
+above nor this new section replaces them — they're just not the current
+priority until the supervisor-feedback items are closed.
 
 ---
 
