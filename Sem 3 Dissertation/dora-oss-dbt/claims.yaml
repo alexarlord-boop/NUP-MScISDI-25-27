@@ -1432,3 +1432,212 @@ claims:
     statement: LASSO-selected predictors out of 18, N=300 only (vs 10/18 at N=341). The same 9 core predictors survive in both; the single predictor present at N=341 but not N=300 (eco_JavaScript) was itself far from significant in the N=341 Stage-2 regression (p=0.74), so this is not a substantive change to the RQ3 finding.
     source: analyses/sensitivity_300_summary.csv
     check: {type: row_value, file: analyses/sensitivity_300_summary.csv, col: lasso_n_selected_300}
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # D-50 (2026-11-01): three more supervisor-requested sensitivity checks --
+  # GMM k=1 baseline (PDF p44) and the two predictor-exclusion re-runs (PDF
+  # p46/p47, DF/has_releases+release_regularity and LT/lead_time_cv). Computed
+  # by scripts/sensitivity_gmm_k1_and_predictor_exclusion.py, read-only against
+  # the warehouse, reusing the exact per-dimension-OLS/GMM formulas already in
+  # the notebook -- confirmed by reproducing the already-registered DfRsq
+  # (0.635) and LtRsq (0.307) exactly before trusting the exclusion variants.
+  - id: gmm_k1_bic
+    macro: GmmKOneBic
+    value: "2746.3"
+    statement: GMM BIC at k=1 (single-population baseline), N=237 MTTR-observed repos. 1,466.5 points higher (worse) than k=2 (GmmKTwoBic, 1279.8) -- BIC decisively rejects a single homogeneous population, even though Silhouette (GmmSilhouette, 0.149) shows whatever structure exists is weakly separated. The two criteria answer different questions -- BIC says more than one component fits the likelihood far better; Silhouette says the components it finds are not cleanly isolated in Euclidean distance. Both are true simultaneously and neither contradicts the "weak support for sharply separated tiers" reading.
+    source: analyses/sensitivity_gmm_k1.csv
+    check: {type: row_value, file: analyses/sensitivity_gmm_k1.csv, where: {k: 1}, col: bic}
+
+  - id: gmm_k2_bic
+    macro: GmmKTwoBic
+    value: "1279.8"
+    statement: GMM BIC at k=2 (selected), N=237 MTTR-observed repos, for direct comparison against the new k=1 baseline (GmmKOneBic). Pre-existing value from the main GMM model-selection table, re-confirmed by this script.
+    source: analyses/sensitivity_gmm_k1.csv
+    check: {type: row_value, file: analyses/sensitivity_gmm_k1.csv, where: {k: 2}, col: bic}
+
+  - id: df_r2_excl_releases
+    macro: DfRsqExclReleases
+    value: "0.301"
+    statement: R2 of Deploy Frequency OLS excluding has_releases and release_regularity (the two predictors directly overlapping DF's own construction), vs the full-feature baseline (DfRsq, 0.635) -- R2 less than halves, confirming these two predictors account for the majority of DF's apparent predictability. The remaining 0.301 is still significant (F p<1e-17) and is led by log_contributors, repo age, lead_time_cv, and external_tracker -- so some genuine, non-circular structure survives the exclusion, but the headline "release discipline overwhelmingly predicts tier" framing should be read as substantially inflated by construction.
+    source: analyses/sensitivity_predictor_exclusion.csv
+    check: {type: row_value, file: analyses/sensitivity_predictor_exclusion.csv, where: {tag: df_excl}, col: r2}
+
+  - id: lt_r2_excl_cv
+    macro: LtRsqExclCv
+    value: "0.095"
+    statement: R2 of Lead Time OLS excluding lead_time_cv (the predictor directly overlapping LT's own construction), vs the full-feature baseline (LtRsq, 0.307) -- R2 drops to near zero and no individual remaining predictor reaches p<0.05 (closest -- pr_volume_cv, p=0.068). Unlike Deploy Frequency, Lead Time retains essentially no genuine structural predictability once the self-referential predictor is removed -- a stronger, cleaner confirmation of H2's refutation than the full-feature model alone showed.
+    source: analyses/sensitivity_predictor_exclusion.csv
+    check: {type: row_value, file: analyses/sensitivity_predictor_exclusion.csv, where: {tag: lt_excl}, col: r2}
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # D-51 (2026-11-01): sensitivity check excluding exactly the repositories
+  # that violate the Jan-2023 availability cutoff (41 repos, NOT the same 41
+  # as the sample extension -- only 15 of these 41 come from the extension,
+  # the other 26 are in the original approved 300) and/or have fewer than 5
+  # merged PRs in the primary window (22 repos); 3-repo overlap, 60 unique
+  # exclusions, N=281 remaining. Distinct from D-49 (which excludes the
+  # 41-repo extension as a whole). scripts/sensitivity_exclusion_jan2023_
+  # lowactivity.py, read-only, same mart_performance_index-formula recompute
+  # as D-49 (not a post-hoc filter of 341-relative ranks).
+  - id: excl_n
+    macro: ExclN
+    value: "60"
+    statement: Repositories excluded for violating the Jan-2023 availability cutoff and/or the 5-PR activity floor (41 + 22 repos, 3-repo overlap). N=341 minus this set leaves the 281-repo sensitivity sample below.
+    source: scripts/sensitivity_exclusion_jan2023_lowactivity.py.
+
+  - id: composite_mean_excl
+    macro: CompositeMeanExcl
+    value: "0.4498"
+    statement: Mean composite DORA score, N=281 (Jan-2023/low-activity violators excluded). Materially unchanged from the full N=341 (CompositeMean, 0.44).
+    source: analyses/sensitivity_excl_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_excl_summary.csv, col: composite_mean}
+
+  - id: ai_rate_pct_excl
+    macro: AiRatePctExcl
+    value: "56.2"
+    statement: AI-signal repositories as % of the N=281 sensitivity sample (158/281). Comparable to the full-sample rate (AiRatePct, 53.1%) -- excluding these 60 repos does not materially skew AI-adoption prevalence the way the 41-repo extension does (ExtAiRatePct, 70.7%).
+    source: analyses/sensitivity_excl_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_excl_summary.csv, col: ai_rate_pct}
+
+  - id: mwu_composite_p_excl
+    macro: MwuCompPExcl
+    value: "0.1362"
+    statement: MWU p, composite score, AI vs non-AI, N=281 (Jan-2023/low-activity violators excluded) -- NOT significant, and further from significance than either the full N=341 (MwuCompP, 0.0274) or the N=300 sensitivity sample (MwuCompPOrig, 0.0519). A third, independent restriction of the sample now agrees the composite-score cross-sectional association is not robust; Deploy Frequency and Change Failure Rate (below) remain unaffected across all three samples.
+    source: analyses/sensitivity_excl_mannwhitney.csv
+    check: {type: row_value, file: analyses/sensitivity_excl_mannwhitney.csv, where: {Outcome: Composite score}, col: p}
+
+  - id: mwu_df_p_excl
+    macro: MwuDfPExcl
+    value: "0.0001"
+    statement: MWU p, Deploy Freq rank, AI vs non-AI, N=281 -- unchanged in substance from N=341 (MwuDfP, both <0.0001, Bonferroni-significant). Robust to this exclusion.
+    source: analyses/sensitivity_excl_mannwhitney.csv
+    check: {type: row_value_lt, file: analyses/sensitivity_excl_mannwhitney.csv, where: {Outcome: Deploy Freq rank}, col: p}
+
+  - id: mwu_cfr_p_excl
+    macro: MwuCfrPExcl
+    value: "0.0001"
+    statement: MWU p, Change Failure rank, AI vs non-AI, N=281 -- unchanged in substance from N=341 (MwuCfrP, both <0.0001, Bonferroni-significant). Robust to this exclusion.
+    source: analyses/sensitivity_excl_mannwhitney.csv
+    check: {type: row_value_lt, file: analyses/sensitivity_excl_mannwhitney.csv, where: {Outcome: Change Failure rank}, col: p}
+
+  - id: gmm_silhouette_excl
+    macro: GmmSilhouetteExcl
+    value: "0.147"
+    statement: Silhouette at k=2, N=281 -- essentially unchanged from N=341 (GmmSilhouette, 0.149). The weak-tier-separation conclusion is robust to this exclusion.
+    source: analyses/sensitivity_excl_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_excl_summary.csv, col: gmm_silhouette_k2}
+
+  - id: lasso_n_selected_excl
+    macro: LassoNSelectedExcl
+    value: "18"
+    statement: LASSO-selected predictors out of 18, N=281 -- ALL 18 survive (vs 10/18 at N=341), because LassoCV's cross-validated optimal penalty collapses roughly 100-fold (alpha 0.00006 vs 0.00646 at N=341) for this smaller sample. Checked this is a genuine CV result, not a fit failure (100-point alpha grid, converged). The four largest-magnitude coefficients by far are still has_releases, lead_time_cv, release_to_pr_ratio, and release_regularity, same sign and same relative ranking as the full-sample result -- so predictor IMPORTANCE is robust, but the precise sparse "10 of 18 survive regularisation" selection count is an artefact of exactly which alpha the full sample's cross-validation happens to land on, not a stable structural finding in its own right.
+    source: analyses/sensitivity_excl_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_excl_summary.csv, col: lasso_n_selected}
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # D-52 (2026-11-01): supervisor-requested quantification of the neutral-0.5
+  # missing-dimension imputation's effect on composite score and quartile tier
+  # (PDF p31) -- Section 3.6 already discloses this qualitatively with one
+  # worked example (facebook/flow); this quantifies it across every affected
+  # repository. scripts/sensitivity_mttr_imputation.py, read-only, compares
+  # the current design (missing dimension -> coalesce to 0.5) against an
+  # alternative (missing dimension -> drop from the mean entirely, each
+  # repo's composite is the mean of whichever dimensions it actually has).
+  - id: mttr_imputation_affected_n
+    macro: ImputeAffectedN
+    value: "106"
+    statement: Repositories with at least one missing dimension (Lead Time, CFR, or MTTR) under the current neutral-0.5 imputation design -- close to the disclosed ~104 MTTR-only plus ~6 Lead-Time/CFR counts, with some overlap.
+    source: analyses/sensitivity_mttr_imputation_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_mttr_imputation_summary.csv, col: n_affected}
+
+  - id: mttr_imputation_advantaged_n
+    macro: ImputeAdvantagedN
+    value: "16"
+    statement: Of the 106 affected repositories (ImputeAffectedN), 16 (4.7 percent of the full 341-repository sample) are assigned a HIGHER quartile tier under the current neutral-0.5 imputation than under an alternative that simply drops missing dimensions from the mean instead -- a direct, quantified answer to the concern that missing data should not unintentionally advantage a repository -- for these 16, it does, at the tier-assignment level. 88 are tier-unchanged and 2 are tier-DISadvantaged (ImputeDisadvantagedN) under the current design relative to the alternative.
+    source: analyses/sensitivity_mttr_imputation_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_mttr_imputation_summary.csv, col: n_tier_advantaged}
+
+  - id: mttr_imputation_disadvantaged_n
+    macro: ImputeDisadvantagedN
+    value: "2"
+    statement: Of the 106 affected repositories, 2 are assigned a LOWER quartile tier under the current neutral-0.5 imputation than under the drop-missing-dimension alternative -- the current design is not uniformly generous; it can cut either way depending on whether a repository's genuinely-observed dimensions are themselves strong or weak.
+    source: analyses/sensitivity_mttr_imputation_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_mttr_imputation_summary.csv, col: n_tier_disadvantaged}
+
+  - id: mttr_imputation_spearman_rho
+    macro: ImputeSpearmanRho
+    value: "0.988"
+    statement: Spearman rank correlation between the current (neutral-0.5-imputed) composite score and the alternative (drop-missing-dimension) composite score, across the full N=341 sample. Very high agreement overall -- the imputation choice does not broadly distort the sample's ranking -- even though it does flip the quartile tier for a non-trivial minority (ImputeAdvantagedN plus ImputeDisadvantagedN, 18 of 341) sitting near a tier boundary.
+    source: analyses/sensitivity_mttr_imputation_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_mttr_imputation_summary.csv, col: spearman_rho}
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # D-53 (2026-11-01): Tier-1-only AI-adoption timing analysis (PDF p50, final
+  # item of 6). Real finding: raw.repo_metadata.ai_adoption_month is MIN
+  # across ALL matching signals regardless of tier (scripts/detect_ai_signals
+  # .py aggregates ai_tier and ai_adoption_month as two SEPARATE MIN()s over
+  # the same table) -- so a Tier-1-classified repo's adoption MONTH can still
+  # be set by an earlier, lower-confidence Tier-2 signal. Recomputed a
+  # genuinely Tier-1-only adoption month per repo and reran the same
+  # single-group ITS (Bernal et al. 2017, repo FE, HC3) restricted to repos
+  # eligible under that timing. scripts/sensitivity_tier1_its.py, read-only.
+  - id: tier1_datable_n
+    macro: TierOneDatableN
+    value: "83"
+    statement: Repositories with a datable Tier-1-only adoption month (earliest Tier-1-tier signal specifically, ignoring Tier-2 signals entirely) -- fewer than TierOneN (100) because some Tier-1-classified repos' only Tier-1 signal lacks a usable date, the same file-presence/Commits-API gap already documented for the 181-vs-179 discrepancy.
+    source: scripts/sensitivity_tier1_its.py.
+
+  - id: tier1_month_mismatch_n
+    macro: TierOneMonthMismatchN
+    value: "60"
+    statement: Of the 100 Tier-1-classified repositories, 60 have a CURRENT adoption_month (used throughout the ITS, TWFE, and Callaway-Sant'Anna analyses) that is earlier than their actual first Tier-1-tier signal -- meaning the timing used for the majority of Tier-1 repos reflects an earlier, lower-confidence Tier-2 signal, not the high-confidence detection its tier label implies. A real, previously-undisclosed measurement property, not a bug in any single analysis.
+    source: scripts/sensitivity_tier1_its.py.
+
+  - id: tier1_its_eligible_n
+    macro: TierOneItsEligibleN
+    value: "23"
+    statement: ITS-eligible repositories (12+ months pre and post adoption) under Tier-1-only adoption timing -- fewer than the main analysis's ItsN (49) because the generally-later Tier-1-only dates leave less post-adoption observation window for many repos.
+    source: analyses/sensitivity_tier1_its_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_tier1_its_summary.csv, col: n_tier1_its_eligible}
+
+  - id: tier1_its_lt_beta2
+    macro: TierOneItsLtBeta
+    value: "$-$2.76"
+    statement: Lead Time level-change estimate under Tier-1-only ITS timing (N=23 repos) -- negative, the OPPOSITE sign from the main single-group ITS's own positive estimate (ItsLtLevel), and in the same direction as the TWFE/Callaway-Sant'Anna comparison-group designs (TwfeDidLtBeta, CsDidLtAtt). A fourth data point for the sign-instability discussion, on a different axis (adoption-timing confidence) than the comparison-group-vs-no-comparison-group axis already discussed there. Both estimates are non-significant and compatible with a true null.
+    source: analyses/sensitivity_tier1_its_results.csv
+    check: {type: row_value, file: analyses/sensitivity_tier1_its_results.csv, where: {outcome: Lead Time}, col: beta2}
+
+  - id: tier1_its_lt_p
+    macro: TierOneItsLtP
+    value: "0.8815"
+    statement: p-value (HC3) for the Tier-1-only ITS Lead Time level change -- not significant, same qualitative conclusion as the main analysis.
+    source: analyses/sensitivity_tier1_its_results.csv
+    check: {type: row_value, file: analyses/sensitivity_tier1_its_results.csv, where: {outcome: Lead Time}, col: beta2_p}
+
+  - id: tier1_its_cfr_beta2
+    macro: TierOneItsCfrBeta
+    value: "0.0014"
+    statement: Change Failure Rate level-change estimate under Tier-1-only ITS timing (N=23) -- an order of magnitude smaller than the main ITS's own point estimate and far from significance, a cleaner null than the main analysis's own marginal CFR result.
+    source: analyses/sensitivity_tier1_its_results.csv
+    check: {type: row_value, file: analyses/sensitivity_tier1_its_results.csv, where: {outcome: Change Failure Rate}, col: beta2}
+
+  - id: tier1_its_cfr_p
+    macro: TierOneItsCfrP
+    value: "0.9477"
+    statement: p-value (HC3) for the Tier-1-only ITS Change Failure Rate level change -- not significant.
+    source: analyses/sensitivity_tier1_its_results.csv
+    check: {type: row_value, file: analyses/sensitivity_tier1_its_results.csv, where: {outcome: Change Failure Rate}, col: beta2_p}
+
+  - id: tier1_its_df_p
+    macro: TierOneItsDfP
+    value: "0.7647"
+    statement: p-value (HC3) for the Tier-1-only ITS Deploy Frequency level change -- not significant, same qualitative conclusion as the main analysis.
+    source: analyses/sensitivity_tier1_its_results.csv
+    check: {type: row_value, file: analyses/sensitivity_tier1_its_results.csv, where: {outcome: Deployment Frequency}, col: beta2_p}
+
+  - id: tier1_its_mttr_p
+    macro: TierOneItsMttrP
+    value: "0.2204"
+    statement: p-value (HC3) for the Tier-1-only ITS MTTR level change -- not significant, same qualitative conclusion as the main analysis (noisy, large CI, no detectable effect).
+    source: analyses/sensitivity_tier1_its_results.csv
+    check: {type: row_value, file: analyses/sensitivity_tier1_its_results.csv, where: {outcome: MTTR}, col: beta2_p}

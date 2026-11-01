@@ -3415,5 +3415,236 @@ the end of the Results subsection reporting the composite-score finding;
 trimmed the Introduction's novelty-claim sentence to make room. Rebuilt:
 still exactly 8pp. Gates re-run clean: same 4 pre-existing coincidental
 check_paper_numbers.py FAILs (Fortune 100, Bonferroni alpha=0.010, SMD 0.13,
-CI bound -0.019 -- none new), 28/28 citations, 0 anonymization FAIL. Nothing
-pushed; awaiting direction on committing.
+CI bound -0.019 -- none new), 28/28 citations, 0 anonymization FAIL. Committed
+as c85b0f4 alongside the D-49 work and all wording fixes.
+
+**D-50 · GMM k=1 baseline + two predictor-exclusion re-runs -- first 3 of 6
+remaining new-analysis items from Dr. Kakoulli's feedback (2026-11-01)**
+
+*Context.* After the D-49/wording commit, the user asked whether the 1st
+revision was "100% resolved" -- it wasn't; a direct count found 6 genuinely
+unresolved new-analysis items (the user later corrected an earlier "5" count
+of mine, which had dropped the Tier-1 timing analysis). Asked to continue on
+all 6, tracked in a new dedicated doc
+(`~/Desktop/Master Dissertation/New Analysis Items.md`, cross-linked from the
+tracker and Kanban) rather than only in the Kanban, after the user flagged
+the Kanban as confusing to follow. This entry covers the first 3.
+
+*1. GMM k=1 baseline* (PDF p44: "Consider a one-component baseline where
+appropriate"). Cell 22 of the notebook already guards the Silhouette call
+with `if k > 1` but the loop itself only ever tried k in (2,3,4) -- k=1 was
+never actually fit. Added it via `scripts/sensitivity_gmm_k1_and_predictor_
+exclusion.py` (read-only, reuses the exact GMM setup). Result: k=1's BIC
+(2,746.3) is 1,466.5 points worse than k=2's (1,279.8) -- BIC decisively
+rejects a single homogeneous population, even though Silhouette (0.149)
+shows the k=2 solution is only weakly separated. These aren't contradictory:
+BIC asks whether >1 component fits the likelihood better (yes, emphatically);
+Silhouette asks whether the components are cleanly isolated (no). Added a
+row to Table~\ref{tab:gmm} and a paragraph making this distinction explicit.
+
+*2/3. Predictor-exclusion re-runs* (PDF p46 "rerun a sensitivity model
+without directly overlapping predictors" for Deploy Frequency/has_releases+
+release_regularity; p47 "the same possible overlap applies here" for Lead
+Time/lead_time_cv, target confirmed 2026-10-31). Same script, re-fits the
+per-dimension OLS (notebook cell 32, the one that actually reports DfRsq/
+LtRsq, not the Stage-2 ordinal-logistic-on-composite-tier model) excluding
+the overlapping predictor(s). Faithfulness check before trusting the
+exclusion numbers: the full-feature baseline reproduced the already-
+registered DfRsq (0.635) and LtRsq (0.307) exactly. Results: DF's R² drops
+from 0.635 to 0.301 (less than half) when has_releases/release_regularity
+are excluded -- confirms these two predictors account for the majority of
+DF's apparent predictability, though a genuine, non-circular remainder
+survives (F p<1e-17, led by log-contributors/repo-age/lead-time-cv/external-
+tracker). LT's R² is far more severely affected: 0.307 to 0.095, and no
+single remaining predictor reaches p<0.05 (closest: PR-volume CV, p=0.068) --
+Lead Time has essentially no genuine structural predictability once the
+self-referential predictor is removed, a cleaner confirmation of H2's
+refutation than the full model alone showed.
+
+*Fixes applied, same pattern as D-49's lessons already learned twice.*
+claims.yaml: 5 new entries (GmmKOneBic, GmmKTwoBic, DfRsqExclReleases,
+LtRsqExclCv). Hit the digit-in-macro-name bug again on first try
+(`\GmmK1Bic`/`\GmmK2Bic` -- TeX control words stop at the first digit,
+silently producing "Missing \begin{document}" cascade errors) -- renamed to
+`GmmKOneBic`/`GmmKTwoBic` before the first clean build. Also hit the
+colon-in-plain-YAML-scalar issue twice in the new statement text ("questions:
+BIC says" and "(closest: pr_volume_cv" both broke the YAML scanner) --
+reworded both to use double-dashes instead of colons. Dissertation: new row
+in Table~\ref{tab:gmm}, new paragraph after it for the k=1 finding; new
+paragraphs in the Per-Dimension OLS section (Section~\ref{sec:per_dim_ols})
+for both exclusion results, right where DfRsq/LtRsq are already reported.
+102/102 claims verified, build clean, 0 undefined refs.
+
+*Remaining 3 of 6*: Jan-2023/low-activity exclusion sensitivity, MTTR/
+missing-data imputation sensitivity, Tier-1-only AI-adoption timing analysis
+-- in progress, tracked in New Analysis Items.md. Nothing pushed.
+
+**D-51 · Jan-2023/low-activity exclusion sensitivity -- item 4 of 6; composite-
+score fragility confirmed a third way, and LASSO's sparse-selection count
+shown to be an artefact (2026-11-01)**
+
+*Context.* Distinct ask from D-49 (PDF p29): "apply a sensitivity analysis
+excluding repositories that do not satisfy the stated entry date and
+activity criteria." D-49 excludes the 41-repo sample extension as a whole;
+this excludes exactly the repositories violating the two retention criteria
+named in Section 3.4 -- not the same set. Correction made along the way: my
+own tracker note had said "15 Jan-2023 violators," which was wrong -- that's
+only the extension's share. The true count, confirmed by querying the
+warehouse directly, is 41 total (15 from the extension, 26 from the original
+approved 300).
+
+*Sets.* 41 repos created on/after 2023-01-01, plus 22 with <5 merged PRs in
+the primary window, 3-repo overlap, 60 unique exclusions, $N$=281 remaining.
+`scripts/sensitivity_exclusion_jan2023_lowactivity.py`, read-only, same
+mart_performance_index-formula recompute as D-49.
+
+*Result.* Composite mean, DF, CFR, Lead Time, MTTR, and GMM Silhouette are
+all essentially unchanged from the full N=341 -- robust for a third sample
+restriction now (D-49's N=300 check was the second). The composite-score MWU
+association is, again, not robust: p=0.1362 at N=281, further from
+significance than N=341 (p=0.0274) or D-49's N=300 check (p=0.0519) -- three
+independent restrictions now agree on this specific fragility while DF/CFR
+stay untouched across all three.
+
+*The interesting one: LASSO selects 18/18, not 10/18.* Checked this wasn't a
+fit failure first (100-point alpha grid, converged, sensible coefficient
+ranking) before trusting it. The cross-validated optimal penalty collapses
+~100x (alpha 0.00006 vs 0.00646 at N=341) for this particular 281-repo
+sample, so almost nothing gets zeroed out. But the four largest-magnitude
+coefficients are the same four predictors, same sign, same relative order,
+as the full-sample result (has_releases, lead_time_cv, release_to_pr_ratio,
+release_regularity) -- so predictor *importance* is robust; the specific
+"10 of 18 survive regularisation" *count*, previously treated as if it
+identified a stable structural subset, is better read as an artefact of
+exactly which alpha the N=341 sample's own cross-validation happens to
+select, not a finding that should carry independent weight on its own.
+
+*Fixes applied.* claims.yaml: 11 new entries (ExclN,
+CompositeMeanExcl/AiRatePctExcl/MwuCompPExcl/MwuDfPExcl/MwuCfrPExcl/
+GmmSilhouetteExcl/LassoNSelectedExcl). No new gotchas hit this time --
+checked proactively for digit-suffixed macro names and colons in statement
+text before the first build attempt, both clean on the first try. New
+dissertation section (`sec:excl-sensitivity`, between the D-49 section and
+PSM). One embarrassing catch before this went anywhere: an early draft of
+the section's opening sentence had a thinking-out-loud artefact left in it
+("the \ExtN\ repositories --- wait, not that set; see below ---") --
+rewritten before building. 109/109 claims, build clean, 0 undefined refs.
+
+*Remaining 2 of 6*: MTTR/missing-data imputation sensitivity, Tier-1-only
+AI-adoption timing analysis. Nothing pushed.
+
+**D-52 · MTTR/missing-data imputation sensitivity -- item 5 of 6; neutral
+imputation quantified to actually advantage 16 repositories at the tier level
+(2026-11-01)**
+
+*Context.* PDF p31: "test how this neutral-value decision affects the
+composite score and quartile placement." Section 3.6 already discloses the
+design qualitatively with one worked example (facebook/flow, #11, Elite on
+two imputed dimensions that beat CFR's real-data ceiling); her ask is to
+quantify it across every affected repository, not rely on one case.
+
+*Method.* `scripts/sensitivity_mttr_imputation.py`, read-only. Compares the
+current design (missing dimension -> coalesce to 0.5) against an alternative
+that drops the missing dimension from the mean entirely (each repo's
+composite is the mean of whichever dimensions it actually has). Hit one
+real bug: `pd.qcut(...).map(dict)` on a pandas Categorical column raises
+`TypeError: unsupported operand type(s) for -: 'Categorical' and
+'Categorical'` on subtraction -- fixed by `.astype(str).map(...).astype(int)`
+before arithmetic.
+
+*Result.* 106 repositories have >=1 missing dimension. Of these: 88
+tier-unchanged between the two schemes, 16 (4.7% of the full 341) assigned a
+HIGHER tier under the current design -- a direct, quantified instance of the
+exact concern she raised -- and 2 assigned a LOWER tier, showing the design
+is not uniformly generous; it depends on whether a repo's genuinely-observed
+dimensions are themselves strong or weak. Spearman rho=0.988 between the two
+composite-score versions across the full sample -- very high overall
+agreement, so this isn't a broad distortion, just a real effect for a
+specific minority near a quartile boundary.
+
+*A nuance worth getting right.* facebook/flow itself -- the dissertation's
+own worked example -- is NOT one of the 16. Its tier is Elite under both
+schemes, because its genuinely-observed dimensions (Deploy Frequency, MTTR)
+are strong enough that diluting them with two dimensions pinned at 0.5
+(the current design) actually pulls its own composite DOWN relative to the
+alternative -- the opposite direction from the already-disclosed CFR-ceiling
+tension (which is about one dimension's compressed real-data range, not
+about this repo's overall tier). Wrote the new paragraph (Section 3.6,
+right after the facebook/flow paragraph) explicit about this distinction so
+the two points don't read as contradicting each other.
+
+*Fixes applied.* claims.yaml: 4 new entries (ImputeAffectedN/
+ImputeAdvantagedN/ImputeDisadvantagedN/ImputeSpearmanRho). Caught a colon-
+in-plain-scalar issue proactively this time (grepped for it before running
+gen_claims.py) rather than hitting it at build time -- one statement had
+`advantage a repository": for these 16` which would have broken the YAML
+scanner the same way D-50's two instances did; reworded before the first
+attempt. 113/113 claims, build clean, 0 undefined refs.
+
+*Remaining 1 of 6*: Tier-1-only AI-adoption timing analysis -- the heaviest
+of the six, needs the ITS eligibility/estimation machinery. Nothing pushed.
+
+**D-53 · Tier-1-only AI-adoption timing analysis -- item 6 of 6, the last;
+surfaces a real, previously-undisclosed measurement property affecting every
+causal design in this dissertation (2026-11-01)**
+
+*Context.* PDF p50: "a high-confidence-only timing analysis would strengthen
+the paper." The heaviest of the six -- needs the ITS eligibility/estimation
+machinery (Bernal et al. 2017 segmented regression, repo FE, HC3), not just a
+refit of an existing model. Read the notebook's ITS cells
+(§27, cell 87 + `models/marts/mart_its_dataset.sql`) before writing anything,
+per plan.
+
+*The real finding.* `scripts/detect_ai_signals.py` aggregates per-repo
+`ai_tier` and `ai_adoption_month` as two SEPARATE `MIN()` queries over the
+same `raw.ai_signals` table ("ai_tier = min tier with any match; adoption =
+earliest date") -- neither is derived from the other. So a repository
+classified Tier-1 (it has >=1 high-confidence signal somewhere) can still
+have its recorded adoption MONTH set by an earlier, lower-confidence Tier-2
+signal (only 3 of ~33 signal types are Tier-2: coderabbit_body,
+copilot_body, devin_body). Checked directly: **60 of the 100 Tier-1
+repositories (60%) have exactly this property.** This is a real measurement
+issue inherited identically by the ITS, TWFE, and Callaway-Sant'Anna
+extensions -- all three use the same `ai_adoption_month` field -- not a bug
+specific to any one analysis, and not previously disclosed anywhere in
+either document.
+
+*Method.* `scripts/sensitivity_tier1_its.py`, read-only. Recomputed a
+genuinely Tier-1-only adoption month per repo (earliest Tier-1-tier signal,
+ignoring Tier-2 signals entirely) -- 83 of 100 Tier-1 repos have one
+datable this way (fewer than 100, same file-presence/Commits-API dating gap
+already documented for the 181-vs-179 discrepancy). Reran the exact same
+single-group ITS restricted to repos eligible (>=12 pre, >=12 post) under
+this stricter timing.
+
+*Result.* Eligible N drops from 49 (main analysis, all-tier dates) to 23
+(Tier-1-only dates) -- expected, since the generally-later Tier-1-only dates
+leave less post-adoption window. Deploy Frequency, Change Failure Rate, and
+MTTR all remain non-significant; CFR's point estimate is an order of
+magnitude closer to zero than the main analysis's own marginal result, a
+cleaner null. Lead Time is the one dimension this check changes the
+picture for: the level-change point estimate flips to negative
+($-$2.76h, p=0.8815), the opposite sign from the main single-group ITS's
+own positive estimate, and agreeing with the TWFE/Callaway-Sant'Anna sign
+instead. Added as a fourth data point to "The Lead Time Level-Change: Sign
+Instability Across Designs" (now labeled `sec:lt-sign-instability`) -- on a
+new axis (adoption-timing confidence) distinct from the three already there
+(comparison-group presence). All four estimates remain compatible with a
+true null.
+
+*Fixes applied.* Caught the digit-in-macro-name bug a third time, this time
+proactively before the first build attempt: grepped for `Tier1[A-Za-z]+`
+and found 9 macros (`Tier1DatableN`, `Tier1ItsEligibleN`, etc.) that would
+have broken the same way `\CompositeMean300` and `\GmmK1Bic` did earlier --
+renamed to `TierOne...` before running gen_claims.py at all, so this is the
+first of the four new-analysis sessions with zero build-breaking surprises.
+claims.yaml: 9 new entries. New dissertation section
+(`sec:tier1-timing`, after H5 Adjudication, before RQ5) reporting the
+restricted ITS; new paragraph in the sign-instability section; new
+paragraph in Section 3.4/5.11 (AI Signal Detection) disclosing the 60/100
+mismatch itself, with a forward reference. 120/120 claims, build clean, 0
+undefined refs, 0 new LaTeX errors.
+
+**All 6 of 6 new-analysis items from Dr. Kakoulli's 1st-revision feedback
+are now done** (D-49 through D-53). Nothing pushed; awaiting the user's
+go-ahead to commit.

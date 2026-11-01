@@ -730,6 +730,58 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-11-01** — **All 6 remaining new-analysis items from Dr. Kakoulli's
+  1st-revision feedback now done (D-49 through D-53); nothing committed yet.**
+  User asked "is revision 1 100% resolved?" — it wasn't: a direct count found 6
+  genuinely unresolved new-analysis items (corrected my own earlier "5" count,
+  which had dropped one), plus two real wording skips the earlier subagent pass
+  had missed (dissertation-side AI-validation precision wording; the
+  post-selection-inference caveat not cross-referenced at point of use) — both
+  fixed same-session. Tracked the 6 items in a new dedicated doc,
+  `~/Desktop/Master Dissertation/New Analysis Items.md`, cross-linked from the
+  tracker and Kanban, after the user flagged the Kanban as hard to follow.
+  **D-49** (same day, already logged) recomputed composite/GMM/LASSO/MWU on the
+  original N=300 — composite-score association not robust (p=0.0519 vs 0.0274),
+  everything else robust. This session did the other 5:
+  **D-50** — GMM k=1 baseline (BIC decisively rejects a single population,
+  doesn't contradict weak-Silhouette-separation) + two predictor-exclusion
+  re-runs (DF/has_releases+release_regularity: R² 0.635→0.301; Lead Time/
+  lead_time_cv: R² 0.307→0.095, cleaner H2 refutation).
+  **D-51** — sensitivity excluding the 41 Jan-2023-violating + 22 low-activity
+  repos (60 unique, N=281) — composite-score association not robust for a
+  *third* time (p=0.1362); LASSO selects 18/18 predictors here (vs 10/18 at
+  N=341) because the CV-optimal penalty collapses ~100x, but the same 4
+  predictors remain largest by magnitude — importance is robust, the sparse
+  "10/18" *count* is an artefact of N=341's own CV-chosen alpha.
+  **D-52** — quantified the neutral-0.5 missing-dimension imputation's effect
+  (previously only illustrated via one example, facebook/flow): 16/341 repos
+  (4.7%) get a *higher* quartile tier from the current design than a
+  drop-missing-dimension alternative would give them, 2 get a *lower* tier,
+  rho=0.988 overall. facebook/flow itself is not one of the 16 — written up
+  carefully so this doesn't contradict the existing CFR-ceiling point.
+  **D-53** (the heaviest, and the single most important finding of the whole
+  six) — Tier-1-only AI-adoption timing analysis. `ai_tier` and
+  `ai_adoption_month` turn out to be two *separate* `MIN()` aggregations over
+  the same signal table in `scripts/detect_ai_signals.py`, neither derived from
+  the other — so **60 of 100 Tier-1 repositories have their recorded adoption
+  month set by an earlier, lower-confidence Tier-2 signal**, not their actual
+  first Tier-1 signal. This is inherited identically by the ITS, TWFE, and
+  Callaway-Sant'Anna extensions (all three use the same field) — a genuine,
+  previously-undisclosed measurement property, not a bug in any one analysis.
+  Restricting ITS eligibility to a genuinely-recomputed Tier-1-only timing
+  drops eligible N from 49 to 23; DF/CFR/MTTR stay null (CFR even cleaner);
+  Lead Time's sign flips again (now matching TWFE/CS-DiD), a 4th data point
+  added to the existing sign-instability section on a new axis (timing
+  confidence rather than comparison-group presence).
+  Hit the digit-in-macro-name bug twice more this session (`\GmmK1Bic`,
+  `Tier1DatableN` and 8 siblings) and a colon-in-YAML-plain-scalar parse error
+  three more times — caught the macro-name one proactively (grep before
+  running) for the whole D-53 batch, zero build surprises there. claims.yaml:
+  29 new entries across the 5 sessions. Dissertation now 100+ pages (exact
+  count not re-checked this entry), 120/120 claims verified, build clean, 0
+  undefined refs. Paper untouched this round (none of these 5 affect it).
+  Nothing committed or pushed — awaiting the user's go-ahead.
+
 - **2026-10-31 (b)** — **Supervisor feedback: wording fixes dispatched to 3 parallel
   subagents (all CONFIRMED complete); D-49 sensitivity check (300 vs 341) done directly.**
   User: "Let's start fixing it. I think you can spawn subagents for separate tasks."

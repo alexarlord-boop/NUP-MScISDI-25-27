@@ -1006,6 +1006,37 @@ the pre-fix 4.3\%, but still asymmetric), which is part of why the sample mean
 composite (\CompositeMean) sits below the 0.5 a true equal-weighted mean of four
 $[0,1]$ ranks would center on.
 
+The \texttt{facebook/flow} example above illustrates one specific tension (an
+imputed value beating every real value on a compressed dimension), not the general
+case; a sensitivity check was run to quantify the neutral-imputation design's effect
+on quartile placement across \emph{every} affected repository, directly addressing
+the request to test ``how this neutral-value decision affects the composite score
+and quartile placement'' rather than relying on one worked example. The comparison is
+between the current design (a missing dimension scored as 0.5) and an alternative
+that instead drops the missing dimension from the average entirely, so each
+repository's composite is the mean of whichever dimensions it actually has.
+\ImputeAffectedN\ repositories have at least one missing dimension. Of these, 88 are
+assigned the identical quartile tier under both schemes; \ImputeAdvantagedN\
+(4.7\% of the full sample) are assigned a \emph{higher} tier under the current
+design than under the alternative --- a direct, quantified instance of the concern
+that missing data should not unintentionally advantage a repository, for these 16 it
+does, at the tier-assignment level; and \ImputeDisadvantagedN\ are assigned a
+\emph{lower} tier, showing the current design is not uniformly generous: whether it
+helps or hurts a given repository depends on whether its genuinely-observed
+dimensions are themselves strong or weak. Across the full sample, agreement between
+the two composite-score versions is nonetheless very high (Spearman
+$\rho$\,=\,\ImputeSpearmanRho) --- the imputation choice does not broadly distort the
+sample's overall ranking, even though it does flip the tier for a non-trivial
+minority sitting near a quartile boundary. \texttt{facebook/flow} itself is not one
+of the 16: its tier is Elite under both schemes, because its own genuinely-observed
+dimensions (Deploy Frequency, MTTR) are strong enough on their own that diluting them
+with two dimensions pinned at 0.5 (under the current design) actually pulls its
+composite \emph{down} relative to the alternative --- the opposite direction from the
+CFR-ceiling tension illustrated above, and a reminder that the two phenomena (a
+compressed dimension's ceiling, and a repository's overall tier sensitivity to the
+imputation rule) are related but distinct, and do not always point the same way for
+the same repository.
+
 \section{Statistical Analysis Plan}
 \label{sec:stats-plan}
 
@@ -1577,7 +1608,8 @@ components $k$ by Silhouette coefficient (Table~\ref{tab:gmm}).
     \toprule
     \textbf{k} & \textbf{BIC} & \textbf{Silhouette} \\
     \midrule
-    2 & 1{,}279.8 & \GmmSilhouette \\
+    1 & \GmmKOneBic & n/a (undefined for a single component) \\
+    2 & \GmmKTwoBic & \GmmSilhouette \\
     3 & 1{,}308.6 & 0.034 \\
     4 & 1{,}348.7 & 0.014 \\
     \bottomrule
@@ -1591,7 +1623,17 @@ falls in the same direction, from \GmmSilhouette\ at $k$\,=\,2 to 0.014 at $k$\,
 Silhouette, which measures cluster \emph{separation} directly rather than likelihood
 fit, remains the primary, pre-registered criterion for H3's substantive question (are
 there separate performance tiers?); BIC's agreement here is corroborating rather than
-decisive on its own. The
+decisive on its own. A $k$\,=\,1 baseline (a single undifferentiated population,
+requested as a direct comparison point) is included in the table for completeness:
+its BIC is 1,466.5 points higher than $k$\,=\,2's, so the likelihood-based criterion
+decisively rejects treating the sample as one homogeneous population. This does not
+contradict the weak-separation reading above --- BIC and Silhouette answer different
+questions. BIC asks whether the data are better explained by more than one
+multivariate-normal component (yes, emphatically); Silhouette asks whether the
+components found are cleanly isolated from each other in the original measurement
+space (no, only weakly). Both are true simultaneously: some real structure beyond a
+single population is present, but it does not resolve into sharply separated tiers.
+The
 two-component solution assigns \GmmHigherN\ repositories to a ``Higher'' cluster and
 \GmmLowerN\ to a ``Lower'' cluster, with the following profiles:
 
@@ -1762,9 +1804,25 @@ Table~\ref{tab:per_dim} shows the fit of the per-dimension OLS models.
 \noindent Deploy Frequency is the most predictable dimension ($R^2$\,=\,\DfRsq),
 dominated by the \texttt{has\_releases} indicator ($\hat\beta$\,=\,+0.484,
 $p$\,$<$\,0.001) and release regularity ($\hat\beta$\,=\,$-$0.368, $p$\,$<$\,0.001).
+Re-fitting this model with both predictors excluded (requested directly: a
+sensitivity check without the predictors that directly overlap the outcome's own
+construction) drops $R^2$ to \DfRsqExclReleases\ --- less than half the full-model
+figure, confirming these two predictors account for the majority of DF's apparent
+predictability. The remaining \DfRsqExclReleases\ is still significant
+($F$-test $p\,<\,10^{-17}$) and led by log-Contributors, repository age, lead time
+CV, and external-tracker use, so some genuine, non-circular structure survives the
+exclusion --- but the ``release discipline overwhelmingly predicts tier'' framing
+above should be read as substantially inflated by construction rather than as an
+independently discovered driver.
 Lead Time is moderately predictable ($R^2$\,=\,\LtRsq), driven primarily by lead time
 CV ($\hat\beta$\,=\,+0.072, $p$\,$<$\,0.001) and log-Contributors
-($\hat\beta$\,=\,$-$0.102, $p$\,$<$\,0.01).
+($\hat\beta$\,=\,$-$0.102, $p$\,$<$\,0.01). The same exclusion sensitivity, applied
+to lead time CV, is more severe: $R^2$ collapses to \LtRsqExclCv\ and no remaining
+predictor reaches $p\,<\,0.05$ (closest: PR-volume coefficient of variation,
+$p$\,=\,0.068). Unlike Deploy Frequency, Lead Time retains essentially no genuine
+structural predictability once the self-referential predictor is removed --- a
+stronger, cleaner confirmation of H2's refutation than the full-feature model alone
+showed.
 Change Failure Rate is now genuinely predictable by the 18 features considered
 ($R^2$\,=\,\CfrRsq, up from 0.086 under the exact-match CFR proxy): the omnibus
 $F$-test is clearly significant ($p$\,$<$\,0.001), and --- unlike Deploy Frequency and
@@ -1916,8 +1974,25 @@ to the repository returned no result, decoupling \emph{whether} the file was ado
 is a property of the file-presence detection channel, not a random data gap: any
 Tier-1 signal based on confirming a file's current existence inherits this risk,
 whereas commit-trailer and PR-reviewer signals carry their own timestamp directly.
-A Tier-1-only timing analysis, restricted to the highest-confidence channels, would
-sidestep this specific gap and is noted as a direction for further analysis.
+A Tier-1-only timing analysis, restricted to the highest-confidence channels, was
+run as a direct sensitivity check (Section~\ref{sec:tier1-timing}) and surfaces a
+further, previously-undisclosed property of the adoption-month field itself:
+\texttt{ai\_adoption\_month} is computed as the earliest date across \emph{all}
+matching signals regardless of tier, independently of how \texttt{ai\_tier} itself
+is computed (the highest-confidence tier reached by any signal) --- these are two
+separate aggregations over the same signal table, not one derived from the other.
+Consequently, a repository's recorded adoption month can be set by an earlier,
+lower-confidence Tier-2 signal even when that repository is itself classified
+Tier-1 on the strength of a later, higher-confidence one. Of the \TierOneN\ Tier-1
+repositories, \TierOneMonthMismatchN\ (60\%) have exactly this property: their
+current adoption month predates their actual first Tier-1-tier signal. This is a
+real measurement property of the detection pipeline, not an error in any single
+downstream analysis --- the ITS, TWFE, and Callaway-Sant'Anna extensions all
+inherit it identically, since all three use the same \texttt{ai\_adoption\_month}
+field --- and it is the reason the Tier-1-only timing sensitivity check in
+Section~\ref{sec:tier1-timing} uses a separately-recomputed, genuinely
+Tier-1-only adoption month rather than simply filtering the existing field to
+Tier-1 repositories.
 
 \textbf{Adoption timing.} Of the 179 repositories with a datable adoption signal, 6
 had their first signal before the DORA measurement window, 17 had it within the window
@@ -2089,6 +2164,47 @@ LASSO predictors selected & \LassoNSelectedOrig/18 & 10/18 & Yes (9 of 10 identi
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section{Sensitivity to Entry-Date and Activity Violations}
+\label{sec:excl-sensitivity}
+
+A second, distinct sensitivity check was directly requested: excluding repositories
+that violate the stated entry-date and activity retention criteria (Section~\ref{sec:sample}),
+rather than the sample-extension-as-a-whole check above. This excludes exactly \ExclN\
+repositories: 41 repositories created on or after the sample's January 2023
+availability cutoff (of which only 15 come from the sample extension; the other 26
+are members of the original, approved 300), and separately 22 repositories with
+fewer than five merged pull requests in the primary 2023--2024 window, overlapping
+by 3 repositories. This is a different, smaller, partially-overlapping set from the
+41-repository extension examined above, leaving a 281-repository sensitivity sample.
+
+As with that check, four of five headline results are robust: the composite score's
+distribution is essentially unchanged (mean \CompositeMeanExcl\ vs.\ \CompositeMean\
+at $N$\,=\,341); Deploy Frequency and Change Failure Rate remain Bonferroni-significant
+in the same direction; Lead Time and MTTR remain non-significant; the GMM
+weak-tier-separation finding is essentially unchanged (Silhouette \GmmSilhouetteExcl\
+vs.\ \GmmSilhouette). The composite-score cross-sectional association is, for a
+\emph{third} time, not robust: $p$\,=\,\MwuCompPExcl\ at $N$\,=\,281, further from
+significance than either the full sample ($p$\,=\,\MwuCompP) or the $N$\,=\,300
+sensitivity sample above ($p$\,=\,\MwuCompPOrig). Three independent restrictions of
+the sample now agree this specific finding is fragile, while Deploy Frequency and
+Change Failure Rate are unaffected across all three.
+
+The LASSO result behaves differently here than in the $N$\,=\,300 check, and the
+difference is itself informative. All \LassoNSelectedExcl\ of 18 candidate predictors
+survive regularisation at $N$\,=\,281, rather than the 10 that survive at $N$\,=\,341
+--- not because the model fit degraded (the cross-validation path was checked directly:
+100 candidate $\alpha$ values, a converged fit) but because the cross-validated optimal
+penalty collapses roughly a hundredfold ($\alpha$\,=\,0.00006 vs.\,0.00646 at $N$\,=\,341)
+for this particular 281-repository sample. The four largest-magnitude coefficients are,
+regardless, the same four predictors in the same relative order and sign as the
+full-sample result: \texttt{has\_releases}, \texttt{lead\_time\_cv},
+\texttt{release\_to\_pr\_ratio}, and \texttt{release\_regularity}. Predictor
+\emph{importance} is therefore robust to this exclusion; the precise sparse-selection
+count --- ``10 of 18 survive regularisation,'' stated earlier as if it identified a
+stable structural subset --- is better read as an artefact of exactly which
+regularisation strength the full sample's own cross-validation happens to land on,
+not a finding that should carry independent weight.
 
 \section{Propensity Score Matching}
 \label{sec:psm}
@@ -2671,6 +2787,44 @@ measurement window. The ITS analysis, which uses an extended window through June
 for the \ItsN\ eligible repositories, partially addresses this, but many repositories still
 have relatively short post-adoption time series.
 
+\section{Tier-1-Only Timing Sensitivity}
+\label{sec:tier1-timing}
+
+A high-confidence-only timing analysis was directly requested, to address the
+adoption-month contamination described in Section~\ref{sec:rq4}: \TierOneMonthMismatchN\
+of \TierOneN\ Tier-1 repositories have their recorded adoption month set by an
+earlier, lower-confidence Tier-2 signal rather than their actual first Tier-1 signal.
+A genuinely Tier-1-only adoption month --- the earliest date among Tier-1-tier
+signals specifically, ignoring Tier-2 signals entirely --- was recomputed for every
+repository with one available (\TierOneDatableN\ of the \TierOneN\ Tier-1
+repositories), and the same single-group ITS (Bernal et al.\ 2017 segmented
+regression, repository fixed effects, HC3 standard errors) rerun on the subset
+meeting the pre-registered eligibility threshold under this stricter timing.
+
+Restricting to Tier-1-only timing shrinks the eligible sample from \ItsN\ to
+\TierOneItsEligibleN\ repositories --- fewer, because the generally-later Tier-1-only
+dates leave a shorter post-adoption observation window for many repositories. Deploy
+Frequency ($p$\,=\,\TierOneItsDfP), Change Failure Rate ($p$\,=\,\TierOneItsCfrP),
+and MTTR ($p$\,=\,\TierOneItsMttrP) all remain non-significant, the same qualitative
+conclusion as the main analysis; Change Failure Rate's point estimate
+(\TierOneItsCfrBeta) is, if anything, an order of magnitude closer to zero than the
+main analysis's own marginal result, a cleaner null rather than a different one.
+
+Lead Time is the one dimension where this sensitivity check changes the picture.
+Under Tier-1-only timing the level-change point estimate is \TierOneItsLtBeta\,h
+($p$\,=\,\TierOneItsLtP), the \emph{opposite} sign from the main single-group ITS's
+own positive estimate (\ItsLtLevel\,h), and in the same direction as the
+comparison-group designs (Section~\ref{sec:lt-sign-instability}). This is a fourth
+data point for that sign-instability discussion, and it arrives on a different axis
+than the first three: those concern \emph{whether a comparison group is used at
+all}, while this one concerns \emph{how confidently the adoption date itself is
+measured}, holding the single-group design fixed. That a change in timing
+confidence alone is enough to flip the sign again reinforces the same conclusion
+reached there from a different angle --- none of this dissertation's Lead Time
+point estimates should be read directionally, regardless of which axis of
+specification choice is varied. All four estimates remain compatible with a true
+null; none reaches significance under any specification.
+
 \section{RQ5: Proxy Validity Boundaries}
 \label{sec:rq5}
 
@@ -2884,6 +3038,7 @@ causal-adjacent comparison, regardless of which proxy carries the cleaner
 cross-sectional signal.
 
 \section{The Lead Time Level-Change: Sign Instability Across Designs}
+\label{sec:lt-sign-instability}
 
 The single-group ITS's estimated +34.2-hour Lead Time increase at AI adoption
 ($p$\,=\,\ItsClLtP\ clustered, \ItsLtP\ HC3) initially merited attention even at
@@ -2921,6 +3076,19 @@ illustration: a single-group pre/post design can produce a directionally suggest
 point estimate that designs with an actual comparison group overturn, even while
 none of the three finds a significant effect---precisely the kind of overinterpretation
 risk a reader should be wary of when a study reports only one causal specification.
+
+A fourth design choice produces the same flip on a different axis. Restricting the
+single-group ITS itself to a genuinely Tier-1-only adoption timing
+(Section~\ref{sec:tier1-timing}), holding the comparison-group question fixed (there
+still is none), the Lead Time level change is \TierOneItsLtBeta\,h
+($p$\,=\,\TierOneItsLtP) --- negative, agreeing with the TWFE and Callaway-Sant'Anna
+sign rather than the main ITS's own. The four estimates now span both axes this
+dissertation can vary (comparison group: none/TWFE/Callaway-Sant'Anna; adoption-timing
+confidence: all-tier/Tier-1-only) and agree only that none is significant. No single
+axis of specification choice explains the sign changes on its own, which is itself
+the point: this is not evidence that one specification is right and the others wrong,
+but evidence that the point estimate's sign is simply not stable enough, on any axis
+examined, to support a directional reading.
 
 \section{The Rust Null as Theoretical Information}
 

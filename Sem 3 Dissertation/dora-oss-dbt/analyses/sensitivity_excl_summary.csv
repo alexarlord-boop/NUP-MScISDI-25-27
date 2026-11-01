@@ -1,0 +1,2 @@
+n_excluded,n_remaining,composite_mean,ai_rate_pct,mwu_composite_p,mwu_df_p,mwu_lt_p,mwu_cfr_p,mwu_mttr_p,gmm_n,gmm_silhouette_k2,lasso_alpha,lasso_n_selected
+60,281,0.4498,56.2,0.1362,0.0,0.4754,0.0,0.9845,201,0.147,6e-05,18
