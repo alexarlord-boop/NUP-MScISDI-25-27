@@ -128,6 +128,14 @@ citations:
     verified_via: ACM Digital Library
     notes: none
 
+  - key: he2026cursor
+    status: verified
+    identifier_type: arxiv
+    identifier: "2511.04427"
+    verified_on: "2026-11-07"
+    verified_via: arXiv abstract page (WebFetch); accepted MSR 2026
+    notes: title is the v3/MSR-26 title ("Speed at the Cost of Quality..."); earlier preprint versions used a different working title ("Does AI-Assisted Coding Deliver?")
+
   - key: hilton2016
     status: verified
     identifier_type: doi
@@ -199,6 +207,14 @@ citations:
       being cited for this instead) found by the 2026-10-18 adversarial
       review simulation and independently re-verified via a direct Crossref
       query before being added here.
+
+  - key: song2024copilot
+    status: verified
+    identifier_type: arxiv
+    identifier: "2410.02091"
+    verified_on: "2026-11-07"
+    verified_via: arXiv abstract page (WebFetch)
+    notes: none
 
   - key: sanchez2023
     status: verified

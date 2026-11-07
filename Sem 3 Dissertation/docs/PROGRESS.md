@@ -730,6 +730,26 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-11-07 (b)** — **D-54: closed the last open 1st-revision item (paper
+  novelty-claim literature check) and found a real related-work gap doing
+  it — all 42 of Dr. Kakoulli's comments now substantively closed.** User
+  asked "what's next," then "push forward to CauSE 2027" (deadline
+  2026-11-13, 6 days out). Ran the literature check that had been blocked
+  all session on lack of web access — now available. Confirmed the already-
+  narrowed novelty claim holds (no paper combines a DORA framing with
+  multi-design causal triangulation for AI adoption), but found two directly
+  relevant, uncited 2024/2026 papers doing adjacent causal work (Song/
+  Agarwal/Wen, Copilot DiD+PSM; He et al., Cursor matched-DiD, accepted
+  MSR'26) — both report a similar velocity/quality tension to this paper's
+  own findings, a real completeness gap for a Causal-Methods-in-SE venue
+  whose reviewers likely know this literature. Verified both via WebFetch
+  against their arXiv abstracts before citing (no invented citations); added
+  as `\bibitem`s + `citations.yaml` entries + one positioning sentence in
+  §II. Paper still exactly 8pp (no trim needed), 30/30 citations (was
+  28/28), 0 anonymization FAIL. Remaining open items are all the user's own
+  logistics (semester-3 date, scheduling), not analysis/writing. Nothing
+  committed yet this entry.
+
 - **2026-11-07** — **Code review of the 5 D-49–D-53 sensitivity scripts caught
   a real bug in the single most prominent new finding; corrected before it
   went anywhere further.** User asked to review the already-committed

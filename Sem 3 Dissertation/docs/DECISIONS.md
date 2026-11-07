@@ -3705,3 +3705,46 @@ helper (a maintenance risk for any future formula change, not a current
 bug); and `sensitivity_300_vs_341.py` fits the same k=2 GaussianMixture
 twice (once in the k-sweep loop, once more just for the summary row) --
 wasted compute, not a wrong result.
+
+**D-54 · Closed the one remaining 1st-revision item (paper item 6, novelty
+claim literature check) and found a real related-work gap while doing it
+(2026-11-07)**
+
+*Context.* User asked "what's next" with the CauSE 2027 deadline (2026-11-13)
+6 days out, then "push forward to CauSE 2027." Only one paper-blocking item
+remained open from the 1st revision: PDF comment on the "first to combine..."
+novelty claim ("verify this novelty claim against the latest related work").
+Previously flagged as undone for lack of web access -- this session has it.
+
+*Search.* Several targeted web searches for recent (2024-2026) work on AI
+coding tool adoption, GitHub repository mining, and causal designs (DiD, PSM,
+ITS) for software delivery outcomes. No existing paper combines a DORA-metric
+framing with a multi-design causal chain for AI adoption in OSS -- the
+narrowed novelty claim (from the earlier wording-fix round) holds.
+
+*But found two directly-relevant, uncited papers.* Two repository-level
+causal studies of AI-tool adoption in GitHub, both verified via WebFetch
+against their arXiv abstract pages before citing (no invented citations):
+Song, Agarwal & Wen (arXiv:2410.02091, 2024) use DiD+PSM to find Copilot
+adoption raises contribution volume but also coordination time; He, Miller,
+Agarwal, K\"astner & Vasilescu (arXiv:2511.04427, accepted MSR 2026) use a
+matched-control DiD to find Cursor adoption produces a large but temporary
+velocity gain alongside a lasting complexity rise that slows later delivery
+-- both report a similar velocity/quality or volume/coordination tension to
+this paper's own Lead Time findings, using similar causal machinery (DiD,
+PSM), but neither is cited anywhere, in a submission to a venue
+(CauSE, Causal Methods in SE) whose reviewers are likely to know this exact
+literature. A real completeness gap, not just a novelty-wording technicality.
+
+*Fix.* Added both as `\bibitem`s (`he2026cursor`, `song2024copilot`) and
+`citations.yaml` entries, plus one positioning sentence in \S II right
+before Method, naming the velocity/quality tension both papers report and
+stating explicitly what neither does (DORA framing, multi-design
+triangulation) -- the actual gap this paper fills. Rebuilt: still exactly
+8pp, no trim needed this time. Gates: 30/30 citations (was 28/28), same 4
+pre-existing coincidental number-gate FAILs, 0 anonymization FAIL.
+
+All 42 of Dr. Kakoulli's 1st-revision comments are now substantively closed.
+The only remaining open items are logistics that are the user's own to
+resolve (semester-3 registration date, scheduling the next meeting), not
+analysis or writing. Nothing committed yet.
