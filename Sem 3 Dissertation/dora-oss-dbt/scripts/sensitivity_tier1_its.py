@@ -45,8 +45,14 @@ current_adopt = conn.execute("""
     from raw.repo_metadata where ai_tier = 1
 """).df()
 merged_check = current_adopt.merge(tier1_adopt, on="repo_slug", how="left")
-n_mismatch = int((merged_check["ai_adoption_month"] != merged_check["tier1_month"]).sum())
-print(f"Of {len(current_adopt)} ai_tier=1 repos: {n_mismatch} have a current adoption_month "
+# Restrict the mismatch comparison to repos that actually HAVE a datable Tier-1-only
+# month -- a left-join NaN (no Tier-1-only date at all) is a different, separately-
+# reported category (see Tier1DatableN/n_tier1_datable), not a "mismatch."
+has_both = merged_check["tier1_month"].notna()
+n_mismatch = int((merged_check.loc[has_both, "ai_adoption_month"]
+                   != merged_check.loc[has_both, "tier1_month"]).sum())
+print(f"Of {len(current_adopt)} ai_tier=1 repos, {int(has_both.sum())} have a datable "
+      f"Tier-1-only month; of those, {n_mismatch} have a current adoption_month "
       f"that differs from (predates) their actual earliest Tier-1-only signal")
 
 monthly = conn.execute("select * from int_monthly_dora").df()

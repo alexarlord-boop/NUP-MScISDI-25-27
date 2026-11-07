@@ -730,6 +730,33 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-11-07** — **Code review of the 5 D-49–D-53 sensitivity scripts caught
+  a real bug in the single most prominent new finding; corrected before it
+  went anywhere further.** User asked to review the already-committed
+  sensitivity scripts. Found: `sensitivity_tier1_its.py`'s Tier-1 adoption-
+  date mismatch count (reported as 60/100, 60%, "majority of Tier-1 repos")
+  was inflated by a `NaN != value` comparison bug in a left join — repos
+  with no datable Tier-1-only month at all (a different, already-separately-
+  counted category) were wrongly counted as "mismatches" too. Corrected:
+  **42 of 82** (not 60 of 100) — still a real, large-minority finding, just
+  not a majority. Fixed, re-ran, propagated through claims.yaml (added proper
+  `check:` blocks that were missing before) and the dissertation's one
+  hardcoded "(60%)" literal, rebuilt clean, 122/122 claims. Also checked (and
+  fixed) a second, lower-severity finding in `sensitivity_mttr_imputation.py`
+  — non-deterministic tie-breaking that could in principle disagree with the
+  real pipeline's tier assignment at quartile boundaries — switched to using
+  the actual committed `performance_tier` as ground truth; re-ran and
+  confirmed every number was already correct regardless (106/88/16/2,
+  rho=0.988 unchanged). Two more findings (SQL formula duplicated across 3
+  scripts, a redundant GMM refit) are style/efficiency only, not acted on.
+  Side discovery while verifying: `react-component/tooltip` has a genuine
+  Tier-1 AI signal in `raw.ai_signals` that was never propagated to
+  `raw.repo_metadata.ai_tier` — a stale aggregation in the main pipeline,
+  not in any sensitivity script. Not fixed (would need writing to the shared
+  warehouse); flagged as a small follow-up, likely immaterial (1 of 341
+  repos) to any headline conclusion. Nothing committed yet — correction is
+  in the working tree, awaiting the user's go-ahead.
+
 - **2026-11-01** — **All 6 remaining new-analysis items from Dr. Kakoulli's
   1st-revision feedback now done (D-49 through D-53); nothing committed yet.**
   User asked "is revision 1 100% resolved?" — it wasn't: a direct count found 6

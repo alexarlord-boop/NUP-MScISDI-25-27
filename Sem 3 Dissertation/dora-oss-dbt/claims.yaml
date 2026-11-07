@@ -1584,14 +1584,16 @@ claims:
   - id: tier1_datable_n
     macro: TierOneDatableN
     value: "83"
-    statement: Repositories with a datable Tier-1-only adoption month (earliest Tier-1-tier signal specifically, ignoring Tier-2 signals entirely) -- fewer than TierOneN (100) because some Tier-1-classified repos' only Tier-1 signal lacks a usable date, the same file-presence/Commits-API gap already documented for the 181-vs-179 discrepancy.
-    source: scripts/sensitivity_tier1_its.py.
+    statement: Repositories with a datable Tier-1-only adoption month (earliest Tier-1-tier signal specifically, ignoring Tier-2 signals entirely) -- fewer than TierOneN (100) because some Tier-1-classified repos' only Tier-1 signal lacks a usable date, the same file-presence/Commits-API gap already documented for the 181-vs-179 discrepancy. One of these 83 (react-component/tooltip) is not itself classified ai_tier=1 in raw.repo_metadata -- a stale aggregation in the main pipeline (its Tier-1 signal in raw.ai_signals was apparently never propagated to repo_metadata), flagged separately as a small follow-up item, not corrected here since it would mean writing to the shared warehouse.
+    source: analyses/sensitivity_tier1_its_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_tier1_its_summary.csv, col: n_tier1_datable}
 
   - id: tier1_month_mismatch_n
     macro: TierOneMonthMismatchN
-    value: "60"
-    statement: Of the 100 Tier-1-classified repositories, 60 have a CURRENT adoption_month (used throughout the ITS, TWFE, and Callaway-Sant'Anna analyses) that is earlier than their actual first Tier-1-tier signal -- meaning the timing used for the majority of Tier-1 repos reflects an earlier, lower-confidence Tier-2 signal, not the high-confidence detection its tier label implies. A real, previously-undisclosed measurement property, not a bug in any single analysis.
-    source: scripts/sensitivity_tier1_its.py.
+    value: "42"
+    statement: Of the 100 Tier-1-classified repositories, 82 have a datable Tier-1-only month (TierOneDatableN minus the one orphaned react-component/tooltip case above); of those 82, 42 have a CURRENT adoption_month (used throughout the ITS, TWFE, and Callaway-Sant'Anna analyses) that is earlier than their actual first Tier-1-tier signal -- meaning the timing used for a large minority of Tier-1 repos reflects an earlier, lower-confidence Tier-2 signal, not the high-confidence detection its tier label implies. A real, previously-undisclosed measurement property, not a bug in any single analysis. (Corrected 2026-11-07 from an initial 60/100 -- the first version compared against a left-join NaN for the 17-18 repos with no datable Tier-1-only month at all, which pandas' != treats as "different" rather than "not comparable," inflating the count. The restricted, correct comparison only considers repos that actually have a Tier-1-only date to compare against.)
+    source: analyses/sensitivity_tier1_its_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_tier1_its_summary.csv, col: n_tier1_vs_current_month_mismatch}
 
   - id: tier1_its_eligible_n
     macro: TierOneItsEligibleN

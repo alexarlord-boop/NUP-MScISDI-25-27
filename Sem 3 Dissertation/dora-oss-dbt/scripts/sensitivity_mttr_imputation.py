@@ -58,6 +58,18 @@ current = conn.execute("""
 current["composite_current"] = current[["df_rank", "lt_rank", "cfr_rank", "mttr_rank"]].mean(axis=1)
 current["n_missing"] = current[["lt_rank_raw", "cfr_rank_raw", "mttr_rank_raw"]].isna().sum(axis=1)
 
+# Use the ACTUAL committed performance_tier for the current design rather than
+# recomputing it via qcut: mart_performance_index.sql breaks composite_score ties
+# with `order by composite_score, repo_slug` (the deterministic D-21 tiebreaker),
+# and this script's own population is especially tie-prone (many repos share an
+# imputed 0.5 on one or more dimensions) -- recomputing tier assignment here without
+# that same tie-break risks disagreeing with the real pipeline at quartile boundaries.
+committed_tier = conn.execute(
+    "select repo_slug, performance_tier from mart_performance_index"
+).df()
+current = current.merge(committed_tier, on="repo_slug", how="left")
+current = current.rename(columns={"performance_tier": "tier_current"})
+
 # ── Alternative design: drop missing dims from the mean (dynamic average) ──────
 dim_cols_raw = {"df_rank": current["df_rank"], "lt_rank": current["lt_rank_raw"],
                 "cfr_rank": current["cfr_rank_raw"], "mttr_rank": current["mttr_rank_raw"]}
@@ -65,18 +77,26 @@ dims_df = pd.DataFrame(dim_cols_raw)
 current["composite_alt"] = dims_df.mean(axis=1, skipna=True)  # df_rank never null
 
 
-def assign_tier(s):
-    ranks = s.rank(pct=False, method="first")
-    q = pd.qcut(s.rank(method="first"), 4, labels=["Low", "Medium", "High", "Elite"])
-    return q
+def assign_tier_ntile4(df, score_col):
+    """Replicates SQL's `ntile(4) over (order by {score_col}, repo_slug)` exactly,
+    including its handling of N not divisible by 4 (the first `N % 4` groups get
+    one extra row) -- matching mart_performance_index.sql's own deterministic
+    repo_slug tiebreak, rather than pandas' qcut (which breaks ties by row order)."""
+    order = df.sort_values([score_col, "repo_slug"], kind="stable").index
+    n = len(order)
+    base, remainder = divmod(n, 4)
+    sizes = [base + 1 if g < remainder else base for g in range(4)]
+    labels = []
+    for g, size in enumerate(sizes):
+        labels.extend([["Low", "Medium", "High", "Elite"][g]] * size)
+    return pd.Series(labels, index=order).reindex(df.index)
 
 
-current["tier_current"] = assign_tier(current["composite_current"])
-current["tier_alt"] = assign_tier(current["composite_alt"])
+current["tier_alt"] = assign_tier_ntile4(current, "composite_alt")
 
 TIER_ORDER = {"Low": 0, "Medium": 1, "High": 2, "Elite": 3}
-current["tier_current_n"] = current["tier_current"].astype(str).map(TIER_ORDER).astype(int)
-current["tier_alt_n"] = current["tier_alt"].astype(str).map(TIER_ORDER).astype(int)
+current["tier_current_n"] = current["tier_current"].map(TIER_ORDER).astype(int)
+current["tier_alt_n"] = current["tier_alt"].map(TIER_ORDER).astype(int)
 current["tier_delta"] = current["tier_current_n"] - current["tier_alt_n"]
 
 n_missing_any = int((current["n_missing"] > 0).sum())

@@ -3648,3 +3648,60 @@ undefined refs, 0 new LaTeX errors.
 **All 6 of 6 new-analysis items from Dr. Kakoulli's 1st-revision feedback
 are now done** (D-49 through D-53). Nothing pushed; awaiting the user's
 go-ahead to commit.
+
+**Correction to D-53 · the 60/100 headline figure was wrong, caught by a
+code review requested after the fact (2026-11-07)**
+
+User asked for a `/code-review` of the 5 sensitivity scripts (D-49/50/51/52/53)
+after the D-50-D-53 commit had already landed. It found a real bug in
+`scripts/sensitivity_tier1_its.py`'s mismatch count: the left-join comparison
+`merged_check["ai_adoption_month"] != merged_check["tier1_month"]` has no
+`.isna()` guard, and pandas' `!=` treats a value compared against `NaN` as
+"different" rather than "not comparable." The 17-18 Tier-1 repos with no
+datable Tier-1-only month at all (left-join NaN, a separate category --
+TierOneDatableN already accounts for this) were therefore wrongly counted as
+"mismatches" alongside genuine ones, inflating 60/100 (60%) into looking like
+a majority-of-Tier-1-repos finding.
+
+*Fix.* Restricted the comparison to only the 82 repos that actually have a
+datable Tier-1-only month (`has_both = merged_check["tier1_month"].notna()`).
+Corrected result: **42 of 82** (not 60 of 100) -- still a large minority with
+contaminated timing, still worth disclosing, but "large minority," not
+"majority." claims.yaml's `tier1_month_mismatch_n` (42, was 60) and
+`tier1_datable_n` (83, unchanged, now with a proper `check:` against the
+summary CSV it lacked before) updated with a correction note in the
+statement text; dissertation's one hardcoded "(60\%)" literal corrected to
+"(42\%)" (the other two \TierOneMonthMismatchN usages are pure macro
+references, auto-corrected by the value change). 122/122 claims, build clean.
+
+*Side finding, not fixed.* While verifying, found that `react-component/
+tooltip` has a genuine Tier-1 signal with a datable month in `raw.ai_signals`,
+but `raw.repo_metadata.ai_tier`/`ai_adoption_month` were never updated to
+reflect it (still NULL) -- a stale aggregation in the main pipeline
+(`scripts/detect_ai_signals.py`'s per-repo UPDATE step), not a bug in this
+sensitivity script. This means `AiReposN` (181) may be undercounted by at
+least this one repo. Not corrected here -- it would mean writing to the
+shared warehouse, which needs the user's go-ahead, and the likely impact
+(1 repo out of 341) is immaterial to any headline conclusion. Flagged as a
+small follow-up item.
+
+*Also checked, confirmed not a bug.* The same code review flagged
+`scripts/sensitivity_mttr_imputation.py`'s original `assign_tier()` for
+breaking composite-score ties by pandas row order instead of the
+deterministic `repo_slug` tiebreak `mart_performance_index.sql` actually
+uses (D-21). Real risk in principle (this script's own population is
+unusually tie-prone), but not realized in practice here: switched
+`tier_current` to the actual committed `performance_tier` (ground truth,
+removing the risk entirely) and gave `tier_alt` a proper
+`order by composite_score, repo_slug`-equivalent tiebreak; re-ran, and every
+number (106/88/16/2, rho=0.988, facebook/flow Elite/Elite) came out
+identical to before the fix. The original finding was correct; it just
+wasn't provably robust until now.
+
+*Not acted on (style/efficiency, not correctness).* Two more findings from
+the same review, left as-is: the `mart_performance_index` percent_rank/
+coalesce/ntile formula is hand-copied into 3 separate scripts with no shared
+helper (a maintenance risk for any future formula change, not a current
+bug); and `sensitivity_300_vs_341.py` fits the same k=2 GaussianMixture
+twice (once in the k-sweep loop, once more just for the summary row) --
+wasted compute, not a wrong result.
