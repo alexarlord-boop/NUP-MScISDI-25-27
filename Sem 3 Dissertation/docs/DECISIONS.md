@@ -3844,3 +3844,56 @@ denominator reconciliation, `react-component/tooltip` fix, GMM \S5.4 text
 contradiction, GMM observation-order sensitivity, N=300-labeled figures,
 replication-package PII/version-pinning checks -- all tracked in `Revision 2
 Board.md`.
+
+**D-56 · The ITS slope coefficient was never checked for significance -- it
+should have been, and one dimension is significant (2026-11-14)**
+
+*Context.* User asked for a simulated "what would Dr. Kakoulli catch" review of
+the CauSE paper before submitting without her sign-off (she is away until
+2026-11-16). While checking D-55's deferred slope-SE-convention item, found
+that the main ITS model's `beta3` (slope) coefficient has NO registered
+standard error or p-value anywhere in this repository -- `analyses/
+its_clustered_se.csv` only ever captured `beta2` (level). The abstract and
+several Results/Discussion passages in both documents assert "no significant
+level or slope change on any DORA dimension," a claim that had literally never
+been checked for its slope half.
+
+*Method.* `scripts/compute_its_slope_significance.py` (new) re-runs the
+identical within-repository-demeaned OLS already in
+`dora_explorer.ipynb` §27, adding HC3 and repository-clustered SE/p for
+`beta3`, writing `analyses/its_slope_significance.csv`.
+
+*Finding.* Change Failure Rate's slope change IS significant under the primary
+clustered specification: $p$=0.0001, surviving even a combined 8-test
+(4 outcomes × level+slope) Bonferroni threshold of 0.05/8=0.00625. Deployment
+Frequency (p=0.0006) and MTTR (p=0.0428) are nominally significant under naive
+HC3 SEs but NOT under clustered SEs (p=0.237, 0.270) -- a clean illustration of
+why clustered SEs are the primary specification: HC3 understates
+within-repository serial correlation and would have produced two false
+"discoveries." Lead Time's slope is ns under either (p=0.151 HC3, 0.425
+clustered). Notable: this is the *second* independent subset of the data
+(after the Tier-1-only sensitivity, D-53) where a CFR slope-change signal
+appears -- a recurring thread, not an isolated artefact, though CFR's known
+construct limitations (zero for most repository-months) mean this is reported
+as a signal for future investigation, not confirmed evidence of a causal
+mechanism.
+
+*Fixes applied.* Registered 8 new claims.yaml macros (`ItsAlphaAdjSlope`,
+`ItsSlopeCfrP`/`ItsSlopeCfrHcP`, `ItsSlopeDfP`/`ItsSlopeDfHcP`, `ItsSlopeLtP`,
+`ItsSlopeMttrP`/`ItsSlopeMttrHcP`) with `check:` blocks against the new CSV.
+Corrected the blanket "no significant level or slope change" claim everywhere
+it appeared asserting a false null: paper abstract, paper Results (`\S`IV-B
+and Conclusion), dissertation English abstract, dissertation Greek abstract
+(hand-typed, no macro possible there), dissertation Results (Figure caption +
+prose), dissertation Discussion (`\S`6.4-equivalent), dissertation Introduction
+summary. Each rewritten to separate the (genuinely null) level-change claim
+from the (one nominal exception) slope-change claim, with the CFR construct-
+validity caveat attached.
+
+*Result.* Paper: rebuilt, still exactly 8pp, 0 undefined refs, 129/129 claims,
+anon-gate 0 FAIL, citation-gate 30/30, number-gate back to the 3 baseline
+pre-existing FAILs (no new ones after registering the 2 literal HC3 values
+that first appeared). Dissertation: rebuilt, 98pp (unchanged), 129/129 claims,
+0 undefined refs. Both documents now make a claim about the ITS slope that
+is actually backed by a registered, checkable number -- closing a real gap
+in the project's own provenance discipline, not just a wording problem.

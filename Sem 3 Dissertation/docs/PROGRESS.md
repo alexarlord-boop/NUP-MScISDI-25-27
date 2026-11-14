@@ -730,6 +730,25 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-11-14 (c)** — **D-56: found a real, previously-unchecked finding --
+  CFR's ITS slope change is significant (p=0.0001 clustered) -- while doing
+  a simulated supervisor-review before submitting without her sign-off.**
+  User asked for a "what would Dr. Kakoulli catch" simulation given she's
+  away until the 16th. Caught, honestly: `beta3` (slope) has no registered
+  SE/p-value anywhere in the repo -- the "no significant level or slope
+  change on any dimension" claim in the abstract had never actually been
+  checked for slope. Re-ran the exact same regression already in the
+  notebook (new `compute_its_slope_significance.py`) and found CFR's slope
+  survives even an 8-test Bonferroni correction; DF/MTTR are nominal only
+  under HC3, not clustered (validates clustered-as-primary empirically).
+  User chose the "complex path" (disclose + reason about it) over a quick
+  wording patch, given 1 hour available. Registered 8 new claims.yaml
+  macros with real provenance, corrected the false blanket-null claim in
+  ~7 locations across both documents (incl. an independent instance in the
+  Greek abstract). Both documents rebuilt clean: paper still 8pp/129 claims/
+  0 undefined, dissertation 98pp/129 claims/0 undefined. Full detail: D-56
+  in DECISIONS.md.
+
 - **2026-11-14** — **D-55: fixed the CauSE-paper-blocking items from Dr.
   Kakoulli's 2nd-revision email, deadline still open per user.** New feedback
   email (6 numbered groups) decomposed into `Master Dissertation/Revision 2/`

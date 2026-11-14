@@ -92,8 +92,15 @@ Frequency association. The full extended panel comprises
 \ItsObsN repository-months. A pre-registered
 interrupted time series analysis, estimated on the subset of \ItsN repositories with
 $\geq$12 months pre- and post-adoption (\ItsEligibleObsN repository-months), finds no
-significant level or slope change on \emph{any} DORA dimension
-at adoption, including Deployment Frequency and Change Failure Rate. Lead Time shows a
+significant \emph{level} change on any DORA dimension at adoption, including
+Deployment Frequency and Change Failure Rate. The slope (post-adoption trend) is a
+different story for one dimension: Change Failure Rate's slope change is significant
+under the clustered specification ($p$\,=\,\ItsSlopeCfrP, surviving an 8-test
+Bonferroni correction across all level and slope estimates at $\alpha$\,=\,\ItsAlphaAdjSlope),
+while Deployment Frequency and MTTR's slopes are nominal only under naive HC3 SEs
+($p$\,=\,\ItsSlopeDfHcP, \ItsSlopeMttrHcP) and lose significance once clustering accounts for
+within-repository serial correlation ($p$\,=\,\ItsSlopeDfP, \ItsSlopeMttrP) ---
+itself evidence for why clustered SEs are the primary specification. Lead Time shows a
 positive, non-significant level shift
 (\ItsLtLevel\,h, 95\%~CI \ItsLtCi, $p$\,=\,\ItsClLtP, repository-clustered SEs;
 HC3 $p$\,=\,\ItsLtP)---directionally opposite to
@@ -117,10 +124,13 @@ heterogeneity-robust re-estimation on the identical panel agrees with the TWFE o
 of four dimensions---including Lead Time's reversed sign---but finds one nominal,
 non-Bonferroni-surviving Change Failure Rate effect ($p$\,=\,\CsDidCfrP), joining rather
 than resolving a nominal CFR signal that recurs across the cross-sectional and matched
-comparisons as well. Across all three causal designs---observational specifications
-run on overlapping panels under different identifying assumptions, not independent
-experiments---no statistically robust effect was detected under any evaluated
-specification; small effects remain possible. The within-repository designs are
+comparisons as well, and most strongly in the single-group ITS's own Change Failure
+Rate \emph{slope} ($p$\,=\,\ItsSlopeCfrP, Bonferroni-surviving; Section~IV-B). Across
+all three causal designs---observational specifications run on overlapping panels
+under different identifying assumptions, not independent experiments---no
+statistically robust \emph{level}-change effect was detected under any evaluated
+specification, and only this one slope estimate survives correction; small effects
+remain possible beyond it. The within-repository designs are
 adequately powered to demonstrate that
 methodological point while remaining underpowered for the substantive question of
 whether small AI-adoption effects exist on delivery performance; we report both
@@ -385,11 +395,21 @@ findings rather than an independent effect.
 
 The event study (\EventStudyN repositories) finds no significant pre/post change
 (LT $\Delta$\,=\,$-$50.7\,h, $p$\,=\,0.893; releases $\Delta$\,=\,$-$0.21/month,
-$p$\,=\,0.794). The ITS estimates (Table~\ref{tab:its}, Fig.~\ref{fig:its}) are null
-on all four dimensions --- consistent with CFR, the one dimension whose matched
-cross-sectional association only nominally survived confounder control above
-(uncorrected under one test, and not significant at all under a stricter paired
-test). Lead Time shows the most informative pattern: a positive
+$p$\,=\,0.794). The ITS \emph{level}-change estimates (Table~\ref{tab:its},
+Fig.~\ref{fig:its}) are null on all four dimensions. The \emph{slope} (post-adoption
+trend) is not: Change Failure Rate's slope change is significant under the primary
+clustered specification ($p$\,=\,\ItsSlopeCfrP, surviving a combined 8-test
+Bonferroni threshold of \ItsAlphaAdjSlope across all level and slope estimates) ---
+the one genuine departure from null in this analysis, and directionally consistent
+with CFR, the one dimension whose matched cross-sectional association only nominally
+survived confounder control above (uncorrected under one test, and not significant at
+all under a stricter paired test). Given CFR's known construct limitations (zero for
+most repository-months; Threats to Validity below), we report this as a signal
+warranting further investigation rather than confirmed evidence of a developing
+causal mechanism. Deployment Frequency and MTTR's slopes are nominal only under naive
+HC3 SEs ($p$\,=\,\ItsSlopeDfHcP, \ItsSlopeMttrHcP) and lose significance once clustered SEs account for
+within-repository serial correlation ($p$\,=\,\ItsSlopeDfP, \ItsSlopeMttrP). Lead Time
+shows the most informative level-change pattern: a positive
 level shift of \ItsLtLevel\,h (95\%~CI \ItsLtCi, $p$\,=\,\ItsClLtP,
 repository-clustered SEs, the primary specification; HC3 $p$\,=\,\ItsLtP)---review
 cycles \emph{lengthening} at adoption---with a small negative slope suggesting
@@ -669,17 +689,20 @@ Frequency, worse Change Failure Rate --- of which matching on observable confoun
 attenuates Deployment Frequency to non-significance and leaves only a nominal,
 test-dependent Change Failure Rate gap, itself not significant under a stricter
 paired test. Three causal designs of increasing robustness then find no
-statistically robust effect on any dimension: a single-group ITS; a two-way fixed-effects extension against the full
+statistically robust \emph{level}-change effect on any dimension: a single-group ITS; a two-way fixed-effects extension against the full
 panel's never-treated repositories, closing the ITS's missing-comparison-group
 limitation; and a Callaway-Sant'Anna heterogeneity-robust re-estimation on the same
 panel, closing the TWFE's residual exposure to staggered-treatment bias. The two
 comparison-group designs agree with each other, not with the single-group ITS, on the
 sign of its (non-significant) Lead Time estimate, so no single point estimate should
-be read directionally; no statistically robust effect was detected under any of the
-designs applied here---with one partial exception, a nominal, non-Bonferroni-surviving
-Change Failure Rate effect under Callaway-Sant'Anna that joins rather than resolves
-the matched comparison's own already-nominal CFR signal---and small effects remain
-possible on every other dimension. The gap between the
+be read directionally. One estimate across all designs does survive correction: the
+single-group ITS's own Change Failure Rate \emph{slope} change ($p$\,=\,\ItsSlopeCfrP,
+clustered, Bonferroni-surviving), which joins rather than resolves the matched
+comparison's and Callaway-Sant'Anna's own already-nominal CFR signals---a recurring
+thread across every design applied here, strongest in this one slope estimate, that
+we flag for future work rather than treat as confirmed given CFR's known construct
+limitations. No other level or slope effect was statistically robust under any
+design; small effects remain possible on every other dimension. The gap between the
 cross-sectional and causal answers, and the sign instability between the single-group
 and comparison-group designs, is itself
 the paper's central result: for AI coding tools in OSS, matching on observables is

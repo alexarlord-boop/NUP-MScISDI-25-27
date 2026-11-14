@@ -944,9 +944,81 @@ claims:
   - id: its_cluster_min_p
     macro: ItsMinClP
     value: "0.1518"
-    statement: Smallest clustered (cluster=repo_slug) p-value among the four main ITS outcomes (Lead Time) -- remains well above both the uncorrected 0.05 and the Bonferroni-adjusted 0.0125 threshold.
+    statement: Smallest clustered (cluster=repo_slug) p-value among the four main ITS outcomes' LEVEL change (Lead Time) -- remains well above both the uncorrected 0.05 and the Bonferroni-adjusted 0.0125 threshold.
     source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
     check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Lead Time}, col: p_cl}
+
+  # 2026-11-14 (supervisor-simulated review caught a real gap): beta3 (the
+  # SLOPE term) is computed in the same notebook cell that produces b2 above
+  # but its p-value was never printed, saved, or registered anywhere -- the
+  # abstract's "no significant level OR SLOPE change on any dimension" claim
+  # had never actually been checked for the slope half. Re-ran the identical
+  # regression (scripts/compute_its_slope_significance.py) adding HC3 +
+  # clustered SE/p for beta3. Finding: Change Failure Rate's slope change IS
+  # significant under the primary clustered spec (p=0.0001), surviving even
+  # a combined 8-test (4 outcomes x level+slope) Bonferroni threshold of
+  # 0.00625 -- the abstract's blanket null claim was incorrect. Notably, this
+  # is the SECOND independent subset of the data (after the Tier-1-only
+  # sensitivity) where a CFR slope-change signal appears. DF and MTTR's
+  # slope changes are nominally significant under naive HC3 (p=0.0006 and
+  # 0.0428) but NOT under clustered SEs (p=0.237, 0.270) -- itself a clean
+  # illustration of why clustered SEs are the primary specification: HC3
+  # understates serial correlation and would have reported two false
+  # "discoveries" clustering correctly rules out.
+  - id: its_slope_alpha_adj
+    macro: ItsAlphaAdjSlope
+    value: "0.00625"
+    statement: Bonferroni-adjusted alpha across all 8 ITS significance tests (4 outcomes x level+slope), 0.05/8 -- the correction that should have applied once slope tests were actually run. CFR's clustered slope p-value survives this threshold; nothing else does.
+    source: analyses/dora_explorer.ipynb (§27); analyses/its_slope_significance.csv.
+
+  - id: its_slope_cfr_p_cl
+    macro: ItsSlopeCfrP
+    value: "0.0001"
+    statement: Change Failure Rate's ITS slope-change (beta3) p-value, clustered by repo_slug (primary spec) -- SIGNIFICANT, survives Bonferroni correction across all 8 tests. The one genuine departure from "no effect" in the main ITS analysis.
+    source: analyses/its_slope_significance.csv (scripts/compute_its_slope_significance.py).
+    check: {type: row_value, file: analyses/its_slope_significance.csv, where: {label: Change Failure Rate}, col: p_cl_b3}
+
+  - id: its_slope_cfr_p_hc3
+    macro: ItsSlopeCfrHcP
+    value: "0.0006"
+    statement: Change Failure Rate's ITS slope-change (beta3) p-value, HC3 (secondary) -- also significant, for direct comparison against the clustered value above.
+    source: analyses/its_slope_significance.csv (scripts/compute_its_slope_significance.py).
+    check: {type: row_value, file: analyses/its_slope_significance.csv, where: {label: Change Failure Rate}, col: p_hc3_b3}
+
+  - id: its_slope_df_p_cl
+    macro: ItsSlopeDfP
+    value: "0.2370"
+    statement: Deployment Frequency's ITS slope-change (beta3) p-value, clustered -- not significant. (HC3 alone, 0.0006, would have wrongly flagged this as significant -- clustering correctly identifies it as a within-repository-serial-correlation artefact.)
+    source: analyses/its_slope_significance.csv (scripts/compute_its_slope_significance.py).
+    check: {type: row_value, file: analyses/its_slope_significance.csv, where: {label: Deployment Frequency}, col: p_cl_b3}
+
+  - id: its_slope_lt_p_cl
+    macro: ItsSlopeLtP
+    value: "0.4249"
+    statement: Lead Time's ITS slope-change (beta3) p-value, clustered -- not significant under either specification.
+    source: analyses/its_slope_significance.csv (scripts/compute_its_slope_significance.py).
+    check: {type: row_value, file: analyses/its_slope_significance.csv, where: {label: Lead Time}, col: p_cl_b3}
+
+  - id: its_slope_mttr_p_cl
+    macro: ItsSlopeMttrP
+    value: "0.2698"
+    statement: MTTR's ITS slope-change (beta3) p-value, clustered -- not significant. (HC3 alone, 0.0428, would have wrongly flagged this as significant.)
+    source: analyses/its_slope_significance.csv (scripts/compute_its_slope_significance.py).
+    check: {type: row_value, file: analyses/its_slope_significance.csv, where: {label: MTTR}, col: p_cl_b3}
+
+  - id: its_slope_df_p_hc3
+    macro: ItsSlopeDfHcP
+    value: "0.0006"
+    statement: Deployment Frequency's ITS slope-change (beta3) p-value, HC3 -- nominally significant under naive SEs but not clustered (ItsSlopeDfP, 0.2370); cited for direct comparison.
+    source: analyses/its_slope_significance.csv (scripts/compute_its_slope_significance.py).
+    check: {type: row_value, file: analyses/its_slope_significance.csv, where: {label: Deployment Frequency}, col: p_hc3_b3}
+
+  - id: its_slope_mttr_p_hc3
+    macro: ItsSlopeMttrHcP
+    value: "0.0428"
+    statement: MTTR's ITS slope-change (beta3) p-value, HC3 -- nominally significant under naive SEs but not clustered (ItsSlopeMttrP, 0.2698); cited for direct comparison.
+    source: analyses/its_slope_significance.csv (scripts/compute_its_slope_significance.py).
+    check: {type: row_value, file: analyses/its_slope_significance.csv, where: {label: MTTR}, col: p_hc3_b3}
 
   # 2026-10-31 (supervisor review round 1): per-outcome clustered p-values for
   # all four ITS dimensions, registered individually so the clustered

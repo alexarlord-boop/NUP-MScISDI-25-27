@@ -237,8 +237,13 @@ non-significance except a nominal, uncorrected Change Failure Rate gap
 \noindent
 An Interrupted Time Series (ITS) analysis on \ItsN repositories meeting the
 pre-registered eligibility threshold ($\geq$12~months pre/post-adoption,
-$n$\,=\,{\ItsN}\,>\,30) found no significant level or slope change on any DORA dimension
-at AI adoption; Lead Time showed
+$n$\,=\,{\ItsN}\,>\,30) found no significant \emph{level} change on any DORA dimension
+at AI adoption. The \emph{slope} (post-adoption trend) is an exception for one
+dimension: Change Failure Rate's slope change is significant under the clustered
+specification ($p$\,=\,\ItsSlopeCfrP, Bonferroni-surviving across all 8 level and
+slope tests), though Deployment Frequency and MTTR's slopes are nominal only under
+naive HC3 SEs and lose significance once clustering is applied -- itself supporting
+clustered SEs as the primary specification. Lead Time showed
 a positive but non-significant level-shift ($\hat\beta_2$\,=\,{\ItsLtLevel}\,h,
 95\%~CI\,\ItsLtCi, $p$\,=\,\ItsClLtP\ clustered, \ItsLtP\ HC3). Placebo and threshold-sensitivity
 tests support the null not being a design artefact. Because the ITS has no comparison
@@ -311,8 +316,9 @@ $p$\,$<$\,0,0001) και στη σύνθετη απόδοση, και σημαν
 \noindent
 Η ανάλυση Ανακοπτόμενης Χρονοσειράς (\textlatin{ITS}) σε 49 αποθετήρια που πληρούσαν το
 προεγγεγραμμένο κριτήριο επιλεξιμότητας ($\geq$12 μήνες πριν και μετά την υιοθέτηση)
-δεν βρήκε σημαντική αλλαγή επιπέδου ή κλίσης σε καμία από τις τέσσερις διαστάσεις
-\textlatin{DORA}. Ο Χρόνος Προπορείας παρουσίασε θετική αλλά μη σημαντική μεταβολή επιπέδου
+δεν βρήκε σημαντική αλλαγή επιπέδου σε καμία από τις τέσσερις διαστάσεις
+\textlatin{DORA}. Εξαίρεση αποτελεί η κλίση του \textlatin{Change Failure Rate}, η οποία
+είναι σημαντική υπό την κύρια προσέγγιση (\textlatin{clustered}, $p$\,=\,0,0001). Ο Χρόνος Προπορείας παρουσίασε θετική αλλά μη σημαντική μεταβολή επιπέδου
 ($\hat\beta_2$\,=\,+34,2 ώρες, $p$\,=\,0,1518 \textlatin{clustered}, 0,079 \textlatin{HC3}). Δοκιμές
 τυχαιοποίησης \textlatin{placebo} ($N$\,=\,500) και ανάλυση ευαισθησίας επιβεβαίωσαν ότι το
 μηδενικό αποτέλεσμα δεν είναι τεχνητό. Επειδή η \textlatin{ITS} δεν διαθέτει ομάδα ελέγχου,
@@ -524,7 +530,8 @@ This dissertation makes four contributions:
     performance: a cross-sectional association (higher Deployment Frequency, worse
     Change Failure Rate) only nominally survives confounder control, while a
     within-repository causal estimate over a median 15-month post-adoption window
-    finds no significant effect on any of the four DORA dimensions---a dissociation
+    finds no significant level-change effect on any of the four DORA dimensions (one
+    slope-change exception, Change Failure Rate, discussed in Chapter~5)---a dissociation
     that stands in contrast to vendor productivity claims and contributes a grounded
     empirical counterpoint to the emerging literature.
 \end{enumerate}
@@ -2491,14 +2498,24 @@ eligible repositories enter the ITS estimation sample below.
   \includegraphics[width=\textwidth]{analyses/its_panel_results.png}
   \caption{ITS segmented regression results for each DORA dimension ($N$\,=\,\ItsN\
     repositories). Dashed vertical line marks the adoption month. No dimension shows a
-    statistically significant level or slope change at $p$\,<\,0.05.}
+    statistically significant level change at $p$\,<\,0.05 (clustered SE); Change
+    Failure Rate's slope change is the one exception (\S\ref{sec:its}).}
   \label{fig:its_panel}
 \end{figure}
 
-\noindent All four outcomes are null at the 5\% significance level (Figure~\ref{fig:its_panel}),
-including Deploy Frequency and Change Failure Rate, the two dimensions whose matched
-cross-sectional differences only nominally survived propensity score matching (\S\ref{sec:psm};
-Table~\ref{tab:psm_outcomes}). Deploy Frequency's point estimate is not merely
+\noindent All four outcomes' \emph{level} changes are null at the 5\% significance
+level (Figure~\ref{fig:its_panel}), including Deploy Frequency and Change Failure
+Rate, the two dimensions whose matched cross-sectional differences only nominally
+survived propensity score matching (\S\ref{sec:psm}; Table~\ref{tab:psm_outcomes}).
+Change Failure Rate's \emph{slope} change is the exception: significant under the
+primary clustered specification ($p$\,=\,\ItsSlopeCfrP, surviving an 8-test Bonferroni
+threshold of \ItsAlphaAdjSlope across all level and slope estimates), though
+Deployment Frequency and MTTR's slopes are nominal only under naive HC3 SEs
+($p$\,=\,\ItsSlopeDfHcP, \ItsSlopeMttrHcP) and lose significance once clustering
+accounts for within-repository serial correlation ($p$\,=\,\ItsSlopeDfP,
+\ItsSlopeMttrP). Given CFR's known construct limitations (zero for most
+repository-months; \S\ref{sec:limitations}), this is reported as a signal warranting
+further investigation, not confirmed evidence of a developing causal mechanism. Deploy Frequency's point estimate is not merely
 non-significant, it runs \emph{opposite} in sign to the matched finding
 ($\hat\beta_2$\,=\,$-$1.628 rel/mo, 95\% CI \ItsDfCi, stable at $-$1.129 under
 the $\geq$6-month threshold sensitivity below) --- stronger evidence against the matched
@@ -2956,8 +2973,9 @@ conservative, matched-pairs-appropriate paired test the Rosenbaum analysis uses,
 of the four matched outcomes, including CFR, are significant at zero assumed hidden
 bias. Consistent with this, the ITS analysis
 (\S\ref{sec:its}), which additionally exploits each
-repository's own pre-adoption trend, finds no significant level or slope change on
-either dimension --- while still able to detect effects as small as
+repository's own pre-adoption trend, finds no significant \emph{level} change on
+either dimension (CFR's \emph{slope} change is a reported exception, significant
+under the clustered specification -- \S\ref{sec:its}) --- while still able to detect effects as small as
 \ItsMdeDMin--\ItsMdeDMax\ SD across the four outcomes (\S\ref{sec:limitations} gives
 the native-unit figures) --- and for Deploy Frequency specifically, the ITS point
 estimate runs
