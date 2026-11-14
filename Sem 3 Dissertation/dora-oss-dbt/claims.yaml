@@ -859,9 +859,9 @@ claims:
 
   - id: its_lt_ci
     macro: ItsLtCi
-    value: "[$-$3.9, +72.4]"
-    statement: 95% CI for ITS Lead Time level change. Was [$-$3.1, +98.1] pre-D-30.
-    source: analyses/dora_explorer.ipynb (ITS section, §27).
+    value: "[$-$12.6, +81.0]"
+    statement: 95% CI for ITS Lead Time level change, repository-clustered SE (the stated primary specification) -- was computed from the HC3 SE instead ([$-$3.9, +72.4]) until Dr. Kakoulli's 2nd-revision review caught it (2026-11-14). Was [$-$3.1, +98.1] pre-D-30, [$-$3.9, +72.4] HC3-based pre-D-55.
+    source: analyses/its_clustered_se.csv (ci_cl_lo/ci_cl_hi, via scripts/compute_its_clustered_ci.py).
 
   - id: its_lt_p
     macro: ItsLtP
@@ -995,6 +995,29 @@ claims:
     statement: Lead Time's main ITS regression standard error clustered by repo_slug (hours) -- larger than HC3, confirming within-repository serial correlation was a real, previously-unaddressed feature of the panel; does not change the significance conclusion.
     source: analyses/dora_explorer.ipynb (§27d); analyses/its_clustered_se.csv.
     check: {type: row_value, file: analyses/its_clustered_se.csv, where: {label: Lead Time}, col: se_cl}
+
+  # 2026-11-14 (2nd-revision review): DF/CFR/MTTR's Table~tab:its 95% CIs were
+  # hand-typed literals computed from the HC3 SE, never updated when clustered
+  # became primary (same bug Dr. Kakoulli caught on Lead Time's ItsLtCi above,
+  # just not yet given a macro at all for these three). Registered properly now
+  # instead of re-typing corrected literals -- see compute_its_clustered_ci.py.
+  - id: its_cl_df_ci
+    macro: ItsDfCi
+    value: "[$-$5.55, +2.29]"
+    statement: 95% CI for ITS Deployment Frequency level change, repository-clustered SE -- was a hand-typed HC3-based literal ([$-$4.552, +1.295]) with no macro/provenance at all until this fix.
+    source: analyses/its_clustered_se.csv (ci_cl_lo/ci_cl_hi, via scripts/compute_its_clustered_ci.py).
+
+  - id: its_cl_cfr_ci
+    macro: ItsCfrCi
+    value: "[$-$0.011, +0.015]"
+    statement: 95% CI for ITS Change Failure Rate level change, repository-clustered SE -- was a hand-typed HC3-based literal ([$-$0.019, +0.023]) with no macro/provenance at all until this fix.
+    source: analyses/its_clustered_se.csv (ci_cl_lo/ci_cl_hi, via scripts/compute_its_clustered_ci.py).
+
+  - id: its_cl_mttr_ci
+    macro: ItsMttrCi
+    value: "[$-$1511.2, +1858.8]"
+    statement: 95% CI for ITS MTTR level change, repository-clustered SE -- was a hand-typed HC3-based literal ([$-$1152.3, +1499.9]) with no macro/provenance at all until this fix.
+    source: analyses/its_clustered_se.csv (ci_cl_lo/ci_cl_hi, via scripts/compute_its_clustered_ci.py).
 
   - id: its_mde_d_min
     macro: ItsMdeDMin
@@ -1303,8 +1326,9 @@ claims:
   # the pre- or post-D-18 non-null MTTR rate on manual re-derivation — using
   # this single consistent table for all three removes the ambiguity).
   - id: lt_min_prs
-    value: ">=600 merged PRs (met by 32% of sample, 109/341)"
-    statement: Minimum activity for reliable LT estimation. Was "45% of sample" pre-D-18.
+    macro: LtMinPrsPct
+    value: "32\\% of sample, 109/341"
+    statement: Minimum activity for reliable LT estimation. Was "45% of sample" pre-D-18 -- the paper's main.tex had no macro here and was still hand-typing the stale pre-D-18 "45%" figure until Dr. Kakoulli's 2nd-revision review caught the dissertation/paper mismatch (2026-11-14); now macro'd in both documents so this can't drift again.
     source: analyses/dora_explorer.ipynb (proxy stability, RQ5); rq5_proxy_stability.png.
 
   - id: mttr_coverage
@@ -1313,8 +1337,9 @@ claims:
     source: analyses/dora_explorer.ipynb (proxy stability, RQ5).
 
   - id: df_coverage
-    value: "69% (234/341)"
-    statement: Repositories meeting >=5 releases for reliable DF. Was 77% pre-D-18.
+    macro: DfCoveragePct
+    value: "69\\% (234/341)"
+    statement: Repositories meeting >=5 releases for reliable DF. Was 77% pre-D-18 -- same stale-literal issue as lt_min_prs above; the paper's main.tex was still hand-typing the pre-D-18 "77%" figure. Now macro'd.
     source: analyses/dora_explorer.ipynb (proxy stability, RQ5).
 
   # ── Tag-based DF sensitivity (RQ5, task from 2026-08-16, added 2026-09-06) ──

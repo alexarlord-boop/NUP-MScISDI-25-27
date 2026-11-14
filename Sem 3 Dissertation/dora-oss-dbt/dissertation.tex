@@ -2475,10 +2475,10 @@ eligible repositories enter the ITS estimation sample below.
     \toprule
     \textbf{Dimension} & \textbf{$\hat\beta_2$ (level)} & \textbf{95\% CI} & \textbf{$\hat\beta_3$ (slope)} & \textbf{p (clustered)} & \textbf{p (HC3)} & \textbf{Sig.} \\
     \midrule
-    Deploy Freq (rel/mo)  & $-$1.628 & [$-$4.552, +1.295] & $-$0.140 & \ItsClDfP & 0.275 & ns \\
+    Deploy Freq (rel/mo)  & $-$1.628 & \ItsDfCi & $-$0.140 & \ItsClDfP & 0.275 & ns \\
     Lead Time (h)         & \ItsLtLevel  & \ItsLtCi    & $-$1.584 & \ItsClLtP & \ItsLtP & ns \\
-    Change Failure Rate   & \ItsCfrLevel & [$-$0.019, +0.023] & +0.002   & \ItsClCfrP & \ItsCfrP & ns \\
-    MTTR (h)              & +173.8 & [$-$1152.3, +1499.9]   & +91.98   & \ItsClMttrP & 0.797 & ns \\
+    Change Failure Rate   & \ItsCfrLevel & \ItsCfrCi & +0.002   & \ItsClCfrP & \ItsCfrP & ns \\
+    MTTR (h)              & +173.8 & \ItsMttrCi   & +91.98   & \ItsClMttrP & 0.797 & ns \\
     \bottomrule
     \multicolumn{7}{l}{\footnotesize $\hat\beta_2$: estimated level change at adoption (positive = metric worsens for LT, CFR, MTTR).}\\
     \multicolumn{7}{l}{\footnotesize $\hat\beta_3$: monthly slope change post-adoption. ns: non-significant at $p$\,=\,0.05 under either specification.}\\
@@ -2500,7 +2500,7 @@ including Deploy Frequency and Change Failure Rate, the two dimensions whose mat
 cross-sectional differences only nominally survived propensity score matching (\S\ref{sec:psm};
 Table~\ref{tab:psm_outcomes}). Deploy Frequency's point estimate is not merely
 non-significant, it runs \emph{opposite} in sign to the matched finding
-($\hat\beta_2$\,=\,$-$1.628 rel/mo, 95\% CI [$-$4.552, +1.295], stable at $-$1.129 under
+($\hat\beta_2$\,=\,$-$1.628 rel/mo, 95\% CI \ItsDfCi, stable at $-$1.129 under
 the $\geq$6-month threshold sensitivity below) --- stronger evidence against the matched
 association reflecting a true causal effect than a same-signed null would have been.
 Lead Time shows the

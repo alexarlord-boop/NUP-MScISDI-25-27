@@ -80,14 +80,15 @@ language ecosystems, and detect AI tool adoption through \AiChannelsN observable
 channels (configuration files, reviewer bots, commit co-authorship trailers),
 identifying \AiReposN adopting repositories (\AiRatePct\%). Cross-sectionally, AI-signal
 repositories score significantly \emph{higher} on composite delivery performance
-($p$\,=\,\MwuCompP) and Deployment Frequency ($p$\,=\,\MwuDfP), and significantly
+($p$\,=\,\MwuCompP, nominal only, not Bonferroni-significant) and Deployment Frequency
+($p$\,=\,\MwuDfP), and significantly
 \emph{worse} on Change Failure Rate ($p$\,=\,\MwuCfrP, Bonferroni-significant).
 Propensity score matching on structural confounders (\PsmPairsN pairs) attenuates the
 composite, Lead Time, and Deployment Frequency ($p$\,=\,\PsmDfP) differences to
 non-significance; only the Change Failure Rate gap ($p$\,=\,\PsmCfrP) persists at
 $p<0.05$ uncorrected (not surviving Bonferroni correction, and not significant under
-a stricter paired test) --- observable confounders explain away the Deployment
-Frequency association entirely. The full extended panel comprises
+a stricter paired test) --- observable confounders fully attenuate the Deployment
+Frequency association. The full extended panel comprises
 \ItsObsN repository-months. A pre-registered
 interrupted time series analysis, estimated on the subset of \ItsN repositories with
 $\geq$12 months pre- and post-adoption (\ItsEligibleObsN repository-months), finds no
@@ -105,8 +106,8 @@ median---and \ItsMdeCfrNative\ (a fraction) for Change Failure Rate, so a true e
 smaller than this would go undetected regardless of the null reported here.
 Matching on observable confounders is not a reliable substitute
 for a design that also accounts for each repository's own pre-adoption trend---even the
-one association that nominally survives matching disappears entirely once we control
-for trend. Because the ITS has no comparison group, we additionally fit a two-way
+one association that nominally survives matching is no longer significant once we
+control for trend. Because the ITS has no comparison group, we additionally fit a two-way
 fixed-effects difference-in-differences model against the full \TwfeN-repository panel's
 \TwfeNeverTreatedN never-treated repositories: it likewise finds no significant effect on
 any dimension and reverses the sign of the ITS's own Lead Time and Change Failure Rate
@@ -254,10 +255,13 @@ Per repository-month: \textbf{DF} = GitHub Releases published;
 \textbf{MTTR} = median time-to-close of bug-labelled issues. A composite score
 averages the four percentile ranks. Anchor validation against four flagship
 repositories (angular, kubernetes, tensorflow, vscode) reproduced expert-expected
-orderings and exposed a construct boundary: vscode publishes no GitHub Releases, so
-release-mediated DF is blind to its true deployment cadence. Proxy stability analysis
-established minimum-activity thresholds ($\geq$600 merged PRs for LT, met by 45\% of
-the sample; $\geq$5 releases for DF, met by 77\%; MTTR structurally missing for 30\%).
+orderings; vscode (\AnchorVscodeReleases\ releases in the primary window) confirms the
+proxy is release-sensitive rather than release-blind, though release-mediated DF still
+construct-bounds projects that deploy without GitHub Releases entirely (e.g.\ via
+package-manager publishing or continuous deployment). Proxy stability analysis
+established minimum-activity thresholds ($\geq$600 merged PRs for LT, met by
+\LtMinPrsPct; $\geq$5 releases for DF, met by \DfCoveragePct; MTTR structurally
+missing for 30\%).
 
 \subsection{AI Adoption Detection}
 
@@ -348,10 +352,13 @@ Sun--Abraham~\cite{sunabraham2021} as an independent cross-check here.
 \subsection{Matched Comparison: Most Associations Attenuate, CFR Nominal Only}
 
 Cross-sectionally, AI-signal repositories score significantly \emph{higher} on
-composite delivery performance ($r_{rb}$\,=\,\MwuCompR, $p$\,=\,\MwuCompP) and
-Deployment Frequency ($r_{rb}$\,=\,\MwuDfR, $p$\,=\,\MwuDfP), and significantly
-\emph{worse} on CFR ($r_{rb}$\,=\,\MwuCfrR, $p$\,=\,\MwuCfrP; both Bonferroni
-survivors), with no difference on Lead Time or MTTR ($p$\,=\,\MwuMttrP). AI tools
+composite delivery performance ($r_{rb}$\,=\,\MwuCompR, $p$\,=\,\MwuCompP, nominal
+at the unadjusted 0.05 level only --- not significant under the Bonferroni
+threshold stated above, and the least robust of all cross-sectional findings to
+sample composition, below) and Deployment Frequency ($r_{rb}$\,=\,\MwuDfR, $p$\,=\,\MwuDfP,
+Bonferroni survivor), and significantly \emph{worse} on CFR ($r_{rb}$\,=\,\MwuCfrR,
+$p$\,=\,\MwuCfrP, also a Bonferroni survivor), with no difference on Lead Time or
+MTTR ($p$\,=\,\MwuMttrP). AI tools
 are disproportionately adopted by large, high-velocity projects
 ($r$(AI, log-contributors)\,=\,+0.421), which mechanically both file more releases
 and expose more failures, a plausible confound for both effects. Consistent with
@@ -408,10 +415,10 @@ both.}
 \toprule
 \textbf{Outcome} & \textbf{$\hat\beta_2$} & \textbf{95\% CI} & \textbf{$\hat\beta_3$} & \textbf{p (cl.)} & \textbf{p (HC3)} \\
 \midrule
-DF (rel/mo) & $-$1.628 & [$-$4.552, +1.295] & $-$0.140 & \ItsClDfP & 0.275 \\
+DF (rel/mo) & $-$1.628 & \ItsDfCi & $-$0.140 & \ItsClDfP & 0.275 \\
 LT (h)      & \ItsLtLevel & \ItsLtCi & $-$1.584 & \ItsClLtP & \ItsLtP \\
-CFR         & \ItsCfrLevel & [$-$0.019, +0.023] & +0.002 & \ItsClCfrP & \ItsCfrP \\
-MTTR (h)    & +173.8 & [$-$1152.3, +1499.9] & +91.98 & \ItsClMttrP & 0.797 \\
+CFR         & \ItsCfrLevel & \ItsCfrCi & +0.002 & \ItsClCfrP & \ItsCfrP \\
+MTTR (h)    & +173.8 & \ItsMttrCi & +91.98 & \ItsClMttrP & 0.797 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -608,8 +615,9 @@ choice and a within-subject or panel design, risk reporting a real-looking but
 non-causal or test-dependent association.
 
 \textbf{Threats to validity.} \emph{Construct:} proxies measure release-mediated
-delivery; projects deploying outside GitHub Releases (e.g., vscode) are invisible to
-DF, and CFR depends on hotfix-labelling discipline. \emph{Internal:} the
+delivery; projects deploying outside GitHub Releases are invisible to DF
+(\TagDfBlindN\ sample repositories show genuine tag-based versioning activity despite
+zero recorded releases), and CFR depends on hotfix-labelling discipline. \emph{Internal:} the
 observability gap (detected \AiRatePct\% vs.\ $\sim$62\% self-reported
 use~\cite{stackoverflow2024}) biases the treatment group toward artefact-producing
 adopters --- and this is not merely hypothetical: 41 sample repositories were
@@ -624,7 +632,7 @@ would need only modest hidden bias to become significant in the direction the
 cross-sectional comparison suggests ($\Gamma^{*}$\,=\,\GammaDfBetter\ for DF,
 \GammaCfrWorse\ for CFR),
 which is consistent with, not contrary to, selection on an unmeasured trajectory
-variable as the explanation the ITS result then rules out causally. Lead Time and the
+variable as the explanation the ITS result then weighs against, without ruling it out. Lead Time and the
 composite score remain the sturdiest matched
 nulls, requiring $\Gamma\geq1.60$ in either direction to overturn. \emph{External:}
 results generalise to active, release-using OSS repositories, not to enterprise
@@ -658,10 +666,10 @@ proxy pipeline with a multi-design causal analysis chain to ask whether AI codin
 assistant adoption changes DORA delivery metrics in open source. Cross-sectional
 comparisons find real-looking associations --- higher Deployment
 Frequency, worse Change Failure Rate --- of which matching on observable confounders
-explains away Deployment Frequency entirely and leaves only a nominal, test-dependent
-Change Failure Rate gap, itself not significant under a stricter paired test. Three
-causal designs of increasing robustness then find essentially no effect on any
-dimension: a single-group ITS; a two-way fixed-effects extension against the full
+attenuates Deployment Frequency to non-significance and leaves only a nominal,
+test-dependent Change Failure Rate gap, itself not significant under a stricter
+paired test. Three causal designs of increasing robustness then find no
+statistically robust effect on any dimension: a single-group ITS; a two-way fixed-effects extension against the full
 panel's never-treated repositories, closing the ITS's missing-comparison-group
 limitation; and a Callaway-Sant'Anna heterogeneity-robust re-estimation on the same
 panel, closing the TWFE's residual exposure to staggered-treatment bias. The two

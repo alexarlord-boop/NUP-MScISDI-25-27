@@ -3748,3 +3748,83 @@ All 42 of Dr. Kakoulli's 1st-revision comments are now substantively closed.
 The only remaining open items are logistics that are the user's own to
 resolve (semester-3 registration date, scheduling the next meeting), not
 analysis or writing. Nothing committed yet.
+
+**D-55 · 2nd-revision paper fixes: clustered-SE CIs, stale percentages, vscode
+claim, overclaiming language (2026-11-14)**
+
+*Context.* Dr. Kakoulli's 2nd-revision email (reviewing the package sent in
+D-54) raised 6 numbered groups of issues. Decomposed and tracked in the
+Obsidian vault (`Revision 2/2nd Revision 14.11.2026.md` + `Revision 2
+Board.md`; `Revision 1/` now holds the closed 1st-revision material). User
+directive: fix only what blocks the CauSE *paper* submission, skip
+`react-component/tooltip` (dissertation-only, requires a warehouse write,
+explicitly deferred), move fast -- deadline pressure.
+
+*Confirmed scope.* Checked each claim against the repo before touching
+anything. Her Tier-1-timing and GMM-ordering points (feedback groups 2-3) do
+not apply to the paper at all -- `main.tex` has no Tier-1/GMM content,
+confirmed by grep. The abstract already correctly leads with the clustered
+p-value (her "0.079 principal result" complaint was about the dissertation
+abstract specifically, not re-checked this round per the paper-only scope).
+
+*Fixes applied (paper + the identical shared-table bug in the dissertation).*
+1. **Table I / Table 5.2 confidence intervals were HC3-based for all four ITS
+   outcomes, not just Lead Time** -- confirmed by recomputing `b2 +/-
+   1.96*se_cl` from the already-verified `its_clustered_se.csv`
+   (`scripts/compute_its_clustered_ci.py`, new, writes `ci_cl_lo`/`ci_cl_hi`
+   columns back to that CSV). Her exact Lead Time check ([-12.6,+81.0])
+   matched. Registered 3 new claims.yaml macros (`ItsDfCi`, `ItsCfrCi`,
+   `ItsMttrCi` -- DF/CFR/MTTR had no CI macro at all before, just hardcoded
+   table literals) and corrected `ItsLtCi`'s stale value. Wired into both
+   `main.tex` Table I and `dissertation.tex` Table 5.2 + its one prose
+   duplicate. (First attempt added `check:` blocks against these bracket-
+   formatted values -- `check_thesis.py`'s `numeric()` parser can't handle
+   `[$-$X, +Y]` strings, crashed with a TypeError. Removed the check: blocks,
+   matching the pre-existing `ItsLtCi` entry's own pattern of no automated
+   check on a display-only bracket value; provenance is still the `source:`
+   line.)
+2. **vscode releases claim, paper only.** `main.tex` still said "vscode
+   publishes no GitHub Releases" -- stale; dissertation already corrected
+   this via `\AnchorVscodeReleases` (63 releases). Reworded the anchor-
+   validation sentence to use the macro, and separately found a SECOND stale
+   vscode mention (Threats to Validity, "projects deploying outside GitHub
+   Releases (e.g., vscode)") that would now be a false example -- replaced
+   with `\TagDfBlindN` (26 sample repos, genuine tag-based versioning with
+   zero recorded releases), a real, already-verified in-sample count instead
+   of a now-wrong named example.
+3. **Activity-threshold percentages, paper only, root cause found.**
+   `main.tex` said LT threshold met by "45%" and DF threshold met by "77%" --
+   both are the literal pre-D-18 values, already superseded in claims.yaml's
+   own history notes (current: 32%/109/341 for LT, 69%/234/341 for DF) and
+   already correct in the dissertation. The paper was never updated when D-18
+   fixed these. Registered `LtMinPrsPct`/`DfCoveragePct` macros (neither
+   existed before -- these were hand-typed in both documents, which is
+   exactly how they drifted) and wired them into `main.tex`.
+4. **Composite-score Bonferroni framing, paper only.** Dissertation already
+   states the composite association (p=0.0274) is "significant uncorrected
+   but not Bonferroni-significant"; paper stated the alpha but not this
+   explicit framing. Added it at both the abstract and first Results mention,
+   given the new N=300-vs-341 finding makes this more load-bearing than
+   before.
+5. **Overclaiming language, both documents (via shared prose, mostly
+   paper-side).** Her suggested framing: estimates are sensitive to design/
+   operationalization/comparison group; data don't support a delivery-
+   performance improvement from AI adoption. Softened 3 instances of
+   "explains away ... entirely" / "disappears entirely" / "rules out
+   causally" to attenuation/non-significance framing that doesn't overclaim
+   a causal exclusion.
+
+*Result.* Paper: still exactly 8pp, 0 undefined refs/citations. Gates:
+anon-gate 0 FAIL (11 WARN, all source-only), citation-gate 30/30, number-gate
+3 FAIL (down from the usual 4 -- the CFR CI literal that's gone is one of the
+old pre-existing coincidental matches), remaining 2 pre-existing
+(Fortune 100, SMD 0.13) plus the Bonferroni-alpha one. Dissertation:
+rebuilt clean, 98pp (unchanged), claims 122/122 (unchanged -- the 5 new
+registry entries have no automated `check:`, consistent with the others'
+existing pattern for non-CSV-checkable display values). Not done this round
+(deferred per explicit user instruction, dissertation-only, doesn't block
+paper submission): Tier-1 slope-change clustered-SE re-run, 82-vs-83
+denominator reconciliation, `react-component/tooltip` fix, GMM \S5.4 text
+contradiction, GMM observation-order sensitivity, N=300-labeled figures,
+replication-package PII/version-pinning checks -- all tracked in `Revision 2
+Board.md`.

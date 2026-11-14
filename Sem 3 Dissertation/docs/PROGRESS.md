@@ -730,6 +730,50 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-11-14** — **D-55: fixed the CauSE-paper-blocking items from Dr.
+  Kakoulli's 2nd-revision email, deadline still open per user.** New feedback
+  email (6 numbered groups) decomposed into `Master Dissertation/Revision 2/`
+  (new Obsidian folder; `Revision 1/` now holds the closed prior round).
+  User: skip `react-component/tooltip` fix (not paper-blocking), move fast.
+  Confirmed scope by checking each claim against the repo first: Tier-1/GMM
+  groups don't apply to the paper at all (no such content in main.tex).
+  Fixed: all 4 Table I confidence intervals were HC3-based despite clustered
+  being primary (not just Lead Time as she illustrated -- all four, in both
+  documents); registered 3 missing CI macros + corrected the stale one via a
+  new `compute_its_clustered_ci.py` derivation script. Paper's vscode claim
+  was stale (dissertation already fixed it) and had a second, now-false
+  vscode mention elsewhere -- replaced with a real verified count. LT/DF
+  activity-threshold percentages in the paper were the literal pre-D-18
+  values, already superseded everywhere else -- root-caused and fixed, two
+  new macros added so this can't drift again. Added the dissertation's
+  existing Bonferroni nominal-significance framing to the paper's composite-
+  score mention. Softened 3 overclaiming phrases ("explains away ...
+  entirely", "rules out causally") per her suggested framing. Paper: still
+  8pp, 0/undefined, gates clean (30/30 citations, 0 anon FAIL, number-gate
+  down to 3 pre-existing FAILs from 4). Dissertation rebuilt clean too (98pp,
+  122/122) since the CI bug was shared. Full detail: D-55 in DECISIONS.md.
+  Deferred (dissertation-only, tracked in `Revision 2 Board.md`): Tier-1
+  slope-change re-run, 82-vs-83 denominator fix, tooltip pipeline bug, GMM
+  \S5.4 contradiction + ordering sensitivity, N=300 figures, replication-
+  package PII/version checks.
+
+- **2026-11-08** — **Sent the 2nd-revision response package to Dr. Kakoulli;
+  confirmed CauSE 2027's actual submission portal.** Committed the attributed
+  paper copy + `supervisor-update-2026-11/` response package (6edfb25, pushed).
+  User then asked "do we publish now?" — clarified this meant submitting to
+  CauSE 2027, not git. Re-ran all three paper gates clean: anon-gate 0 FAIL
+  (11 WARN, all source-only/inactive-branch, informational), citation-gate
+  30/30, number-gate same 4 pre-existing coincidental FAILs (Fortune 100,
+  Bonferroni 0.010, SMD 0.13, CFR CI bound — unchanged across many prior
+  rounds per DECISIONS.md). Paper confirmed submission-ready: 8pp,
+  `\attributedfalse` active. Web-searched the live CauSE 2027 CFP (not
+  previously recorded anywhere in the repo) and confirmed: submission system
+  is HotCRP at **https://icse2027-cause.hotcrp.com/**, deadline **13 Nov 2026
+  AoE** (matches HARNESS_PLAN.md's prior estimate), full paper 8pp including
+  refs, double-anonymous review, notification 11 Dec 2026, camera-ready 29
+  Jan 2027, workshop April 2027 (ICSE 2027, Dublin). Submission account/
+  upload itself is the user's action, not automatable from here.
+
 - **2026-11-07 (b)** — **D-54: closed the last open 1st-revision item (paper
   novelty-claim literature check) and found a real related-work gap doing
   it — all 42 of Dr. Kakoulli's comments now substantively closed.** User
