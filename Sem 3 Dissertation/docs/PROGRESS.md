@@ -730,6 +730,12 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-11-14 (d)** — **CauSE 2027 paper submitted** (HotCRP, sole author,
+  given the deadline and Dr. Kakoulli's unavailability until 2026-11-16).
+  Co-authorship for her discussed but not applied without explicit consent --
+  tracked as an open item to resolve with her directly, author list is
+  editable in HotCRP before the deadline closes if she agrees in time.
+
 - **2026-11-14 (c)** — **D-56: found a real, previously-unchecked finding --
   CFR's ITS slope change is significant (p=0.0001 clustered) -- while doing
   a simulated supervisor-review before submitting without her sign-off.**
