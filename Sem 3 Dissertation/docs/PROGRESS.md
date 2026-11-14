@@ -757,6 +757,16 @@ opinions on conflict.
   \S5.4 contradiction + ordering sensitivity, N=300 figures, replication-
   package PII/version checks.
 
+  **Same-day follow-up: closed the 2 items left open above, honestly.** (a)
+  Dissertation English abstract had the exact HC3-only bug she described --
+  fixed, plus found and fixed the identical bug independently in the Greek
+  abstract (hand-typed, no macro). (b) Slope-change SE check was NOT a quick
+  fix on investigation -- beta3 has no registered SE/p-value at all anywhere
+  in this repo, only beta2 was ever extracted; the "ns" slope claim in the
+  main ITS table footnote is unverified prose. Did not mark this done --
+  moved to the deferred backlog instead (new analysis required, not a text
+  fix). Dissertation rebuilt clean: 98pp, 122/122 claims.
+
 - **2026-11-08** — **Sent the 2nd-revision response package to Dr. Kakoulli;
   confirmed CauSE 2027's actual submission portal.** Committed the attributed
   paper copy + `supervisor-update-2026-11/` response package (6edfb25, pushed).

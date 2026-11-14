@@ -3814,6 +3814,22 @@ abstract specifically, not re-checked this round per the paper-only scope).
    causally" to attenuation/non-significance framing that doesn't overclaim
    a causal exclusion.
 
+*Follow-up (same day).* Closed the 2 items left open above. (a) The dissertation's
+English abstract had the exact bug she described -- `\ItsLtP` (HC3, 0.079) shown
+alone as the Lead Time result, no clustered p at all; fixed to show both, matching
+the body text's existing pattern. Found the identical bug independently in the Greek
+abstract too (hand-typed comma-decimal literal, no macro possible there per the
+babel hard constraint) -- fixed with `\textlatin{clustered}`/`\textlatin{HC3}`
+labels. (b) The slope-change SE-convention check turned out not to be a quick fix:
+`beta3` (the slope coefficient) has no registered standard error or p-value anywhere
+in `claims.yaml`/`its_clustered_se.csv` -- only `beta2` (level) was ever extracted.
+The main ITS table's "ns ... under either specification" footnote asserts slope
+non-significance in prose with nothing checkable behind it. Did not fake-close this;
+moved it to the deferred backlog (Obsidian `Revision 2 Board.md` \S2) since closing it
+for real means re-opening the ITS notebook to extract `beta3`'s own SE, which is new
+analysis, not documentation. Dissertation rebuilt clean after the abstract fixes:
+98pp (unchanged), 122/122 claims.
+
 *Result.* Paper: still exactly 8pp, 0 undefined refs/citations. Gates:
 anon-gate 0 FAIL (11 WARN, all source-only), citation-gate 30/30, number-gate
 3 FAIL (down from the usual 4 -- the CFR CI literal that's gone is one of the
