@@ -730,6 +730,31 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-11-19** — **Dr. Kakoulli responded to D-56 (CFR slope finding) +
+  separately proposed a journal publication track.** Response 1 (D-56
+  follow-up): finding confirmed correct (she independently re-verified the
+  p-value herself again), but explicit instruction not to touch the already-
+  submitted paper outside the conference's own revision process. Flagged 4
+  real presentation gaps, all verified against the repo: the paper's own
+  Figure 1 caption (`main.tex:449-450`) still asserts the old "no significant
+  level or slope change" claim -- a second instance I'd missed in D-56 (fixed
+  the dissertation's, not this one); the shared PNG
+  (`analyses/its_panel_results.png`) has a deeper bug where the slope
+  subplot's significance coloring uses the LEVEL p-value, not slope's own;
+  Table I doesn't report the slope's own CI/significance, text-only; the
+  attributed PDF copy is stale (predates D-56). None fixed yet -- queued,
+  not actioned, per her explicit "don't touch the submission" instruction
+  (the attributed-copy refresh is the one safe exception, not yet done
+  either). Her two methodological asks (alternative-timing robustness,
+  comparison-group slope extension) map directly onto already-deferred
+  Revision 2 items rather than being new scope. Response 2 (separate):
+  proposed extending into a journal article (EMSE preferred; JSS/IST/TSE
+  alternatives), decoupled from the dissertation, pending the user's yes/no.
+  Decomposed both into the Obsidian vault: `Revision 2/CFR Slope Follow-up
+  19.11.2026.md` + board updates, and a new `Journal Publication/` folder
+  for the proposal (not logged as a commitment anywhere until decided).
+  Nothing in the repo changed this entry -- documentation/tracking only.
+
 - **2026-11-14 (d)** — **CauSE 2027 paper submitted** (HotCRP, sole author,
   given the deadline and Dr. Kakoulli's unavailability until 2026-11-16).
   Co-authorship for her discussed but not applied without explicit consent --
