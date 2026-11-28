@@ -730,6 +730,25 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-11-28 (d)** — **D-60: closed the two real gaps the adversarial audit
+  found.** (1) `requirements-lock.txt` added — exact `pip freeze` snapshot of
+  the `.venv` producing every result in this log; `requirements.txt` kept as
+  the loose/minimum file. (2) Automated tests targeted at D-56's exact defect
+  class (a computed statistic silently never checked anywhere): pytest tests
+  locking in `check_thesis.py`'s `numeric()` parser's known bracket-string
+  limitation and regression-anchoring `analyses/its_slope_significance.csv`
+  (D-56's source of truth) against drift; dbt schema tests (`not_null`/
+  `unique` on join keys + claim-relevant columns) and 2 singular uniqueness
+  tests added to `models/sources.yml`/`tests/`. New `mise run test` task.
+  **`pytest tests/ -v`: 10/10 passed, verified this session.** `dbt test`
+  could **not** be verified — `.venv/bin/dbt --version` hung without output
+  for several minutes in this sandbox (network itself confirmed fine via
+  direct `curl`/`urllib`); reads as an environment-specific dbt startup
+  issue (dbt has built this project before per `target/catalog.json`), not a
+  pipeline defect. Flagged honestly rather than claimed verified — next
+  session with working `dbt` access should run `mise run test` for real.
+  Full detail: D-60 in DECISIONS.md.
+
 - **2026-11-28 (c)** — **D-59: docs/vault reorganization (no content lost).**
   Split `docs/DECISIONS.md` at the D-20/D-21 boundary (2025 settled design
   decisions → new `docs/DECISIONS_ARCHIVE_2025.md`, pointer left in the live

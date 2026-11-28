@@ -15,6 +15,29 @@ Thesis:
 - `mise run thesis-claims` — verify claims.yaml values against analyses/*.csv
 - `mise run thesis-build` — gen + latexmk + fail on undefined refs/citations
 - `mise run thesis-done` — all of the above + notebook-outputs check (session exit gate)
+- `mise run test` — pytest + dbt schema tests (see Testing below)
+
+## Dependencies: which file to install from
+
+- `requirements.txt` — loose minimum versions, for everyday installs.
+- `requirements-lock.txt` — exact `pip freeze` snapshot of the `.venv` that
+  produced the current paper/dissertation numbers (D-60, 2026-11-28).
+  `pip install -r requirements-lock.txt` for an exact reproduction of a past
+  result; re-freeze (`.venv/bin/python -m pip freeze > requirements-lock.txt`)
+  whenever a dependency bump is deliberate, not as routine maintenance.
+
+## Testing
+
+Deliberately small and high-signal, not full coverage — `tests/` holds pytest
+regression tests targeting the exact defect class D-56 surfaced (a computed
+statistic silently never checked anywhere): `check_thesis.py`'s `numeric()`
+parser's known bracket-string limitation, and `compute_its_slope_significance.py`'s
+output shape/anchor value. dbt schema tests (`models/sources.yml`) cover
+not_null/unique/relationships on the join keys and columns the paper's claims
+actually depend on, not every column. `mise run test` runs both; mise's own
+Python toolchain is broken in this environment (see root CLAUDE.md) so the
+task shells to `.venv/bin/python`/`.venv/bin/dbt` directly, same as every
+other task here.
 
 ## Results → text protocol
 

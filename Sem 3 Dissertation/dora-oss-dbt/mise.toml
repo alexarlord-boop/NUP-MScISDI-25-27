@@ -145,6 +145,13 @@ latexmk -pdf -interaction=nonstopmode dissertation.tex
 .venv/bin/python scripts/check_thesis.py all
 """
 
+[tasks.test]
+description = "Run pytest regression tests + dbt schema tests (D-60)"
+run = """
+.venv/bin/python -m pytest tests/ -q
+.venv/bin/dbt test
+"""
+
 # ── DB helpers ────────────────────────────────────────────────────────────────
 
 [tasks.lock]

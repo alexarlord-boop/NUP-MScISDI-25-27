@@ -3706,3 +3706,75 @@ onward (39 entries through this one) kept in place, nothing renumbered.
 verified consistent. No git-tracked claim, number, or build artifact
 touched; `check_thesis.py` not re-run for this entry (nothing it checks was
 modified).
+
+**D-60 · Closed the two real gaps the adversarial audit found: no automated
+tests, no pinned dependencies (2026-11-28).**
+
+*Context.* A read-only adversarial audit of the pipeline's ecosystem,
+architecture, data quality, statistical rigor, and SDLC quality (requested
+alongside D-58/D-59) found exactly two real, actionable gaps -- everything
+else it checked (multiple-testing discipline, SE-convention consistency
+project-wide, ingestion robustness, the mise/`.venv` split) came back clean.
+Both gaps trace to the same root cause: nothing in this pipeline has ever
+been verified by anything other than a human rereading a notebook cell --
+which is exactly how D-56's computed-but-never-checked `beta3` p-value sat
+unnoticed for the project's entire history.
+
+*Method.* Scoped deliberately small and high-signal, not exhaustive, since
+this is a dissertation pipeline, not a product:
+1. **Dependency pinning.** `requirements-lock.txt` generated via
+   `.venv/bin/python -m pip freeze` from the actual `.venv` that has produced
+   every result referenced in this log (170 packages at freeze time, 171
+   after adding pytest below). `requirements.txt` kept as the loose/minimum
+   file; a note added to `dora-oss-dbt/CLAUDE.md` on which to use when.
+2. **Automated tests, targeted at the exact defect class D-56 surfaced**
+   (a computed statistic silently never checked anywhere), not a general
+   test-suite build-out:
+   - `tests/test_check_thesis_numeric.py` -- locks in `check_thesis.py`'s
+     `numeric()` parser's known inability to parse bracket-range strings
+     (confirmed in D-55: adding a `check:` block to a CI-range claim crashed
+     with a `TypeError`). If this parser is ever "improved" to handle
+     brackets, this test forces a deliberate decision about claims.yaml's
+     existing CI-bracket entries rather than a silent behavior change.
+   - `tests/test_its_slope_significance_csv.py` -- regression-anchors
+     `analyses/its_slope_significance.csv` (D-56's registered source of
+     truth for the slope-significance claims and the D-58 figure's
+     coloring): column shape, one row per outcome, and CFR's clustered
+     slope p-value staying close to 0.0001 and below the 0.00625 Bonferroni
+     threshold (with the inverse check for DF/MTTR staying above it). Tests
+     the committed CSV directly rather than re-running the regression live
+     (that needs the DuckDB warehouse, not guaranteed present in every
+     environment this suite runs in) -- re-running the script and updating
+     the anchor is a deliberate claims.yaml-style provenance change, not a
+     test-maintenance chore.
+   - `tests/assert_int_monthly_dora_unique_repo_month.sql` and
+     `tests/assert_mart_its_dataset_unique_repo_month.sql` -- singular dbt
+     tests enforcing the (repo_slug, month) grain both tables depend on; no
+     `dbt_utils` dependency available in this project, so these are plain
+     group-by/having queries instead of
+     `dbt_utils.unique_combination_of_columns`.
+   - `models/sources.yml`: added `not_null`/`unique` generic tests to the
+     join keys and columns the paper's claims actually depend on (source
+     tables' `repo_slug`, `int_monthly_dora`'s grain + `df_monthly`,
+     `mart_its_dataset`'s grain + treatment columns) and a new `unique`
+     test on `mart_dora_proxies.repo_slug` (the primary cross-sectional
+     mart feeding the composite-score/GMM/LASSO results) -- not every
+     column, deliberately.
+   - `pytest.ini` (testpaths=tests) and a new `mise run test` task
+     (`.venv/bin/python -m pytest tests/ -q` + `.venv/bin/dbt test`),
+     matching every other task's `.venv/bin/*` convention since mise's own
+     Python toolchain is broken in this environment (root CLAUDE.md).
+
+*Result.* `pytest tests/ -v`: **10/10 passed** (verified in this session).
+`dbt test` could **not** be verified in this session -- `.venv/bin/dbt
+--version` alone hung without output for several minutes in this specific
+sandboxed environment (confirmed network itself is fine: direct `curl`/
+`urllib` calls to PyPI succeeded in under a second from the same shell).
+This reads as an environment-specific dbt startup issue, not a defect in the
+tests or the pipeline -- `target/catalog.json` shows dbt has built this
+project successfully before, just not inside this session's sandbox. The
+dbt schema-test YAML and the two singular-test SQL files are syntactically
+reviewed but **not execution-verified**; flagging this honestly rather than
+claiming a result this session couldn't produce. Next session with working
+`dbt` access should run `mise run test` and confirm the schema tests
+actually pass before relying on them.

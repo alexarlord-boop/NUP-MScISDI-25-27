@@ -11,6 +11,7 @@ sources:
           (mise run ingest-window -- 2021-01-01 2026-06-30).
         columns:
           - name: repo_slug
+            tests: [not_null]
           - name: number
           - name: created_at
           - name: merged_at
@@ -22,6 +23,7 @@ sources:
         description: "Published non-prerelease releases within observation window"
         columns:
           - name: repo_slug
+            tests: [not_null]
           - name: tag_name
           - name: published_at
 
@@ -31,6 +33,7 @@ sources:
           capturing pre-window bugs resolved during the observation window.
         columns:
           - name: repo_slug
+            tests: [not_null]
           - name: number
           - name: created_at
           - name: closed_at
@@ -39,6 +42,7 @@ sources:
         description: "Repo-level covariates: ecosystem, stars, forks, language, contributor count"
         columns:
           - name: repo_slug
+            tests: [not_null, unique]
           - name: ecosystem
           - name: stars
           - name: forks
@@ -60,9 +64,12 @@ models:
       Foundation for ITS analysis. Each row = one repo × one calendar month.
     columns:
       - name: repo_slug
+        tests: [not_null]
       - name: month
+        tests: [not_null]
       - name: df_monthly
         description: "Releases published that month"
+        tests: [not_null]
       - name: lt_p50_hours
         description: "Median PR cycle time (hours) that month; null if no PRs"
       - name: cfr_monthly
@@ -72,6 +79,15 @@ models:
       - name: pr_count
       - name: issue_count
 
+  - name: mart_dora_proxies
+    description: >
+      Primary cross-sectional DORA measurement, one row per repo, over the
+      primary 2023-2024 window (dissertation Sec 3.4 Sample, D-18). Feeds the
+      paper/dissertation's headline composite-score, GMM, and LASSO results.
+    columns:
+      - name: repo_slug
+        tests: [not_null, unique]
+
   - name: mart_its_dataset
     description: >
       ITS analysis dataset: monthly DORA time series joined with AI adoption timing.
@@ -80,16 +96,21 @@ models:
       with the default 2022-2024 window, only ~15 repos have post-adoption months.
     columns:
       - name: repo_slug
+        tests: [not_null]
       - name: month
+        tests: [not_null]
       - name: treated
         description: "1 if month >= AI adoption month, 0 otherwise"
+        tests: [not_null]
       - name: time_after
         description: "Months since adoption (0 if pre-treatment)"
+        tests: [not_null]
       - name: time_repo
         description: "Month index from this repo's first observation (for within-repo trend)"
       - name: month_abs
         description: "Calendar month index from 2021-01-01 (for panel regressions)"
       - name: its_eligible
         description: "True if repo has >= 12 months pre+post adoption — inferential ITS sample"
+        tests: [not_null]
       - name: its_exploratory
         description: "True if repo has >= 3 months pre+post — broader exploratory sample"
