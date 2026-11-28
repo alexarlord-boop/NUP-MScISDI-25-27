@@ -1,6 +1,6 @@
 # Results Provenance Registry (generated)
 
-Generated from `dora-oss-dbt/claims.yaml` on 2026-11-14 — do not edit;
+Generated from `dora-oss-dbt/claims.yaml` on 2026-11-28 — do not edit;
 edit claims.yaml and run `mise run thesis-gen`. Rows with ✓ are verified
 automatically against analysis CSVs by `mise run thesis-claims`.
 

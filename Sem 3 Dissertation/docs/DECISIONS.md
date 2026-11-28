@@ -3897,3 +3897,68 @@ that first appeared). Dissertation: rebuilt, 98pp (unchanged), 129/129 claims,
 0 undefined refs. Both documents now make a claim about the ITS slope that
 is actually backed by a registered, checkable number -- closing a real gap
 in the project's own provenance discipline, not just a wording problem.
+
+---
+
+**D-57 · Dissertation-side follow-up on D-56: shared PNG slope-coloring bug
+fixed, attributed PDF refreshed, consistency re-checked (2026-11-28)**
+
+*Context.* Dr. Kakoulli's reply to D-56 (logged in the vault under
+`Revision 3/3rd Revision 19.11.2026.md`, tracked in `Revision 3/Revision 3
+Board.md` §2) confirmed the finding but barred any further edits to the
+already-submitted CauSE paper outside the conference's own revision process.
+Three items were flagged as safe to fix now because they are NOT the
+submission: the stale attributed PDF (a personal reference copy), a plotting
+bug in the PNG both documents share, and a consistency re-check of the
+clustered-vs-HC3 framing near the slope discussion.
+
+*Method/Fixes applied.*
+1. *Attributed PDF.* Confirmed stale via `git log` (last touched at D-55's
+   `5e584cc`, predating D-56's `529ef6b`). Rebuilt via the established
+   toggle process (`\attributedfalse`→`\attributedtrue`, latexmk, copy, revert)
+   and verified via direct PDF text extraction that the new copy's abstract/
+   Results/Conclusion all carry the D-56 slope-change disclosure. The
+   submitted `main.tex`/`main.pdf` were reverted via `git checkout` immediately
+   after and are untouched (verified: identical to HEAD).
+2. *Shared PNG slope-coloring bug.* `dora_explorer.ipynb` §27's panel-plot
+   cell colored BOTH the level subplot and the slope subplot using `p2` (the
+   level p-value) -- the slope subplot never had its own significance logic,
+   so Change Failure Rate's slope bar rendered grey (non-significant color)
+   despite being the one genuine finding (D-56). Fixed by reading the already-
+   registered `analyses/its_slope_significance.csv` (`p_cl_b3`, clustered =
+   primary spec, same source as the `ItsSlopeCfrP` etc. macros) and deriving a
+   separate color list for the slope subplot. Re-ran only the setup cell
+   (read-only DuckDB connection, confirmed via `mise run lock` that no write
+   lock was held) plus the patched plotting cell -- not the full notebook --
+   and regenerated `analyses/its_panel_results.png`. Verified programmatically
+   that the new color logic correctly assigns red to CFR (p\_cl\_b3=0.000138)
+   and grey to DF/LT/MTTR (0.237/0.425/0.270).
+3. *New finding, not previously flagged by anyone:* even with the color bug
+   fixed, CFR's bar is **visually invisible** in both the level and slope
+   subplots, in both the old and new PNG -- confirmed by diffing a zoomed crop
+   of the CFR row against the pre-fix backup. Cause: the four outcomes share
+   one linear x-axis per subplot, and CFR's magnitude (level≈0.0018, slope≈
+   0.0021) is ~4 orders of magnitude smaller than MTTR's (level≈174, slope≈92),
+   so CFR's bar rounds to sub-pixel width regardless of color. This is a
+   pre-existing design limitation, not something this fix introduced or could
+   fix as a quick patch -- it would need a per-outcome scale decision (log
+   axis, normalized units, or small multiples), the same category of
+   non-trivial redesign already deferred for Table I's missing slope column.
+   Logged here rather than silently fixed or silently ignored.
+4. *Consistency re-check.* Grepped all five D-56-edited sites in
+   `dissertation.tex` (English abstract, Greek abstract, Results, Discussion
+   \S"Why the Matched Association...", Introduction summary) -- all five
+   consistently name clustered SEs as the primary specification with HC3
+   framed as nominal-only. No inconsistency found; no edit made.
+5. Dissertation's own Figure caption at `\label{fig:its_panel}` was re-checked
+   against the fix (not re-edited) -- D-56 had already separated the
+   level-null claim from the CFR slope exception there, so the caption text
+   needed no further change; only the underlying PNG was fixed.
+
+*Result.* Dissertation rebuilt: 98pp (unchanged), 129/129 claims verified, 0
+undefined refs/citations, notebook outputs stripped clean. Paper-draft
+`main.tex`/`main.pdf` confirmed untouched (git-reverted, matches HEAD) --
+Figure 1's stale caption and the Table I slope-CI gap there remain queued,
+not fixed, per her explicit "don't touch the submission" instruction. New
+open item for the deferred backlog: the PNG's shared linear-scale problem
+making CFR's bar invisible regardless of correctness.

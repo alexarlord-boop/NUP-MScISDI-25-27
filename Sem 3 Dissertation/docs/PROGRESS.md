@@ -730,6 +730,31 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-11-28** — **D-57: executed the "safe to fix now" items from
+  Revision 3 Board §2** (dissertation-only / personal-reference-copy fixes
+  that don't touch the submitted CauSE paper). (1) Refreshed the stale
+  attributed PDF (confirmed via git log it predated D-56; rebuilt via the
+  established toggle process, verified the new copy's text carries the
+  slope-change disclosure, reverted the submission's `main.tex`/`main.pdf`
+  immediately after -- confirmed untouched). (2) Fixed the shared
+  `analyses/its_panel_results.png` plotting bug: the slope subplot's
+  significance coloring was driven by the LEVEL p-value for both subplots;
+  now uses the registered clustered slope p-value (`its_slope_significance.csv`,
+  same source as the `ItsSlopeCfrP` macros). Re-ran only the read-only setup
+  cell + the patched plotting cell (no warehouse write, lock confirmed free),
+  not the full notebook. **New finding in the process**: even with the color
+  bug fixed, CFR's bar is invisible in both subplots (old and new PNG alike)
+  because its magnitude is ~4 orders smaller than MTTR's on the same linear
+  axis -- a separate, pre-existing scale problem, logged (D-57) rather than
+  silently patched, since fixing it needs a real layout decision (log scale /
+  normalized units / small multiples), same category as the still-deferred
+  Table I slope-column gap. (3) Re-checked clustered-vs-HC3 framing
+  consistency across all five D-56-edited dissertation sites -- all five
+  already consistent, no edit needed. Dissertation rebuilt: 98pp unchanged,
+  129/129 claims, 0 undefined refs, notebook outputs clean. Full detail: D-57
+  in DECISIONS.md. Committed locally; **not pushed** pending the user's
+  go-ahead.
+
 - **2026-11-19** — **Dr. Kakoulli responded to D-56 (CFR slope finding) +
   separately proposed a journal publication track.** Response 1 (D-56
   follow-up): finding confirmed correct (she independently re-verified the
