@@ -1,0 +1,381 @@
+# Decision Log Archive — 2025 (D-01 – D-20)
+
+Settled thesis-design decisions from the project's first phase, split out of
+`DECISIONS.md` on 2026-11-28 (D-59) to keep the live log focused on active
+examiner/fix history. These are historical reference, not expected to change;
+cross-references to a D-NN number in this range from the live file or the
+Obsidian vault point here. Append-only, same as the live file — nothing here
+was edited, only moved verbatim.
+
+---
+
+**D-01 · DORA proxies from public GitHub artefacts** (2025)
+DF = GitHub Releases/month; LT = PR open→merge cycle time; CFR = hotfix-PR rate;
+MTTR = bug-issue time-to-close. Rationale: only public, uniformly available signals
+across 341 repos; no self-report bias. Rejected: survey-based DORA (self-selection),
+deployment-API data (not public). Text: §3.5. Known cost: DF is blind to non-Release
+deploy models (microsoft/vscode anchor case, §5 Anchor Validation) — this became RQ5.
+
+**D-02 · Primary window Jan 2023 – Dec 2024** (2025)
+24 months balances recency vs. seasonal coverage; predates the mass AI-adoption
+inflection (86% of adopters post-window), which motivated D-08. Text: §3.4.
+
+**D-03 · Six language ecosystems, ~341 repos** (2025)
+Go/Java/JavaScript/Python/Rust/TypeScript — spans compiled/interpreted, old/young
+communities. Sampling by stars + activity floors. Text: §3.4.
+
+**D-04 · Composite score = mean of four percentile ranks; tiers = quartiles (ntile-4)**
+GMM showed no natural discontinuities (Silhouette 0.211), so tiers are rank-defined,
+not claimed as natural kinds — stated explicitly in H3 adjudication. Text: §5 RQ2.
+
+**D-05 · GMM k selected by Silhouette, not BIC** (2025)
+BIC monotone-decreasing k=2–4 (no elbow) → uninformative; Silhouette decisive at k=2.
+Text: §5 RQ2, Table gmm.
+
+**D-06 · LASSO (5-fold CV) before ordinal logistic; RF as robustness** (2025)
+18 candidate predictors, n=341 → regularisation guards overfitting; RF permutation
+importance as nonparametric cross-check. Text: §5 RQ3.
+
+**D-07 · AI detection = 33 observable channels, two confidence tiers** (2025-11)
+Detects artefact traces (config files, reviewer bots, co-author trailers), NOT
+self-reported usage; ground-truthed on a manual sample (82% precision). The gap to
+self-reported adoption (62% current use, Stack Overflow Developer Survey 2024 — the
+previously cited "Octoverse 73%" figure was a misattribution, corrected 2026-08-11)
+is a finding about observability, not an error.
+Tier-1 (high-confidence) used for sensitivity analysis. Text: §5 RQ4.
+
+**D-08 · ITS window extended to Jan 2021 – Jun 2026** (2026-05)
+Because 86% of adopters adopted after the primary window (D-02), the ITS panel uses an
+extended ingest so that ≥12-month post-adoption series exist. Text: §5 ITS.
+
+**D-09 · ITS eligibility: ≥12 months pre AND post; proceed only if N>30** (pre-registered)
+Pre-registered before running; N=35 cleared the bar. Sensitivity: ≥6-month threshold
+(n=43) checked for direction stability. Rejected: ad-hoc thresholds chosen after
+seeing results (would invalidate inference). Text: §5 ITS, §27b robustness.
+
+**D-10 · Segmented regression w/ repo fixed effects + HC3 errors; placebo permutations (N=500)**
+Placebo test empirically validates that the design would detect real effects — the
+defence against "your null is just low power". Text: §5 ITS Robustness.
+
+**D-11 · PSM on 8 observables, 0.41 SD caliper → 63 pairs** (2026)
+Caliper chosen for covariate balance (all post-match |SMD|<0.11). Accepted cost:
+common-support loss (89 unmatched large adopters) — inference scoped accordingly.
+Text: §5 PSM.
+
+**D-12 · Bonferroni correction within the MWU family (α=0.010)** (2026)
+Five outcomes tested; only CFR survives correction. Text: §5 Cross-Sectional.
+
+**D-13 · H5 verdict phrased as "cautionary null", not "AI has no effect"** (2026-06)
+The study cannot confirm the null with high power; it reports absence of evidence for
+vendor claims within the observation window. Text: §5 H5 Adjudication, §6.
+
+**D-14 · Results provenance registry + LaTeX macros** (2026-08-09)
+Every headline number lives in `dora-oss-dbt/claims.yaml` → generated `claims.tex`
+macros → used in prose. Guards against text/analysis drift (the +72h→+47.5h LT
+revision when the ITS sample grew from N=21 to N=35 is the motivating example).
+Enforced by `mise run thesis-claims`.
+
+**D-15 · babel [greek,english]; Greek abstract keeps literal comma-decimal numbers**
+Last babel option = main language. Latin terms inside the Περίληψη need
+`\textlatin{}`. Claims macros are English-format only. (2026-08-09 front-matter
+incident — see commit a7e8a6a.)
+
+**D-16 · Final data refresh deferred to 4–6 weeks pre-submission** (planned, tracked
+as Task #4 in the session task list; NOT YET EXECUTED as of 2026-08-16)
+Warehouse currently runs through 2026-06-30. Extending the ingest window buys ITS
+eligibility for more repositories precisely because 86% of adopters adopted after the
+primary 2023–24 window (D-08) — each added month of panel moves the "≥12 months
+post-adoption" cutoff through the highest-adoption period. Re-ingesting today nets
+only one complete month; deferring maximizes the payoff per re-run. Rationale for
+NOT running continuously: (1) the eligibility rule is pre-registered and mechanical,
+so extending the *administrative censoring date* is legitimate — standard practice
+in longitudinal studies — but re-running the full pipeline repeatedly invites
+uncontrolled researcher-degrees-of-freedom if done reactively; (2) the marginal ITS
+Lead Time result (p=0.066, D-13) may cross 0.05 in either direction on refresh —
+report both the original N=35 estimate and the refreshed one as a transparency
+measure, not as post-hoc cherry-picking. Also folds in PR-title ingestion (currently
+absent from `raw.pull_requests`, see D-17 blocker note) to enable a revert-rate CFR
+sensitivity proxy independent of hotfix-label discipline.
+
+**D-17 · Rosenbaum sensitivity bounds added to PSM (2026-08-16)**
+"Unmeasured confounding survives PSM" was an unquantified caveat in both documents.
+`scripts/psm_sensitivity.py` independently re-fits the propensity model (reproducing
+the published 63/152 matched pairs exactly — an end-to-end reproducibility check)
+and computes Rosenbaum Γ* per outcome: the smallest hidden-bias odds ratio that would
+flip the matched null to significant in a given direction. Findings, both now cited
+in dissertation §5.6.1 and the paper's threats-to-validity paragraph: DF's "AI
+better" direction is fragile (Γ*=1.05 — near-zero bias would tip it); CFR's "AI
+worse" direction is the fragile one there (Γ*=1.2), consistent with CFR being the
+one dimension significant pre-matching (sharpens, not undermines, the selection-
+artefact interpretation); Lead Time and composite are the sturdiest matched nulls
+(Γ*≥1.6 either direction). Caught during implementation: the rank-polarity check
+(all four DORA ranks are "higher=better", verified against raw metrics) revealed the
+first-draft script had `gamma_star_better`/`gamma_star_worse` column labels
+literally swapped — fixed and re-verified before any document referenced the CSV.
+Data: `analyses/psm_sensitivity.csv`; claims: psm_gamma_df_better, psm_gamma_cfr_worse.
+
+**D-18 · Primary-window methodology fix + full RQ1-RQ4 recompute (2026-08-19/26)**
+
+*Discovery.* While building tag-based DF sensitivity (in progress, PROGRESS.md open
+item 6), a live query showed
+`mart_dora_proxies.total_releases` summed to EXACTLY the current unfiltered
+`raw.releases` count (20,663 = 20,663), though only 10,319 (50%) fall inside the
+dissertation's stated primary window (Jan 2023–Dec 2024, §3.4). `int_release_cadence`,
+`int_pr_lifecycle`, and `stg_issues` had never had a date filter — the primary-window
+claim covering N=341's RQ1–RQ4 headline results (composite score, GMM, LASSO,
+cross-sectional MWU, PSM) was not actually what was computed. Impact was quantified
+before fixing (Spearman rank corr 0.898 unfiltered-vs-windowed DF — real reshuffling,
+not negligible) and the user chose "fix now, full recompute" over deferring to D-16.
+
+*Root cause 1 — missing window filter.* Fixed by adding `primary_window_start`/`_end`
+dbt vars (`dbt_project.yml`) and filtering ONLY `mart_dora_proxies`'s own three
+aggregation CTEs (`pr_metrics`, `release_metrics`, `issue_metrics`); the shared
+intermediate models stay unfiltered so `mart_its_dataset`'s deliberately extended
+window (D-08) is untouched. Verified: post-fix, `mart_dora_proxies.total_releases`
+sum = 10,319, matching the live windowed count exactly; N stayed 341 (the `all_repos`
+CTE, which determines sample membership, was deliberately left unfiltered too, so
+repos with zero in-window activity get `coalesce(...,0)` rather than being dropped).
+
+*Root cause 2 — ingestion pagination cap.* `MAX_PAGES=20` in `ingest.py` (used only by
+`fetch_releases`, which has no server-side date filter and receives releases
+newest-first) silently truncated release history for `googleapis/google-cloud-python`
+— its entire 2023–2024 history was never fetched, only Feb 2025–Jun 2026 (1,970
+releases, hitting the 2,000-release cap). Confirmed isolated to this one repo (out of
+341) via a full-sample query. Fixed: `MAX_PAGES=100`; targeted re-ingest recovered
+2,692 additional releases, safely merged via `ingest.py`'s existing scoped
+delete-then-insert (verified the pre-existing 2025–2026 records were preserved, not
+wiped — `args.window` always has argparse defaults, so the "full wipe" branch in
+`write_repo` is dead code in practice).
+
+*Root cause 3 — notebook source corruption.* Re-executing the full 92-cell notebook
+top-to-bottom (last successful full run: 2026-06-24) failed with a `SyntaxError:
+unterminated string literal` in the ITS §27b/§27c cells. Diagnosis: those two cells'
+JSON `source` field was stored as one list element per CHARACTER (`['i\n','m\n',...]`)
+instead of per LINE — real newlines survived as bare `'\n'` elements, everything else
+got a spurious trailing `\n` appended. Reconstructed correctly (strip the trailing
+char only from 2-length elements) and verified via `ast.parse` before writing back;
+cause of the corruption itself wasn't traced (predates this session's diff).
+
+*Root cause 4 — pandas 3.0 dtype strictness.* After fixing #3, execution failed again:
+`perm.loc[mask,'treated'] = (...).astype(int)` raised `TypeError` assigning int64 into
+an int32 column — pandas 3.0.3 (installed in `.venv`) rejects this upcast that older
+pandas coerced silently. Pre-existing latent bug, unrelated to the window fix, exposed
+by a pandas version this notebook likely hadn't been fully re-run against. Fixed by
+casting the RHS to the target column's actual dtype instead of a hardcoded `int`.
+
+*Verification.* Full notebook re-execution succeeded (0 errors, 44/44 cells). Self-
+consistency check: ITS output (N=35, all β₂/CI/p) matches pre-fix values to the exact
+decimal — proof the fix didn't leak into `mart_its_dataset`'s independent path.
+`psm_sensitivity.py` re-run on corrected data (63→62 matched pairs).
+
+*Qualitative changes* (not just renumbering — prose rewritten, not macro-swapped):
+Java-vs-Go and `lang_purity` no longer survive LASSO at all (was OR=2.27 significant;
+11 of 18 predictors now zeroed vs. 2 before, α jumped 0.00099→0.00992). RF's top
+feature changed from `lead_time_cv` to `release_to_pr_ratio`. Cross-sectional
+composite-score AI-vs-non-AI gap flips from significant (p=0.042) to null (p=0.116) —
+simplifies the RQ4 narrative, since the raw comparison no longer needs explaining
+away. CFR and MTTR cross-sectional findings survive and slightly strengthen. GMM
+cluster separation on MTTR nearly vanishes (230.5h vs 234.0h, was 286.5 vs 319.0).
+H1–H5 verdicts are UNCHANGED qualitatively; H1's refutation is now cleaner (the
+composite-tier Java advantage was apparently itself a window-computation artefact).
+Sections touched: Abstract (EN+GR), §3.4/4.3 (N, table), §5 RQ1–RQ4 (Score
+Distribution, GMM, LASSO, Per-Dim OLS, RF, Cross-Sectional, Tier-1, PSM, Rosenbaum,
+Ecosystem-Specific, RQ5), Discussion (§6.1, §6.2, Rust-null), Appendix A+B.
+
+*Known unfixed, flagged not blocking:* the anchor-validation table (angular,
+kubernetes, tensorflow, vscode) has been silently EMPTY every run this session — those
+four repos were never ingested into this warehouse at all (confirmed: absent from
+`raw.repo_metadata`). Pre-existing, independent of D-18; the dissertation's current
+anchor numbers (angular 0.57 etc.) cannot be freshly verified or reproduced from
+current data. Needs a dedicated one-off ingest before the next full rebuild.
+
+claims.yaml: every affected entry annotated with its pre-D-18 value inline for
+traceability. `mise run thesis-claims` 21/21 green; `mise run thesis-build` clean
+(no undefined refs/citations) at 60 pages (was 57).
+
+**D-19 · Anchor validation fix + composite-mean mislabel + detection-script import
+bug + a discovered (not fixed) LASSO/RF reproducibility gap (2026-08-30)**
+
+*Discovery.* Re-read of the built PDF (routine post-D-18 sanity pass) found the
+Anchor Validation table's numbers for angular/kubernetes/tensorflow were hardcoded
+literals in `dissertation.tex`, never routed through `claims.yaml`, for repos with
+zero rows in `raw.repo_metadata` (PROGRESS.md item 8 had already flagged this table
+as "unreproducible"; this session found it was worse — untraceable, not just stale).
+
+*Fix 1 — anchor repos.* Re-ingested the four anchors (`ingest.py --force --repos`).
+This immediately corrupted the primary sample: `raw.repo_metadata`/every mart went
+to N=345, because `mart_dora_proxies`'s `all_repos` CTE and (separately)
+`mart_predictor_features`'s `metadata` CTE both union the full unfiltered raw event
+tables — neither goes through a per-repo allowlist. Added
+`anchor_validation_repos` to `dbt_project.yml` vars and filtered all four staging
+models (`stg_pull_requests/releases/issues/repo_metadata`) plus the one direct
+`raw.repo_metadata` bypass in `mart_predictor_features` — the earliest choke point,
+so the anchors can never reach any intermediate or mart model. Verified: N back to
+341 everywhere, zero anchor leakage, `thesis-claims` still 21/21 against the
+pre-existing CSVs (proof the fix is a no-op for the 341's own numbers). Anchors are
+ranked as external probes against the fixed 341-repo distribution (their raw DORA
+proxies computed directly from `raw.*`, unioned with the sample's `mart_dora_proxies`
+rows for one `percent_rank()` call, sample's own ranks never touched; tier from the
+sample's own quartile cut points, not a re-run `ntile`). Notebook's anchor cell
+(`cell-16-anchor`) rewritten to match, so this stays reproducible via
+`mise run notebook-execute` rather than living only in an ad hoc script.
+Corrected finding, not just corrected numbers: vscode has 63 GitHub Releases in the
+primary window (DF=2.6/mo) — the dissertation's prior claim that vscode is
+proxy-blind (Electron/Actions-only distribution, no GitHub Releases) was wrong, not
+just unverifiable. New expected-ranking result: vscode/angular both land Elite as
+expected; kubernetes and tensorflow are statistically tied (0.32 vs 0.33), not
+cleanly ordered as the pre-registered expectation stated.
+
+*Fix 2 — composite_mean/composite_sd mislabel.* Found while sanity-checking the
+anchor fix: `claims.yaml`'s `composite_mean: 0.37` / `composite_sd: 0.13` were
+labeled "all 341 repositories" but exactly match the 237-repo MTTR-observed subset
+(`gmm_clusters.csv`) mean/SD, not the actual full-341 figure (0.40/0.13, confirmed
+against a fresh `mart_performance_index` query, N=341). Re-sourced to a new checked
+CSV (`analyses/composite_scores_full.csv`, generated by the notebook's existing
+`cell-04-load` cell). `dissertation.tex` §Score Distribution also hand-typed "0.37"
+as a literal instead of using the (already-existing, already-generated, just never
+wired up) `\CompositeMean` macro — fixed to reference the macro.
+
+*Fix 3 — detect_ai_signals.py couldn't import.* `WINDOW_START = ingest.WINDOW_START_D`
+referenced a constant that was renamed to `DEFAULT_START` when `ingest.py` was
+rewritten idempotent (commit 47fbcf8), which predates the v5 signal-channel commit
+(3c884db) — meaning the v5 channels were committed without ever having been run
+against live data through this script. Fixed the import; also wired the missing
+`--incremental v5` CLI flag (the `signal_filter` parameter already existed in
+`write_results()` but nothing ever called it with one) so re-detection can target
+just the new channels instead of re-walking all 30 signals × 341 repos.
+
+*Discovered, explicitly NOT fixed — LASSO/RF order-sensitivity.* Re-executing the
+full notebook end-to-end (to regenerate the anchor CSVs through the proper pipeline
+rather than leave them as a standalone script) produced small but real drift in
+already-committed, already-verified headline numbers: `or_has_releases` 3.780→3.809,
+`or_lead_time_cv` 1.444→1.429, `or_repo_age` 0.991→0.990, `rf_top_importance`
+0.039→0.047. All `random_state=42` seeds are correctly in place (checked every
+`LassoCV`/`RandomForestClassifier`/`train_test_split`/`GaussianMixture` call) — the
+seeds aren't the problem. Root cause (strong circumstantial case, not proven):
+`mart_analysis_base`'s materialization sorts by `composite_score DESC` with no
+tiebreaker, and 144/341 repos (42%) share an exactly-tied composite score with at
+least one other repo — SQL doesn't guarantee stable tie order, so the DataFrame row
+order feeding `LassoCV` (5-fold CV, unshuffled by default) and
+`train_test_split(..., stratify=...)` (split membership depends on input index
+order even with a fixed seed) can differ across otherwise-identical dbt rebuilds.
+GMM and the AI-adoption/PSM numbers did NOT drift (their checks still passed),
+suggesting this is specific to CV-fold/stratified-split order-sensitivity rather
+than a general instability. **Action taken:** reverted every collaterally-regenerated
+file (`regression_coefficients.csv`, `rf_feature_importance.csv`, `gmm_clusters.csv`,
+`rq4_ai_adopters.csv`, all affected PNGs, `dora_explorer_executed.ipynb`) to their
+committed state via `git checkout`, so this session's anchor fix carries zero
+collateral drift into already-examined numbers. **Not fixed:** a proper fix (stable
+secondary sort key, e.g. `order by composite_score desc, repo_slug`, and/or an
+explicit `shuffle=True` pre-permutation before CV) would very likely produce a
+*third* set of LASSO/RF values, different from both 3.780/0.039 (currently
+committed) and 3.809/0.047 (this session's accidental re-run) — which would cascade
+into another full prose-and-table update across §5 RQ3 (same scale as D-18). Left
+as an open item (PROGRESS.md item 9) rather than decided unilaterally, since it's a
+scope decision on the same order as D-18's, not a quick fix.
+
+claims.yaml: 27/27 verified (21 pre-existing + 6 new: 4 anchor composites, vscode
+releases, composite_mean re-sourced). `mise run thesis-build` clean, 60 pages;
+`mise run thesis-claims`/`notebook` clean. Defense deck (new, `defense-deck/`)
+updated to match.
+
+---
+
+**D-20 · Independent Ch5/Ch6 examiner pass + fixes: Tier-1 N mislabel, Rosenbaum
+citation misattribution, LASSO/RF gap disclosed, GMM caption/order-sensitivity
+correction (2026-09-05)**
+
+*Context.* Ch5 (Results) and Ch6 (Discussion) were fully rewritten twice (D-18,
+D-19) but — per the quality board — had never once been independently examined.
+Ran a fresh examiner-agent pass against RUBRIC.md, adversarially re-deriving every
+headline number from source CSVs rather than trusting claims.yaml's own checks.
+Verdict: Results B on #4/#6, Discussion B on #4; 3 blocking issues, 4 non-blocking.
+Full report kept in session record, not reproduced here — outcomes below.
+
+*Fix 1 — Tier-1 sensitivity N mislabel (blocking).* §5.13 said "Tier-1, $n$=38" vs.
+"non-AI ($n$=174)"; §5.9 said 83 Tier-1 / 189 non-AI for the same construct three
+pages earlier — an unexplained ~2x discrepancy in a number the chapter treats as
+load-bearing. Root-caused to `analyses/dora_explorer.ipynb` cell `s15a-code`: the
+*actual* DataFrame used for the test (`tier1_`/`non_ai_`) was already correctly
+sized (independently confirmed: 83*189=15,687 matches the committed
+`h5_sensitivity_tier1.csv` Deploy-Freq U-statistic exactly), but two `print()`
+calls had hardcoded stale labels ("n=38"/"n=174"/"n=126") left over from an
+earlier pipeline state, predating some prior fix that changed the true row counts.
+The dissertation prose had transcribed the stale label, not the correct dynamic
+result one line above it. **No re-analysis needed** — the OR/p-values (0.258
+univariate, 0.994 controlled) were already correct; only the N labels were wrong.
+Fixed the prose (38→\TierOneN, 174→\NonAiN, new claims.yaml entries `non_ai_n`/
+`tier2_n`) and the notebook's hardcoded print strings (now `f"...{len(tier1_)}..."`
+etc., so this can't regress silently on a future re-run).
+
+*Fix 2 — Rosenbaum citation misattribution (blocking).* §5.14.1 cited
+`\citet{rosenbaum1983}` for the Γ-sensitivity-to-hidden-bias framework; that key's
+bib entry is Rosenbaum & Rubin (1983), *Biometrika* 70(1) — the foundational PSM
+paper, correctly cited elsewhere (§3, PSM method) but wrong here: it does not
+introduce Γ or the Wilcoxon signed-rank sensitivity bounds actually used. This is
+the identical failure mode ("citation doesn't match the claim") that Examiner
+Reports 1 and 3 flagged as defense-lethal for Ch2. Verified via web search
+(Oxford Academic + Google Scholar, cross-checked DOI) the correct paper: Rosenbaum,
+P.R. (1987), "Sensitivity analysis for certain permutation inferences in matched
+observational studies," *Biometrika* 74(1):13-26, DOI 10.1093/biomet/74.1.13.
+Added as `rosenbaum1987`; re-pointed the one in-text use; left the (correct)
+`rosenbaum1983` PSM citation untouched.
+
+*Fix 3 — LASSO/RF reproducibility gap disclosed in-text (blocking).* The gap found
+in D-19 (order-sensitive CV/stratified-split, 144/341 repos exact-tied on
+composite_score, no secondary sort key) was documented in DECISIONS.md/
+PROGRESS.md but never surfaced in the dissertation itself — Ch6's Methodological
+Limitations (§6.6) covered five other limitations at comparable depth but not this
+one, which the project's own decision log admits is real and uncorrected. Added a
+"Predictor-selection stability" paragraph to §6.6 stating the mechanism, the exact
+before/after values from the two rebuilds observed during this project
+(has_releases OR 3.780→3.809; top RF importance 0.039→0.047), and that the
+qualitative RQ3 conclusion (release discipline dominates) is robust even though
+exact coefficients are not. Still not *fixed* (that remains PROGRESS.md item 9,
+same scope-gating as before) — this fix is disclosure, not resolution.
+
+*Correction to D-19: GMM is not fully order-stable either.* While fixing an
+unrelated stale caption ("GMM k=2 cluster profiles — 240 MTTR-observed repos" in
+`gmm_cluster_profiles.png`; the true post-D-18 count is 237, hardcoded and never
+updated in the notebook's `plt.suptitle`/`print` calls), attempted an independent
+from-scratch GMM refit (fresh DuckDB query → StandardScaler → GaussianMixture,
+`random_state=42`, matching the notebook's own code exactly) as a reproducibility
+check, the same discipline that caught the LASSO/RF gap. Result: raw DORA
+proxies/ranks were bit-for-bit identical to the committed `gmm_clusters.csv`, but
+**7 of 237 borderline repositories flipped Higher/Lower cluster assignment**
+between runs despite the fixed seed — the same row-order-instability root cause as
+the LASSO/RF gap (no secondary sort key on `mart_analysis_base`), now confirmed to
+also reach `GaussianMixture.fit_predict`, not only `LassoCV`/`train_test_split`.
+D-19's claim that "GMM ... did NOT drift" was accurate for the aggregate statistics
+it checked (n=182/55, Silhouette=0.113 — apparently insensitive to which specific
+borderline repos land where) but incomplete as a general claim about GMM
+reproducibility. **Action taken:** did not touch the committed clustering or
+`gmm_clusters.csv` — regenerating from a fresh refit would have silently swapped
+which specific repos appear in the figure/table without any principled reason to
+prefer the new assignment over the old. Instead, fixed only the stale caption by
+re-plotting `gmm_cluster_profiles.png` directly from the already-verified,
+already-committed CSV (no refit), and fixed the notebook's hardcoded literals to
+be dynamic. PROGRESS.md item 9 broadened to note GMM cluster membership (not just
+LASSO/RF coefficients) as order-sensitive; the eventual fix (stable secondary sort
+key) resolves both at once.
+
+*Claims migration (partial, opportunistic).* Added 5 new claims.yaml entries
+(`gmm_higher_composite_mean`, `gmm_lower_composite_mean`, macro fields on the two
+pre-existing but macro-less `gmm_*_mttr_med` entries, `non_ai_n`, `tier2_n`) and
+wired ~14 previously-bare literals across dissertation.tex + defense-deck/main.tex
+to existing or new macros (GMM table Higher/Lower row, the H3 summary-table row,
+RQ4's AI-signal/Tier-1/Tier-2/PSM counts). Also caught and fixed a self-inflicted
+duplicate-YAML-key bug during this work (`check:` defined twice under one claim —
+YAML silently keeps the last one, which was checking the wrong CSV column) via
+`check_thesis.py claims` itself flagging the mismatch; this is exactly the harness
+doing its job. Examiner's non-blocking findings 4-6 (figures never `\ref`'d in
+prose; ~14 more defined-but-unused macros; a handful of numbers with zero
+claims.yaml coverage at all — MTTR per-dimension R², the has_ai/log_contributors
+correlation, ecosystem-interaction coefficients, per-channel signal counts) are
+real but left for a future session; tracked as new PROGRESS.md open item 10.
+
+claims.yaml: 30/30 verified (27 pre-existing + 1 corrected mislabel fixed in-flight
++ 5 new, net +3 after the duplicate-key self-fix). `thesis-build`/`claims`/
+`notebook` all clean; dissertation 60pp, defense deck 24pp, both rebuilt.
+
+---

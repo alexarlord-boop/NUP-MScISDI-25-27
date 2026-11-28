@@ -730,6 +730,23 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-11-28 (c)** — **D-59: docs/vault reorganization (no content lost).**
+  Split `docs/DECISIONS.md` at the D-20/D-21 boundary (2025 settled design
+  decisions → new `docs/DECISIONS_ARCHIVE_2025.md`, pointer left in the live
+  file, no renumbering). Archived `docs/HARNESS_AUDIT.md` →
+  `docs/archive/HARNESS_AUDIT_2026-10-06.md` (every gap it found is now
+  built). Rewrote `docs/ROADMAP.md`'s Phase 2 section (was reading as
+  still-TODO when it shipped 2026-10-08/D-42 and is now the paper's
+  headline finding/D-56) and marked one Phase 0 item superseded. **Vault
+  changes (not git-tracked, durable record is here)**: merged
+  `Revision 1/`'s 4 files into one `Revision 1 — Closed Summary.md` (kanban
+  final state + changelog narrative; originals deleted after fixing 2
+  external cross-references); created a standalone vault-root `Backlog.md`
+  pulling the genuinely-still-open deferred items out of Revision 2 Board's
+  §2/§4/§5 (which had become the de-facto cross-round backlog host by
+  accident of timing); updated Revision 2/3 boards to link into it instead
+  of re-hosting those items. Full detail: D-59 in DECISIONS.md.
+
 - **2026-11-28 (b)** — **D-58: redesigned the ITS panel figure, closing D-57's
   open scale problem.** Weighed three options by actually building and
   looking at them: log/symlog axis (prototyped, rejected -- CFR's level bar

@@ -1,3 +1,19 @@
+> **Status check, 2026-11-28 (D-59).** This file accumulated three
+> "superseded by X" layers below without the original Phase 0–7 checklists
+> ever being swept for staleness. One of them was actively misleading: Phase
+> 2 ("clustered SEs for the ITS panel", "harmonize multiplicity policy") read
+> as still-TODO below, but both were done on 2026-10-08 (D-42) and the
+> multiplicity/clustered-SE discipline was extended twice more since (D-56's
+> slope significance work, D-57/D-58's figure fixes) — it is now the paper's
+> headline finding, not an open item. Fixed inline below with D-NN pointers.
+> Phase 0's last open bullet (propagate cuts to paper-draft) is marked
+> superseded: the paper has since diverged into its own independently-edited,
+> already-submitted document (D-44 onward), so "propagating" a 2026-10-06
+> dissertation compression into it no longer makes sense. Phases 1, 3, 4, 6,
+> 7 were checked against `docs/DECISIONS.md` and are genuinely still open
+> (no D-NN entry closes them) — left as-is, they are dissertation-only
+> backlog with no deadline pressure, not roadmap drift.
+
 # 3-month roadmap (started 2026-10-06)
 
 Defense was postponed; ~3 months of real runway now exist. This reframes
@@ -212,8 +228,11 @@ cutting it here.
       next-best lever if more is needed.
 - [x] Rebuilt (80pp, unchanged — content relocated to an appendix, not cut,
       so total length didn't drop) + `check_thesis.py all` (49/49 green).
-- [ ] Propagate to `paper-draft/main.tex` if it mirrors the cut sections —
-      not yet checked this round.
+- [x] ~~Propagate to `paper-draft/main.tex` if it mirrors the cut sections~~ —
+      **superseded, 2026-11-28.** The paper has since become its own
+      independently-edited, already-submitted document (D-44 onward, now at
+      D-58) with its own compression/scope decisions; this 2026-10-06 cut
+      no longer has anything to "propagate" into.
 
 Target was recovering most or all of the ~5,000–7,000 word overshoot without
 removing a single finding, table, or number — partially met (1,250 of
@@ -234,15 +253,21 @@ removing a single finding, table, or number — partially met (1,250 of
 - [ ] N10 (abstracts aren't full 1:1 translations) — lower priority, only if
       time remains.
 
-## Phase 2 — Cheap rigor upgrades (from the hard-Q&A read)
+## Phase 2 — Cheap rigor upgrades (from the hard-Q&A read) — ✅ DONE 2026-10-08 (D-42), extended since
 
-- [ ] Clustered standard errors for the ITS panel (cluster by `repo_id`,
-      compare to current HC3, report both). Directly answers the most
-      predictable defense pushback; closes a disclosed, not-yet-fixed gap.
-- [ ] Harmonize multiplicity policy: cross-sectional battery uses
-      Bonferroni, ITS doesn't. Apply one consistent correction across both,
-      report whether conclusions survive. Cheap, closes a disclosed
-      inconsistency outright.
+- [x] Clustered standard errors for the ITS panel (cluster by `repo_id`,
+      compare to current HC3, report both). **Done (D-42)**: clustered SEs
+      computed and reported alongside HC3 (larger on every dimension —
+      serial correlation confirmed real). Became load-bearing, not just
+      disclosure: D-56 discovered the slope coefficient's own significance
+      had never been checked at all, and under the clustered (primary) spec
+      it is significant for Change Failure Rate (p=0.0001) — now the paper's
+      headline finding, not an open gap.
+- [x] Harmonize multiplicity policy: cross-sectional battery uses
+      Bonferroni, ITS doesn't. **Done (D-42)**: Bonferroni applied to the
+      main 4-outcome ITS test (α=0.0125). **Extended (D-56)**: an 8-test
+      threshold (α=0.00625, covering level + slope x 4 outcomes) applied once
+      the slope estimates were registered — CFR's slope survives it.
 
 ## Phase 3 — Pipeline hardening (prerequisite for Phase 6)
 

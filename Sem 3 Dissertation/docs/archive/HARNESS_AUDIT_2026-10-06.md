@@ -1,3 +1,11 @@
+> **Archived 2026-11-28 (D-59).** Every gap this audit identified (citation gate,
+> anonymization gate, number gate, replication package, double-blind hygiene) is
+> now built and in daily use (`scripts/check_citations.py`,
+> `scripts/check_paper_numbers.py`, `scripts/check_anonymization.py`, the
+> `package-replication` skill). `docs/HARNESS_PLAN.md` already self-tracks
+> BUILT/open status per item correctly, so this one-time gap analysis is kept
+> only as historical reference, not an active document.
+
 # Harness audit — what exists today
 
 Read-only audit, 2026-10-06. No content, numbers, or findings were touched to
