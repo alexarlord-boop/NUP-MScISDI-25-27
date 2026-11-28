@@ -747,6 +747,8 @@ opinions on conflict.
   issue (dbt has built this project before per `target/catalog.json`), not a
   pipeline defect. Flagged honestly rather than claimed verified — next
   session with working `dbt` access should run `mise run test` for real.
+  **Follow-up, same day, outside the sandbox: confirmed.** `dbt --version`
+  responded instantly; `dbt test` → **17/17 PASS, 0 WARN/ERROR**. Gap closed.
   Full detail: D-60 in DECISIONS.md.
 
 - **2026-11-28 (c)** — **D-59: docs/vault reorganization (no content lost).**

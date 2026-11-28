@@ -3778,3 +3778,9 @@ reviewed but **not execution-verified**; flagging this honestly rather than
 claiming a result this session couldn't produce. Next session with working
 `dbt` access should run `mise run test` and confirm the schema tests
 actually pass before relying on them.
+
+**Follow-up (same day, outside the sandbox):** `.venv/bin/dbt --version`
+responded immediately (dbt-core 1.11.11, duckdb adapter 1.10.1) -- confirming
+the hang was specific to the earlier sandboxed subagent, not the pipeline.
+Ran `.venv/bin/dbt test` directly: **17/17 PASS, 0 WARN/ERROR** (1.19s). All
+schema tests from this entry now execution-verified. Gap fully closed.
