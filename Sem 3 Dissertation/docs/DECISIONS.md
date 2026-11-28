@@ -3962,3 +3962,54 @@ Figure 1's stale caption and the Table I slope-CI gap there remain queued,
 not fixed, per her explicit "don't touch the submission" instruction. New
 open item for the deferred backlog: the PNG's shared linear-scale problem
 making CFR's bar invisible regardless of correctness.
+
+**D-58 · Redesigned the ITS panel figure to fix D-57's shared-scale problem
+(2026-11-28).**
+
+*Context.* D-57 fixed the slope subplot's significance color but logged a new
+open item: CFR's bar is sub-pixel in both subplots because the four outcomes'
+native units (fraction, hours, releases/month) differ by ~4 orders of
+magnitude and shared one linear x-axis per subplot. Asked to actually decide
+a fix rather than leave it deferred.
+
+*Method.* Weighed three options by building and looking at them, not by
+assumption:
+1. *Log/symlog axis* -- prototyped a symlog version of both subplots. Visually
+   confirmed the predicted failure: CFR's level bar was still effectively
+   invisible (its value sits too close to zero even under symlog's linear
+   region near the threshold), and the tick labels (mixed negative/positive
+   powers of ten) read as confusing for a cold reader. More fundamentally,
+   the four outcomes' units are not merely differently *scaled*, they are
+   *incommensurable* (a fraction vs. hours vs. releases/month) -- no axis
+   transform fixes that, log or otherwise. Rejected.
+2. *Normalized/standardized units* -- not pursued per the original framing:
+   would require defining and computing a new derived statistic absent from
+   claims.yaml/Table I/prose, risking a figure that visualizes a different
+   number than the text reports. Not attempted since option 3 worked.
+3. *Small multiples* -- rebuilt the figure as a 2-row (Level, Slope) x 4-column
+   (DF, LT, CFR, MTTR) grid, each cell its own auto-scaled axis. Uses only
+   already-registered numbers: level keeps the cell's own in-notebook HC3 fit
+   (`results` list, unchanged -- cell 90 downstream still depends on this
+   exact object, so the regression itself was left untouched, only the
+   plotting code below it was replaced), slope keeps D-56/57's registered
+   `its_slope_significance.csv` (`p_cl_b3` for color, now also `se_cl_b3` for
+   an error bar the old design never had). No new statistics, no claims.yaml
+   changes. Confirmed by direct visual inspection of the regenerated PNG:
+   CFR's slope panel now renders a clearly visible, correctly red bar with
+   its own CI whisker, and all other outcomes remain legible in their native
+   units. Picked this option -- it was the predicted winner and it held up.
+
+Regenerated `analyses/its_panel_results.png` via the same D-57 surgical
+approach: confirmed the DuckDB write lock was free, executed only the setup
+cell (`conn = duckdb.connect(..., read_only=True)`) and the patched plotting
+cell (no warehouse writes), then stripped notebook outputs via the project's
+own `nb-clean` task (`jupyter nbconvert --ClearOutputPreprocessor`). Checked
+`dissertation.tex`'s `\label{fig:its_panel}` caption against the new layout --
+it describes content (per-dimension level/slope results), not subplot count,
+so it already matches; left unedited.
+
+*Result.* Dissertation rebuilt: 98pp (unchanged), 129/129 claims verified, 0
+undefined refs/citations, notebook outputs stripped clean. The D-57 backlog
+item ("PNG's shared linear-scale problem") is now closed. Paper-draft
+`main.tex`/`main.pdf` untouched, per the standing "don't touch the
+submission" instruction.

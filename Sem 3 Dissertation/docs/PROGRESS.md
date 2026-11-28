@@ -730,6 +730,26 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-11-28 (b)** — **D-58: redesigned the ITS panel figure, closing D-57's
+  open scale problem.** Weighed three options by actually building and
+  looking at them: log/symlog axis (prototyped, rejected -- CFR's level bar
+  was still effectively invisible, and the four outcomes' units are
+  incommensurable, not just differently scaled, so no axis transform fixes
+  it), normalized/standardized units (not attempted -- would need a new
+  derived statistic outside claims.yaml, risking a figure/text mismatch), and
+  small multiples (built it: 2 rows x 4 columns, each outcome its own
+  auto-scaled axis, no new statistics -- level keeps the existing in-notebook
+  HC3 fit, slope keeps D-56/57's registered clustered significance file, now
+  also with its own error bar). Small multiples won, confirmed by looking at
+  the regenerated PNG: CFR's slope panel is now clearly visible and correctly
+  red with a CI whisker, every other outcome legible at its own scale. Only
+  the plotting code changed -- the regression/`results` list cell 90
+  downstream depends on was left untouched. Regenerated via the same
+  surgical, warehouse-write-free approach as D-57. Dissertation rebuilt:
+  98pp unchanged, 129/129 claims, 0 undefined refs, notebook clean. Full
+  detail: D-58 in DECISIONS.md. Committed locally; **not pushed** pending the
+  user's go-ahead.
+
 - **2026-11-28** — **D-57: executed the "safe to fix now" items from
   Revision 3 Board §2** (dissertation-only / personal-reference-copy fixes
   that don't touch the submitted CauSE paper). (1) Refreshed the stale
