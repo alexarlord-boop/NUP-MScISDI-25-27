@@ -730,6 +730,37 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-12-05** — **D-61: defense-readiness punch list, 3 of 5 items closed,
+  2 honestly left open.** A readiness audit found 5 gaps; fixed: (3) a real
+  §5.4 contradiction (Table 5.2 + prose said the k=1 GMM baseline WAS fitted,
+  BIC=2746.3 registered since D-50; a later paragraph in the same section
+  still said "was not fitted," left stale since before D-50 — fixed to match
+  the registered ground truth), (4) two figures (`composite_scores.png`,
+  `rf_feature_importance.png`) whose rendered title still baked in "N=300"
+  — regenerated both from already-correct source CSVs (341 rows) with a
+  standalone script after `jupyter nbconvert`/`nbclient` notebook execution
+  both hung indefinitely in-session (environment-specific — matplotlib
+  import alone cold-starts at ~47s here, a live kernel launch never
+  returned); visually confirmed both before trusting the fix; also fixed the
+  notebook's own source lines for future re-runs. (2) `docs/DEFENSE_QA.md`
+  had zero coverage of the CFR slope-change finding (D-56/58) — added a
+  4-Q&A section covering the finding, why one Bonferroni survivor out of 8
+  doesn't undercut the null, the disclosed-not-hidden framing, and the CFR
+  construct-validity caveat.
+  **Not closed, both genuinely require the user:** (1) body word count
+  re-measured at **26,983 words** (`detex`) / 24,955 (`texcount`) vs. the
+  13,000-15,000 target — far worse than D-41's last-known 18,667, not
+  better. Results chapter alone is 11,126 words and is the RQ1-RQ5
+  robustness battery, not padding — cutting ~12,000 words to comply would
+  mean gutting real coverage. Logged as a scope decision (renegotiate the
+  target, or choose what to appendix-ize), matching D-38's own precedent for
+  not cutting unilaterally. (5) Title-page "Pafos, July 2026" placeholder —
+  confirmed via search that no sourced replacement date exists anywhere in
+  this project; it's personal registration info only you have, left
+  untouched rather than guessed.
+  Verified: 98pp (unchanged), 0 undefined refs/citations, 129/129 claims,
+  notebook clean. Submitted paper untouched.
+
 - **2026-11-28 (d)** — **D-60: closed the two real gaps the adversarial audit
   found.** (1) `requirements-lock.txt` added — exact `pip freeze` snapshot of
   the `.venv` producing every result in this log; `requirements.txt` kept as

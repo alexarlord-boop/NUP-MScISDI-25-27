@@ -99,6 +99,58 @@ analysis shows the borderline failure-rate signal would flip with only a
 small amount of unmeasured bias. So it's a *calibrated* null, not a
 hand-wave."
 
+**On the CFR slope-change finding**
+
+**Q: You say the causal design finds no effect, but isn't Change Failure
+Rate's slope significant? Which is it?**
+A: "Both, and they're not contradictory. The *level* change — an immediate
+jump right after adoption — is null on all four DORA dimensions, no
+exceptions. The *slope* change — whether the post-adoption trend itself
+shifts over time — is null on three dimensions (Deploy Frequency, Lead
+Time, MTTR) but significant for Change Failure Rate: $p$=0.0001 under
+repository-clustered SEs, which survives an 8-test Bonferroni correction
+(0.05/8=0.00625) across all four outcomes' level and slope estimates
+combined. So the headline 'no detectable level effect' stands; the slope
+result is a separate, narrower, honestly-disclosed exception, not a
+walk-back."
+
+**Q: Doesn't that single significant slope undercut your whole null
+result?**
+A: "No, for two reasons. First, it's one test out of eight, explicitly
+corrected for — finding exactly one nominal exception out of eight tests is
+close to what you'd expect even under a true null, and it's the only one
+that survives correction (DF and MTTR are nominal under naive HC3 SEs only,
+not under the clustered SEs this project treats as primary). Second, even
+taking it at face value, a significant slope is not causal evidence that AI
+adoption caused the trend — the single-group ITS design has no comparison
+group for the slope term any more than it does for the level term, so this
+doesn't license a causal claim either way. It's reported as a signal for
+future investigation, not a reversed finding."
+
+**Q: Why trust this number — wasn't the slope coefficient never checked
+before?**
+A: "Correct, and that's disclosed, not hidden. The slope coefficient's
+standard error had never been registered anywhere in the pipeline before
+this was found — only the level coefficient was. Once found, it was
+re-derived with the exact same regression already used elsewhere in the
+analysis, registered with full provenance, and the blanket 'no significant
+level or slope change' claim that had been asserting a false null was
+corrected everywhere it appeared, in both documents, in both languages. The
+direction of the fix — disclosing a result that complicates the clean
+'nothing happened' story — is the same self-correcting pattern as every
+other fix in this project's history."
+
+**Q: Why single out Change Failure Rate specifically — is there a reason
+to doubt it more than the others?**
+A: "Yes, and that's exactly why it's not over-claimed as evidence of a real
+effect. CFR is a labelling-derived proxy — it comes from GitHub issue/PR
+labels, not an observed deployment failure — and it's zero for most
+repository-months, a known construct limitation already disclosed
+elsewhere in Threats to Validity. A labelling-derived proxy showing a
+trend change is a weaker form of evidence than a directly observed metric
+would be, which is precisely why this is framed as 'a signal worth further
+investigation,' not 'proof AI adoption increases failures.'"
+
 **On process / self-correction**
 
 **Q: You found and fixed a long string of pipeline defects across many
@@ -129,9 +181,14 @@ It's a known, logged open item — the fix is a scoping decision (what to
 trim), not something to rush the night before a defense."
 
 **Q: What would you cut if you had to?**
-A: "Some of the redundant results-interpretation paragraphs that repeat
-what's already in a table, and part of the per-dimension regression
-discussion that duplicates the appendix."
+A: "Honestly, not much from Results without losing real coverage — most of
+its length is the robustness-check battery itself (sensitivity analyses,
+matching diagnostics, the Tier-1 timing checks), which is the thing that
+makes the null result credible rather than a shrug. If I had to cut, I'd
+move some of that forensic detail into an appendix rather than deleting it
+— the same compression already applied to the Methodological Limitations
+section — and accept that the target itself may need renegotiating given
+how much the robustness work has grown since it was first set."
 
 **On the "so what"**
 

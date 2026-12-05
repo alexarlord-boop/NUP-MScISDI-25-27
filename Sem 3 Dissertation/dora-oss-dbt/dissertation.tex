@@ -1681,11 +1681,12 @@ the sample shows weak support for sharply separated tiers under these specific p
 on the \GmmN-repository complete-case subset; it does not establish that OSS delivery
 performance is intrinsically continuous, only that this analysis does not find a
 clean bimodal split with clearly separate, uniformly-ordered elite and laggard
-populations. A one-component ($k$\,=\,1, no-cluster) baseline was not fitted in this
-pass; the comparison would help calibrate how much the $k$\,=\,2 solution's BIC and
-Silhouette actually improve on the null model of a single undifferentiated population,
-and is flagged here as a direction for the next analysis iteration rather than asserted
-either way.
+populations. The one-component ($k$\,=\,1, no-cluster) baseline reported in Table~\ref{tab:gmm}
+above already provides this calibration: its BIC is 1,466.5 points worse than
+$k$\,=\,2's, so the likelihood-based criterion decisively rejects a single
+undifferentiated population, even as Silhouette's weak value confirms the two
+components it does find are not cleanly isolated. Both readings hold together without
+contradiction.
 
 \begin{figure}[H]
   \centering

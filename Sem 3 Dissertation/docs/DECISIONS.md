@@ -3784,3 +3784,100 @@ responded immediately (dbt-core 1.11.11, duckdb adapter 1.10.1) -- confirming
 the hang was specific to the earlier sandboxed subagent, not the pipeline.
 Ran `.venv/bin/dbt test` directly: **17/17 PASS, 0 WARN/ERROR** (1.19s). All
 schema tests from this entry now execution-verified. Gap fully closed.
+
+---
+
+**D-61 · Defense-readiness punch list: word count re-measured (worse than
+known), DEFENSE_QA.md gained the CFR slope-change Q&A, a real GMM k=1
+contradiction fixed, two stale "N=300" figure titles fixed, title-page date
+confirmed genuinely unresolvable without the user (2026-12-05)**
+
+*Context.* A defense-readiness audit (read-only) found five open items.
+Three were cheap and unambiguous (DEFENSE_QA.md gap, a factual contradiction
+in §5.4, two figure titles); two turned out not to be: the word-count
+overshoot and the title-page date.
+
+*1. Body word count -- re-measured, found far worse than the last known
+figure, NOT cut.* Last measured at D-41 (18,667 words, `detex`-only method,
+Ch1-Conclusions+bibliography, excluding front matter/appendices) -- flagged
+then as "overshoot reduced, not closed," already a scope decision D-38
+explicitly declined to act on unilaterally. Re-ran the identical method
+(same chapter-boundary extraction, same `detex | wc -w`) on the current
+98pp document: **26,983 words** (`detex`), 24,955 (`texcount`, cross-check)
+against the 13,000-15,000 REQUIREMENTS.md target -- the gap has grown to
+~80-108% over, not shrunk. Per-chapter breakdown: Results alone is 11,126
+words (41% of body), and inspection confirms this is not padding -- it is
+the RQ1-RQ5 robustness-check battery (LASSO, OLS, Random Forest, PSM +
+unmeasured-confounding sensitivity, event study, ITS, Tier-1 timing
+sensitivity, proxy-validity checks) that is this project's deliberate,
+repeatedly-defended rigor. Cutting ~12,000 words to hit the cap would mean
+gutting real coverage, which both the "never remove required coverage"
+instruction and D-38's own precedent rule out as something to do
+unilaterally. **Not cut.** Logged honestly as a scope decision requiring
+the user: either renegotiate the target with the examiner board given how
+much the robustness work has legitimately grown, or decide which sections
+to appendix-ize (as D-40 already did once for Methodological Limitations),
+accepting some real loss of in-body narrative either way.
+
+*2. `docs/DEFENSE_QA.md` had zero coverage of the CFR slope-change finding
+(D-56/D-58) -- the dissertation's own headline result had no prepared
+defense answer.* Added a new "On the CFR slope-change finding" section (4
+Q&As): what the finding is and its exact numbers, why one nominal exception
+out of 8 Bonferroni-corrected tests doesn't undercut the null, why the
+pipeline not having checked beta3 before is disclosed rather than hidden,
+and why CFR specifically (construct-validity caveat) means this isn't
+over-claimed as a real effect. Also updated the existing stale "what would
+you cut" answer to reflect finding 1's actual conclusion (appendix-ize, not
+delete; target may need renegotiating) instead of the old "redundant
+paragraphs" framing.
+
+*3. Fixed a real §5.4 contradiction, not just a wording clash.* Table 5.2
+(`tab:gmm`) and the prose right after it state the k=1 GMM baseline WAS
+fitted (BIC=`\GmmKOneBic`=2746.3, sourced from `analyses/sensitivity_gmm_k1.csv`,
+registered at D-50). A later paragraph in the same section still said "was
+not fitted in this pass" -- a stale sentence left over from before D-50's
+fix, never updated when the baseline was actually added. Ground truth
+confirmed via claims.yaml (real `check:`-verified value, not a placeholder):
+the "not fitted" sentence was the factually wrong half. Rewrote it to state
+the already-established finding (BIC 1,466.5 points worse than k=2,
+decisively rejecting a single population) instead of claiming the
+comparison didn't exist.
+
+*4. Fixed two figures whose rendered PNG still said "N=300"* (captions
+already correctly said 341; only the baked-in plot titles were stale).
+Found by checking every PNG dissertation.tex actually `\includegraphics`-es
+(6 total) against the notebook cells that generate them: `gmm_cluster_profiles.png`,
+`rq4_ai_signals.png`, and `twfe_event_study.png` already use dynamic
+f-string titles (no literal), `its_panel_results.png` was already fixed at
+D-57/58 -- only `composite_scores.png` and `rf_feature_importance.png` had
+a hardcoded `"N=300"` literal. Regenerated both from already-committed,
+already-correct source CSVs (`composite_scores_full.csv`, 341 rows;
+`rf_feature_importance.csv`) via a standalone script replicating the exact
+notebook plotting code (tier assignment reproduced via documented SQL
+`ntile(4)`-over-composite-score-DESC semantics: 341=4x85+1, Elite gets 86,
+others 85 -- matches the dissertation's own "approximately 85-86 per tier"
+text) rather than executing the notebook itself, after `jupyter nbconvert`
+and `nbclient`-based execution both hung indefinitely in this session's
+sandbox (environment-specific -- `import matplotlib.pyplot` alone measured
+at ~47s cold-start in this sandbox, and a live kernel launch via nbclient
+never returned; confirmed via process CPU-time inspection that these were
+genuine hangs, not just slow). Visually validated both regenerated PNGs
+(Read tool) before trusting the fix. Also fixed the notebook's own source
+cells (2 lines) so a future full top-to-bottom re-run stays correct, without
+executing them.
+
+*5. Title-page registration-window date -- confirmed still genuinely
+unresolvable without the user, not left unresolved by default.* Searched
+`dissertation.tex`, `docs/PROGRESS.md`, and `docs/DECISIONS.md` around the
+original Revision-1 flag and the D-38 note for any sourced value; found
+none -- this is personal registration/admin information only the user has,
+and the hard constraint against inventing data applies. Left the "Pafos,
+July 2026" placeholder untouched rather than guessing a date.
+
+*Verification.* Rebuilt (`latexmk -pdf`): 98pp (unchanged), 0 undefined
+refs/citations/missing files, 20 pre-existing cosmetic overfull-hbox
+warnings (unchanged). `check_thesis.py all`: 129/129 claims verified,
+notebook clean. Submitted paper (`paper-draft/main.tex`/`main.pdf`)
+untouched throughout -- only `dora-oss-dbt/dissertation.tex`,
+`analyses/dora_explorer.ipynb`, `analyses/composite_scores.png`,
+`analyses/rf_feature_importance.png`, and the two docs files changed.
