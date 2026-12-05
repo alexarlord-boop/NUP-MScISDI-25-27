@@ -730,6 +730,19 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-12-05** — **D-62: built a prose-density ("water") gate, ran it,
+  reframed D-61's word-count problem.** User asked how to harden the harness
+  against watery/hedging LLM prose. Built `scripts/check_prose_density.py`
+  (same tiered-gate pattern as `check_anonymization.py`), ran it on
+  `dissertation.tex`: **0 denylist hits, 2 soft hits, 0.06 filler/1,000
+  words** across 32,480 words scanned — the dissertation is NOT watery by
+  this measure. This means D-61's 26,983-word overshoot against the
+  13,000-15,000 target is genuine scope (the RQ1-RQ5 robustness battery),
+  not fluff a style pass could cut — the real lever is a scope decision,
+  which needs the user/supervisor. Documented in `dora-oss-dbt/CLAUDE.md`'s
+  new "Writing discipline" section. Diagnostic only, not wired into
+  `thesis-done` — run manually before any future large prose addition.
+
 - **2026-12-05** — **D-61: defense-readiness punch list, 3 of 5 items closed,
   2 honestly left open.** A readiness audit found 5 gaps; fixed: (3) a real
   §5.4 contradiction (Table 5.2 + prose said the k=1 GMM baseline WAS fitted,

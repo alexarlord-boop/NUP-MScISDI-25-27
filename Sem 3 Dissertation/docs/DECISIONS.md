@@ -3881,3 +3881,40 @@ notebook clean. Submitted paper (`paper-draft/main.tex`/`main.pdf`)
 untouched throughout -- only `dora-oss-dbt/dissertation.tex`,
 `analyses/dora_explorer.ipynb`, `analyses/composite_scores.png`,
 `analyses/rf_feature_importance.png`, and the two docs files changed.
+
+---
+
+**D-62 · Built a prose-density ("water") gate; ran it on the dissertation --
+near-zero filler found, reframing D-61's word-count overshoot as a scope
+problem, not a style problem (2026-12-05)**
+
+*Context.* User raised a general concern (quoting an external note on why
+LLM output gets "watery": vague prompts, default politeness, missing
+concrete data, compensated for with generic phrases) and asked how to
+harden the harness against it. Directly relevant to D-61: a 26,983-word
+body against a 13,000-15,000 target invites the assumption that cutting
+filler would close most of the gap.
+
+*Method.* Built `scripts/check_prose_density.py`, same tiered-gate pattern
+as `check_anonymization.py` (DENYLIST of near-always-cuttable filler
+phrases with a concrete rewrite, e.g. "it is important to note that" ->
+delete/state directly, "in order to" -> "to"; SOFT_PATTERNS for vague
+quantifiers like "a number of", "various", "numerous" that need a human
+glance rather than an automatic verdict). Strips LaTeX commands/math/
+citations before scanning (regex-based, not a full TeX parser). Diagnostic
+only -- prints counts and top offenders, never fails the build. Ran it
+against `dissertation.tex`.
+
+*Result.* **0 denylist hits, 2 soft-pattern hits (both "a number of"), 0.06
+filler hits per 1,000 words** across a 32,480-word raw scan. The
+dissertation's prose is not watery by this measure -- no throat-clearing,
+no hedge phrases, no vague-quantifier padding worth mentioning. This
+reframes D-61's word-count finding: the 26,983-word overshoot is genuine
+scope (the RQ1-RQ5 robustness battery: LASSO, OLS, RF, PSM+sensitivity,
+event study, ITS, Tier-1 timing checks), not fluff -- a style pass would
+not meaningfully close the gap. The actual lever is a scope decision (cut,
+move to an appendix, or accept the overshoot with justification), which
+needs the user/supervisor, not a prose edit. Documented the gate's purpose
+and this finding in `dora-oss-dbt/CLAUDE.md` under a new "Writing
+discipline" section so a future session re-reaches for the tool before
+re-assuming "fluffy" without checking.

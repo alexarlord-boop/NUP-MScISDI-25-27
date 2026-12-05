@@ -26,6 +26,21 @@ Thesis:
   result; re-freeze (`.venv/bin/python -m pip freeze > requirements-lock.txt`)
   whenever a dependency bump is deliberate, not as routine maintenance.
 
+## Writing discipline
+
+`scripts/check_prose_density.py` (diagnostic, not wired into `thesis-done` —
+run manually) scans dissertation.tex for stock academic filler (hedges like
+"it is important to note that", wordy constructions like "in order to",
+vague quantifiers like "a number of") the same mechanical way the other
+gates catch citation/number/anonymization problems — a denylist with
+concrete rewrites, plus softer patterns worth a human glance. Run it before
+assuming a word-count overshoot is "fluff" to cut: as of D-62 it found
+near-zero filler (0.06 hits/1,000 words) in a 32k-word scan, meaning this
+dissertation's overshoot is genuine scope (the RQ1-RQ5 robustness battery),
+not padding — the fix there is a scope decision, not a style pass. Re-run it
+after any large prose addition (new chapter, revision-response rewrite) to
+catch filler creeping in before it does, not after.
+
 ## Testing
 
 Deliberately small and high-signal, not full coverage — `tests/` holds pytest
