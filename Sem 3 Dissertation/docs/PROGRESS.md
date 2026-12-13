@@ -730,6 +730,22 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-12-13** — **D-64: moved 5 secondary sensitivity sections from
+  Results into a new appendix (`Robustness and Sensitivity Checks`),
+  leaving one-paragraph summaries + pointers in their place.** User asked
+  to execute the appendix-move proposed earlier, and whether a scope-cut
+  is still needed regardless. Caught one mistake before acting: two of the
+  7 originally-proposed candidates (Rosenbaum/PSM sensitivity, RF
+  robustness) turned out NOT to be safe to move — the Rosenbaum
+  subsection's own text calls its paired-test result "the central finding"
+  of the matched-comparison evidence, so it stayed. Re-measured body word
+  count with the same method as D-29/D-41/D-61: **25,973 words, down from
+  26,983** — a real but modest 1,010-word reduction against a
+  13,000-15,000 target. Confirms the user's own suspicion: this does not
+  close the gap: the real lever is still a scope decision on primary
+  analyses, same conclusion as D-62. `check_thesis.py all`: 129/129 claims
+  unchanged, clean build (102pp, was 99), clean notebook.
+
 - **2026-12-13** — **D-63: added dissertation-level AI-Assistance
   Disclosure page; fixed the stale title-page date.** Supervisor replied
   to the journal-pivot email: no pressure, keep the dissertation as

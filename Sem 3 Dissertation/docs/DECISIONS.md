@@ -3967,3 +3967,62 @@ text directly from the compiled PDF.
 the title-page date), the two pending supervisor sign-offs (Figure vs.
 Diagram labelling; Greek-bibliography requirement), and the word-count
 scope decision (D-61/D-62) all remain open, same as before this pass.
+
+---
+
+**D-64 · Moved 5 secondary sensitivity/robustness sections from Results into
+a new appendix, with one-paragraph pointers left in place -- confirmed this
+reduces but does not close the word-count overshoot (2026-12-13)**
+
+*Context.* User asked to execute the appendix-move proposed earlier this
+session, and separately asked whether a real scope-cut would still be
+needed regardless.
+
+*What moved.* New appendix chapter `Robustness and Sensitivity Checks`
+(`\label{app:sensitivity}`), inserted after the existing "Sample Extension"
+appendix, holding the full original text of: Tier-1 Sensitivity Analysis,
+Sample-Composition Sensitivity (N=300 vs.\ N=341, incl.\ its table),
+Sensitivity to Entry-Date and Activity Violations, Tier-1-Only Timing
+Sensitivity, and the Tag-Based Sensitivity Check. Each original location in
+the Results chapter now holds a 2-4 sentence summary plus a pointer to the
+appendix. Fixed one stale "below" cross-reference (Tier-1 Sensitivity's
+"matched PSM comparison below" -> `\S\ref{sec:psm}`, since PSM no longer
+follows it in the same chapter) and dropped a duplicate `\label` (kept each
+of `sec:sample-sensitivity`/`sec:excl-sensitivity`/`sec:tier1-timing` only
+in the appendix copy, since both D-25-era and D-30-era cross-references
+into these sections from elsewhere in the document resolve correctly
+regardless of which chapter now holds the label).
+
+*What did NOT move, and why -- caught before acting, not after.* The
+original candidate list (from the proposal earlier this session) also
+included "Sensitivity to Unmeasured Confounding" (Rosenbaum bounds,
+~648 words) and "Random Forest Robustness" (~200 words). Re-reading both
+in full before moving them found that the Rosenbaum subsection is not a
+secondary check: its own text states the paired Wilcoxon test computed
+there "is the central finding of RQ4's matched-comparison evidence,"
+explicitly superseding the main PSM section's own primary test -- moving
+it to an appendix would have demoted the dissertation's actual
+matched-comparison headline result to back matter. Random Forest
+Robustness was left in place for a lower-stakes reason: it carries the
+`fig:rf_importance` figure, and the small word saving (~200) did not
+justify the added risk of a figure/caption/list-of-figures relocation.
+
+*Result -- word count.* Re-measured using the identical method as
+D-29/D-41/D-61 (`detex` on the chapter-boundary-extracted text, run
+directly, not estimated): **body (chapters 1-7 + bibliography) is now
+25,973 words**, down from D-61's 26,983 -- a genuine 1,010-word reduction,
+but the target is still 13,000-15,000. This confirms, with a real number
+rather than a guess, what the user suspected before this pass: moving
+sensitivity checks to appendices is good practice and a real (if modest)
+reduction, but it does not come close to closing an ~11,000-13,000-word
+gap. The lever that would close it is still a scope decision on primary
+analyses (D-62's conclusion stands unchanged) -- this pass does not
+substitute for that conversation with the supervisor, it just removes the
+cheapest, lowest-risk, already-secondary material first.
+
+*Verification.* `check_thesis.py all`: 129/129 claims (unchanged -- no
+numeric content touched, only moved and re-wrapped in summary prose reusing
+the same macros), clean build (102pp, was 99 -- the new appendix chapter),
+0 undefined references/citations/missing files (confirmed in the final
+`dissertation.log`, not just latexmk's intermediate-pass warnings before
+re-run), clean notebook (unchanged).

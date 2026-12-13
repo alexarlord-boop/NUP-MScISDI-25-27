@@ -2111,130 +2111,49 @@ specifically survive a tighter causal design (matching, then ITS) is addressed b
 
 \section{Tier-1 Sensitivity Analysis}
 
-Restricting to high-confidence AI adopters (Tier-1, $n$\,=\,\TierOneN) vs.\ non-AI
-repositories ($n$\,=\,\NonAiN), the ordinal logistic OR is \TierOneOrUni\ univariate
-($p$\,=\,\TierOneOrUniP, significant --- Tier-1 adoption is associated with a higher
-tier before adjustment) but \TierOneOrCtrl\ controlled ($p$\,=\,\TierOneOrCtrlP,
-non-significant). The attenuation from univariate to controlled mirrors the all-AI
-ordinal result in \S\ref{sec:cross-sectional} (1.441 univariate $\to$ 0.939 controlled)
-and is consistent with the same selection story: Tier-1 adoption's raw positive
-association with tier does not survive control for ecosystem, size, age, and release
-discipline. The Mann-Whitney comparison at
-the Tier-1 level mirrors the all-AI result above, more strongly: Tier-1 adopters rank
-significantly higher on composite score ($r_{rb}$\,=\,$-$0.199, $p$\,=\,0.0069) and Deploy
-Frequency ($r_{rb}$\,=\,$-$0.439, $p$\,$<$\,0.0001, the largest effect size found anywhere
-in this chapter, unaffected by any of this session's fixes), and significantly worse on Change Failure Rate
-($r_{rb}$\,=\,+0.386, $p$\,$<$\,0.0001), all Bonferroni-significant, with no difference on
-Lead Time or MTTR --- consistent with the all-AI cross-sectional result, and with the
-matched PSM comparison below.
+Restricting the all-AI cross-sectional comparison above to high-confidence (Tier-1)
+adopters only reproduces the same pattern, more strongly: Tier-1 adopters rank
+significantly higher on composite score and Deploy Frequency ($r_{rb}$\,=\,$-$0.439,
+$p$\,$<$\,0.0001, the largest effect size found anywhere in this chapter) and
+significantly worse on Change Failure Rate, all Bonferroni-significant, with no
+difference on Lead Time or MTTR --- consistent with the matched PSM comparison
+(\S\ref{sec:psm}). The same univariate-to-controlled attenuation seen in
+\S\ref{sec:cross-sectional} (1.441\,$\to$\,0.939) recurs at the Tier-1 level
+(\TierOneOrUni\,$\to$\,\TierOneOrCtrl). Full detail in Appendix~\ref{app:sensitivity}.
 
 \section{Sample-Composition Sensitivity: N=300 vs.\ N=341}
-\label{sec:sample-sensitivity}
 
-Section~\ref{sec:sample} and Appendix~\ref{app:ext41} disclose that \ExtN\ of the
-\SampleN\ sample repositories were added after the approved-proposal $N$\,=\,300 list
-was frozen, with no recoverable selection rationale, and that this extension's AI-signal
-rate (\ExtAiRatePct\%) is 20 points above the original 300's own rate
-(\AiRatePctOrig\%) --- concentrated entirely in RQ4's treatment variable. This section
-tests directly whether the principal findings above depend on this undisclosed
-extension, by recomputing them on the original 300-repository sample alone.
-Recomputation, not post-hoc filtering, is required here: the composite score and its
-four dimension ranks (Section~\ref{sec:composite}) are percentile ranks taken
-\emph{relative to the sample}, so simply dropping the 41 extension repositories from
-the existing $N$\,=\,341 ranks would still leave 341-relative ranks in place; instead,
-\texttt{scripts/sensitivity\_300\_vs\_341.py} re-derives the identical
-percent-rank/ntile(4)/composite formula, and the identical GMM, LASSO, and
-Mann-Whitney U code, restricted to the 300-repository population from first principles.
-
-Table~\ref{tab:sample-sensitivity} summarises the comparison. Four of the five
-headline results are robust: the composite score's distribution is essentially
-unchanged (mean \CompositeMeanOrig\ vs.\ \CompositeMean\ at $N$\,=\,341), the Deploy
-Frequency and Change Failure Rate cross-sectional associations remain
-Bonferroni-significant in the same direction at both sample sizes, Lead Time and MTTR
-remain non-significant at both, the GMM weak-tier-separation finding is essentially
-unchanged (Silhouette \GmmSilhouetteOrig\ vs.\ \GmmSilhouette), and the RQ3 LASSO
-predictor set is unchanged apart from one marginal predictor (\texttt{eco\_JavaScript},
-itself far from significant in the $N$\,=\,341 Stage-2 regression at $p$\,=\,0.74).
-
-One headline result is \textbf{not} robust. The composite-score cross-sectional
-association --- already the weakest of the four dimension-level findings, significant
-only uncorrected and not Bonferroni-significant even at $N$\,=\,341
-($p$\,=\,\MwuCompP) --- crosses the conventional significance threshold once the
-41-repository extension is excluded ($p$\,=\,\MwuCompPOrig, $N$\,=\,300). Because the
-extension's own AI-adoption rate is 20 points higher than the original sample's, and
-the composite score is itself (Section~\ref{sec:composite}) a simple mean of the four
-dimension ranks including the two robust ones (Deploy Frequency, Change Failure Rate),
-this is the expected signature of a sample-composition artefact rather than a
-genuinely different underlying association: a composite built partly from two robust,
-unchanged associations loses significance only because 41 non-randomly-selected,
-disproportionately AI-adopting repositories were removed from the denominator. This
-dissertation's Abstract, Discussion (Section~\ref{sec:discussion}), and the
-companion CauSE paper are written to reflect this qualification: the composite-score
-cross-sectional finding is sample-composition-dependent and should not be read with
-the same confidence as the Deploy Frequency and Change Failure Rate findings it is
-built from.
-
-\begin{table}[htbp]
-\centering
-\caption{Principal findings, $N$\,=\,300 (original sample) vs.\ $N$\,=\,341 (full sample)}
-\label{tab:sample-sensitivity}
-\begin{tabular}{lrrl}
-\toprule
-\textbf{Result} & \textbf{N=300} & \textbf{N=341} & \textbf{Robust?} \\
-\midrule
-AI-signal rate (\%) & \AiRatePctOrig & \AiRatePct & --- \\
-Composite score mean & \CompositeMeanOrig & \CompositeMean & Yes \\
-MWU composite, $p$ & \MwuCompPOrig & \MwuCompP & \textbf{No} \\
-MWU Deploy Freq, $p$ & $<$\,\MwuDfPOrig & $<$\,\MwuDfP & Yes \\
-MWU Lead Time, $p$ & \MwuLtPOrig & 0.8558 & Yes \\
-MWU Change Failure, $p$ & $<$\,\MwuCfrPOrig & $<$\,\MwuCfrP & Yes \\
-MWU MTTR, $p$ & \MwuMttrPOrig & \MwuMttrP & Yes \\
-GMM Silhouette ($k$=2) & \GmmSilhouetteOrig & \GmmSilhouette & Yes \\
-LASSO predictors selected & \LassoNSelectedOrig/18 & 10/18 & Yes (9 of 10 identical) \\
-\bottomrule
-\end{tabular}
-\end{table}
+A direct test of whether the principal findings above depend on the undisclosed
+\ExtN-repository sample extension (Section~\ref{sec:sample}; full detail in
+Appendix~\ref{app:sensitivity}, \S\ref{sec:sample-sensitivity}): recomputing every
+statistic from first principles on the original 300-repository sample reproduces
+four of five headline results essentially unchanged --- Deploy Frequency and Change
+Failure Rate remain Bonferroni-significant, Lead Time and MTTR remain
+non-significant, and the GMM and LASSO structure are stable. Only the
+composite-score cross-sectional association is \textbf{not} robust: it crosses the
+conventional significance threshold once the extension is excluded
+($p$\,=\,\MwuCompPOrig\ at $N$\,=\,300 vs.\ \MwuCompP\ at $N$\,=\,341), consistent
+with a sample-composition artefact rather than a genuine effect, since the
+extension's own AI-adoption rate is 20 points above the original sample's. This
+dissertation's Abstract and Discussion (Section~\ref{sec:discussion}) are written to
+reflect this qualification: the composite-score cross-sectional finding is
+sample-composition-dependent and should not be read with the same confidence as the
+Deploy Frequency and Change Failure Rate findings it is built from.
 
 \section{Sensitivity to Entry-Date and Activity Violations}
-\label{sec:excl-sensitivity}
 
-A second, distinct sensitivity check was directly requested: excluding repositories
-that violate the stated entry-date and activity retention criteria (Section~\ref{sec:sample}),
-rather than the sample-extension-as-a-whole check above. This excludes exactly \ExclN\
-repositories: 41 repositories created on or after the sample's January 2023
-availability cutoff (of which only 15 come from the sample extension; the other 26
-are members of the original, approved 300), and separately 22 repositories with
-fewer than five merged pull requests in the primary 2023--2024 window, overlapping
-by 3 repositories. This is a different, smaller, partially-overlapping set from the
-41-repository extension examined above, leaving a 281-repository sensitivity sample.
-
-As with that check, four of five headline results are robust: the composite score's
-distribution is essentially unchanged (mean \CompositeMeanExcl\ vs.\ \CompositeMean\
-at $N$\,=\,341); Deploy Frequency and Change Failure Rate remain Bonferroni-significant
-in the same direction; Lead Time and MTTR remain non-significant; the GMM
-weak-tier-separation finding is essentially unchanged (Silhouette \GmmSilhouetteExcl\
-vs.\ \GmmSilhouette). The composite-score cross-sectional association is, for a
-\emph{third} time, not robust: $p$\,=\,\MwuCompPExcl\ at $N$\,=\,281, further from
-significance than either the full sample ($p$\,=\,\MwuCompP) or the $N$\,=\,300
-sensitivity sample above ($p$\,=\,\MwuCompPOrig). Three independent restrictions of
-the sample now agree this specific finding is fragile, while Deploy Frequency and
-Change Failure Rate are unaffected across all three.
-
-The LASSO result behaves differently here than in the $N$\,=\,300 check, and the
-difference is itself informative. All \LassoNSelectedExcl\ of 18 candidate predictors
-survive regularisation at $N$\,=\,281, rather than the 10 that survive at $N$\,=\,341
---- not because the model fit degraded (the cross-validation path was checked directly:
-100 candidate $\alpha$ values, a converged fit) but because the cross-validated optimal
-penalty collapses roughly a hundredfold ($\alpha$\,=\,0.00006 vs.\,0.00646 at $N$\,=\,341)
-for this particular 281-repository sample. The four largest-magnitude coefficients are,
-regardless, the same four predictors in the same relative order and sign as the
-full-sample result: \texttt{has\_releases}, \texttt{lead\_time\_cv},
-\texttt{release\_to\_pr\_ratio}, and \texttt{release\_regularity}. Predictor
-\emph{importance} is therefore robust to this exclusion; the precise sparse-selection
-count --- ``10 of 18 survive regularisation,'' stated earlier as if it identified a
-stable structural subset --- is better read as an artefact of exactly which
-regularisation strength the full sample's own cross-validation happens to land on,
-not a finding that should carry independent weight.
+A second, distinct sensitivity check excludes repositories violating the stated
+entry-date and activity retention criteria (Section~\ref{sec:sample}) rather than
+the sample-extension-as-a-whole check above --- a different, partially-overlapping
+281-repository sample (full detail in Appendix~\ref{app:sensitivity},
+\S\ref{sec:excl-sensitivity}). The same pattern holds: Deploy Frequency and Change
+Failure Rate remain Bonferroni-significant, Lead Time/MTTR/GMM are essentially
+unchanged, and the composite-score association is, for a \emph{third} time, not
+robust ($p$\,=\,\MwuCompPExcl\ at $N$\,=\,281). LASSO predictor \emph{importance} is
+robust (the same four largest-magnitude predictors recur in the same order and
+sign); the specific ``10 of 18 survive regularisation'' count is, however, an
+artefact of this sample's own cross-validated penalty strength rather than a stable
+structural finding.
 
 \section{Propensity Score Matching}
 \label{sec:psm}
@@ -2828,42 +2747,19 @@ for the \ItsN\ eligible repositories, partially addresses this, but many reposit
 have relatively short post-adoption time series.
 
 \section{Tier-1-Only Timing Sensitivity}
-\label{sec:tier1-timing}
 
-A high-confidence-only timing analysis was directly requested, to address the
-adoption-month contamination described in Section~\ref{sec:rq4}: \TierOneMonthMismatchN\
-of \TierOneN\ Tier-1 repositories have their recorded adoption month set by an
-earlier, lower-confidence Tier-2 signal rather than their actual first Tier-1 signal.
-A genuinely Tier-1-only adoption month --- the earliest date among Tier-1-tier
-signals specifically, ignoring Tier-2 signals entirely --- was recomputed for every
-repository with one available (\TierOneDatableN\ of the \TierOneN\ Tier-1
-repositories), and the same single-group ITS (Bernal et al.\ 2017 segmented
-regression, repository fixed effects, HC3 standard errors) rerun on the subset
-meeting the pre-registered eligibility threshold under this stricter timing.
-
-Restricting to Tier-1-only timing shrinks the eligible sample from \ItsN\ to
-\TierOneItsEligibleN\ repositories --- fewer, because the generally-later Tier-1-only
-dates leave a shorter post-adoption observation window for many repositories. Deploy
-Frequency ($p$\,=\,\TierOneItsDfP), Change Failure Rate ($p$\,=\,\TierOneItsCfrP),
-and MTTR ($p$\,=\,\TierOneItsMttrP) all remain non-significant, the same qualitative
-conclusion as the main analysis; Change Failure Rate's point estimate
-(\TierOneItsCfrBeta) is, if anything, an order of magnitude closer to zero than the
-main analysis's own marginal result, a cleaner null rather than a different one.
-
-Lead Time is the one dimension where this sensitivity check changes the picture.
-Under Tier-1-only timing the level-change point estimate is \TierOneItsLtBeta\,h
-($p$\,=\,\TierOneItsLtP), the \emph{opposite} sign from the main single-group ITS's
-own positive estimate (\ItsLtLevel\,h), and in the same direction as the
-comparison-group designs (Section~\ref{sec:lt-sign-instability}). This is a fourth
-data point for that sign-instability discussion, and it arrives on a different axis
-than the first three: those concern \emph{whether a comparison group is used at
-all}, while this one concerns \emph{how confidently the adoption date itself is
-measured}, holding the single-group design fixed. That a change in timing
-confidence alone is enough to flip the sign again reinforces the same conclusion
-reached there from a different angle --- none of this dissertation's Lead Time
-point estimates should be read directionally, regardless of which axis of
-specification choice is varied. All four estimates remain compatible with a true
-null; none reaches significance under any specification.
+A high-confidence-only timing analysis addresses the adoption-month contamination
+described in Section~\ref{sec:rq4} (\TierOneMonthMismatchN\ of \TierOneN\ Tier-1
+repositories have their recorded adoption month set by an earlier, lower-confidence
+Tier-2 signal), by rerunning the single-group ITS on a genuinely Tier-1-only
+adoption month (full detail in Appendix~\ref{app:sensitivity},
+\S\ref{sec:tier1-timing}). Deploy Frequency, Change Failure Rate, and MTTR all
+remain non-significant, the same conclusion as the main analysis. Lead Time is the
+one dimension where this check changes the picture: its level-change point estimate
+flips to the \emph{opposite} sign from the main single-group ITS's own estimate,
+agreeing instead with the comparison-group designs --- a fourth data point for the
+sign-instability discussion in Section~\ref{sec:lt-sign-instability}. All four
+estimates remain compatible with a true null under this specification.
 
 \section{RQ5: Proxy Validity Boundaries}
 \label{sec:rq5}
@@ -2902,29 +2798,16 @@ proxies inherit the most restrictive constraint.
 
 \subsection{Tag-Based Sensitivity Check}
 
-Deployment Frequency is measured from GitHub Releases; a construct-validity concern is
-that some projects version via git tags without publishing a Release for every tag (this
-is exactly why microsoft/vscode was treated as an external anchor rather than a sample
-member, Section~\ref{sec:anchor_validation}). To assess whether this understates DF within the sample
-itself, an independent tag-based DF proxy was computed from 168,859 tag records
-(334/341 sample repositories have at least one tag) and compared against the
-Release-based measure. Tag events were deduplicated on (repository, timestamp) before
-counting: several monorepos fire one tag per sub-package per release
-(e.g.\ gradio-app/gradio: 5{,}890 raw tag rows but only 356 distinct release timestamps,
-a 16.5$\times$ inflation factor if uncorrected), which would otherwise overstate DF by
-an order of magnitude for those projects.
-
-The two independently-derived proxies agree strongly in rank: Spearman
-$\rho$\,=\,\TagDfSpearman\ ($p\,<\,0.001$, $n$\,=\,\SampleN), supporting DF\_releases as
-a valid ordinal proxy. \TagDfBlindN\ repositories (7.6\% of the sample), however, are
-releases-blind but tag-active---DF\_releases\,=\,0 despite genuine, ongoing tagged
-versioning---including well-known, actively maintained projects such as django/django,
-netty/netty, and rust-lang/cargo. A further \TagDfBothZeroN\ repositories (9.1\%) show
-neither signal in-window, which is not a proxy artefact but a genuine absence of
-versioning activity. This quantifies, for the first time within the sample rather than
-only via the external anchor case, the scope of the "GitHub-Releases-blind" limitation
-already noted in Section~\ref{sec:limitations}: a minority (7.6\%) of repositories may
-have understated DF, not the sample as a whole.
+An independent tag-based DF proxy, computed from 168,859 deduplicated tag records,
+checks whether GitHub-Releases-based Deployment Frequency understates versioning
+activity within the sample itself (full detail in Appendix~\ref{app:sensitivity},
+\S\ref{sec:tag-sensitivity}). The two proxies agree strongly in rank (Spearman
+$\rho$\,=\,\TagDfSpearman, $p\,<\,0.001$); \TagDfBlindN\ repositories (7.6\%) are
+releases-blind but tag-active --- including django/django, netty/netty, and
+rust-lang/cargo --- and a further \TagDfBothZeroN\ (9.1\%) show neither signal, a
+genuine absence of versioning rather than a proxy artefact. This quantifies the
+scope of the GitHub-Releases-blind limitation noted in Section~\ref{sec:limitations}:
+a minority of repositories, not the sample as a whole.
 
 % ============================================================
 % CHAPTER 6: DISCUSSION
@@ -4009,6 +3892,205 @@ the sample's own stated availability cutoff (Section~\ref{sec:sample}).
 own January 2023 availability cutoff. Both figures match the disclosure in
 Section~\ref{sec:sample} exactly, confirming the two independent derivations (the
 earlier narrative disclosure and this appendix's direct set comparison) agree.
+
+\chapter{Robustness and Sensitivity Checks}
+\label{app:sensitivity}
+
+Full detail for five sensitivity/robustness checks summarised in Chapter~5, moved
+here to keep the main Results narrative to primary findings. Each is signposted
+from its summary in Chapter~5 and, where relevant, from the Discussion.
+
+\section{Tier-1 Sensitivity Analysis}
+
+Restricting to high-confidence AI adopters (Tier-1, $n$\,=\,\TierOneN) vs.\ non-AI
+repositories ($n$\,=\,\NonAiN), the ordinal logistic OR is \TierOneOrUni\ univariate
+($p$\,=\,\TierOneOrUniP, significant --- Tier-1 adoption is associated with a higher
+tier before adjustment) but \TierOneOrCtrl\ controlled ($p$\,=\,\TierOneOrCtrlP,
+non-significant). The attenuation from univariate to controlled mirrors the all-AI
+ordinal result in \S\ref{sec:cross-sectional} (1.441 univariate $\to$ 0.939 controlled)
+and is consistent with the same selection story: Tier-1 adoption's raw positive
+association with tier does not survive control for ecosystem, size, age, and release
+discipline. The Mann-Whitney comparison at
+the Tier-1 level mirrors the all-AI result above, more strongly: Tier-1 adopters rank
+significantly higher on composite score ($r_{rb}$\,=\,$-$0.199, $p$\,=\,0.0069) and Deploy
+Frequency ($r_{rb}$\,=\,$-$0.439, $p$\,$<$\,0.0001, the largest effect size found anywhere
+in this chapter, unaffected by any of this session's fixes), and significantly worse on Change Failure Rate
+($r_{rb}$\,=\,+0.386, $p$\,$<$\,0.0001), all Bonferroni-significant, with no difference on
+Lead Time or MTTR --- consistent with the all-AI cross-sectional result, and with the
+matched PSM comparison (\S\ref{sec:psm}).
+
+\section{Sample-Composition Sensitivity: N=300 vs.\ N=341}
+\label{sec:sample-sensitivity}
+
+Section~\ref{sec:sample} and Appendix~\ref{app:ext41} disclose that \ExtN\ of the
+\SampleN\ sample repositories were added after the approved-proposal $N$\,=\,300 list
+was frozen, with no recoverable selection rationale, and that this extension's AI-signal
+rate (\ExtAiRatePct\%) is 20 points above the original 300's own rate
+(\AiRatePctOrig\%) --- concentrated entirely in RQ4's treatment variable. This section
+tests directly whether the principal findings above depend on this undisclosed
+extension, by recomputing them on the original 300-repository sample alone.
+Recomputation, not post-hoc filtering, is required here: the composite score and its
+four dimension ranks (Section~\ref{sec:composite}) are percentile ranks taken
+\emph{relative to the sample}, so simply dropping the 41 extension repositories from
+the existing $N$\,=\,341 ranks would still leave 341-relative ranks in place; instead,
+\texttt{scripts/sensitivity\_300\_vs\_341.py} re-derives the identical
+percent-rank/ntile(4)/composite formula, and the identical GMM, LASSO, and
+Mann-Whitney U code, restricted to the 300-repository population from first principles.
+
+Table~\ref{tab:sample-sensitivity} summarises the comparison. Four of the five
+headline results are robust: the composite score's distribution is essentially
+unchanged (mean \CompositeMeanOrig\ vs.\ \CompositeMean\ at $N$\,=\,341), the Deploy
+Frequency and Change Failure Rate cross-sectional associations remain
+Bonferroni-significant in the same direction at both sample sizes, Lead Time and MTTR
+remain non-significant at both, the GMM weak-tier-separation finding is essentially
+unchanged (Silhouette \GmmSilhouetteOrig\ vs.\ \GmmSilhouette), and the RQ3 LASSO
+predictor set is unchanged apart from one marginal predictor (\texttt{eco\_JavaScript},
+itself far from significant in the $N$\,=\,341 Stage-2 regression at $p$\,=\,0.74).
+
+One headline result is \textbf{not} robust. The composite-score cross-sectional
+association --- already the weakest of the four dimension-level findings, significant
+only uncorrected and not Bonferroni-significant even at $N$\,=\,341
+($p$\,=\,\MwuCompP) --- crosses the conventional significance threshold once the
+41-repository extension is excluded ($p$\,=\,\MwuCompPOrig, $N$\,=\,300). Because the
+extension's own AI-adoption rate is 20 points higher than the original sample's, and
+the composite score is itself (Section~\ref{sec:composite}) a simple mean of the four
+dimension ranks including the two robust ones (Deploy Frequency, Change Failure Rate),
+this is the expected signature of a sample-composition artefact rather than a
+genuinely different underlying association: a composite built partly from two robust,
+unchanged associations loses significance only because 41 non-randomly-selected,
+disproportionately AI-adopting repositories were removed from the denominator. This
+dissertation's Abstract, Discussion (Section~\ref{sec:discussion}), and the
+companion CauSE paper are written to reflect this qualification: the composite-score
+cross-sectional finding is sample-composition-dependent and should not be read with
+the same confidence as the Deploy Frequency and Change Failure Rate findings it is
+built from.
+
+\begin{table}[htbp]
+\centering
+\caption{Principal findings, $N$\,=\,300 (original sample) vs.\ $N$\,=\,341 (full sample)}
+\label{tab:sample-sensitivity}
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Result} & \textbf{N=300} & \textbf{N=341} & \textbf{Robust?} \\
+\midrule
+AI-signal rate (\%) & \AiRatePctOrig & \AiRatePct & --- \\
+Composite score mean & \CompositeMeanOrig & \CompositeMean & Yes \\
+MWU composite, $p$ & \MwuCompPOrig & \MwuCompP & \textbf{No} \\
+MWU Deploy Freq, $p$ & $<$\,\MwuDfPOrig & $<$\,\MwuDfP & Yes \\
+MWU Lead Time, $p$ & \MwuLtPOrig & 0.8558 & Yes \\
+MWU Change Failure, $p$ & $<$\,\MwuCfrPOrig & $<$\,\MwuCfrP & Yes \\
+MWU MTTR, $p$ & \MwuMttrPOrig & \MwuMttrP & Yes \\
+GMM Silhouette ($k$=2) & \GmmSilhouetteOrig & \GmmSilhouette & Yes \\
+LASSO predictors selected & \LassoNSelectedOrig/18 & 10/18 & Yes (9 of 10 identical) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sensitivity to Entry-Date and Activity Violations}
+\label{sec:excl-sensitivity}
+
+A second, distinct sensitivity check was directly requested: excluding repositories
+that violate the stated entry-date and activity retention criteria (Section~\ref{sec:sample}),
+rather than the sample-extension-as-a-whole check above. This excludes exactly \ExclN\
+repositories: 41 repositories created on or after the sample's January 2023
+availability cutoff (of which only 15 come from the sample extension; the other 26
+are members of the original, approved 300), and separately 22 repositories with
+fewer than five merged pull requests in the primary 2023--2024 window, overlapping
+by 3 repositories. This is a different, smaller, partially-overlapping set from the
+41-repository extension examined above, leaving a 281-repository sensitivity sample.
+
+As with that check, four of five headline results are robust: the composite score's
+distribution is essentially unchanged (mean \CompositeMeanExcl\ vs.\ \CompositeMean\
+at $N$\,=\,341); Deploy Frequency and Change Failure Rate remain Bonferroni-significant
+in the same direction; Lead Time and MTTR remain non-significant; the GMM
+weak-tier-separation finding is essentially unchanged (Silhouette \GmmSilhouetteExcl\
+vs.\ \GmmSilhouette). The composite-score cross-sectional association is, for a
+\emph{third} time, not robust: $p$\,=\,\MwuCompPExcl\ at $N$\,=\,281, further from
+significance than either the full sample ($p$\,=\,\MwuCompP) or the $N$\,=\,300
+sensitivity sample above ($p$\,=\,\MwuCompPOrig). Three independent restrictions of
+the sample now agree this specific finding is fragile, while Deploy Frequency and
+Change Failure Rate are unaffected across all three.
+
+The LASSO result behaves differently here than in the $N$\,=\,300 check, and the
+difference is itself informative. All \LassoNSelectedExcl\ of 18 candidate predictors
+survive regularisation at $N$\,=\,281, rather than the 10 that survive at $N$\,=\,341
+--- not because the model fit degraded (the cross-validation path was checked directly:
+100 candidate $\alpha$ values, a converged fit) but because the cross-validated optimal
+penalty collapses roughly a hundredfold ($\alpha$\,=\,0.00006 vs.\,0.00646 at $N$\,=\,341)
+for this particular 281-repository sample. The four largest-magnitude coefficients are,
+regardless, the same four predictors in the same relative order and sign as the
+full-sample result: \texttt{has\_releases}, \texttt{lead\_time\_cv},
+\texttt{release\_to\_pr\_ratio}, and \texttt{release\_regularity}. Predictor
+\emph{importance} is therefore robust to this exclusion; the precise sparse-selection
+count --- ``10 of 18 survive regularisation,'' stated earlier as if it identified a
+stable structural subset --- is better read as an artefact of exactly which
+regularisation strength the full sample's own cross-validation happens to land on,
+not a finding that should carry independent weight.
+
+\section{Tier-1-Only Timing Sensitivity}
+\label{sec:tier1-timing}
+
+A high-confidence-only timing analysis was directly requested, to address the
+adoption-month contamination described in Section~\ref{sec:rq4}: \TierOneMonthMismatchN\
+of \TierOneN\ Tier-1 repositories have their recorded adoption month set by an
+earlier, lower-confidence Tier-2 signal rather than their actual first Tier-1 signal.
+A genuinely Tier-1-only adoption month --- the earliest date among Tier-1-tier
+signals specifically, ignoring Tier-2 signals entirely --- was recomputed for every
+repository with one available (\TierOneDatableN\ of the \TierOneN\ Tier-1
+repositories), and the same single-group ITS (Bernal et al.\ 2017 segmented
+regression, repository fixed effects, HC3 standard errors) rerun on the subset
+meeting the pre-registered eligibility threshold under this stricter timing.
+
+Restricting to Tier-1-only timing shrinks the eligible sample from \ItsN\ to
+\TierOneItsEligibleN\ repositories --- fewer, because the generally-later Tier-1-only
+dates leave a shorter post-adoption observation window for many repositories. Deploy
+Frequency ($p$\,=\,\TierOneItsDfP), Change Failure Rate ($p$\,=\,\TierOneItsCfrP),
+and MTTR ($p$\,=\,\TierOneItsMttrP) all remain non-significant, the same qualitative
+conclusion as the main analysis; Change Failure Rate's point estimate
+(\TierOneItsCfrBeta) is, if anything, an order of magnitude closer to zero than the
+main analysis's own marginal result, a cleaner null rather than a different one.
+
+Lead Time is the one dimension where this sensitivity check changes the picture.
+Under Tier-1-only timing the level-change point estimate is \TierOneItsLtBeta\,h
+($p$\,=\,\TierOneItsLtP), the \emph{opposite} sign from the main single-group ITS's
+own positive estimate (\ItsLtLevel\,h), and in the same direction as the
+comparison-group designs (Section~\ref{sec:lt-sign-instability}). This is a fourth
+data point for that sign-instability discussion, and it arrives on a different axis
+than the first three: those concern \emph{whether a comparison group is used at
+all}, while this one concerns \emph{how confidently the adoption date itself is
+measured}, holding the single-group design fixed. That a change in timing
+confidence alone is enough to flip the sign again reinforces the same conclusion
+reached there from a different angle --- none of this dissertation's Lead Time
+point estimates should be read directionally, regardless of which axis of
+specification choice is varied. All four estimates remain compatible with a true
+null; none reaches significance under any specification.
+
+\section{Tag-Based Sensitivity Check}
+\label{sec:tag-sensitivity}
+
+Deployment Frequency is measured from GitHub Releases; a construct-validity concern is
+that some projects version via git tags without publishing a Release for every tag (this
+is exactly why microsoft/vscode was treated as an external anchor rather than a sample
+member, Section~\ref{sec:anchor_validation}). To assess whether this understates DF within the sample
+itself, an independent tag-based DF proxy was computed from 168,859 tag records
+(334/341 sample repositories have at least one tag) and compared against the
+Release-based measure. Tag events were deduplicated on (repository, timestamp) before
+counting: several monorepos fire one tag per sub-package per release
+(e.g.\ gradio-app/gradio: 5{,}890 raw tag rows but only 356 distinct release timestamps,
+a 16.5$\times$ inflation factor if uncorrected), which would otherwise overstate DF by
+an order of magnitude for those projects.
+
+The two independently-derived proxies agree strongly in rank: Spearman
+$\rho$\,=\,\TagDfSpearman\ ($p\,<\,0.001$, $n$\,=\,\SampleN), supporting DF\_releases as
+a valid ordinal proxy. \TagDfBlindN\ repositories (7.6\% of the sample), however, are
+releases-blind but tag-active---DF\_releases\,=\,0 despite genuine, ongoing tagged
+versioning---including well-known, actively maintained projects such as django/django,
+netty/netty, and rust-lang/cargo. A further \TagDfBothZeroN\ repositories (9.1\%) show
+neither signal in-window, which is not a proxy artefact but a genuine absence of
+versioning activity. This quantifies, for the first time within the sample rather than
+only via the external anchor case, the scope of the "GitHub-Releases-blind" limitation
+already noted in Section~\ref{sec:limitations}: a minority (7.6\%) of repositories may
+have understated DF, not the sample as a whole.
 
 \chapter{AI Detection Signals}
 \label{app:signals}
