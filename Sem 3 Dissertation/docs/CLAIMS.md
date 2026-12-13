@@ -1,6 +1,6 @@
 # Results Provenance Registry (generated)
 
-Generated from `dora-oss-dbt/claims.yaml` on 2026-12-05 — do not edit;
+Generated from `dora-oss-dbt/claims.yaml` on 2026-12-13 — do not edit;
 edit claims.yaml and run `mise run thesis-gen`. Rows with ✓ are verified
 automatically against analysis CSVs by `mise run thesis-claims`.
 
@@ -206,3 +206,10 @@ automatically against analysis CSVs by `mise run thesis-claims`.
 | p-value (HC3) for the Tier-1-only ITS Change Failure Rate level change -- not significant. | 0.9477 | `\TierOneItsCfrP` | analyses/sensitivity_tier1_its_results.csv | ✓ |
 | p-value (HC3) for the Tier-1-only ITS Deploy Frequency level change -- not significant, same qualitative conclusion as the main analysis. | 0.7647 | `\TierOneItsDfP` | analyses/sensitivity_tier1_its_results.csv | ✓ |
 | p-value (HC3) for the Tier-1-only ITS MTTR level change -- not significant, same qualitative conclusion as the main analysis (noisy, large CI, no detectable effect). | 0.2204 | `\TierOneItsMttrP` | analyses/sensitivity_tier1_its_results.csv | ✓ |
+| Change Failure Rate's ITS slope-change (beta3) point estimate under Tier-1-only adoption timing (N=23 repos) -- same sign and similar order of magnitude as the main model's own CFR slope estimate. | 0.0026 | `\TierOneItsCfrSlopeBeta` | analyses/sensitivity_tier1_its_results.csv | ✓ |
+| Change Failure Rate's ITS slope-change p-value under Tier-1-only timing, clustered by repo_slug (primary spec) -- SIGNIFICANT, survives the same 0.00625 Bonferroni threshold as the main model's CFR slope finding (ItsSlopeCfrP). A third independent subset of the data showing this signal. | 0.0003 | `\TierOneItsCfrSlopeP` | analyses/sensitivity_tier1_its_results.csv (scripts/sensitivity_tier1_its.py). | ✓ |
+| Change Failure Rate's ITS slope-change p-value under Tier-1-only timing, HC3 (secondary) -- also significant, for direct comparison against the clustered value above. | 0.0291 | `\TierOneItsCfrSlopeHcP` | analyses/sensitivity_tier1_its_results.csv (scripts/sensitivity_tier1_its.py). | ✓ |
+| Deployment Frequency's ITS slope-change p-value under Tier-1-only timing, clustered -- not significant. (HC3 alone, 0.0009, would have wrongly flagged this as significant -- clustering correctly identifies it as a within-repository-serial-correlation artefact, the same pattern D-56 found for DF/MTTR in the main model.) | 0.0549 | `\TierOneItsDfSlopeP` | analyses/sensitivity_tier1_its_results.csv (scripts/sensitivity_tier1_its.py). | ✓ |
+| Deployment Frequency's ITS slope-change p-value under Tier-1-only timing, HC3 -- nominally significant under naive SEs but not clustered (TierOneItsDfSlopeP, 0.0549); cited for direct comparison. | 0.0009 | `\TierOneItsDfSlopeHcP` | analyses/sensitivity_tier1_its_results.csv (scripts/sensitivity_tier1_its.py). | ✓ |
+| Lead Time's ITS slope-change p-value under Tier-1-only timing, clustered -- not significant under either specification (HC3 0.1587, clustered 0.5389). | 0.5389 | `\TierOneItsLtSlopeP` | analyses/sensitivity_tier1_its_results.csv (scripts/sensitivity_tier1_its.py). | ✓ |
+| MTTR's ITS slope-change p-value under Tier-1-only timing, clustered -- not significant under either specification (HC3 0.8337, clustered 0.8853). | 0.8853 | `\TierOneItsMttrSlopeP` | analyses/sensitivity_tier1_its_results.csv (scripts/sensitivity_tier1_its.py). | ✓ |

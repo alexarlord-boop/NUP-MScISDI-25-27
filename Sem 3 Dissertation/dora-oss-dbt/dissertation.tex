@@ -2753,13 +2753,25 @@ described in Section~\ref{sec:rq4} (\TierOneMonthMismatchN\ of \TierOneN\ Tier-1
 repositories have their recorded adoption month set by an earlier, lower-confidence
 Tier-2 signal), by rerunning the single-group ITS on a genuinely Tier-1-only
 adoption month (full detail in Appendix~\ref{app:sensitivity},
-\S\ref{sec:tier1-timing}). Deploy Frequency, Change Failure Rate, and MTTR all
-remain non-significant, the same conclusion as the main analysis. Lead Time is the
-one dimension where this check changes the picture: its level-change point estimate
-flips to the \emph{opposite} sign from the main single-group ITS's own estimate,
-agreeing instead with the comparison-group designs --- a fourth data point for the
-sign-instability discussion in Section~\ref{sec:lt-sign-instability}. All four
-estimates remain compatible with a true null under this specification.
+\S\ref{sec:tier1-timing}). For the level-change estimates, the conclusion is
+unchanged: Deploy Frequency, Change Failure Rate, and MTTR remain non-significant,
+and Lead Time's point estimate flips to the \emph{opposite} sign from the main
+single-group ITS's own estimate, agreeing instead with the comparison-group
+designs --- a fourth data point for the sign-instability discussion in
+Section~\ref{sec:lt-sign-instability}.
+
+The slope-change estimates tell a different story for one dimension. Change
+Failure Rate's slope is significant under both HC3 ($p$\,=\,\TierOneItsCfrSlopeHcP)
+and repository-clustered SEs ($p$\,=\,\TierOneItsCfrSlopeP), surviving the same
+8-test Bonferroni threshold (\ItsAlphaAdjSlope) as the main ITS model's own CFR
+slope finding (Section~\ref{sec:its}) --- a third independent subset of the data
+(after the Tier-1 cross-sectional check above and the main ITS model) showing this
+signal, now under a stricter, high-confidence-only adoption-timing definition.
+Deploy Frequency's slope is nominally significant under HC3
+($p$\,=\,\TierOneItsDfSlopeHcP) but not once clustered
+($p$\,=\,\TierOneItsDfSlopeP) --- the same within-repository-serial-correlation
+pattern the main model found for Deploy Frequency and MTTR. Lead Time's and
+MTTR's slopes remain non-significant under either specification.
 
 \section{RQ5: Proxy Validity Boundaries}
 \label{sec:rq5}
@@ -4038,8 +4050,11 @@ A genuinely Tier-1-only adoption month --- the earliest date among Tier-1-tier
 signals specifically, ignoring Tier-2 signals entirely --- was recomputed for every
 repository with one available (\TierOneDatableN\ of the \TierOneN\ Tier-1
 repositories), and the same single-group ITS (Bernal et al.\ 2017 segmented
-regression, repository fixed effects, HC3 standard errors) rerun on the subset
-meeting the pre-registered eligibility threshold under this stricter timing.
+regression, repository fixed effects) rerun on the subset meeting the
+pre-registered eligibility threshold under this stricter timing, with both HC3
+and repository-clustered standard errors (clustered, primary spec, matching the
+main ITS model's convention), the latter added for the slope term specifically
+after an initial pass reported HC3 only (see the slope paragraph below).
 
 Restricting to Tier-1-only timing shrinks the eligible sample from \ItsN\ to
 \TierOneItsEligibleN\ repositories --- fewer, because the generally-later Tier-1-only
@@ -4062,8 +4077,38 @@ measured}, holding the single-group design fixed. That a change in timing
 confidence alone is enough to flip the sign again reinforces the same conclusion
 reached there from a different angle --- none of this dissertation's Lead Time
 point estimates should be read directionally, regardless of which axis of
-specification choice is varied. All four estimates remain compatible with a true
-null; none reaches significance under any specification.
+specification choice is varied. All four level-change estimates remain
+compatible with a true null; none reaches significance under any specification.
+
+\textbf{Slope-change estimates.} The level-change comparison above was, for some
+time, the only one reported for this sensitivity check --- the slope term
+(\(\beta_3\)) was computed in the underlying script but never registered or
+disclosed, the same category of gap D-56 (Section~\ref{sec:its}) found and fixed
+for the main ITS model's slope term. Closing it here found the same pattern
+again. Deploy Frequency's slope is nominally significant under naive HC3 SEs
+($p$\,=\,\TierOneItsDfSlopeHcP) but \textbf{not} once repository-clustered SEs are
+used ($p$\,=\,\TierOneItsDfSlopeP) --- a within-repository-serial-correlation
+artefact, exactly the failure mode clustered SEs are the primary specification
+to guard against, and exactly what D-56 found for Deploy Frequency and MTTR in
+the main model. Lead Time's and MTTR's slopes remain non-significant under
+clustered SEs either way (\TierOneItsLtSlopeP\ and \TierOneItsMttrSlopeP\
+respectively).
+
+Change Failure Rate's slope is the exception, and it survives \emph{both}
+specifications: \TierOneItsCfrSlopeBeta\ ($p$\,=\,\TierOneItsCfrSlopeHcP\ HC3,
+$p$\,=\,\TierOneItsCfrSlopeP\ clustered) --- significant even under the same
+8-test Bonferroni threshold (\ItsAlphaAdjSlope) D-56 applied to the main model's
+combined 4-outcome, level-plus-slope family. This is now the \emph{third}
+independent subset of the data in which a Change Failure Rate slope-change
+signal appears (after the Tier-1 cross-sectional check, Section~\ref{sec:cross-sectional}\ above,
+and the main ITS model, Section~\ref{sec:its}), under the strictest
+adoption-timing definition tested in this dissertation. As with the main
+model's finding, this is reported as a recurring signal, not confirmed evidence
+of a causal mechanism: Change Failure Rate's own construct limitations
+(Section~\ref{sec:rq5}) --- exactly zero for the majority of repository-months
+--- mean a single statistically significant slope estimate, however many times
+it recurs across independently-defined subsets, warrants continued scrutiny
+rather than a causal claim.
 
 \section{Tag-Based Sensitivity Check}
 \label{sec:tag-sensitivity}

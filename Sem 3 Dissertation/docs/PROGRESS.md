@@ -730,6 +730,24 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-12-13** — **D-65: computed repo-clustered SEs for the Tier-1-only
+  ITS slope term, same method as D-56 — closed a real disclosure gap open
+  since Revision 2.** User chose the "full fix" after I flagged that the
+  dissertation's Tier-1-Only Timing Sensitivity section reported slope
+  under HC3 only, undisclosed, with a nominally-significant DF number
+  sitting unexplained in a committed CSV. Extended
+  `sensitivity_tier1_its.py` to add clustered SE/p for beta3. Result
+  mirrors D-56 exactly: DF's HC3-nominal slope (p=0.0009) is NOT
+  significant clustered (p=0.0549) — a serial-correlation artefact; CFR's
+  slope IS significant under both HC3 (p=0.0291) and clustered (p=0.0003),
+  surviving the same 0.00625 Bonferroni threshold — a *third* independent
+  subset showing the CFR slope signal. Registered 8 new claims.yaml
+  macros; rewrote the Results summary and the appendix full-detail section
+  to disclose level and slope separately. `check_thesis.py all`: 136/136
+  claims, clean build (102pp, unchanged), clean notebook. Closed 3
+  Backlog.md items (Tier-1 clustered-SE, Bonferroni-consistency (partial),
+  the "unaffected under Tier-1-only" prose gap).
+
 - **2026-12-13** — **D-64: moved 5 secondary sensitivity sections from
   Results into a new appendix (`Robustness and Sensitivity Checks`),
   leaving one-paragraph summaries + pointers in their place.** User asked

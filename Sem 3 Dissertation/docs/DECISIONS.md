@@ -4026,3 +4026,71 @@ the same macros), clean build (102pp, was 99 -- the new appendix chapter),
 0 undefined references/citations/missing files (confirmed in the final
 `dissertation.log`, not just latexmk's intermediate-pass warnings before
 re-run), clean notebook (unchanged).
+
+---
+
+**D-65 · Computed repo-clustered SEs for the Tier-1-only ITS slope term,
+same method as D-56 -- found and closed a real disclosure gap tracked
+since Revision 2 (2026-12-13)**
+
+*Context.* Investigating item 6 from the previous pass surfaced that the
+dissertation's Tier-1-Only Timing Sensitivity section (now in
+Appendix~\ref{app:sensitivity} per D-64) reports the slope term (beta3)
+under HC3 only -- unregistered, undisclosed -- while the CSV backing it
+(`sensitivity_tier1_its_results.csv`) already had HC3 beta3/beta3_p
+columns with DF at p=0.0009 (looks significant) and CFR at p=0.0291
+(nominal). This traces to a real gap first flagged in Revision 2
+(14.11.2026, P0): "the response summary ... only discussed level-change;
+true but incomplete." It was deferred to Backlog on 2026-11-28 and never
+closed. Given the main ITS model's own D-56 finding -- HC3-only slope
+p-values can show false significance that clustering correctly rules
+out -- this was a real risk, not just an incompleteness.
+
+*Method.* Extended `scripts/sensitivity_tier1_its.py` to add
+repository-clustered SE/p for beta3, reusing the exact method
+`scripts/compute_its_slope_significance.py` (D-56) used for the main
+model: same within-repository-demeaned OLS, `cov_type="cluster"` with
+`groups=repo_slug`. Scoped to slope only, matching what was actually
+requested (Revision 2's ask was "clustered SEs for slope-change"); beta2
+(level) stays HC3-only, unchanged, consistent with how it is already
+reported elsewhere. Checked the DuckDB write lock before running (none
+held); the script is read-only against the warehouse regardless.
+
+*Result -- the pattern repeats exactly.* Deploy Frequency's HC3-nominal
+slope significance (p=0.0009) is **not** significant once clustered
+(p=0.0549) -- a within-repository-serial-correlation artefact, the same
+failure mode D-56 found for DF and MTTR in the main model. Lead Time and
+MTTR remain non-significant under either specification (p=0.5389/0.8853
+clustered). Change Failure Rate's slope, however, is significant under
+**both** HC3 (p=0.0291) and clustered SEs (p=0.0003) -- stronger under
+clustering, not weaker -- and survives the same 8-test Bonferroni
+threshold (0.00625) D-56 applied to the main model. This is now the
+*third* independent subset of the data (Tier-1 cross-sectional, D-53; the
+main ITS model, D-56; now Tier-1-only ITS timing) showing the same CFR
+slope-change signal, under progressively stricter specifications.
+
+*Fixes applied.* Registered 8 new claims.yaml macros
+(`TierOneItsCfrSlopeBeta`/`SlopeP`/`SlopeHcP`, `TierOneItsDfSlopeP`/
+`SlopeHcP`, `TierOneItsLtSlopeP`, `TierOneItsMttrSlopeP`) with `check:`
+blocks against the updated CSV (now carrying `beta3_se_cl`/`beta3_p_cl`
+columns alongside the pre-existing HC3-only ones -- old columns/values
+unchanged, so every pre-existing claim checking them still passes
+unmodified). Rewrote both the dissertation's Results-chapter summary
+paragraph (D-64's short pointer version) and the appendix's full-detail
+section to report level and slope separately and disclose the CFR
+finding explicitly, closing the exact "unaffected under Tier-1-only"
+over-generalisation the Backlog item named. Added the same
+construct-validity caution D-56 used for the main model's CFR signal
+(Section~\ref{sec:rq5}'s floor-effect limitation) rather than presenting
+three recurring hits as a settled causal claim.
+
+*Verification.* `check_thesis.py all`: 136/136 claims (+7 net; the 8th
+new macro, `TierOneItsCfrSlopeBeta`, was already counted via the point
+estimate), clean build (102pp, unchanged -- the added prose didn't push a
+new page), 0 undefined references/citations/missing files, clean
+notebook (unchanged -- this is a standalone script, not a notebook cell).
+Backlog.md: closed the "Tier-1-only ITS sensitivity, slope term" item,
+the Bonferroni-consistency item (partially -- still open for the
+TWFE/CS-DiD extension once that analysis exists), and the
+"unaffected under Tier-1-only" prose item (for the dissertation; the
+response summary and the locked CauSE paper are explicitly out of scope).

@@ -101,18 +101,27 @@ for col, label, unit in OUTCOMES:
         warnings.simplefilter("ignore")
         mod = smf.ols(f"{col}_dm ~ time_repo_dm + treated_dm + time_after_dm", data=sub)
         res = mod.fit(cov_type="HC3")
+        # D-65: repo-clustered SE/p for beta3 (slope), same method as D-56's
+        # compute_its_slope_significance.py -- beta2 (level) is left HC3-only,
+        # matching the scope of what was actually requested (Revision 2,
+        # 14.11.2026: "re-run Tier-1 ITS sensitivity with repo-clustered SEs
+        # for slope-change" -- slope only, not level).
+        res_cl = mod.fit(cov_type="cluster", cov_kwds={"groups": sub["repo_slug"]})
     b2 = res.params["treated_dm"]
     se2 = res.bse["treated_dm"]
     p2 = res.pvalues["treated_dm"]
     ci_lo, ci_hi = res.conf_int().loc["treated_dm"]
     b3 = res.params["time_after_dm"]
     p3 = res.pvalues["time_after_dm"]
+    se3_cl = res_cl.bse["time_after_dm"]
+    p3_cl = res_cl.pvalues["time_after_dm"]
     print(f"\n{label} (n={len(sub)} repo-months, {sub.repo_slug.nunique()} repos):")
     print(f"  beta2 (level) = {b2:+.4f} {unit}  [{ci_lo:.4f}, {ci_hi:.4f}]  p={p2:.4f}")
-    print(f"  beta3 (slope) = {b3:+.4f}  p={p3:.4f}")
+    print(f"  beta3 (slope) = {b3:+.4f}  p_hc3={p3:.4f}  p_clustered={p3_cl:.4f}")
     rows.append({"outcome": label, "n_obs": len(sub), "n_repos": sub.repo_slug.nunique(),
                  "beta2": round(b2, 4), "beta2_ci_lo": round(ci_lo, 4), "beta2_ci_hi": round(ci_hi, 4),
-                 "beta2_p": round(p2, 4), "beta3": round(b3, 4), "beta3_p": round(p3, 4)})
+                 "beta2_p": round(p2, 4), "beta3": round(b3, 4), "beta3_p": round(p3, 4),
+                 "beta3_se_cl": round(se3_cl, 4), "beta3_p_cl": round(p3_cl, 4)})
 
 results_df = pd.DataFrame(rows)
 results_df.to_csv(OUT_DIR / "sensitivity_tier1_its_results.csv", index=False)
@@ -126,4 +135,11 @@ summary = pd.DataFrame([{
 summary.to_csv(OUT_DIR / "sensitivity_tier1_its_summary.csv", index=False)
 print("\n=== Summary ===")
 print(summary.to_string(index=False))
+
+print("\nBonferroni alpha across 4 outcomes x 2 estimates (level+slope) = 0.05/8 = 0.00625"
+      " (same combined family D-56 applied to the main model)")
+for r in rows:
+    flag = "SURVIVES 0.00625" if r["beta3_p_cl"] < 0.00625 else "ns at 0.00625"
+    print(f"  {r['outcome']:22s} beta3_p_cl={r['beta3_p_cl']:.4f}  {flag}")
+
 print("\nDone.")
