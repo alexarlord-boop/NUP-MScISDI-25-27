@@ -730,6 +730,21 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-12-13** — **D-63: added dissertation-level AI-Assistance
+  Disclosure page; fixed the stale title-page date.** Supervisor replied
+  to the journal-pivot email: no pressure, keep the dissertation as
+  planned, journal direction (agent-authorship idea) explored later once
+  dissertation is further advanced — no new commitment, pure dissertation
+  focus confirmed. Closed two defense-readiness items: (1)
+  `dissertation.tex` had no AI-use disclosure at all, even though
+  `paper-draft/main.tex` has had one since D-45 and REQUIREMENTS.md
+  requires it for the dissertation too — added a new front-matter page
+  right after Declaration of Originality. (2) Title page said "Pafos,
+  July 2026" (stale); user confirmed semester 3 runs Oct 2026–Feb 2027,
+  so changed to "Pafos, 2027" (year only — exact month still needs the
+  confirmed defense date). `check_thesis.py all`: 129/129 claims
+  unchanged, clean build (99pp, was 98), clean notebook.
+
 - **2026-12-05** — **D-62: built a prose-density ("water") gate, ran it,
   reframed D-61's word-count problem.** User asked how to harden the harness
   against watery/hedging LLM prose. Built `scripts/check_prose_density.py`

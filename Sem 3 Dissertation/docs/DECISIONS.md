@@ -3918,3 +3918,52 @@ needs the user/supervisor, not a prose edit. Documented the gate's purpose
 and this finding in `dora-oss-dbt/CLAUDE.md` under a new "Writing
 discipline" section so a future session re-reaches for the tool before
 re-assuming "fluffy" without checking.
+
+---
+
+**D-63 · Added a dissertation-level AI-Assistance Disclosure page; set the
+title-page date to the actual semester-3 window instead of the stale
+placeholder (2026-12-13)**
+
+*Context.* Two open items from D-61's defense-readiness audit. (1) The
+AI-Assistance Disclosure section (D-45) exists in `paper-draft/main.tex`
+but was never added to `dissertation.tex` itself, even though
+`docs/REQUIREMENTS.md` requires AI-use disclosure per REG.POL.01 for the
+dissertation, not just the conference paper. (2) The title page's "Pafos,
+July 2026" date was a stale placeholder from before the defense was
+rescheduled — flagged since Revision 1 as needing the real semester-3
+window, never resolved because that window wasn't known. User confirmed
+semester 3 runs October 2026 -- February 2027; the exact defense date is
+still not confirmed (separate open item).
+
+*Fix 1 -- disclosure.* Added a new front-matter page, "AI-Assistance
+Disclosure," immediately after the Declaration of Originality page and
+before the English Abstract (same integrity-statement cluster, natural
+placement since no fixed location is mandated — REQUIREMENTS.md only says
+"disclosed as the supervisor directs"). Text adapted from the existing
+paper-draft section: names Claude Code as the AI coding assistant used
+under the author's direction and review, describes both machine-checked
+registries (`claims.yaml` for statistics, the citation registry for
+references) as the verification mechanism, and states the author takes
+full responsibility and can defend every part — same substance as D-45's
+paper-draft version, reworded for a dissertation audience instead of a
+paper's.
+
+*Fix 2 -- title-page date.* Changed both occurrences ("Pafos, July 2026"
+on the cover page and the inside cover page) to "Pafos, 2027" — year only,
+since the exact month depends on the still-unconfirmed defense date
+(semester window gives October 2026 -- February 2027, but not which month
+submission actually lands in). Deliberately did not guess a specific
+month; this should be tightened to "Month 2027" once the defense date is
+confirmed.
+
+*Verification.* `check_thesis.py all`: 129/129 claims (unchanged — no
+numeric content touched), clean build (99pp, was 98 — the one added
+disclosure page), 0 undefined refs/citations/missing files, clean
+notebook (unchanged). Rebuilt and spot-checked the new page's rendered
+text directly from the compiled PDF.
+
+*Not yet resolved.* The exact defense/submission month (needed to finish
+the title-page date), the two pending supervisor sign-offs (Figure vs.
+Diagram labelling; Greek-bibliography requirement), and the word-count
+scope decision (D-61/D-62) all remain open, same as before this pass.
