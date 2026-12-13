@@ -1805,3 +1805,19 @@ claims:
     statement: MTTR's ITS slope-change p-value under Tier-1-only timing, clustered -- not significant under either specification (HC3 0.8337, clustered 0.8853).
     source: analyses/sensitivity_tier1_its_results.csv (scripts/sensitivity_tier1_its.py).
     check: {type: row_value, file: analyses/sensitivity_tier1_its_results.csv, where: {outcome: MTTR}, col: beta3_p_cl}
+
+  # 2026-12-13 (D-65 follow-up): re-verification caught that with only
+  # 20-23 clusters (repos), statsmodels' default cluster-robust p-value
+  # uses a normal/large-df reference, which Cameron & Miller (2015, "A
+  # Practitioner's Guide to Cluster-Robust Inference") flag as potentially
+  # anti-conservative below ~30-50 clusters. Re-checked CFR's slope
+  # against the more conservative t(G-1) reference they recommend for
+  # this regime: p rises from 0.0003 to 0.0016, still well inside the
+  # 0.00625 Bonferroni threshold. Checked all 4 outcomes (not just CFR) --
+  # no qualitative conclusion changes for any of them.
+  - id: tier1_its_cfr_slope_p_cl_tdist
+    macro: TierOneItsCfrSlopeTdistP
+    value: "0.0016"
+    statement: Change Failure Rate's ITS slope-change p-value under Tier-1-only timing, clustered SE referenced against a t(G-1=22) distribution rather than the default normal reference -- the more conservative check recommended for small cluster counts. Still survives the 0.00625 Bonferroni threshold.
+    source: analyses/sensitivity_tier1_its_results.csv (scripts/sensitivity_tier1_its.py).
+    check: {type: row_value, file: analyses/sensitivity_tier1_its_results.csv, where: {outcome: Change Failure Rate}, col: beta3_p_cl_tdist}

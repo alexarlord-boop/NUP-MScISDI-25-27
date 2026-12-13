@@ -4094,3 +4094,28 @@ the Bonferroni-consistency item (partially -- still open for the
 TWFE/CS-DiD extension once that analysis exists), and the
 "unaffected under Tier-1-only" prose item (for the dissertation; the
 response summary and the locked CauSE paper are explicitly out of scope).
+
+*Follow-up (same day).* User asked to double-check the finding before
+moving on. Re-derived the CFR slope regression completely independently
+(a standalone script, not a re-run of the just-edited one) -- numbers
+matched exactly (beta3=0.0026, HC3 p=0.0291, clustered p=0.0003), ruling
+out a copy-paste bug. While re-verifying, noticed something the first
+pass didn't check: with only 20-23 clusters (repositories) in this
+subset, statsmodels' default cluster-robust $p$-value references a
+normal distribution, which the small-cluster-inference literature
+(Cameron and Miller, 2015, "A Practitioner's Guide to Cluster-Robust
+Inference") flags as potentially anti-conservative below roughly 30-50
+clusters -- a real methodological question specific to this small
+sub-sample, not present for the main ITS model's own 49-cluster
+computation at the same comfort margin. Checked all 4 outcomes against
+the more conservative $t(G-1)$ reference that literature recommends:
+CFR's $p$ rises from 0.0003 to 0.0016, still well inside the 0.00625
+Bonferroni threshold; the three null outcomes are unaffected in
+conclusion (DF 0.0549$\to$0.0680, LT 0.5389$\to$0.5452, MTTR
+0.8853$\to$0.8868 -- all stay non-significant). Added a 9th claims.yaml
+macro (`TierOneItsCfrSlopeTdistP`) and a footnote at the CFR finding's
+first mention disclosing this check and its result, rather than leaving
+it as an internal-only verification note -- this is exactly the kind of
+small-sample caveat an examiner could reasonably raise, and now it is
+pre-empted with a number instead of left for them to find. `check_thesis.py
+all`: 137/137 claims, clean build (102pp, unchanged), 0 undefined refs.

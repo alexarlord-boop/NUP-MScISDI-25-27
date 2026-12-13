@@ -25,6 +25,7 @@ from pathlib import Path
 import duckdb
 import numpy as np
 import pandas as pd
+import scipy.stats as st
 import statsmodels.formula.api as smf
 
 OUT_DIR = Path("analyses")
@@ -115,13 +116,25 @@ for col, label, unit in OUTCOMES:
     p3 = res.pvalues["time_after_dm"]
     se3_cl = res_cl.bse["time_after_dm"]
     p3_cl = res_cl.pvalues["time_after_dm"]
-    print(f"\n{label} (n={len(sub)} repo-months, {sub.repo_slug.nunique()} repos):")
+    # D-65 follow-up: with only 20-23 clusters (repos), statsmodels' default
+    # cluster-robust p-value uses a normal/large-df t reference, which the
+    # small-cluster-inference literature (Cameron & Miller 2015, "A
+    # Practitioner's Guide to Cluster-Robust Inference") flags as potentially
+    # anti-conservative below ~30-50 clusters. Re-checked against the more
+    # conservative t(G-1) reference distribution they recommend for this
+    # regime -- same point estimate and SE, just a wider critical value.
+    n_clusters = sub["repo_slug"].nunique()
+    t_stat = b3 / se3_cl
+    p3_cl_tdist = float(2 * (1 - st.t.cdf(abs(t_stat), df=n_clusters - 1)))
+    print(f"\n{label} (n={len(sub)} repo-months, {n_clusters} repos):")
     print(f"  beta2 (level) = {b2:+.4f} {unit}  [{ci_lo:.4f}, {ci_hi:.4f}]  p={p2:.4f}")
-    print(f"  beta3 (slope) = {b3:+.4f}  p_hc3={p3:.4f}  p_clustered={p3_cl:.4f}")
-    rows.append({"outcome": label, "n_obs": len(sub), "n_repos": sub.repo_slug.nunique(),
+    print(f"  beta3 (slope) = {b3:+.4f}  p_hc3={p3:.4f}  p_clustered={p3_cl:.4f}"
+          f"  p_clustered_tdist(G-1={n_clusters-1})={p3_cl_tdist:.4f}")
+    rows.append({"outcome": label, "n_obs": len(sub), "n_repos": n_clusters,
                  "beta2": round(b2, 4), "beta2_ci_lo": round(ci_lo, 4), "beta2_ci_hi": round(ci_hi, 4),
                  "beta2_p": round(p2, 4), "beta3": round(b3, 4), "beta3_p": round(p3, 4),
-                 "beta3_se_cl": round(se3_cl, 4), "beta3_p_cl": round(p3_cl, 4)})
+                 "beta3_se_cl": round(se3_cl, 4), "beta3_p_cl": round(p3_cl, 4),
+                 "beta3_p_cl_tdist": round(p3_cl_tdist, 4)})
 
 results_df = pd.DataFrame(rows)
 results_df.to_csv(OUT_DIR / "sensitivity_tier1_its_results.csv", index=False)

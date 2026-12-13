@@ -4096,7 +4096,15 @@ respectively).
 
 Change Failure Rate's slope is the exception, and it survives \emph{both}
 specifications: \TierOneItsCfrSlopeBeta\ ($p$\,=\,\TierOneItsCfrSlopeHcP\ HC3,
-$p$\,=\,\TierOneItsCfrSlopeP\ clustered) --- significant even under the same
+$p$\,=\,\TierOneItsCfrSlopeP\ clustered)\footnote{With only 20--23 clusters
+(repositories) in this subset, the default clustered $p$-value above
+references a normal distribution, which the small-cluster-inference
+literature (Cameron and Miller, 2015) flags as potentially anti-conservative
+below roughly 30--50 clusters. Re-checked against the more conservative
+$t(G\,-\,1\,=\,22)$ reference they recommend for this regime: $p$ rises to
+\TierOneItsCfrSlopeTdistP, still comfortably inside the Bonferroni threshold
+below. All three null outcomes are similarly unaffected by this check.} ---
+significant even under the same
 8-test Bonferroni threshold (\ItsAlphaAdjSlope) D-56 applied to the main model's
 combined 4-outcome, level-plus-slope family. This is now the \emph{third}
 independent subset of the data in which a Change Failure Rate slope-change

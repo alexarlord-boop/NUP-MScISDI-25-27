@@ -730,6 +730,20 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-12-13** — **D-65 follow-up: re-verified the CFR slope finding
+  independently, caught and disclosed a small-cluster-inference caveat.**
+  User asked to double-check before moving on. Re-derived the regression
+  from scratch (separate script) — numbers matched exactly, no bug. Found
+  something the first pass missed: with only 20–23 clusters, statsmodels'
+  default clustered p-value uses a normal reference, which the
+  small-cluster literature (Cameron & Miller 2015) flags as potentially
+  anti-conservative below ~30–50 clusters. Checked all 4 outcomes against
+  the more conservative t(G−1) reference they recommend: CFR's p rises
+  0.0003→0.0016, still survives the 0.00625 Bonferroni threshold; the 3
+  null outcomes are unaffected. Added a 9th claims.yaml macro and a
+  footnote disclosing this check at the CFR finding's first mention.
+  `check_thesis.py all`: 137/137, clean build (102pp), 0 undefined refs.
+
 - **2026-12-13** — **D-65: computed repo-clustered SEs for the Tier-1-only
   ITS slope term, same method as D-56 — closed a real disclosure gap open
   since Revision 2.** User chose the "full fix" after I flagged that the
