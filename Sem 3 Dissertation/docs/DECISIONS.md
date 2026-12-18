@@ -4119,3 +4119,79 @@ it as an internal-only verification note -- this is exactly the kind of
 small-sample caveat an examiner could reasonably raise, and now it is
 pre-empted with a number instead of left for them to find. `check_thesis.py
 all`: 137/137 claims, clean build (102pp, unchanged), 0 undefined refs.
+
+**D-66 · Extended TWFE (D-47) and Callaway-Sant'Anna (D-48) to estimate a
+post-adoption SLOPE term, not just level (2026-12-18).** User: "начинай
+сейчас" -- the last open item from Eleni's Revision-2 feedback (Backlog.md:
+"Extend TWFE and CS to estimate a CFR slope term, not just level. Neither
+currently has one."). Her underlying concern: the recurring CFR slope
+signal that survives correction in the ITS (D-56) and Tier-1-ITS (D-65) has
+no comparison group backing it -- could it just be a common 2024-2025
+calendar-time shock rather than a causal AI-adoption effect?
+
+*Design.* TWFE: added `did_slope` = months-since-adoption for treated-post
+rows (0 otherwise, same convention as dbt's `mart_its_dataset.time_after`)
+as a second regressor alongside the existing level dummy, same two-way
+clustered SE as D-47's level-only fit -- a direct transplant of the ITS's
+own beta2/beta3 decomposition onto a design with a genuine comparison
+group. Callaway-Sant'Anna has no native slope parameter, so its slope was
+obtained by fitting a weighted least-squares trend (weights=1/se^2) through
+the already-computed, already-verified post-period event-study curve
+(D-48's `cs_event_study.csv`) rather than refitting `ATTgt` -- cheaper and
+reuses already-disclosed numbers, but a simpler method than TWFE's own and
+disclosed as such (its SE treats each event-time se(e) as known, likely
+anti-conservative). Standalone script
+(`scripts/twfe_cs_slope_extension.py`), not a notebook edit -- same pattern
+as D-65's `sensitivity_tier1_its.py`.
+
+*Result: the headline finding, not a footnote.* None of the 16 tests (8
+TWFE level+slope, 8 CS-DiD level+slope) survives the same 0.00625
+Bonferroni threshold (4 outcomes x 2 estimates) used throughout this
+dissertation for this family -- including the CFR and Lead Time slopes
+that are nominally significant uncorrected (TWFE CFR slope p=0.0138, LT
+slope p=0.0082; CS-DiD DF slope p=0.0255, LT slope p=0.0582 borderline; CS
+CFR slope p=0.3186, not even nominal). The CFR slope signal that recurs
+reliably across every no-comparison-group ITS specification tried in this
+dissertation (main model D-56, Tier-1-only D-65) does not replicate in
+either design that adds a genuine comparison group. The two
+comparison-group designs do not even agree with each other on which
+outcome looks nominally interesting (TWFE: LT and CFR; CS: DF only),
+further undercutting any single nominal hit as a real pattern. Read
+together, this is consistent with (not a contradiction of) the exact
+common-calendar-shock concern both designs were built to test: the signal
+disappears once a genuine comparison group differences it out, which is a
+good outcome for the dissertation's overall causal argument even though it
+tempers the one place a signal had survived everywhere else.
+
+*Propagation.* New Results subsection after the CS-DiD subsection
+(Ch.~5/RQ4, table + interpretation), a sentence each in H5 Adjudication,
+the Tier-1-Only Timing Sensitivity summary (Results) and its appendix full
+detail, the sixth/seventh Research Limitations paragraph (Conclusions),
+and both English and Greek abstracts (short caveat sentence each,
+mirroring the existing CS-DiD sentence's structure). 24 new claims.yaml
+entries (D-66 block), reusing `ItsAlphaAdjSlope` (0.00625) for the
+Bonferroni threshold rather than registering a duplicate macro.
+
+*Self-caught issue, disclosed rather than fixed silently this round.*
+While sizing the abstract edit, measured both abstracts' word counts with
+`texcount` (the same tool D-47's log used) for the first time since D-48:
+English abstract was already at 475 words, Greek at 412-435 --- both well
+over REQUIREMENTS.md's 250-400-word ceiling (guide §19), and this predates
+this session entirely (confirmed via `git show` on the pre-session
+commit). REQUIREMENTS.md's checkmark ("✅ verified 2026-09-07") is stale:
+it was true right after D-47's word-budget pass, before D-48, D-56, and
+the D-61-65 abstract additions each added a sentence without anyone
+re-running the check. This session's own two-sentence addition pushes it
+further (English to ~501). Not fixed here -- trimming ~100-125 words from
+each abstract without losing required content (objective/methodology/
+findings/conclusions, also REQUIREMENTS.md) is itself an editorial
+judgement call in the same family as the still-open body-word-count
+scope-cut, not a mechanical fix, and is flagged to the user rather than
+silently addressed mid-task.
+
+*Verification.* `check_thesis.py claims`: 149/149 (up from 137/137; 12 new
+auto-checked). `check_thesis.py build`: 104pp (up from 102pp), 0 undefined
+refs/citations, only the pre-existing cosmetic Greek `LGR/ptm` font-shape
+warnings. `pytest tests/`: 10/10 passed, unaffected by this round's
+changes (new content lives in a standalone script, not the notebook or any
+tested module).

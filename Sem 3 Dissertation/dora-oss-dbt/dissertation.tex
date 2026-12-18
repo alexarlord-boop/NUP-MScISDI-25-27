@@ -275,7 +275,9 @@ significant effect on any dimension, reversing the Lead Time and Change
 Failure Rate point-estimate signs ($\hat\delta_{LT}$\,=\,\TwfeDidLtBeta\,h,
 $p$\,=\,\TwfeDidLtP). A Callaway-Sant'Anna heterogeneity-robust re-estimation agrees
 on three dimensions but finds one nominal, uncorrected Change Failure Rate effect
-($p$\,=\,\CsDidCfrP).
+($p$\,=\,\CsDidCfrP). Extending both designs to a post-adoption slope finds no
+Bonferroni survivor either, so the slope signal above does not replicate once a
+comparison group is added.
 
 \vspace{0.5em}
 \noindent
@@ -349,7 +351,10 @@ $p$\,$<$\,0,0001) και στη σύνθετη απόδοση, και σημαν
 πρόσημο των εκτιμήσεων για τον Χρόνο Προπορείας και το \textlatin{CFR}
 ($\hat\delta_{LT}$\,=\,$-$30,98 ώρες, $p$\,=\,0,0842). Μια ετερογενώς-ανθεκτική
 επανεκτίμηση (\textlatin{Callaway-Sant'Anna}) συμφωνεί σε τρεις διαστάσεις, αλλά
-βρίσκει μια ονομαστική, μη διορθωμένη επίδραση στο \textlatin{CFR} ($p$\,=\,0,0334).
+βρίσκει μια ονομαστική, μη διορθωμένη επίδραση στο \textlatin{CFR} ($p$\,=\,0,0334). Η
+επέκταση και των δύο σχεδιασμών σε κλίση μετά την υιοθέτηση δεν επιβιώνει τον ίδιο
+αυστηρό έλεγχο, άρα το παραπάνω σήμα κλίσης δεν επαναλαμβάνεται όταν προστεθεί ομάδα
+ελέγχου.
 
 \vspace{0.5em}
 \noindent
@@ -2685,6 +2690,64 @@ efficiency cost of robustness to cohort heterogeneity when, as here, that
 heterogeneity does not turn out to be severe. Section~\ref{sec:limitations}
 returns to this power trade-off.
 
+\paragraph{Slope-term extension: does the recurring CFR signal survive a comparison
+group? (D-66)} Both comparison-group designs above report only a level ATT, not a
+post-adoption \emph{slope}---the quantity the single-group ITS's own CFR exception is
+built on (\S\ref{sec:its}, $p$\,=\,\ItsSlopeCfrP\ clustered, Bonferroni-surviving). The
+TWFE specification is extended with a second regressor, months-since-adoption for
+treated-post rows (0 otherwise, the same convention as the ITS's own time-after
+variable), estimated jointly with the level dummy under the same two-way clustered SE
+as Table~\ref{tab:twfe}. The Callaway-Sant'Anna estimator has no native slope
+parameter, so its slope is instead obtained as a weighted least-squares trend
+(weights\,=\,$1/se^2$) through the already-reported post-period event-study curve
+(\S\ref{sec:rq4} above); this is a simpler method than the TWFE's and its standard
+error treats each event-time $se(e)$ as known, which is likely anti-conservative.
+
+\begin{table}[H]
+  \centering
+  \caption{Post-adoption slope extension of the two comparison-group designs.
+    TWFE: joint level+slope fit, two-way clustered SE. CS-DiD: WLS trend through the
+    post-period event-study curve. Bonferroni $\alpha$\,=\,\ItsAlphaAdjSlope\ (4
+    outcomes $\times$ 2 estimates, same family as the ITS/Tier-1 slope tests).}
+  \label{tab:slope-extension}
+  \begin{tabular}{llrl}
+    \toprule
+    \textbf{Design} & \textbf{Dimension} & \textbf{p (slope)} & \textbf{Sig.} \\
+    \midrule
+    TWFE   & Deploy Freq           & \TwfeSlopeDfP  & ns \\
+    TWFE   & Lead Time (\TwfeSlopeLtBeta\,h/mo) & \TwfeSlopeLtP  & nominal$^{*}$ \\
+    TWFE   & Change Failure Rate (\TwfeSlopeCfrBeta/mo) & \TwfeSlopeCfrP & nominal$^{*}$ \\
+    TWFE   & MTTR                   & \TwfeSlopeMttrP & ns \\
+    CS-DiD & Deploy Freq (\CsSlopeDfBeta/mo) & \CsSlopeDfP & nominal$^{*}$ \\
+    CS-DiD & Lead Time              & \CsSlopeLtP & borderline$^{*}$ \\
+    CS-DiD & Change Failure Rate    & \CsSlopeCfrP & ns \\
+    CS-DiD & MTTR                   & \CsSlopeMttrP & ns \\
+    \bottomrule
+  \end{tabular}
+  \begin{flushleft}
+  \footnotesize $^{*}$Nominally significant (or borderline) uncorrected; none of the
+  8 TWFE or 8 CS-DiD tests (level, Table~\ref{tab:twfe}/\ref{tab:cs}, plus slope here)
+  survives the \ItsAlphaAdjSlope\ Bonferroni threshold.
+  \end{flushleft}
+\end{table}
+
+This is the key finding of the extension, not a footnote to it: \textbf{the Change
+Failure Rate slope signal that recurs across every no-comparison-group ITS
+specification tried in this dissertation---the main model (\S\ref{sec:its}) and the
+Tier-1-only subset (\S\ref{sec:tier1-timing})---does not replicate in either design
+that adds a genuine comparison group.} The TWFE's own CFR slope is nominally
+significant uncorrected (\TwfeSlopeCfrP) but does not survive correction, and the
+CS-DiD's slope finds no CFR trend at all (\CsSlopeCfrP), not even nominally. The two
+comparison-group designs also disagree with \emph{each other} on which outcome looks
+nominally interesting (TWFE: Lead Time and CFR; CS-DiD: Deploy Frequency only), which
+further undercuts reading either nominal hit as a real, estimator-independent
+pattern. Taken together with the level results above, this is consistent with (not a
+contradiction of) the common calendar-time-shock concern both comparison-group
+designs were built to test: the CFR slope that survives every correction in a design
+with no comparison group disappears once one is added, suggesting it more plausibly
+reflects a shared 2024--2025 ecosystem-wide shift than a repository-specific causal
+effect of AI adoption.
+
 \section{H5 Adjudication}
 
 \textbf{H5 (AI adoption improves DORA metrics): Not supported by any causal design; weak,
@@ -2721,7 +2784,12 @@ homogeneous across adoption cohorts --- corroborates the null on three of four
 dimensions ($p$\,=\,\CsDidDfP\ DF, \CsDidLtP\ LT, \CsDidMttrP\ MTTR) and finds one
 nominal, Bonferroni-fragile exception on Change Failure Rate ($p$\,=\,\CsDidCfrP, not
 surviving $\alpha$\,=\,\ItsAlphaAdj) that joins rather than overturns the matched
-comparison's own already-nominal CFR signal below. Lead Time's point estimate is not
+comparison's own already-nominal CFR signal below. Extending both comparison-group
+designs to a post-adoption slope term (D-66, \S\ref{sec:rq4}) does not change this
+picture: neither design's CFR slope survives the family's own Bonferroni threshold
+either, so the one slope-change signal that \emph{does} survive correction in this
+dissertation---the single-group ITS's (\S\ref{sec:its})---does not replicate once a
+genuine comparison group is added. Lead Time's point estimate is not
 stable in sign across the single-group ITS and either comparison-group design
 (\ItsLtLevel\,h single-group vs.\ \TwfeDidLtBeta\,h TWFE vs.\ \CsDidLtAtt\,h
 Callaway-Sant'Anna), but the two comparison-group designs agree with each other, not
@@ -2772,6 +2840,15 @@ Deploy Frequency's slope is nominally significant under HC3
 ($p$\,=\,\TierOneItsDfSlopeP) --- the same within-repository-serial-correlation
 pattern the main model found for Deploy Frequency and MTTR. Lead Time's and
 MTTR's slopes remain non-significant under either specification.
+
+This CFR slope signal, now surviving correction in a third independent
+no-comparison-group subset, was checked against the two designs in this dissertation
+that \emph{do} have a genuine comparison group: extending the TWFE and
+Callaway-Sant'Anna designs (\S\ref{sec:rq4}) to the same slope quantity finds no
+Bonferroni survivor in either (D-66). The signal therefore recurs reliably across
+every specification lacking a comparison group but not once one is added, which is
+better read as evidence for a shared calendar-time shock than for a repository-specific
+causal effect of AI adoption on Change Failure Rate.
 
 \section{RQ5: Proxy Validity Boundaries}
 \label{sec:rq5}
@@ -3363,7 +3440,11 @@ four dimensions, agreeing with the TWFE (not the single-group ITS) on Lead Time'
 sign. It surfaces one nominal, uncorrected Change Failure Rate effect that does not
 survive this dissertation's own standard Bonferroni correction, and is itself less
 powerful than the TWFE in native units (Section~\ref{sec:limitations}) --- the
-expected cost of that added robustness.
+expected cost of that added robustness. A seventh step (D-66) extended both the TWFE
+and Callaway-Sant'Anna designs to estimate a post-adoption slope, the quantity behind
+the single-group ITS's one Bonferroni-surviving signal (Change Failure Rate): neither
+comparison-group design's slope survives the same correction, so that signal does not
+replicate once a genuine comparison group is added.
 
 \textbf{Sample scope:} the \SampleN\ repositories were drawn from six language ecosystems
 by stratified random sampling with a substantial researcher-judgement component
@@ -4117,6 +4198,20 @@ of a causal mechanism: Change Failure Rate's own construct limitations
 --- mean a single statistically significant slope estimate, however many times
 it recurs across independently-defined subsets, warrants continued scrutiny
 rather than a causal claim.
+
+\textbf{Does this signal survive a comparison group?} Every subset discussed above
+---the main ITS model, the Tier-1 cross-sectional check, and this Tier-1-only
+timing check---shares one structural feature: none has a comparison group. The
+two designs in this dissertation that do (TWFE, D-47; Callaway-Sant'Anna, D-48)
+were extended to estimate the same post-adoption slope quantity (D-66,
+\S\ref{sec:rq4}), and neither finds a CFR slope that survives the identical
+\ItsAlphaAdjSlope\ Bonferroni threshold: TWFE's is nominal only
+($p$\,=\,\TwfeSlopeCfrP), and Callaway-Sant'Anna's finds no CFR trend at all
+($p$\,=\,\CsSlopeCfrP). A signal that recurs reliably across three
+no-comparison-group subsets but vanishes in both comparison-group designs is
+more consistent with a shared calendar-time shock common to adopters and
+non-adopters alike than with a causal effect specific to AI adoption---exactly
+the confound a comparison group is designed to catch.
 
 \section{Tag-Based Sensitivity Check}
 \label{sec:tag-sensitivity}

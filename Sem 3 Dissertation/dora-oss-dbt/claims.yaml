@@ -1821,3 +1821,116 @@ claims:
     statement: Change Failure Rate's ITS slope-change p-value under Tier-1-only timing, clustered SE referenced against a t(G-1=22) distribution rather than the default normal reference -- the more conservative check recommended for small cluster counts. Still survives the 0.00625 Bonferroni threshold.
     source: analyses/sensitivity_tier1_its_results.csv (scripts/sensitivity_tier1_its.py).
     check: {type: row_value, file: analyses/sensitivity_tier1_its_results.csv, where: {outcome: Change Failure Rate}, col: beta3_p_cl_tdist}
+
+  # 2026-12-18 (D-66): extends the TWFE (D-47) and Callaway-Sant'Anna (D-48)
+  # comparison-group designs to estimate a post-adoption SLOPE term, not
+  # just the level ATT -- the backlog item tied to Eleni's Revision-2 ask
+  # ("comparison-group design accounting for common calendar-time effects").
+  # TWFE slope: adds `did_slope` = months-since-adoption for treated-post
+  # rows (0 otherwise, same convention as dbt's mart_its_dataset.time_after)
+  # as a second regressor alongside the existing level dummy, same two-way
+  # clustered SE as D-47. NOTE: this specification's "level" coefficient is
+  # NOT numerically comparable to D-47's single-dummy TwfeDidLtBeta/
+  # TwfeDidCfrBeta -- it is jointly estimated with the slope term and
+  # captures a different quantity (level net of trend, not level alone);
+  # not registered here to avoid implying comparability.
+  # CS-DiD slope: CS has no native slope parameter, so this re-uses the
+  # already-computed, already-verified event-study curve (cs_event_study.csv,
+  # D-48) rather than refitting ATTgt: a weighted least-squares trend line
+  # (weights = 1/se^2) through the POST-period (relative_period>=0) ATT(e)
+  # points per outcome. Disclosed as a distinct, simpler method from TWFE's
+  # (the WLS covariance treats each se(e) as known and ignores correlation
+  # across adjacent event-time estimates -- likely anti-conservative).
+  # Multiple-testing: closes the backlog's last open item -- the new slope
+  # p-values plus the existing D-47/D-48 level p-values (8 tests per design)
+  # checked against the SAME 0.00625 Bonferroni threshold (ItsAlphaAdjSlope)
+  # used for the ITS/Tier-1 4-outcome x 2-estimate family. NONE of the 16
+  # tests (8 TWFE + 8 CS-DiD) survive -- including the CFR and Lead Time
+  # slopes that are nominally significant uncorrected. This is the key
+  # finding: the CFR slope signal that recurs in the ITS and Tier-1-ITS
+  # designs (D-56, D-65) does not replicate once a genuine comparison group
+  # differences out common calendar-time effects -- consistent with (not
+  # contradicting) the common-shock concern both designs were built to test.
+  - id: twfe_slope_lt_beta
+    macro: TwfeSlopeLtBeta
+    value: "-3.83"
+    statement: Lead Time's TWFE post-adoption slope coefficient (hours/month) -- negative, nominally significant uncorrected (twfe_slope_lt_p), but does not survive the 0.00625 Bonferroni threshold applied below.
+    source: scripts/twfe_cs_slope_extension.py; analyses/twfe_slope_results.csv.
+    check: {type: row_value, file: analyses/twfe_slope_results.csv, where: {label: Lead Time}, col: beta_slope}
+
+  - id: twfe_slope_lt_se
+    macro: TwfeSlopeLtSe
+    value: "1.4489"
+    statement: Lead Time's TWFE post-adoption slope standard error (two-way clustered, repo + calendar month).
+    source: scripts/twfe_cs_slope_extension.py; analyses/twfe_slope_results.csv.
+    check: {type: row_value, file: analyses/twfe_slope_results.csv, where: {label: Lead Time}, col: se_slope}
+
+  - id: twfe_slope_lt_p
+    macro: TwfeSlopeLtP
+    value: "0.0082"
+    statement: Lead Time's TWFE post-adoption slope p-value -- nominally significant uncorrected but does NOT survive the same 0.00625 Bonferroni threshold (4 outcomes x 2 estimates) used for the ITS/Tier-1 slope family (ItsAlphaAdjSlope).
+    source: scripts/twfe_cs_slope_extension.py; analyses/twfe_slope_results.csv.
+    check: {type: row_value, file: analyses/twfe_slope_results.csv, where: {label: Lead Time}, col: p_slope}
+
+  - id: twfe_slope_cfr_beta
+    macro: TwfeSlopeCfrBeta
+    value: "0.0017"
+    statement: Change Failure Rate's TWFE post-adoption slope coefficient (fraction/month) -- positive (worsening), nominally significant uncorrected (twfe_slope_cfr_p), but does not survive the 0.00625 Bonferroni threshold applied below.
+    source: scripts/twfe_cs_slope_extension.py; analyses/twfe_slope_results.csv.
+    check: {type: row_value, file: analyses/twfe_slope_results.csv, where: {label: Change Failure Rate}, col: beta_slope}
+
+  - id: twfe_slope_cfr_p
+    macro: TwfeSlopeCfrP
+    value: "0.0138"
+    statement: Change Failure Rate's TWFE post-adoption slope p-value -- nominally significant uncorrected, but does NOT survive the 0.00625 Bonferroni threshold. Key finding -- this is the same CFR slope signal that survives correction in the single-group ITS and Tier-1-ITS designs (TierOneItsCfrSlopeP, ItsSlopeCfrP) but disappears once a genuine comparison group (entity + calendar-month fixed effects) is added, consistent with a common calendar-time shock rather than a repo-specific causal effect.
+    source: scripts/twfe_cs_slope_extension.py; analyses/twfe_slope_results.csv.
+    check: {type: row_value, file: analyses/twfe_slope_results.csv, where: {label: Change Failure Rate}, col: p_slope}
+
+  - id: twfe_slope_df_p
+    macro: TwfeSlopeDfP
+    value: "0.1427"
+    statement: Deployment Frequency's TWFE post-adoption slope p-value -- not significant.
+    source: scripts/twfe_cs_slope_extension.py; analyses/twfe_slope_results.csv.
+    check: {type: row_value, file: analyses/twfe_slope_results.csv, where: {label: Deployment Frequency}, col: p_slope}
+
+  - id: twfe_slope_mttr_p
+    macro: TwfeSlopeMttrP
+    value: "0.4258"
+    statement: MTTR's TWFE post-adoption slope p-value -- not significant.
+    source: scripts/twfe_cs_slope_extension.py; analyses/twfe_slope_results.csv.
+    check: {type: row_value, file: analyses/twfe_slope_results.csv, where: {label: MTTR}, col: p_slope}
+
+  - id: cs_slope_df_beta
+    macro: CsSlopeDfBeta
+    value: "0.3320"
+    statement: Deployment Frequency's Callaway-Sant'Anna post-adoption slope (releases/month/month, WLS trend through the event-study curve) -- nominally significant uncorrected (cs_slope_df_p), does not survive the 0.00625 Bonferroni threshold. Notable that this is the ONE outcome where the CS-DiD slope method flags a nominal signal, while the CFR slope (the ITS/Tier-1/TWFE "exception" outcome) is null here (cs_slope_cfr_p) -- the two comparison-group designs do not even agree with each other on which outcome's slope looks nominally interesting, let alone with the no-comparison-group ITS designs.
+    source: scripts/twfe_cs_slope_extension.py; analyses/cs_slope_results.csv.
+    check: {type: row_value, file: analyses/cs_slope_results.csv, where: {label: Deployment Frequency}, col: beta_slope}
+
+  - id: cs_slope_df_p
+    macro: CsSlopeDfP
+    value: "0.0255"
+    statement: Deployment Frequency's Callaway-Sant'Anna post-adoption slope p-value -- nominally significant uncorrected, does NOT survive the 0.00625 Bonferroni threshold.
+    source: scripts/twfe_cs_slope_extension.py; analyses/cs_slope_results.csv.
+    check: {type: row_value, file: analyses/cs_slope_results.csv, where: {label: Deployment Frequency}, col: p_slope}
+
+  - id: cs_slope_lt_p
+    macro: CsSlopeLtP
+    value: "0.0582"
+    statement: Lead Time's Callaway-Sant'Anna post-adoption slope p-value -- borderline nominal, does not survive the 0.00625 Bonferroni threshold.
+    source: scripts/twfe_cs_slope_extension.py; analyses/cs_slope_results.csv.
+    check: {type: row_value, file: analyses/cs_slope_results.csv, where: {label: Lead Time}, col: p_slope}
+
+  - id: cs_slope_cfr_p
+    macro: CsSlopeCfrP
+    value: "0.3186"
+    statement: Change Failure Rate's Callaway-Sant'Anna post-adoption slope p-value -- NOT significant even uncorrected. The heterogeneity-robust estimator's slope finds no CFR trend at all, unlike the pooled TWFE's nominal (but also non-surviving) one (twfe_slope_cfr_p).
+    source: scripts/twfe_cs_slope_extension.py; analyses/cs_slope_results.csv.
+    check: {type: row_value, file: analyses/cs_slope_results.csv, where: {label: Change Failure Rate}, col: p_slope}
+
+  - id: cs_slope_mttr_p
+    macro: CsSlopeMttrP
+    value: "0.5563"
+    statement: MTTR's Callaway-Sant'Anna post-adoption slope p-value -- not significant.
+    source: scripts/twfe_cs_slope_extension.py; analyses/cs_slope_results.csv.
+    check: {type: row_value, file: analyses/cs_slope_results.csv, where: {label: MTTR}, col: p_slope}

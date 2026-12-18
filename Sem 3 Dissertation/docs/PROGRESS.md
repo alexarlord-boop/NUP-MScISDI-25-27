@@ -730,6 +730,28 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-12-18** — **D-66: extended TWFE/Callaway-Sant'Anna to a
+  post-adoption slope term, closing the last open Revision-2 item.**
+  Added a slope regressor to TWFE (months-since-adoption, same convention
+  as the ITS's time_after) and a WLS-trend slope to Callaway-Sant'Anna
+  (through the already-verified event-study curve). Key finding: none of
+  16 tests (8 TWFE + 8 CS-DiD, level+slope) survives the same 0.00625
+  Bonferroni threshold — the CFR slope signal that survives in the
+  no-comparison-group ITS/Tier-1-ITS designs (D-56, D-65) does not
+  replicate once a genuine comparison group is added, consistent with a
+  common calendar-time shock rather than a causal effect. Propagated into
+  Results, H5 Adjudication, Tier-1 summary + appendix, Research
+  Limitations, both abstracts. 24 new claims.yaml entries.
+  **Separately discovered and flagged (not fixed): both abstracts are
+  already over the 250–400 word REQUIREMENTS.md limit** (English 475→501,
+  Greek 412–435 words, via `texcount`) — pre-dates this session (confirmed
+  via `git show` on the prior commit), accumulated silently across
+  D-48/D-56/D-61–65's abstract edits since the last word-count check at
+  D-47. REQUIREMENTS.md's "✅ verified 2026-09-07" checkmark is stale. A
+  trim pass is needed — not done here, flagged to the user as its own
+  editorial decision. `check_thesis.py all`: 149/149, clean build (104pp),
+  0 undefined refs. `pytest tests/`: 10/10.
+
 - **2026-12-13** — **D-65 follow-up: re-verified the CFR slope finding
   independently, caught and disclosed a small-cluster-inference caveat.**
   User asked to double-check before moving on. Re-derived the regression
