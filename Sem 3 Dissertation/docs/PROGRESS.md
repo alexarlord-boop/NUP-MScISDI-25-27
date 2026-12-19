@@ -730,6 +730,52 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-12-19** — **D-68 through D-73: closed the full CauSE'27-review
+  robustness backlog opened by D-67 — the user decided to drop the paper
+  entirely ("больше не паримся о публикации — теперь только
+  диссертация") and spend the freed time running every disclosed-but-
+  unresolved limitation and queued new analysis.** Six decisions, six
+  separate commits, each verified (claims/build/pytest) before the next:
+  - **D-68**: TOST equivalence tests (24 tests, 4 confirm equivalence to
+    zero under Bonferroni — ITS CFR/MTTR level, TWFE DF/MTTR level; Lead
+    Time achieves none) + bot-PR sensitivity check, which surfaced a
+    bigger problem than the question itself — `raw.pull_requests.author`
+    is NULL for every primary-window PR in 254 of 339 repos (undisclosed
+    ingestion-schema gap). Also corrected a wrong D-67 claim that bots
+    affect Deployment Frequency (DF is release-based, not PR-based).
+  - **D-69**: completed the PSM balance table (5→12 columns) once the
+    environment's pandas/sklearn import hang resolved. 7 of 12 columns
+    unbalanced, not 3 of 5 — 3 ecosystem dummies and language purity were
+    invisible before.
+  - **D-70**: early/late-adopter TWFE split as a Goodman-Bacon-
+    decomposition substitute (full decomposition not attempted —
+    correctness risk, no `bacondecomp` package available). Found real
+    cohort heterogeneity in Lead Time: opposite-signed, ~3x-apart
+    estimates between early and late adopters.
+  - **D-71**: re-ran ITS/TWFE/CS-DiD on the pre-registered N=300 sample
+    — the headline pattern holds, including the ITS CFR slope's
+    Bonferroni survival.
+  - **D-72**: adoption-date timing sensitivity (±1/±2 months) — only
+    Lead Time's slope flips Bonferroni status at one shift; everything
+    else stable.
+  - **D-73**: un-pooled review-bot-only vs. code-generation-assistant
+    adopters — found a real, previously-hidden Bonferroni-surviving Lead
+    Time slope (p=0.0058) in the 37-repo review-bot-only arm, invisible
+    in the pooled estimate.
+
+  Environment note: `pandas`/`sklearn` hung on import for 10-20+ minutes
+  per attempt early in this session (root-caused via `python3
+  -X importtime` to a one-time per-file cost on this venv specifically,
+  not a code bug); routed around it for 2 scripts with stdlib-only
+  rewrites, then let one long warm-up run pay down the rest. Also: two
+  separate macro-naming mistakes (digits in `\newcommand` names, invalid
+  in LaTeX) caught immediately by the existing latexmk build gate in
+  D-71 and D-72, each costing one extra fix-and-rebuild cycle — logged
+  in Backlog.md as a process fix (grep for digits before registering).
+  `check_thesis.py all`: 214/214 claims (up from 149/149 at session
+  start), clean build (110pp, up from 104pp), 0 undefined refs. `pytest
+  tests/`: 10/10 throughout.
+
 - **2026-12-19** — **D-67: CauSE'27 workshop rejected the submitted paper
   (3× Weak reject); logged the reviews, audited dissertation.tex for the
   substantive overlapping critiques (Track B), fixed 7 confirmed defects.**
