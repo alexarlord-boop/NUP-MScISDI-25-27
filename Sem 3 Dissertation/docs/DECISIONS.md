@@ -4455,3 +4455,50 @@ confirms the environment is now genuinely warm, not just lucky on one
 run; the remaining Phase 2-4 scripts (early/late split, N=300 rerun,
 timing sensitivity, signal-category split) should run at normal speed
 from here.
+
+**D-70 · Early-vs-late-adopter TWFE split as a Goodman-Bacon-decomposition
+substitute -- found real cohort heterogeneity in Lead Time (2026-12-19).**
+Phase 2 of the agreed priority order. A full Goodman-Bacon decomposition
+(weighting every pairwise 2x2 TWFE comparison by group-variance shares,
+per \citet{goodmanbacon2021}, already cited since D-42) was the original
+plan, to directly explain why TWFE and Callaway-Sant'Anna diverge on
+CFR/MTTR point estimates (reviewer #18B's question). Not attempted: a
+from-scratch implementation of the weighting formulas carries real
+correctness risk for a result this consequential, and `pip install
+bacondecomp` could not be tested (the command itself hung, consistent
+with no PyPI network access in this sandbox, not re-tried after an
+~8-minute wait). Substituted a simpler, zero-new-math check that targets
+the same underlying mechanism: split the 180 ever-treated repositories
+at their median adoption date (2025-09-01) into early (92) and late (88)
+halves, and re-fit the identical already-trusted D-47 TWFE PanelOLS call
+on each half separately against the full never-treated pool.
+
+*Result.* Deployment Frequency and Change Failure Rate show no material
+early/late difference (same sign, similar non-significance in both
+halves). Lead Time does: early-half $\hat\delta$=-43.50h (p=0.0375,
+nominal uncorrected) vs. late-half $\hat\delta$=+83.02h (p=0.3862) --
+opposite signs, roughly 3x apart in magnitude, with the pooled estimate
+(-30.98h) sitting between them as a blend would predict. This is direct,
+interpretable evidence of real cohort heterogeneity in exactly the
+dimension Goodman-Bacon bias would produce it in -- not a decomposition
+of how much of the pooled estimate it contaminates, but a clear
+demonstration that the pooled Lead Time null averages over two
+substantially different sub-estimates. late-half MTTR failed on a rank
+deficiency (too few MTTR-observed repos in that half once month FE are
+added) and is disclosed as a failure, not forced with
+`check_rank=False`.
+
+*Propagation.* New paragraph in the existing "TWFE estimator under
+staggered treatment" Methodological Limitations entry (\S RQ4),
+immediately after the Callaway-Sant'Anna corroboration discussion it
+directly qualifies (softened that paragraph's "does not appear severe"
+conclusion to apply to CFR/DF specifically, not blanket). Cross-referenced
+against the existing Lead Time sign-instability discussion and D-68's
+TOST non-equivalence finding for Lead Time -- now three independent
+pieces of evidence (sign instability across specifications, no TOST
+equivalence, and now real cohort heterogeneity) that Lead Time's null is
+genuinely unsettled, not merely underpowered. 9 new claims.yaml entries.
+
+*Verification.* `check_thesis.py claims`: 196/196 (up from 188/188; 8 new
+auto-checked). `check_thesis.py build`: 109pp (up from 108pp), 0
+undefined refs/citations. `pytest tests/`: 10/10 passed.

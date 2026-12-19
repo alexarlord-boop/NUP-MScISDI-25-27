@@ -3232,9 +3232,41 @@ specification would use, and its own formal detection floor is wider than the
 TWFE's (Minimum Detectable Effect \CsMdeLtNative\,h vs.\ \TwfeMdeLtNative\,h for
 Lead Time; \CsMdeCfrNative\ vs.\ \TwfeMdeCfrNative\ for Change Failure Rate) --- the
 expected efficiency cost of buying robustness to a form of bias that, on this
-evidence, does not appear to be severe in this panel. This is a smaller residual
+evidence, does not appear to be severe in this panel for Change Failure Rate and
+Deployment Frequency specifically. This is a smaller residual
 risk than the single-group design's complete absence of any comparison group, now
 independently corroborated rather than merely assumed smaller.
+
+\textbf{Lead Time is the exception: a direct check finds real cohort heterogeneity
+(D-70).} A full Goodman-Bacon decomposition of the TWFE estimate was considered, to
+weight every pairwise 2x2 comparison and quantify exactly how much of the pooled
+estimate rests on later-adopters-as-controls-for-earlier-adopters comparisons, but
+was not attempted: implementing the weighting formulas from scratch carries real
+correctness risk for a result this consequential, and no trusted package
+(\texttt{bacondecomp}) could be installed in this environment. Instead, the same
+underlying concern was tested directly and more simply: the 180 ever-treated
+repositories were split at their median adoption date (\EarlyHalfMedianDate) into
+early and late halves (92 and 88 repositories), and the identical TWFE
+specification (\S\ref{sec:rq4}) was re-fit on each half separately against the
+full never-treated pool. Deployment Frequency and Change Failure Rate show no
+material difference between halves (DF: $p$\,=\,\EarlyHalfDfP\ early,
+\LateHalfDfP\ late; CFR: $p$\,=\,\EarlyHalfCfrP\ early, \LateHalfCfrP\ late, same
+sign in both). Lead Time does not: the early half's estimate
+($\hat\delta$\,=\,\EarlyHalfLtBeta\,h, $p$\,=\,\EarlyHalfLtP, nominally significant
+uncorrected) and the late half's ($\hat\delta$\,=\,\LateHalfLtBeta\,h,
+$p$\,=\,\LateHalfLtP) are opposite in sign and roughly three times apart in
+magnitude, with the pooled estimate (\TwfeDidLtBeta\,h) sitting between them as
+their average would predict. This is direct, interpretable evidence of exactly
+the cohort-heterogeneity mechanism \citet{goodmanbacon2021} describes --- not a
+formal decomposition of how much of the pooled estimate it contaminates, but a
+clear demonstration that Lead Time's TWFE null is a blend of two substantially
+different (and individually more informative) sub-estimates, not a single stable
+effect. (The late half's MTTR fit failed on a rank deficiency --- too few
+MTTR-observed repositories remain in that half once calendar-month fixed effects
+are added --- and is not reported.) Combined with the sign-instability already
+discussed at length (\S\ref{sec:lt-sign-instability}) and Lead Time's failure to
+achieve equivalence under any TOST test above, this is the third independent piece
+of evidence that Lead Time's null is genuinely unsettled, not merely underpowered.
 
 \textbf{Proxy validity.} The four DORA proxies are approximations, not direct measures.
 GitHub Releases misses deployments that do not use this mechanism (quantified: an

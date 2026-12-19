@@ -2261,3 +2261,73 @@ claims:
     value: "7"
     statement: Of 12 model columns, 7 have matched |SMD| >= 0.1 (unbalanced) -- log-Stars, repo age, PR velocity (already known), plus ecosystem Python/Rust/TypeScript and language purity (newly visible once the balance table was completed, D-69).
     source: scripts/psm_balance_full.py (printed summary; hand-counted across analyses/psm_balance_full.csv's balanced_matched column, which is itself per-row checked above).
+
+  # D-70 (2026-12-19): early-vs-late-adopter TWFE split (scripts/robustness_early_late_split.py),
+  # a Goodman-Bacon-decomposition substitute (see D-70 in DECISIONS.md for why the full
+  # decomposition was not attempted -- correctness risk, no bacondecomp package available).
+  # Median adoption date 2025-09-01; 92 early adopters, 88 late, 161 never-treated (shared
+  # control pool in both fits). late_half MTTR failed (rank-deficient: too few MTTR-observed
+  # repos in that half once month fixed effects are added) -- disclosed as a failure, not
+  # forced with check_rank=False.
+
+  - id: early_half_lt_beta
+    macro: EarlyHalfLtBeta
+    value: "-43.50"
+    statement: TWFE Lead Time level beta, early-half adopters only (92 repos) vs. the full never-treated pool -- nominally significant (uncorrected), OPPOSITE sign from the late half.
+    source: scripts/robustness_early_late_split.py; analyses/early_late_split_results.csv.
+    check: {type: row_value, file: analyses/early_late_split_results.csv, where: {split: early_half, label: Lead Time}, col: beta}
+
+  - id: early_half_lt_p
+    macro: EarlyHalfLtP
+    value: "0.0375"
+    statement: TWFE Lead Time level p, early-half adopters -- nominally significant uncorrected, does not survive the 0.00625 Bonferroni threshold.
+    source: scripts/robustness_early_late_split.py; analyses/early_late_split_results.csv.
+    check: {type: row_value, file: analyses/early_late_split_results.csv, where: {split: early_half, label: Lead Time}, col: p}
+
+  - id: late_half_lt_beta
+    macro: LateHalfLtBeta
+    value: "83.02"
+    statement: TWFE Lead Time level beta, late-half adopters only (88 repos) -- opposite sign and larger magnitude than the early half, not significant.
+    source: scripts/robustness_early_late_split.py; analyses/early_late_split_results.csv.
+    check: {type: row_value, file: analyses/early_late_split_results.csv, where: {split: late_half, label: Lead Time}, col: beta}
+
+  - id: late_half_lt_p
+    macro: LateHalfLtP
+    value: "0.3862"
+    statement: TWFE Lead Time level p, late-half adopters -- not significant.
+    source: scripts/robustness_early_late_split.py; analyses/early_late_split_results.csv.
+    check: {type: row_value, file: analyses/early_late_split_results.csv, where: {split: late_half, label: Lead Time}, col: p}
+
+  - id: early_half_df_p
+    macro: EarlyHalfDfP
+    value: "0.5721"
+    statement: TWFE Deployment Frequency level p, early-half adopters -- not significant, same qualitative conclusion as pooled and late-half.
+    source: scripts/robustness_early_late_split.py; analyses/early_late_split_results.csv.
+    check: {type: row_value, file: analyses/early_late_split_results.csv, where: {split: early_half, label: Deployment Frequency}, col: p}
+
+  - id: late_half_df_p
+    macro: LateHalfDfP
+    value: "0.2343"
+    statement: TWFE Deployment Frequency level p, late-half adopters -- not significant.
+    source: scripts/robustness_early_late_split.py; analyses/early_late_split_results.csv.
+    check: {type: row_value, file: analyses/early_late_split_results.csv, where: {split: late_half, label: Deployment Frequency}, col: p}
+
+  - id: early_half_cfr_p
+    macro: EarlyHalfCfrP
+    value: "0.1378"
+    statement: TWFE Change Failure Rate level p, early-half adopters -- not significant.
+    source: scripts/robustness_early_late_split.py; analyses/early_late_split_results.csv.
+    check: {type: row_value, file: analyses/early_late_split_results.csv, where: {split: early_half, label: Change Failure Rate}, col: p}
+
+  - id: late_half_cfr_p
+    macro: LateHalfCfrP
+    value: "0.1849"
+    statement: TWFE Change Failure Rate level p, late-half adopters -- not significant, same qualitative conclusion and same direction (negative, AI better) as early-half and pooled.
+    source: scripts/robustness_early_late_split.py; analyses/early_late_split_results.csv.
+    check: {type: row_value, file: analyses/early_late_split_results.csv, where: {split: late_half, label: Change Failure Rate}, col: p}
+
+  - id: early_half_median_date
+    macro: EarlyHalfMedianDate
+    value: "2025-09-01"
+    statement: Median adoption date splitting the 180 ever-treated repositories into early/late halves (92/88).
+    source: scripts/robustness_early_late_split.py (printed; splits adoption_date at its own sample median).
