@@ -4280,6 +4280,30 @@ LASSO predictors selected & \LassoNSelectedOrig/18 & 10/18 & Yes (9 of 10 identi
 \end{tabular}
 \end{table}
 
+\paragraph{Extending the N=300 check to the causal designs (D-71).} The sensitivity
+above covers only the cross-sectional battery (MWU, GMM, LASSO); reviewer feedback on
+this dissertation's companion workshop paper specifically asked whether the causal
+designs with a genuine comparison group or own-trend control (ITS, TWFE,
+Callaway-Sant'Anna) were also checked against the pre-registered $N$\,=\,300 sample,
+not just the cross-sectional comparison. They were not, until now. Restricting each
+design's own panel to the 300-repository population (ITS-eligible shrinks to
+\ThreeHundredItsEligibleN\ repositories, fewer than the full sample's \ItsN; the TWFE/CS-DiD
+panel's ever-treated count shrinks to \ThreeHundredTwfeEverTreatedN\ from \TwfeEverTreatedN),
+the same headline pattern holds: the ITS Change Failure Rate slope still survives the
+0.00625 Bonferroni threshold ($\hat\beta_3$\,=\,\ThreeHundredItsCfrSlopeBeta,
+$p$\,=\,\ThreeHundredItsCfrSlopeP, vs.\ \ItsSlopeCfrP\ at $N$\,=\,341), and neither
+comparison-group design produces a new Bonferroni survivor (TWFE's CFR slope
+$p$\,=\,\ThreeHundredTwfeCfrSlopeP; Callaway-Sant'Anna's CFR level ATT\,=\,\ThreeHundredCsCfrAtt,
+$p$\,=\,\ThreeHundredCsCfrP; its MTTR level, $p$\,=\,\ThreeHundredCsMttrP, moves closer to nominal
+than at $N$\,=\,341 but still does not cross 0.05). The central causal finding --- no
+level change on any dimension in either comparison-group design, and a CFR slope that
+survives only in the no-comparison-group ITS --- is therefore not an artefact of the
+undisclosed 300-to-341 sample extension, extending the cross-sectional battery's own
+robustness to the causal designs this section did not originally cover. (Callaway-
+Sant'Anna's slope estimate, itself a simplified WLS-trend construction rather than a
+native model parameter, \S\ref{sec:rq4}, was not re-run at $N$\,=\,300; full detail
+in \texttt{scripts/robustness\_n300\_rerun.py}.)
+
 \section{Sensitivity to Entry-Date and Activity Violations}
 \label{sec:excl-sensitivity}
 

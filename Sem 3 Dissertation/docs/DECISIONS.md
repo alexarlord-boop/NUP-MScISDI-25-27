@@ -4502,3 +4502,54 @@ genuinely unsettled, not merely underpowered. 9 new claims.yaml entries.
 *Verification.* `check_thesis.py claims`: 196/196 (up from 188/188; 8 new
 auto-checked). `check_thesis.py build`: 109pp (up from 108pp), 0
 undefined refs/citations. `pytest tests/`: 10/10 passed.
+
+**D-71 · Causal designs (ITS, TWFE, Callaway-Sant'Anna) re-run on the
+pre-registered N=300 sample (2026-12-19).** Phase 3, first half. Reviewer
+#18B: "the authors should ... report the results of the causal analyses
+on the pre-registered sample (N=300), not just those of the
+cross-sectional comparison" -- `sensitivity_300_vs_341.py` (pre-existing)
+only covered the cross-sectional battery (MWU/GMM/LASSO); this extends
+the same N=300-vs-N=341 comparison to the three designs with a genuine
+comparison group or own-trend control, which that script never touched.
+
+*Design.* New script `scripts/robustness_n300_rerun.py`, importing the
+same frozen `FULL_REPOS` list `sensitivity_300_vs_341.py` already uses,
+re-running each design's own already-trusted fitting call (ITS's
+demeaned-OLS, TWFE's PanelOLS, Callaway-Sant'Anna's ATTgt) restricted to
+that 300-repository population, nothing new invented. CS-DiD's slope
+(itself a WLS-trend simplification, not a native parameter) was not
+re-run at N=300 -- level only, narrower scope.
+
+*Result: the headline pattern holds.* ITS-eligible repos shrink to 35
+(from 49), TWFE/CS-DiD's ever-treated count to 151 (from 180) -- but the
+ITS Change Failure Rate slope still survives the 0.00625 Bonferroni
+threshold ($p$=0.000589, vs.\ the full sample's own survival), and
+neither comparison-group design produces a new Bonferroni survivor
+(TWFE CFR slope $p$=0.0299; CS-DiD CFR level $p$=0.0140; CS-DiD MTTR
+level $p$=0.0690, closer to nominal than at N=341 but still not
+crossing 0.05). The central causal finding is not an artefact of the
+undisclosed 300-to-341 extension.
+
+*Bug caught before it reached the PDF.* The new macros were first named
+with a leading `N300...` prefix (e.g.\ `\N300ItsEligibleN`) -- LaTeX
+control sequences cannot contain digits, so this compiled as `\N` (an
+unrelated babel/accent command) followed by literal text "300...",
+producing 8 "Undefined control sequence" errors. Caught immediately by
+the existing latexmk build step (this project's own gate, not a manual
+proofread) before any commit; renamed to the digit-free
+`ThreeHundred...` pattern (matching the project's pre-existing
+`...Orig` convention for N=300 sensitivity macros, e.g.\ `GmmNOrig`,
+which this script's macros should arguably have followed from the start
+-- noted for next time).
+
+*Propagation.* New paragraph immediately after the existing
+cross-sectional N=300-vs-341 table (\S RQ3's sample-sensitivity
+section), explicitly framed as extending that table's own scope to the
+causal designs it never covered. 8 new claims.yaml entries.
+
+*Verification.* `check_thesis.py claims`: 203/203 (up from 196/196; 7
+new auto-checked). `check_thesis.py build`: 109pp (unchanged page count
+after the macro-name fix), 0 undefined refs/citations (confirmed clean
+after the rename -- the control-sequence errors were caught and fixed
+before this verification step, not left for the reader to find).
+`pytest tests/`: 10/10 passed.

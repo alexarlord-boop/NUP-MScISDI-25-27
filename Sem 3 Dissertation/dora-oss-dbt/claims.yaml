@@ -2331,3 +2331,63 @@ claims:
     value: "2025-09-01"
     statement: Median adoption date splitting the 180 ever-treated repositories into early/late halves (92/88).
     source: scripts/robustness_early_late_split.py (printed; splits adoption_date at its own sample median).
+
+  # D-71 (2026-12-19): causal designs (ITS, TWFE, Callaway-Sant'Anna) re-run on the
+  # pre-registered N=300 sample (scripts/robustness_n300_rerun.py), extending
+  # sensitivity_300_vs_341.py's cross-sectional-only N=300 check. Reviewer #18B asked
+  # for exactly this. CS-DiD slope not re-run (narrower scope, level only).
+
+  - id: n300_its_eligible_n
+    macro: ThreeHundredItsEligibleN
+    value: "35"
+    statement: ITS-eligible repositories within the N=300 subsample (fewer than the full-sample ItsN=49, since restricting to N=300 also restricts which repos can meet the 12-month pre/post bar).
+    source: scripts/robustness_n300_rerun.py; analyses/n300_its_results.csv.
+    check: {type: row_value, file: analyses/n300_its_results.csv, where: {label: Deployment Frequency}, col: n_repos}
+
+  - id: n300_its_cfr_slope_beta
+    macro: ThreeHundredItsCfrSlopeBeta
+    value: "0.001985"
+    statement: ITS Change Failure Rate slope beta, N=300 subsample.
+    source: scripts/robustness_n300_rerun.py; analyses/n300_its_results.csv.
+    check: {type: row_value, file: analyses/n300_its_results.csv, where: {label: Change Failure Rate}, col: beta_slope}
+
+  - id: n300_its_cfr_slope_p
+    macro: ThreeHundredItsCfrSlopeP
+    value: "0.000589"
+    statement: ITS Change Failure Rate slope p, N=300 subsample -- SURVIVES the 0.00625 Bonferroni threshold, same as the full N=341 sample (ItsSlopeCfrP). Direct answer to reviewer #18B's request to check causal results on the pre-registered sample -- the headline CFR-slope finding is not an artefact of the undisclosed 300->341 extension.
+    source: scripts/robustness_n300_rerun.py; analyses/n300_its_results.csv.
+    check: {type: row_value, file: analyses/n300_its_results.csv, where: {label: Change Failure Rate}, col: p_slope}
+
+  - id: n300_twfe_ever_treated_n
+    macro: ThreeHundredTwfeEverTreatedN
+    value: "151"
+    statement: Ever-treated repositories in the N=300 TWFE/CS-DiD panel (vs. 180 at N=341).
+    source: scripts/robustness_n300_rerun.py (printed; analyses/n300_twfe_results.csv's n_entities is the post-missing-outcome-drop total, not this raw split).
+
+  - id: n300_twfe_cfr_slope_p
+    macro: ThreeHundredTwfeCfrSlopeP
+    value: "0.0299"
+    statement: TWFE Change Failure Rate slope p, N=300 subsample -- nominal, does not survive Bonferroni, same qualitative conclusion as N=341 (TwfeSlopeCfrP).
+    source: scripts/robustness_n300_rerun.py; analyses/n300_twfe_results.csv.
+    check: {type: row_value, file: analyses/n300_twfe_results.csv, where: {label: Change Failure Rate}, col: p_slope}
+
+  - id: n300_cs_cfr_att
+    macro: ThreeHundredCsCfrAtt
+    value: "0.0278"
+    statement: Callaway-Sant'Anna Change Failure Rate level ATT, N=300 subsample -- same sign and similar magnitude to the full sample (CsDidCfrAtt); nominal, does not survive Bonferroni.
+    source: scripts/robustness_n300_rerun.py; analyses/n300_cs_results.csv.
+    check: {type: row_value, file: analyses/n300_cs_results.csv, where: {label: Change Failure Rate}, col: att}
+
+  - id: n300_cs_cfr_p
+    macro: ThreeHundredCsCfrP
+    value: "0.0140"
+    statement: Callaway-Sant'Anna Change Failure Rate level p, N=300 subsample -- nominal, same qualitative conclusion as N=341 (CsDidCfrP).
+    source: scripts/robustness_n300_rerun.py; analyses/n300_cs_results.csv.
+    check: {type: row_value, file: analyses/n300_cs_results.csv, where: {label: Change Failure Rate}, col: p}
+
+  - id: n300_cs_mttr_p
+    macro: ThreeHundredCsMttrP
+    value: "0.0690"
+    statement: Callaway-Sant'Anna MTTR level p, N=300 subsample -- closer to nominal significance than the full sample (CsDidMttrP, 0.1735) but still not significant at 0.05; the MTTR deterioration signal already flagged elsewhere (D-66, event-study) as underestimated by the TWFE strengthens slightly, not newly, at N=300.
+    source: scripts/robustness_n300_rerun.py; analyses/n300_cs_results.csv.
+    check: {type: row_value, file: analyses/n300_cs_results.csv, where: {label: MTTR}, col: p}
