@@ -2190,45 +2190,57 @@ and language purity. Using a 0.2 SD caliper (0.521 in logit-propensity units), \
 
 \begin{table}[H]
   \centering
-  \caption{PSM covariate balance before and after matching (absolute standardised mean
-    difference, |SMD|\,$<$\,0.1 indicates good balance)}
+  \caption{PSM covariate balance before and after matching, all 12 model columns
+    (absolute standardised mean difference, |SMD|\,$<$\,0.1 indicates good balance;
+    ecosystem is 5 one-hot dummies, one per non-baseline ecosystem)}
   \label{tab:psm_balance}
-  \begin{tabular}{lrr}
+  \begin{tabular}{lrrl}
     \toprule
-    \textbf{Covariate} & \textbf{|SMD| raw} & \textbf{|SMD| matched} \\
+    \textbf{Covariate} & \textbf{|SMD| raw} & \textbf{|SMD| matched} & \textbf{Balanced?} \\
     \midrule
-    log(Stars)          & 0.608 & 0.157 \\
-    log(Contributors)   & 0.926 & 0.025 \\
-    Repo age (months)   & 0.017 & 0.155 \\
-    Release regularity  & 0.317 & 0.079 \\
-    PR velocity         & 0.679 & 0.163 \\
+    Ecosystem: Java       & \PsmSmdEcoJavaRaw       & \PsmSmdEcoJavaMatched       & Yes \\
+    Ecosystem: JavaScript & \PsmSmdEcoJsRaw         & \PsmSmdEcoJsMatched         & Yes \\
+    Ecosystem: Python     & \PsmSmdEcoPythonRaw     & \PsmSmdEcoPythonMatched     & \textbf{No} \\
+    Ecosystem: Rust       & \PsmSmdEcoRustRaw       & \PsmSmdEcoRustMatched       & \textbf{No} \\
+    Ecosystem: TypeScript & \PsmSmdEcoTsRaw         & \PsmSmdEcoTsMatched         & \textbf{No} \\
+    log(Stars)            & \PsmSmdLogStarsRaw      & \PsmSmdLogStarsMatched      & \textbf{No} \\
+    log(Contributors)     & \PsmSmdLogContribRaw    & \PsmSmdLogContribMatched    & Yes \\
+    log(Forks)             & \PsmSmdLogForksRaw      & \PsmSmdLogForksMatched      & Yes \\
+    Repo age (months)     & \PsmSmdRepoAgeRaw       & \PsmSmdRepoAgeMatched       & \textbf{No} \\
+    Release regularity    & \PsmSmdReleaseRegRaw    & \PsmSmdReleaseRegMatched    & Yes \\
+    PR velocity           & \PsmSmdPrVelocityRaw    & \PsmSmdPrVelocityMatched    & \textbf{No} \\
+    Language purity       & \PsmSmdLangPurityRaw    & \PsmSmdLangPurityMatched    & \textbf{No} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\noindent Table~\ref{tab:psm_balance} reports |SMD| for 5 of the 8 covariates named
-above: ecosystem (5 one-hot dummies) and language purity are not included in this
-balance table (a disclosed reporting gap in the underlying script, found during a
-2026-12-19 review audit, not a deliberate omission), and log-Forks is also absent.
-``Three of the five'' below therefore describes imbalance among the reported subset
-only, not among all 8 matching covariates; see Section~\ref{sec:limitations} for the
-practical implication (residual confounding on the three unreported covariates is
-not ruled out by this table).
+\noindent This table reports all 12 model columns (the 8 covariates named above,
+with ecosystem expanded to its 5 dummies), closing a reporting gap found during a
+2026-12-19 review audit: an earlier version of this table showed only 5 of the 12
+columns (the underlying script's balance check silently omitted ecosystem and
+language purity), understating how much residual imbalance survives matching.
 
-\noindent Three of the five covariates --- log-Stars, repository age, and PR velocity
---- now have matched |SMD|\,$>$\,0.1, i.e. matching does not fully balance them
-(repo age's raw imbalance was already small, 0.017, so its matched value of 0.155
-reflects caliper-driven noise in a small pool rather than a systematic match
-failure; log-Stars and PR velocity are more genuine residual imbalances, both worse
-than under an earlier pipeline version, since re-windowing the predictors that feed
-the propensity model, Section~\ref{sec:rq3}, shifted which controls fall within
-caliper of which treated repositories, and are worth keeping in mind when reading the
-matched CFR and Composite results). Release regularity's raw imbalance itself is also
-somewhat larger than before (0.317 vs.\ 0.279), reflecting that the window-restricted
-predictor now has substantially more missing data requiring median imputation (87 of
-341 repositories, up from 63, since fewer repositories have $\geq$2 releases within
-the 24-month primary window than across the full ingest history) --- itself a
-consequence of the same predictor-window fix.
+\noindent \PsmNUnbalanced\ of 12 columns have matched |SMD|\,$\geq$\,0.1, nearly
+twice the 3-of-5 picture the earlier, incomplete table showed: log-Stars, repository
+age, and PR velocity (the three already known), plus three ecosystem dummies
+(Python, Rust, TypeScript) and language purity, newly visible here. Repo age's raw
+imbalance was already small (0.017), so its matched value reflects caliper-driven
+noise in a small pool rather than a systematic match failure; log-Stars and PR
+velocity are more genuine residual imbalances, both worse than under an earlier
+pipeline version, since re-windowing the predictors that feed the propensity model
+(Section~\ref{sec:rq3}) shifted which controls fall within caliper of which treated
+repositories. The three unbalanced ecosystem dummies are the more consequential new
+finding: matching does not fully equalise ecosystem composition between the AI and
+matched-control groups, and ecosystem is already shown elsewhere in this dissertation
+to interact with the AI-adoption association (Section~\ref{sec:rq4}'s
+ecosystem-stratified breakdown) -- so residual ecosystem imbalance is a live, not
+merely theoretical, confound for the matched CFR and Composite results. Release
+regularity's raw imbalance itself is also somewhat larger than before (0.317 vs.\
+0.279), reflecting that the window-restricted predictor now has substantially more
+missing data requiring median imputation (87 of 341 repositories, up from 63, since
+fewer repositories have $\geq$2 releases within the 24-month primary window than
+across the full ingest history) --- itself a consequence of the same predictor-window
+fix.
 
 \textbf{Headline result: the paired test, which matches the design.} Because PSM
 creates matched pairs, the matched-pairs-appropriate test is the paired Wilcoxon
@@ -3339,13 +3351,17 @@ would shrink each arm's sample size substantially and was out of scope for the
 current design, but it is a real source of treatment-definition heterogeneity this
 dissertation's point estimates cannot rule out.
 
-\textbf{PSM covariate-balance reporting is incomplete.} Table~\ref{tab:psm_balance}
-(\S\ref{sec:psm}) reports |SMD| balance for only 5 of the 8 covariates used to
-estimate the propensity score (ecosystem dummies, log-Forks, and language purity
-are absent from the balance table, a gap in the underlying script found during a
-2026-12-19 review audit, not a deliberate omission). Residual imbalance on these
-three unreported covariates, after matching, is not ruled out by anything reported
-in this dissertation.
+\textbf{PSM covariate balance is noticeably worse than it first appeared.}
+Table~\ref{tab:psm_balance} (\S\ref{sec:psm}) now reports |SMD| balance for all 12
+model columns (resolved, D-69; an earlier version of this table reported only 5,
+silently omitting ecosystem dummies and language purity). The full picture is
+\PsmNUnbalanced\ of 12 columns unbalanced after matching (|SMD|\,$\geq$\,0.1), not
+3 of 5: three ecosystem dummies (Python, Rust, TypeScript) and language purity join
+log-Stars, repository age, and PR velocity. Ecosystem composition is not fully
+equalised between the matched AI and control groups, which matters because this
+dissertation separately shows the AI-adoption association varies by ecosystem
+(\S\ref{sec:rq4}) -- residual ecosystem imbalance is accordingly a live threat to
+the matched CFR and Composite results, not a merely theoretical one.
 
 \textbf{Equivalence testing now backs 4 of 24 null results; the rest remain
 "not detected," not "shown negligible" (D-68).} A non-significant result's

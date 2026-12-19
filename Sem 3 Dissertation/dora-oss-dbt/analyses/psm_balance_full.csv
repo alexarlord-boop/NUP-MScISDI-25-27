@@ -1,0 +1,13 @@
+covariate,label,smd_raw,smd_matched,balanced_matched
+eco_Java,Ecosystem: Java,0.1623,0.0788,True
+eco_JavaScript,Ecosystem: JavaScript,0.1201,0.0547,True
+eco_Python,Ecosystem: Python,0.1096,0.1766,False
+eco_Rust,Ecosystem: Rust,0.28,0.1766,False
+eco_TypeScript,Ecosystem: TypeScript,0.2473,0.2185,False
+repo_age_months,Repo age (months),0.0171,0.1561,False
+log_contributors,log(Contributors),0.929,0.0251,True
+log_stars,log(Stars),0.6102,0.1583,False
+log_forks,log(Forks),0.269,0.0569,True
+release_regularity,Release regularity,0.3182,0.08,True
+pr_velocity,PR velocity,0.6811,0.1647,False
+lang_purity,Language purity,0.0864,0.1088,False

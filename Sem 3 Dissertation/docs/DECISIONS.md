@@ -4420,5 +4420,38 @@ a healthy environment should not hit this at all.
 
 *Verification.* `check_thesis.py claims`: 164/164 (up from 151/151; 13
 new auto-checked). `check_thesis.py build`: 107pp (unchanged page count),
-0 undefined refs/citations. `pytest tests/`: pending at time of writing
-(blocked on the same pandas warm-up described above).
+0 undefined refs/citations. `pytest tests/`: 10/10 passed (confirmed
+once the pandas warm-up finished, see D-69 below).
+
+**D-69 · Full 12-column PSM covariate balance -- the picture is
+noticeably worse than the 5-column table ever showed (2026-12-19).**
+D-67's disclosed-but-unresolved gap (`scripts/psm_balance_full.py`
+written but hanging on import) finally ran once the D-68 pandas warm-up
+paid off. It reuses `psm_sensitivity.py`'s already-verified
+`replicate_matching()` exactly, so the 58/181 matched-pair count and
+0.521 caliper reproduce precisely -- this is a balance-reporting fix, not
+a re-fit with different numbers.
+
+*Result.* 7 of 12 model columns are unbalanced after matching
+(|SMD|$\geq$0.1), not 3 of 5: log-Stars, repository age, and PR velocity
+(already known) plus three ecosystem dummies (Python, Rust, TypeScript)
+and language purity, invisible under the old 5-column table. The
+ecosystem finding is the more consequential one -- this dissertation
+already shows elsewhere that the AI-adoption association varies by
+ecosystem (\S RQ4's stratified breakdown), so residual ecosystem
+imbalance after matching is a live confound for the matched CFR/Composite
+results, not a theoretical one the old table let readers overlook.
+
+*Propagation.* Table~\ref{tab:psm_balance} expanded 5$\to$12 rows (\S PSM);
+rewrote the surrounding "three of five" paragraph to the full 7-of-12
+picture; rewrote the D-67/D-68 Methodological Limitations paragraph that
+had disclosed the gap as unresolved. 25 new claims.yaml entries (24
+per-covariate SMD values + 1 summary count).
+
+*Verification.* `check_thesis.py claims`: 188/188 (up from 164/164; 24
+new auto-checked). `check_thesis.py build`: 108pp (up from 107pp), 0
+undefined refs/citations. `pytest tests/`: 10/10 passed, and in 0.02s --
+confirms the environment is now genuinely warm, not just lucky on one
+run; the remaining Phase 2-4 scripts (early/late split, N=300 rerun,
+timing sensitivity, signal-category split) should run at normal speed
+from here.

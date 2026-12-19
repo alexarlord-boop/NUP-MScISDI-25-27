@@ -2082,3 +2082,182 @@ claims:
     value: "4"
     statement: Of 24 TOST tests, 4 confirm equivalence to zero under the same 0.00625 Bonferroni threshold used throughout this dissertation's multiple-testing family (ITS CFR/MTTR level, TWFE DF/MTTR level).
     source: scripts/equivalence_tost.py; analyses/equivalence_tost.csv.
+
+  # D-69 (2026-12-19): full 12-column PSM covariate balance (scripts/psm_balance_full.py),
+  # closing the reporting gap D-67/D-68 disclosed (only 5 of 12 columns previously
+  # visible). Reuses psm_sensitivity.py's already-verified replicate_matching(), so
+  # the 58/181 matched-pair count and 0.521 caliper reproduce exactly, not approximately.
+
+  - id: psm_smd_eco_java_raw
+    macro: PsmSmdEcoJavaRaw
+    value: "0.1623"
+    statement: Raw |SMD|, Ecosystem Java dummy, before matching.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: eco_Java}, col: smd_raw}
+
+  - id: psm_smd_eco_java_matched
+    macro: PsmSmdEcoJavaMatched
+    value: "0.0788"
+    statement: Matched |SMD|, Ecosystem Java dummy -- balanced (<0.1).
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: eco_Java}, col: smd_matched}
+
+  - id: psm_smd_eco_js_raw
+    macro: PsmSmdEcoJsRaw
+    value: "0.1201"
+    statement: Raw |SMD|, Ecosystem JavaScript dummy, before matching.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: eco_JavaScript}, col: smd_raw}
+
+  - id: psm_smd_eco_js_matched
+    macro: PsmSmdEcoJsMatched
+    value: "0.0547"
+    statement: Matched |SMD|, Ecosystem JavaScript dummy -- balanced.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: eco_JavaScript}, col: smd_matched}
+
+  - id: psm_smd_eco_python_raw
+    macro: PsmSmdEcoPythonRaw
+    value: "0.1096"
+    statement: Raw |SMD|, Ecosystem Python dummy, before matching.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: eco_Python}, col: smd_raw}
+
+  - id: psm_smd_eco_python_matched
+    macro: PsmSmdEcoPythonMatched
+    value: "0.1766"
+    statement: Matched |SMD|, Ecosystem Python dummy -- UNBALANCED (one of the 4 newly-visible imbalances this table's fix surfaced).
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: eco_Python}, col: smd_matched}
+
+  - id: psm_smd_eco_rust_raw
+    macro: PsmSmdEcoRustRaw
+    value: "0.28"
+    statement: Raw |SMD|, Ecosystem Rust dummy, before matching.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: eco_Rust}, col: smd_raw}
+
+  - id: psm_smd_eco_rust_matched
+    macro: PsmSmdEcoRustMatched
+    value: "0.1766"
+    statement: Matched |SMD|, Ecosystem Rust dummy -- UNBALANCED.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: eco_Rust}, col: smd_matched}
+
+  - id: psm_smd_eco_ts_raw
+    macro: PsmSmdEcoTsRaw
+    value: "0.2473"
+    statement: Raw |SMD|, Ecosystem TypeScript dummy, before matching.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: eco_TypeScript}, col: smd_raw}
+
+  - id: psm_smd_eco_ts_matched
+    macro: PsmSmdEcoTsMatched
+    value: "0.2185"
+    statement: Matched |SMD|, Ecosystem TypeScript dummy -- UNBALANCED, the largest residual imbalance of the three newly-visible ecosystem dummies.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: eco_TypeScript}, col: smd_matched}
+
+  - id: psm_smd_log_stars_raw
+    macro: PsmSmdLogStarsRaw
+    value: "0.6102"
+    statement: Raw |SMD|, log(Stars), before matching. Supersedes the slightly different literal (0.608) the previous partial table carried -- same underlying matched sample, recomputed directly from replicate_matching() rather than hand-copied.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: log_stars}, col: smd_raw}
+
+  - id: psm_smd_log_stars_matched
+    macro: PsmSmdLogStarsMatched
+    value: "0.1583"
+    statement: Matched |SMD|, log(Stars) -- UNBALANCED (already known from the partial table).
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: log_stars}, col: smd_matched}
+
+  - id: psm_smd_log_contrib_raw
+    macro: PsmSmdLogContribRaw
+    value: "0.929"
+    statement: Raw |SMD|, log(Contributors), before matching.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: log_contributors}, col: smd_raw}
+
+  - id: psm_smd_log_contrib_matched
+    macro: PsmSmdLogContribMatched
+    value: "0.0251"
+    statement: Matched |SMD|, log(Contributors) -- balanced.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: log_contributors}, col: smd_matched}
+
+  - id: psm_smd_log_forks_raw
+    macro: PsmSmdLogForksRaw
+    value: "0.269"
+    statement: Raw |SMD|, log(Forks), before matching -- newly visible, absent from the previous partial table.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: log_forks}, col: smd_raw}
+
+  - id: psm_smd_log_forks_matched
+    macro: PsmSmdLogForksMatched
+    value: "0.0569"
+    statement: Matched |SMD|, log(Forks) -- balanced.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: log_forks}, col: smd_matched}
+
+  - id: psm_smd_repo_age_raw
+    macro: PsmSmdRepoAgeRaw
+    value: "0.0171"
+    statement: Raw |SMD|, repository age (months), before matching.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: repo_age_months}, col: smd_raw}
+
+  - id: psm_smd_repo_age_matched
+    macro: PsmSmdRepoAgeMatched
+    value: "0.1561"
+    statement: Matched |SMD|, repository age -- UNBALANCED, but caliper-driven noise in a small pool rather than a systematic failure (raw imbalance was already near zero).
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: repo_age_months}, col: smd_matched}
+
+  - id: psm_smd_release_reg_raw
+    macro: PsmSmdReleaseRegRaw
+    value: "0.3182"
+    statement: Raw |SMD|, release regularity, before matching.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: release_regularity}, col: smd_raw}
+
+  - id: psm_smd_release_reg_matched
+    macro: PsmSmdReleaseRegMatched
+    value: "0.08"
+    statement: Matched |SMD|, release regularity -- balanced.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: release_regularity}, col: smd_matched}
+
+  - id: psm_smd_pr_velocity_raw
+    macro: PsmSmdPrVelocityRaw
+    value: "0.6811"
+    statement: Raw |SMD|, PR velocity, before matching.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: pr_velocity}, col: smd_raw}
+
+  - id: psm_smd_pr_velocity_matched
+    macro: PsmSmdPrVelocityMatched
+    value: "0.1647"
+    statement: Matched |SMD|, PR velocity -- UNBALANCED (already known from the partial table).
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: pr_velocity}, col: smd_matched}
+
+  - id: psm_smd_lang_purity_raw
+    macro: PsmSmdLangPurityRaw
+    value: "0.0864"
+    statement: Raw |SMD|, language purity, before matching -- newly visible, absent from the previous partial table.
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: lang_purity}, col: smd_raw}
+
+  - id: psm_smd_lang_purity_matched
+    macro: PsmSmdLangPurityMatched
+    value: "0.1088"
+    statement: Matched |SMD|, language purity -- UNBALANCED, newly visible (the 4th previously-invisible imbalance alongside the 3 ecosystem dummies).
+    source: scripts/psm_balance_full.py; analyses/psm_balance_full.csv.
+    check: {type: row_value, file: analyses/psm_balance_full.csv, where: {covariate: lang_purity}, col: smd_matched}
+
+  - id: psm_n_unbalanced
+    macro: PsmNUnbalanced
+    value: "7"
+    statement: Of 12 model columns, 7 have matched |SMD| >= 0.1 (unbalanced) -- log-Stars, repo age, PR velocity (already known), plus ecosystem Python/Rust/TypeScript and language purity (newly visible once the balance table was completed, D-69).
+    source: scripts/psm_balance_full.py (printed summary; hand-counted across analyses/psm_balance_full.csv's balanced_matched column, which is itself per-row checked above).
