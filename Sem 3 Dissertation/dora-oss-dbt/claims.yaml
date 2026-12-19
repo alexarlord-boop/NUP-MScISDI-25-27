@@ -2431,3 +2431,58 @@ claims:
     statement: Largest TWFE Change Failure Rate slope p-value across all 5 adoption-date shifts -- the full range (0.0129-0.0157) stays tightly clustered just above the 0.00625 Bonferroni threshold at every shift tried.
     source: scripts/robustness_timing_sensitivity.py; analyses/timing_sensitivity_results.csv.
     check: {type: row_value, file: analyses/timing_sensitivity_results.csv, where: {shift_months: "-2", label: Change Failure Rate}, col: p_slope}
+
+  # D-73 (2026-12-19): review-bot-only vs. code-generation-assistant-only TWFE
+  # stratification (scripts/robustness_signal_category_split.py), Phase 4 (last).
+  # Resolves the D-67 limitation disclosing that every causal design pools these
+  # into one binary treatment. Of 180 ever-treated repos: 37 review-bot-only, 141
+  # code-gen (file/commit signal), 2 mixed (excluded from both arms).
+
+  - id: signal_split_review_bot_n
+    macro: SignalSplitReviewBotN
+    value: "37"
+    statement: Ever-treated repositories whose earliest AI-adoption signal is a PR-reviewer-bot signal specifically (not a file-based config or commit co-authorship signal).
+    source: scripts/robustness_signal_category_split.py (printed); analyses/signal_category_split_results.csv.
+    check: {type: row_value, file: analyses/signal_category_split_results.csv, where: {arm: review_bot_only, label: Lead Time}, col: n_treated}
+
+  - id: signal_split_code_gen_n
+    macro: SignalSplitCodeGenN
+    value: "141"
+    statement: Ever-treated repositories whose earliest AI-adoption signal is a file-based config or commit co-authorship signal (not a PR-reviewer-bot signal) -- the majority of the 180 ever-treated repositories.
+    source: scripts/robustness_signal_category_split.py (printed); analyses/signal_category_split_results.csv.
+    check: {type: row_value, file: analyses/signal_category_split_results.csv, where: {arm: code_gen_only, label: Lead Time}, col: n_treated}
+
+  - id: signal_split_review_bot_lt_slope_beta
+    macro: SignalSplitReviewBotLtSlopeBeta
+    value: "-5.2769"
+    statement: TWFE Lead Time slope beta, review-bot-only arm (37 repos) -- improving (negative = faster) over time, unlike anything visible in the pooled estimate.
+    source: scripts/robustness_signal_category_split.py; analyses/signal_category_split_results.csv.
+    check: {type: row_value, file: analyses/signal_category_split_results.csv, where: {arm: review_bot_only, label: Lead Time}, col: beta_slope}
+
+  - id: signal_split_review_bot_lt_slope_p
+    macro: SignalSplitReviewBotLtSlopeP
+    value: "0.0058"
+    statement: TWFE Lead Time slope p, review-bot-only arm -- SURVIVES the 0.00625 Bonferroni threshold, a signal invisible in the pooled TWFE (TwfeSlopeLtP, 0.0082, nominal only) and in the code-gen-only arm (SignalSplitCodeGenLtSlopeP, not even nominal). Direct evidence that pooling review-bot and code-generation-assistant adopters into one treatment, as every causal design in this dissertation does, can hide a real, arm-specific effect.
+    source: scripts/robustness_signal_category_split.py; analyses/signal_category_split_results.csv.
+    check: {type: row_value, file: analyses/signal_category_split_results.csv, where: {arm: review_bot_only, label: Lead Time}, col: p_slope}
+
+  - id: signal_split_review_bot_cfr_level_p
+    macro: SignalSplitReviewBotCfrLevelP
+    value: "0.0257"
+    statement: TWFE Change Failure Rate level p, review-bot-only arm -- nominal, does not survive Bonferroni.
+    source: scripts/robustness_signal_category_split.py; analyses/signal_category_split_results.csv.
+    check: {type: row_value, file: analyses/signal_category_split_results.csv, where: {arm: review_bot_only, label: Change Failure Rate}, col: p_level}
+
+  - id: signal_split_code_gen_lt_slope_p
+    macro: SignalSplitCodeGenLtSlopeP
+    value: "0.3563"
+    statement: TWFE Lead Time slope p, code-gen-only arm (141 repos) -- not even nominally significant, sharp contrast with the review-bot-only arm's Bonferroni-surviving result on the same outcome.
+    source: scripts/robustness_signal_category_split.py; analyses/signal_category_split_results.csv.
+    check: {type: row_value, file: analyses/signal_category_split_results.csv, where: {arm: code_gen_only, label: Lead Time}, col: p_slope}
+
+  - id: signal_split_code_gen_df_level_p
+    macro: SignalSplitCodeGenDfLevelP
+    value: "0.1274"
+    statement: TWFE Deployment Frequency level p, code-gen-only arm -- the largest point estimate of any cell in this split (beta=+1.37 releases/month) but not significant; the code-gen-only arm shows no significant effect on any of the 4 outcomes at either level or slope.
+    source: scripts/robustness_signal_category_split.py; analyses/signal_category_split_results.csv.
+    check: {type: row_value, file: analyses/signal_category_split_results.csv, where: {arm: code_gen_only, label: Deployment Frequency}, col: p_level}

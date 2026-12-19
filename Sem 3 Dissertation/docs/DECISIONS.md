@@ -4600,3 +4600,58 @@ instability. 5 new claims.yaml entries.
 new auto-checked). `check_thesis.py build`: 109pp (unchanged), 0
 undefined refs/citations (clean after the rename). `pytest tests/`:
 10/10 passed.
+
+**D-73 · Un-pooled the AI-adoption treatment (review-bot-only vs.
+code-generation-assistant) -- found a real, previously-hidden
+Bonferroni-surviving effect (2026-12-19).** Phase 4, last item in the
+agreed priority order. Resolves the D-67/D-68 disclosure that every
+causal design pools qualitatively distinct signal categories into one
+binary treatment. Expected (stated to the user before running) a likely
+underpowered null in a small review-bot-only arm; got something more
+informative instead.
+
+*Design.* New script `scripts/robustness_signal_category_split.py`.
+Category definitions copied from `detect_ai_signals.py`'s
+FILE\_SIGNALS/PR\_SIGNALS/COMMIT\_SIGNALS (not re-imported --
+`detect_ai_signals.py` exits at import time without `GITHUB_TOKEN`),
+cross-checked against the dissertation's own stated 21/12/11 breakdown
+(exact match). For each ever-treated repository, found which category
+achieved its earliest adoption signal; repositories where two
+categories tie for earliest are excluded from both arms (2 repositories,
+ambiguous attribution) rather than guessed at. Re-fit the identical D-47
+TWFE level+slope PanelOLS call per arm, against the shared never-treated
+pool, dropping the other arm's repositories entirely rather than folding
+them into the control (which would contaminate it).
+
+*Result.* Of 180 ever-treated repositories: 37 review-bot-only, 141
+code-generation (file/commit signal), 2 mixed. The code-generation arm
+(the large majority) shows no significant effect on any outcome,
+level or slope. The review-bot-only arm (a fifth the size) does: its
+Lead Time slope ($\hat\delta$=-5.28h/month, $p$=0.0058) survives the
+0.00625 Bonferroni threshold -- invisible in both the pooled TWFE
+(nominal only, $p$=0.0082) and the code-generation arm (not even
+nominal, $p$=0.36). Change Failure Rate's level is also nominal in this
+arm ($p$=0.0257) but does not survive correction. Direct evidence for
+exactly the concern that motivated the check: pooling the two treatment
+categories can hide a real, category-specific effect. Explicitly
+disclosed as not over-readable in the other direction either -- a small
+arm, one surviving cell among many tested, and a mundane mechanism
+(review bots shortening review cycles mechanically) is at least as
+available as a causal story.
+
+*Propagation.* Rewrote the D-68 Methodological Limitations paragraph
+that had disclosed this as unresolved, pointing to a new dedicated
+Results subsection (immediately after D-68's TOST subsection, before H5
+Adjudication) rather than re-explaining the finding twice. 7 new
+claims.yaml entries. No macro-naming digit mistakes this time (checked
+proactively after D-71/D-72's repeated error).
+
+*This closes Backlog.md's full "genuinely new work" list for the
+CauSE'27 Track B audit* (TOST, bot-PR, PSM balance, Goodman-Bacon
+substitute, N=300 rerun, timing sensitivity, signal-category split --
+D-68 through D-73, 6 decisions, 6 commits).
+
+*Verification.* `check_thesis.py claims`: 214/214 (up from 207/207; 7
+new auto-checked). `check_thesis.py build`: 110pp (up from 109pp), 0
+undefined refs/citations -- clean on the first build this time.
+`pytest tests/`: 10/10 passed.

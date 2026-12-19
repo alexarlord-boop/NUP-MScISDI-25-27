@@ -2821,6 +2821,44 @@ materially different epistemic status from CFR/MTTR/DF's now-confirmed nulls abo
 Full 24-row results in \texttt{analyses/equivalence\_tost.csv}
 (\texttt{scripts/equivalence\_tost.py}).
 
+\paragraph{Un-pooling the treatment: review-bot-only vs.\ code-generation-assistant
+adopters (D-73).} Every causal design above treats AI adoption as one binary
+indicator regardless of which detection channel triggered it, even though a
+repository detected solely via a PR-reviewer-bot signal (CodeRabbit, Gemini Code
+Assist acting as reviewer) is using AI for code review, not necessarily code
+generation --- a qualitatively different mechanism by which delivery performance
+could change. Of the \TwfeEverTreatedN\ ever-treated repositories, \SignalSplitReviewBotN\
+have a PR-reviewer-bot signal specifically as their \emph{earliest} detected signal
+(not merely present alongside others), \SignalSplitCodeGenN\ have a file-based or
+commit-co-authorship signal as their earliest (code-generation-assistant evidence),
+and 2 are excluded for having both categories' earliest signal land in the same
+calendar month (ambiguous attribution). The identical D-47 TWFE specification was
+re-fit on each arm separately against the same full never-treated pool.
+
+The code-generation-assistant arm (\SignalSplitCodeGenN\ repositories) shows no
+significant effect on any outcome at either level or slope, including Deployment
+Frequency's largest point estimate in this split ($p$\,=\,\SignalSplitCodeGenDfLevelP)
+and Lead Time's slope ($p$\,=\,\SignalSplitCodeGenLtSlopeP). The review-bot-only arm
+(\SignalSplitReviewBotN\ repositories, a fifth the size) tells a different story:
+its Lead Time slope ($\hat\delta$\,=\,\SignalSplitReviewBotLtSlopeBeta\,h/month,
+$p$\,=\,\SignalSplitReviewBotLtSlopeP) \emph{survives} the 0.00625 Bonferroni
+threshold --- a signal invisible in both the pooled TWFE (\TwfeSlopeLtP, nominal
+only) and in the code-generation arm above (not even nominal). Lead Time improves
+(gets faster) month over month specifically among repositories whose earliest and
+only detected signal is a reviewer bot. Change Failure Rate's level is also nominal
+in this arm ($p$\,=\,\SignalSplitReviewBotCfrLevelP\,), though it does not survive
+correction. This is direct evidence for exactly the concern that motivated this
+check: pooling review-bot and code-generation-assistant adopters into one treatment,
+as every other causal result in this dissertation does, can hide a real,
+category-specific effect. It should not be over-read in the other direction either
+--- \SignalSplitReviewBotN\ repositories is a small arm, this is a single
+Bonferroni-surviving cell among many tested, and a plausible mechanism (PR-review
+bots catching issues before merge, shortening review cycles mechanically rather
+than reflecting any change in code quality) is at least as available as a causal
+AI-adoption story. Full detail in
+\texttt{analyses/signal\_category\_split\_results.csv}
+(\texttt{scripts/robustness\_signal\_category\_split.py}).
+
 \section{H5 Adjudication}
 
 \textbf{H5 (AI adoption improves DORA metrics): Not supported by any causal design; weak,
@@ -3390,21 +3428,17 @@ coverage. The coverage gap itself is the more consequential finding: any future
 analysis that needs PR-author identity (e.g.\ separating AI-tool PRs from bot PRs
 precisely) would need to re-ingest the missing 254 repositories first.
 
-\textbf{The AI-adoption treatment pools qualitatively distinct tool categories.} The
-\AiChannelsN\ detection channels (Section~\ref{sec:rq4}) span three categories --- 21
-file-based configuration signals, 12 PR-reviewer-bot signals, and 11 commit
-co-authorship patterns --- that plausibly correspond to different underlying
-practices: a repository detected solely via a PR-reviewer-bot signal (e.g.\
-CodeRabbit, Gemini Code Assist as a reviewer) is using AI for code review, not
-necessarily for code generation, which is a different mechanism by which delivery
-performance could change. Every causal design in this dissertation (ITS, TWFE,
-Callaway-Sant'Anna) treats AI adoption as a single binary indicator regardless of
-which signal category triggered it, so a review-bot-only adopter and a
-code-generation-assistant adopter are pooled into the same treatment arm. This
-dissertation does not stratify the causal analyses by signal category; doing so
-would shrink each arm's sample size substantially and was out of scope for the
-current design, but it is a real source of treatment-definition heterogeneity this
-dissertation's point estimates cannot rule out.
+\textbf{The AI-adoption treatment pools qualitatively distinct tool categories --- and
+stratifying it finds a real, previously-hidden effect (D-73).} The \AiChannelsN\
+detection channels (Section~\ref{sec:rq4}) span three categories --- 21 file-based
+configuration signals, 12 PR-reviewer-bot signals, and 11 commit co-authorship
+patterns --- that plausibly correspond to different underlying practices: a
+repository detected solely via a PR-reviewer-bot signal (e.g.\ CodeRabbit, Gemini Code
+Assist as a reviewer) is using AI for code review, not necessarily for code
+generation, which is a different mechanism by which delivery performance could
+change. Every causal design in this dissertation pools these by treating AI adoption
+as a single binary indicator; \S\ref{sec:rq4}'s dedicated subsection below reports
+what happens when the pooling is undone.
 
 \textbf{PSM covariate balance is noticeably worse than it first appeared.}
 Table~\ref{tab:psm_balance} (\S\ref{sec:psm}) now reports |SMD| balance for all 12
