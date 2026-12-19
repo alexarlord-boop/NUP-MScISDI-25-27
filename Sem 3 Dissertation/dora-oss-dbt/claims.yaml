@@ -493,6 +493,18 @@ claims:
     source: analyses/h5_mannwhitney.csv
     check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Deploy Freq rank}, col: r_rb}
 
+  - id: mwu_lt_p
+    macro: MwuLtP
+    value: "0.8558"
+    statement: MWU p, Lead Time rank, N=341 (ns). Found hand-typed as a literal in
+      Table tab:sample-sensitivity during the 2026-12-19 CauSE'27-review audit (Track
+      B) -- no macro existed for this number even though its sibling N=300 figure
+      (MwuLtPOrig) was already registered and claims.yaml's own provenance comment
+      for MwuLtPOrig already cited "0.8558" as ground truth. Backfills the macro so
+      the number is checked like every other headline statistic.
+    source: analyses/h5_mannwhitney.csv
+    check: {type: row_value, file: analyses/h5_mannwhitney.csv, where: {Outcome: Lead Time rank}, col: p}
+
   - id: mwu_cfr_p
     macro: MwuCfrP
     value: "0.0001"
@@ -1691,6 +1703,19 @@ claims:
     statement: Of the 100 Tier-1-classified repositories, 82 have a datable Tier-1-only month (TierOneDatableN minus the one orphaned react-component/tooltip case above); of those 82, 42 have a CURRENT adoption_month (used throughout the ITS, TWFE, and Callaway-Sant'Anna analyses) that is earlier than their actual first Tier-1-tier signal -- meaning the timing used for a large minority of Tier-1 repos reflects an earlier, lower-confidence Tier-2 signal, not the high-confidence detection its tier label implies. A real, previously-undisclosed measurement property, not a bug in any single analysis. (Corrected 2026-11-07 from an initial 60/100 -- the first version compared against a left-join NaN for the 17-18 repos with no datable Tier-1-only month at all, which pandas' != treats as "different" rather than "not comparable," inflating the count. The restricted, correct comparison only considers repos that actually have a Tier-1-only date to compare against.)
     source: analyses/sensitivity_tier1_its_summary.csv
     check: {type: row_value, file: analyses/sensitivity_tier1_its_summary.csv, col: n_tier1_vs_current_month_mismatch}
+
+  - id: tier1_datable_excl_tooltip_n
+    macro: TierOneDatableExclN
+    value: "82"
+    statement: TierOneDatableN (83) minus the one orphaned react-component/tooltip
+      case (Section~sec:limitations' stale-aggregation disclosure) -- the correct
+      denominator for TierOneMonthMismatchN's "42 of X" framing. Added
+      2026-12-19 during the CauSE'27-review audit, Track B -- the dissertation prose
+      previously read "42 of 100" (TierOneN), overstating how many Tier-1
+      repositories were actually checked; only 82, not 100, have a comparable
+      Tier-1-only date to check against in the first place.
+    source: analyses/sensitivity_tier1_its_summary.csv
+    check: {type: row_value, file: analyses/sensitivity_tier1_its_summary.csv, col: n_tier1_datable_excl_tooltip}
 
   - id: tier1_its_eligible_n
     macro: TierOneItsEligibleN

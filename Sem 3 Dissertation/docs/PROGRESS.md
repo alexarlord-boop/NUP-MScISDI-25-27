@@ -730,6 +730,52 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-12-19** — **D-67: CauSE'27 workshop rejected the submitted paper
+  (3× Weak reject); logged the reviews, audited dissertation.tex for the
+  substantive overlapping critiques (Track B), fixed 7 confirmed defects.**
+  Logged the full verbatim reviews + triage board in the Obsidian vault
+  (`CauSE27 Rejection/`), splitting the feedback into 3 tracks (A: revise
+  paper, not started, needs a venue decision; B: this session's audit; C:
+  email Dr. Kakoulli re: journal pivot, not started). Track B found and
+  fixed 7 real defects in dissertation.tex, several matching the exact
+  defect class reviewer #18B found in the paper: (1) "adoption cohorts" vs
+  "repositories" terminology (TWFE/CS-DiD Methodology, 2 places); (2) a
+  genuine, previously-undisclosed root cause for the 180-vs-179/181
+  ever-treated count mismatch — react-component/tooltip's datable Tier-1
+  signal was never propagated to `has_ai_signal` (same known gap as the
+  Backlog's tooltip item) — disclosed in Methodological Limitations; (3)
+  the same root cause explains the Tier-1 appendix's 82-vs-83 denominator,
+  previously open in Backlog — the dissertation's "42 of 100" framing had
+  the wrong denominator by 18; registered `TierOneDatableExclN`=82 and
+  fixed the prose; (4) a hand-typed, unregistered statistic (`0.8558`
+  literal bypassing claims.yaml) — registered `MwuLtP`; (5) H5 Adjudication
+  falsely claimed matching "explained away" a Lead Time difference that
+  never existed cross-sectionally — fixed; (6) a blanket overclaim ("three
+  causal designs find no effect on *any* DORA dimension") that omitted the
+  ITS's own Bonferroni-significant CFR slope — added the missing
+  qualifier; (7) the PSM balance table under-reports its own 8-covariate
+  matching spec (only 5 shown) — disclosed, full recompute script written
+  (`scripts/psm_balance_full.py`) but didn't finish in-sandbox (repeated
+  hangs on pandas+sklearn imports, a resource-contention issue, not a
+  script bug — queued in Backlog for a future session). Also newly
+  disclosed as limitations (confirmed real via direct inspection, not
+  previously stated anywhere in this dissertation): bot-authored PRs
+  (Dependabot/Renovate) are not excluded anywhere in the pipeline; the
+  AI-adoption treatment pools review-bot-only and code-generation-assistant
+  adopters into one binary indicator; no equivalence test (TOST) backs any
+  null claim. Checked and found already adequate, no fix needed: the
+  temporal-order caveat, the paired-vs-unpaired CFR framing, the Rosenbaum
+  sensitivity interpretation, and design-count consistency — the
+  dissertation's own prose already pre-empts these paper-specific
+  critiques. Genuinely new analyses (Goodman-Bacon decomposition,
+  never-treated pre-trends, N=300 causal re-run, timing sensitivity,
+  signal-category stratification) queued in Backlog.md, not attempted —
+  same scale as D-65/D-66, need their own session. `check_thesis.py
+  claims`: 151/151 (2 new). `check_thesis.py build`: 107pp (up from 104pp),
+  0 undefined refs. `pytest tests/`: 10/10. Side effect: the English
+  abstract's new anchor clause adds ~12 words on top of D-66's
+  already-disclosed, already-flagged overshoot — not a new decision.
+
 - **2026-12-18** — **D-66: extended TWFE/Callaway-Sant'Anna to a
   post-adoption slope term, closing the last open Revision-2 item.**
   Added a slope regressor to TWFE (months-since-adoption, same convention

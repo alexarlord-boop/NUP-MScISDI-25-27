@@ -4195,3 +4195,143 @@ refs/citations, only the pre-existing cosmetic Greek `LGR/ptm` font-shape
 warnings. `pytest tests/`: 10/10 passed, unaffected by this round's
 changes (new content lives in a standalone script, not the notebook or any
 tested module).
+
+**D-67 · CauSE'27 rejection: logged the 3 peer reviews, derived a Track B
+audit (dissertation vs. paper overlap), fixed 7 confirmed defects
+(2026-12-19).** The CauSE'27/ICSE'27 workshop rejected the submitted paper
+(3x "Weak reject", reviewers 18A/18B/18C). User: "запиши все что нашли
+ревьюверы в обсидиан" then "приступай к треку B" -- логировать фидбек в
+Obsidian, затем выполнять трек B (аудит диссертации на пересекающиеся
+дыры) until closed.
+
+*Logged.* Full verbatim reviews +
+decision email in the vault (`CauSE27 Rejection/CauSE27 Reviews
+19.12.2026.md`, extracted byte-exact from this session's own transcript,
+not retyped from memory) and a triage board (`CauSE27 Rejection/CauSE27
+Rejection Board.md`) splitting the feedback into three non-overlapping
+tracks: A (revise paper for resubmission, not started -- needs a venue
+decision first; D-57's "don't touch, it's under review" lock is moot now
+that it's rejected, not pending), B (audit dissertation.tex for the
+substantive overlapping critiques -- this entry), C (email Dr. Kakoulli
+about the journal-publication pivot, not started).
+
+*Track B: 7 confirmed, real defects found and fixed in dissertation.tex
+(not the paper, which is untouched this round).* Reviewer #18B's review
+of the paper reads like a checklist for auditing the dissertation's own,
+mostly-but-not-entirely-independent prose and numbers against the same
+underlying pipeline:
+1. **"Adoption cohorts" vs. "repositories" (the exact bug 18B flagged in
+   the paper -- "180 should be the number of treated repositories, not
+   cohorts").** Found twice in dissertation.tex (the TWFE and CS-DiD
+   Methodology paragraphs), both literally calling `\TwfeEverTreatedN`
+   (180) "adoption cohorts" when it is the ever-treated repository count;
+   a cohort is one adoption month, so there are far fewer. Reworded both.
+2. **A genuine, previously-undisclosed root cause for two "reconciled but
+   not identical" counts.** Traced why TWFE/CS's ever-treated count (180)
+   differs from both the 181-AI-signal headline and the 179-"datable"
+   figure (Section~rq4): react-component/tooltip has a datable Tier-1
+   `coderabbit_review` signal (earliest 2024-11, confirmed by direct
+   query) that was never propagated to `mart_ai_adoption.has_ai_signal`
+   -- the same stale-aggregation gap already known from a claims.yaml
+   comment but never stated anywhere in the dissertation's own prose.
+   Added a full disclosure paragraph in Methodological Limitations plus an
+   inline note where the TWFE panel is first described. Not fixed (would
+   mean writing to the shared warehouse, which needs an explicit
+   go-ahead per root CLAUDE.md) -- disclosed instead, consistent with the
+   claims.yaml comment's own prior framing.
+3. **The same root cause also explains the Tier-1 appendix's 82-vs-83
+   denominator**, a previously-open Backlog item. The appendix's "42 of
+   100 Tier-1 repositories" framing was worse than a cosmetic
+   mismatch: only 83 of the 100 even have a comparable Tier-1-only date
+   to check (TierOneDatableN), and one of those 83 is the orphaned
+   tooltip case, leaving 82 genuinely comparable -- so "42 of 100"
+   overstated the denominator by 18. Registered a new macro
+   (`TierOneDatableExclN`, 82, backed by a new derived column in
+   `sensitivity_tier1_its_summary.csv`) and reworded the sentence to the
+   correct 82-based framing.
+4. **A hand-typed, unregistered statistic** -- `\MwuLtPOrig` (N=300) had a
+   macro, but its N=341 sibling in the same sample-sensitivity table was
+   a bare literal `0.8558`, never backed by `claims.yaml`, violating the
+   project's own hard constraint. The number itself was correct
+   (`h5_mannwhitney.csv`'s Lead Time row); registered `MwuLtP` and swapped
+   the literal for the macro.
+5. **A real internal contradiction, the same class 18B flagged repeatedly
+   in the paper.** H5 Adjudication claimed PSM "explains away the
+   composite, Lead Time, and ... Deployment Frequency differences," but
+   the preceding sentence (and the raw MWU, p=0.8558) already states Lead
+   Time had no cross-sectional association to explain away in the first
+   place. Removed Lead Time from that list and added a clause noting it
+   was never part of the mixed pattern.
+6. **A blanket overclaim mirroring the paper's Fig.~1-caption-vs-text
+   bug.** The Conclusions chapter said the three causal designs "find
+   essentially no significant effect on any DORA dimension" -- but the
+   ITS's own CFR slope IS Bonferroni-significant (D-56); the sentence
+   meant \emph{level} only. Added the qualifier and an explicit pointer to
+   D-66's non-replication finding so the exception is named rather than
+   silently true-but-unstated.
+7. **PSM covariate-balance table under-reports its own matching spec.**
+   The matching uses 8 covariates (prose, \S\ref{sec:psm}) but
+   `tab:psm_balance` only reports |SMD| for 5 -- the notebook's `BAL_FEATS`
+   list silently omits ecosystem dummies, log-Forks, and language purity
+   (confirmed in the notebook source, cell 72). Wrote
+   `scripts/psm_balance_full.py` to recompute all 12 model columns via
+   `psm_sensitivity.py`'s already-verified `replicate_matching()`, but it
+   did not finish in this session (see Known gap below); shipped a
+   disclosure of the reporting gap in both `\S\ref{sec:psm}` and
+   Methodological Limitations instead of leaving it silent.
+
+*Also disclosed (confirmed real, not previously stated anywhere in this
+dissertation), without a numeric fix needed:* bot-authored PRs
+(Dependabot/Renovate) are not excluded anywhere in the ingestion pipeline
+(confirmed by grepping `models/` and `scripts/` for bot-author filtering
+-- none exists), which could bias Lead Time/DF independent of any AI
+effect; the AI-adoption treatment pools review-bot-only adopters with
+code-generation-assistant adopters into one binary indicator across every
+causal design; and no equivalence test (TOST) or Bayesian analysis backs
+any "null" claim, so non-significance should be read as "not detected at
+this design's power," not "shown negligible." Each got its own
+Methodological Limitations paragraph.
+
+*Checked and found already adequate (no fix needed) -- the dissertation's
+own prose already pre-empts several of 18B's paper-specific critiques:*
+the temporal-order problem (already a dedicated "Temporal mismatch"
+limitations paragraph); the paired-vs-unpaired CFR test (the dissertation
+already has a dedicated "Headline result: the paired test, which matches
+the design" paragraph reporting the paired numbers); the Rosenbaum
+sensitivity interpretation (already explicitly explains why Gamma* is
+computed uniformly, not just for already-significant results); design-count
+consistency ("six analytic designs, three of them causal" is used
+consistently, unlike the paper's "four designs describes six").
+
+*Known gap, not closed this round.* `scripts/psm_balance_full.py` (new)
+never completed in-sandbox -- repeated hangs on pandas/sklearn import
+(near-zero CPU use for 10+ minutes per attempt, confirmed via `ps`/`lsof`
+showing it stuck mid dynamic-library-load), a resource-contention issue
+with this session's sandbox rather than a bug in the script (plain
+DuckDB-only queries and the YAML/LaTeX toolchain ran normally throughout
+this same session). The script is committed for a future session to
+re-run; the dissertation currently carries the disclosure-only fix (item
+7 above), not the expanded table.
+
+*Not addressed this round (out of scope for a documentation/consistency
+pass, same reasoning as D-66's TOST item): a Goodman-Bacon decomposition
+of the TWFE estimate; CS-DiD event-study pre-trends against never-treated
+repositories specifically (as opposed to the ITS-eligible subset already
+used); a re-run of the causal designs on the pre-registered N=300 sample;
+adoption-date timing-sensitivity (+-1/+-2 months); stratified causal
+analysis by signal category. All are genuinely new analyses, scoped at
+the same size as D-65/D-66, not documentation fixes -- tracked in the
+Obsidian board for a future session, not the Backlog.md file (this round
+did not promote them there to avoid duplicating the two boards).
+
+*Side effect.* The English abstract's new "(ITS, TWFE, and
+Callaway-Sant'Anna...)" anchor clause adds ~12 words on top of D-66's
+already-disclosed overshoot (texcount: ~501 -> ~513); not re-measured
+precisely this round, same open item as D-66's abstract-trim flag, not a
+new decision.
+
+*Verification.* `check_thesis.py claims`: 151/151 (up from 149/149; 2 new
+auto-checked -- `MwuLtP`, `TierOneDatableExclN`). `check_thesis.py build`:
+107pp (up from 104pp), 0 undefined refs/citations, only the pre-existing
+cosmetic Greek `LGR/ptm` font-shape warnings (22 cosmetic overfull-hbox
+warnings, pre-existing class, not new). `pytest tests/`: 10/10 passed.

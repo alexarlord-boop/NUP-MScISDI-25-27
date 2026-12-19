@@ -282,8 +282,10 @@ comparison group is added.
 \vspace{0.5em}
 \noindent
 This dissociation --- cross-sectional associations that attenuate to near-nothing under
-matching, and three independent causal designs that find essentially nothing yet
-disagree on point-estimate sign --- is the central methodological finding: cross-sectional
+matching, and three independent causal designs (ITS, TWFE, and Callaway-Sant'Anna,
+each adding or tightening a comparison-group/trend control the other two lack) that
+find essentially nothing yet disagree on point-estimate sign --- is the central
+methodological finding: cross-sectional
 and even matched comparisons of AI tool use in OSS are not a reliable guide to its
 causal effect on delivery performance, and no single causal specification should be
 over-read. The pipeline and pre-registration artefacts are openly available for
@@ -1226,9 +1228,19 @@ criteria barely overlap.
 The design used instead is a standard two-way fixed-effects (TWFE)
 difference-in-differences on the full \SampleN-repository panel
 (\TwfeN\ repositories after dropping rows with missing outcomes: \TwfeNeverTreatedN\
-never-treated controls plus all detected adopters, not only the ITS-eligible
-subset), with repository fixed effects, calendar-month fixed effects, and
-two-way-clustered standard errors (repository and calendar month):
+never-treated controls plus \TwfeEverTreatedN\ ever-treated repositories, not only
+the ITS-eligible subset), with repository fixed effects, calendar-month fixed
+effects, and two-way-clustered standard errors (repository and calendar month). Note
+that \TwfeEverTreatedN, not \AiReposN\ or 179, is the right ever-treated count for
+this panel: it is defined directly from \texttt{mart\_ai\_adoption}'s
+\texttt{earliest\_signal\_month} field, which is non-null for one repository
+(react-component/tooltip, via a Tier-1 \texttt{coderabbit\_review} signal) whose
+\texttt{has\_ai\_signal} flag is \texttt{false} due to a known, disclosed-but-not-yet-
+corrected stale-aggregation gap in that field (Section~\ref{sec:limitations}) -- so
+it counts toward the \AiReposN\
+headline AI-signal total neither as 181's $+1$ nor among the 179 with a datable
+month reported in Section~\ref{sec:rq4}, while still correctly entering this panel
+as ever-treated from its own adoption date:
 \begin{equation}
   Y_{it} = \alpha_i + \lambda_t + \delta \cdot (\text{Treated}_i \times \text{Post}_{it}) + \varepsilon_{it}
 \end{equation}
@@ -1249,8 +1261,12 @@ returns to the residual bias risk this leaves unresolved.
 \textbf{Callaway-Sant'Anna heterogeneity-robust extension (D-48).} The TWFE
 specification above pools all (cohort, calendar-period) cells with a single
 coefficient $\delta$, which is only a consistent estimate of a meaningful
-average treatment effect if the effect is homogeneous across the 180
-adoption cohorts; \citet{goodmanbacon2021} shows this need not hold under
+average treatment effect if the effect is homogeneous across the
+\TwfeEverTreatedN\ ever-treated repositories' adoption cohorts (a cohort is
+defined by adoption \emph{month}, so the number of distinct cohorts is far
+smaller than the repository count -- not 180 cohorts, but up to 180
+repositories distributed across however many adoption months the panel
+spans); \citet{goodmanbacon2021} shows this need not hold under
 staggered timing. \citet{callawaysantanna2021}'s group-time ATT estimator
 removes this requirement by estimating a separate
 $ATT(g,t)$ for every (cohort $g$, period $t$) cell against a never-treated
@@ -1349,10 +1365,13 @@ reads from.
 \end{figure}
 
 \section{Ingestion Layer}
+\label{sec:ingestion}
 
 An asynchronous Python ingestion script (\texttt{scripts/ingest.py}) queries four
 GitHub API endpoints for each repository: the Pull Requests endpoint (all merged PRs with
-timestamps, labels, and reviewer data), the Releases endpoint (published releases with
+timestamps, labels, and reviewer data, with no filter on author type --- automated
+dependency-update PRs such as Dependabot and Renovate are retained; see
+Section~\ref{sec:limitations}), the Releases endpoint (published releases with
 timestamps), the Issues endpoint (closed issues with labels and resolution timestamps),
 and the Repository endpoint (stars, forks, contributor count, primary language, and
 creation date, used throughout RQ3's structural predictors and RQ4's PSM covariates).
@@ -2187,6 +2206,15 @@ and language purity. Using a 0.2 SD caliper (0.521 in logit-propensity units), \
   \end{tabular}
 \end{table}
 
+\noindent Table~\ref{tab:psm_balance} reports |SMD| for 5 of the 8 covariates named
+above: ecosystem (5 one-hot dummies) and language purity are not included in this
+balance table (a disclosed reporting gap in the underlying script, found during a
+2026-12-19 review audit, not a deliberate omission), and log-Forks is also absent.
+``Three of the five'' below therefore describes imbalance among the reported subset
+only, not among all 8 matching covariates; see Section~\ref{sec:limitations} for the
+practical implication (residual confounding on the three unreported covariates is
+not ruled out by this table).
+
 \noindent Three of the five covariates --- log-Stars, repository age, and PR velocity
 --- now have matched |SMD|\,$>$\,0.1, i.e. matching does not fully balance them
 (repo age's raw imbalance was already small, 0.017, so its matched value of 0.155
@@ -2616,7 +2644,9 @@ investigation, not a silently abandoned attempt.
 \paragraph{Callaway-Sant'Anna heterogeneity-robust extension (D-48).} The TWFE
 design above still pools the staggered-timing panel with a single $\delta$, which
 is only a sensible average effect if the treatment effect is homogeneous across
-the \TwfeEverTreatedN\ adoption cohorts --- a requirement \citet{goodmanbacon2021}
+the \TwfeEverTreatedN\ ever-treated repositories' adoption cohorts (cohorts are
+defined by adoption month, so there are far fewer than \TwfeEverTreatedN\ of
+them) --- a requirement \citet{goodmanbacon2021}
 shows need not hold. Table~\ref{tab:cs} reports \citet{callawaysantanna2021}'s
 group-time ATT estimator on the identical panel, same four outcomes, no
 covariates, which removes this requirement by construction. No covariates are
@@ -2763,9 +2793,12 @@ confirms nor cleanly refutes H5 (the CFR leg rests on a proxy still tied at a si
 value for 62.5\% of the sample even after the label-matching fix, \S\ref{sec:cross-sectional},
 and should be weighted somewhat more cautiously than the continuous Deploy Frequency leg,
 though considerably less cautiously than under the proxy's earlier, more degenerate
-form). Propensity score matching on observable confounders
-explains away the composite, Lead Time, and (under the independent-samples test used
-throughout this table) Deployment Frequency differences; only the Change Failure Rate
+form; Lead Time showed no raw cross-sectional association in either direction,
+\S\ref{sec:cross-sectional}, so it is not part of this mixed pattern at all).
+Propensity score matching on observable confounders
+explains away the composite and (under the independent-samples test used
+throughout this table) Deployment Frequency differences that \emph{were} present
+raw; only the Change Failure Rate
 gap persists \emph{nominally} at an uncorrected
 threshold among matched
 pairs (\S\ref{sec:psm}) --- and the more conservative, matched-pairs-appropriate paired
@@ -3192,7 +3225,27 @@ Change Failure Rate label missed 4.4$\times$ as many genuine hotfix PRs as the
 corrected case-insensitive match, reducing the share of repositories with
 CFR\,=\,0 from 81.5\% to 62.5\%; and an ecosystem-assignment gap silently inflated the
 regression models' Go baseline from 63 true-Go repositories to 104. Every headline
-number in this dissertation reflects the corrected pipeline throughout.
+number in this dissertation reflects the corrected pipeline throughout, with one
+disclosed exception below.
+
+\textbf{A known, disclosed-but-uncorrected aggregation gap (react-component/tooltip).}
+One repository, react-component/tooltip, has a datable Tier-1 \texttt{coderabbit\_review}
+signal (first detected 2024-11) in \texttt{raw.ai\_signals} that was never propagated to
+its \texttt{has\_ai\_signal}/\texttt{ai\_tier} flags in \texttt{raw.repo\_metadata} -- a
+stale aggregation step in the main pipeline, not a detection failure. The practical
+effect: this repository is correctly treated as ever-treated, with a real adoption date,
+by every design that reads \texttt{mart\_ai\_adoption.earliest\_signal\_month} directly
+(the \TwfeEverTreatedN-ever-treated TWFE/Callaway-Sant'Anna panel above, and the
+Tier-1-only sensitivity check of Appendix~\ref{sec:tier1-timing}), but is absent
+from any count that instead reads the \texttt{has\_ai\_signal} flag (the \AiReposN\
+headline AI-signal total, and the 179-repository ``datable adoption month'' figure of
+Section~\ref{sec:rq4}). This is the root cause of two reconciled-but-not-identical
+counts elsewhere in this dissertation: 180 ever-treated vs.\ 179 datable-of-181, and
+the Tier-1 sensitivity's 83-vs-82 datable denominator
+(Appendix~\ref{sec:tier1-timing}). Fixing it would mean writing to the shared
+\texttt{raw.repo\_metadata} table, which this project's data-integrity discipline
+reserves for an explicit, deliberate decision rather than a documentation-pass
+side-effect; it is tracked as an open item instead of corrected here.
 
 \textbf{Temporal mismatch.} The \PostWindowPct\% post-window adoption rate means the cross-sectional
 H5 analysis is largely comparing the pre-adoption performance of AI early adopters to
@@ -3211,6 +3264,57 @@ correctly-classified ones (the 41 backfilled repositories) shows they do, and in
 direction that biases estimates toward the null. Any residual, unrecoverable
 misclassification among repositories that generate no detectable artefact at all should
 be read with that asymmetry in mind rather than assumed to cancel out.
+
+\textbf{Bot-authored pull requests are not excluded.} The ingestion pipeline
+(Section~\ref{sec:ingestion}) pulls every merged pull request from the GitHub Pull
+Requests API with no filter on author type: automated dependency-update PRs (e.g.\
+Dependabot, Renovate) are counted identically to human- or AI-authored PRs in
+Deployment Frequency's underlying PR volume, Lead Time's median cycle-time
+calculation, and the $\geq$600-merged-PR Lead Time stability threshold
+(Section~\ref{sec:proxies}). Such PRs are typically merged within minutes and, where
+present in volume, could bias a repository's median Lead Time downward and inflate
+its apparent PR throughput independently of any AI-coding-tool effect. This was not
+checked during development and is disclosed here as an unaddressed threat, not a
+quantified one: the direction and size of the bias (if any) across this dissertation's
+341 repositories is unknown.
+
+\textbf{The AI-adoption treatment pools qualitatively distinct tool categories.} The
+\AiChannelsN\ detection channels (Section~\ref{sec:rq4}) span three categories --- 21
+file-based configuration signals, 12 PR-reviewer-bot signals, and 11 commit
+co-authorship patterns --- that plausibly correspond to different underlying
+practices: a repository detected solely via a PR-reviewer-bot signal (e.g.\
+CodeRabbit, Gemini Code Assist as a reviewer) is using AI for code review, not
+necessarily for code generation, which is a different mechanism by which delivery
+performance could change. Every causal design in this dissertation (ITS, TWFE,
+Callaway-Sant'Anna) treats AI adoption as a single binary indicator regardless of
+which signal category triggered it, so a review-bot-only adopter and a
+code-generation-assistant adopter are pooled into the same treatment arm. This
+dissertation does not stratify the causal analyses by signal category; doing so
+would shrink each arm's sample size substantially and was out of scope for the
+current design, but it is a real source of treatment-definition heterogeneity this
+dissertation's point estimates cannot rule out.
+
+\textbf{PSM covariate-balance reporting is incomplete.} Table~\ref{tab:psm_balance}
+(\S\ref{sec:psm}) reports |SMD| balance for only 5 of the 8 covariates used to
+estimate the propensity score (ecosystem dummies, log-Forks, and language purity
+are absent from the balance table, a gap in the underlying script found during a
+2026-12-19 review audit, not a deliberate omission). Residual imbalance on these
+three unreported covariates, after matching, is not ruled out by anything reported
+in this dissertation.
+
+\textbf{Non-significant results are not formally tested as equivalent to zero.}
+Throughout this dissertation, a non-significant result is reported and discussed as
+such, with its Minimum Detectable Effect given alongside it (per design, in the
+paragraphs immediately below) so the reader can judge
+what size of effect the design could have ruled out. This is deliberately more cautious than treating
+non-significance as evidence of no effect outright. It stops short, however, of a
+formal equivalence test (e.g.\ Two One-Sided Tests, TOST) or a Bayesian analysis that
+would directly quantify the probability the true effect lies within a
+pre-specified negligible band --- neither of which this dissertation runs. The MDE
+framing and a genuine equivalence test answer related but distinct questions, and
+only the latter actually supports a null claim statistically; this dissertation's
+null claims should be read as ``not detected at this design's power,'' not as
+``shown to be negligible.''
 
 \textbf{Statistical power (D-42).} The ITS analysis at $N$\,=\,\ItsN\ is underpowered
 for small effect sizes. Rather than rely on a generic textbook formula, the design's
@@ -3353,8 +3457,10 @@ test, show that even this one surviving gap is not significant at zero assumed h
 bias, let alone robust to it. Read in isolation, the cross-sectional pattern would
 suggest a
 real, mixed association between AI adoption and delivery performance. But three causal
-designs, of increasing robustness, find essentially no significant effect on \emph{any}
-DORA dimension: the interrupted time
+designs, of increasing robustness, find essentially no significant \emph{level}
+effect on any DORA dimension (the one exception anywhere in this trio is the ITS's
+own Change Failure Rate \emph{slope}, which does not replicate once either
+comparison-group design is added, \S\ref{sec:rq4}, D-66): the interrupted time
 series ($N$\,=\,\ItsN), which compares each repository only to its own pre-adoption
 trend; a two-way fixed-effects extension (D-47, $N$\,=\,\TwfeN) that additionally
 brings in a genuine never-treated comparison group and calendar-time controls; and a
@@ -4070,7 +4176,7 @@ AI-signal rate (\%) & \AiRatePctOrig & \AiRatePct & --- \\
 Composite score mean & \CompositeMeanOrig & \CompositeMean & Yes \\
 MWU composite, $p$ & \MwuCompPOrig & \MwuCompP & \textbf{No} \\
 MWU Deploy Freq, $p$ & $<$\,\MwuDfPOrig & $<$\,\MwuDfP & Yes \\
-MWU Lead Time, $p$ & \MwuLtPOrig & 0.8558 & Yes \\
+MWU Lead Time, $p$ & \MwuLtPOrig & \MwuLtP & Yes \\
 MWU Change Failure, $p$ & $<$\,\MwuCfrPOrig & $<$\,\MwuCfrP & Yes \\
 MWU MTTR, $p$ & \MwuMttrPOrig & \MwuMttrP & Yes \\
 GMM Silhouette ($k$=2) & \GmmSilhouetteOrig & \GmmSilhouette & Yes \\
@@ -4124,9 +4230,15 @@ not a finding that should carry independent weight.
 \label{sec:tier1-timing}
 
 A high-confidence-only timing analysis was directly requested, to address the
-adoption-month contamination described in Section~\ref{sec:rq4}: \TierOneMonthMismatchN\
-of \TierOneN\ Tier-1 repositories have their recorded adoption month set by an
-earlier, lower-confidence Tier-2 signal rather than their actual first Tier-1 signal.
+adoption-month contamination described in Section~\ref{sec:rq4}: of the
+\TierOneDatableN\ Tier-1 repositories with a datable Tier-1-only month (fewer
+than all \TierOneN\ Tier-1 repositories, since some have no Tier-1 signal with a
+usable date -- and one of these \TierOneDatableN, react-component/tooltip, is
+itself excluded from the comparison below because it is the same aggregation-gap
+case disclosed in Section~\ref{sec:limitations}, leaving \TierOneDatableExclN\
+comparable repositories), \TierOneMonthMismatchN\ have their recorded adoption
+month set by an earlier, lower-confidence Tier-2 signal rather than their
+actual first Tier-1 signal.
 A genuinely Tier-1-only adoption month --- the earliest date among Tier-1-tier
 signals specifically, ignoring Tier-2 signals entirely --- was recomputed for every
 repository with one available (\TierOneDatableN\ of the \TierOneN\ Tier-1
