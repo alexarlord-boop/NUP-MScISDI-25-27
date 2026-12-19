@@ -1959,3 +1959,126 @@ claims:
     statement: MTTR's Callaway-Sant'Anna post-adoption slope p-value -- not significant.
     source: scripts/twfe_cs_slope_extension.py; analyses/cs_slope_results.csv.
     check: {type: row_value, file: analyses/cs_slope_results.csv, where: {label: MTTR}, col: p_slope}
+
+  # D-68 (2026-12-19): bot-authored-PR sensitivity check (scripts/bot_pr_sensitivity.py),
+  # found while trying to resolve the Backlog bot-PR-non-exclusion limitation. The
+  # headline finding was a previously-undisclosed data gap, not the bot-PR question
+  # itself: raw.pull_requests.author is NULL for every primary-window PR in 254 of 339
+  # repos (consistent with `author` being added to ingest.py after those repos were
+  # first ingested). The check below is restricted to the 85 repos with full coverage.
+
+  - id: primary_window_repos_n
+    macro: PrimaryWindowReposN
+    value: "339"
+    statement: Repositories with at least one primary-window merged PR (2 of the 341 sample repos have none, so the author-coverage denominator is 339, not 341).
+    source: scripts/bot_pr_sensitivity.py; analyses/bot_pr_author_coverage.csv.
+    check: {type: row_value, file: analyses/bot_pr_author_coverage.csv, col: n_repos_total}
+
+  - id: bot_pr_known_repos_n
+    macro: BotPrKnownReposN
+    value: "85"
+    statement: Repositories with raw.pull_requests.author populated for every primary-window merged PR -- the only subsample where a bot-PR check is possible at all.
+    source: scripts/bot_pr_sensitivity.py; analyses/bot_pr_author_coverage.csv.
+    check: {type: row_value, file: analyses/bot_pr_author_coverage.csv, col: n_repos_known_author}
+
+  - id: bot_pr_known_ai_n
+    macro: BotPrKnownAiN
+    value: "67"
+    statement: Of the 85 author-coverage-complete repositories, 67 are AI-signal -- skewed well above the full sample's ~53%, so this subsample is not representative.
+    source: scripts/bot_pr_sensitivity.py; analyses/bot_pr_author_coverage.csv.
+    check: {type: row_value, file: analyses/bot_pr_author_coverage.csv, col: n_ai_known}
+
+  - id: bot_pr_known_non_ai_n
+    macro: BotPrKnownNonAiN
+    value: "18"
+    statement: Of the 85 author-coverage-complete repositories, 18 are non-AI -- a small comparison group for the Mann-Whitney checks below.
+    source: scripts/bot_pr_sensitivity.py; analyses/bot_pr_author_coverage.csv.
+    check: {type: row_value, file: analyses/bot_pr_author_coverage.csv, col: n_non_ai_known}
+
+  - id: bot_pr_pct
+    macro: BotPrPct
+    value: "16.72"
+    statement: Share of primary-window merged PRs that are bot-authored (author LIKE '%[bot]%'), within the 85-repo author-coverage-complete subsample only.
+    source: scripts/bot_pr_sensitivity.py; analyses/bot_pr_author_coverage.csv.
+    check: {type: row_value, file: analyses/bot_pr_author_coverage.csv, col: bot_pct_known}
+
+  - id: bot_pr_lt_with_p
+    macro: BotPrLtWithP
+    value: "0.6981"
+    statement: Mann-Whitney p, Lead Time, AI vs non-AI, within the 85-repo subsample, bot PRs included -- not significant, same conclusion as the full-sample headline (MwuLtP).
+    source: scripts/bot_pr_sensitivity.py; analyses/bot_pr_sensitivity.csv.
+    check: {type: row_value, file: analyses/bot_pr_sensitivity.csv, where: {variant: with_bots, outcome: Lead Time}, col: p}
+
+  - id: bot_pr_lt_excl_p
+    macro: BotPrLtExclP
+    value: "0.3451"
+    statement: Mann-Whitney p, Lead Time, AI vs non-AI, within the 85-repo subsample, bot PRs excluded -- still not significant; excluding bots does not change the qualitative conclusion.
+    source: scripts/bot_pr_sensitivity.py; analyses/bot_pr_sensitivity.csv.
+    check: {type: row_value, file: analyses/bot_pr_sensitivity.csv, where: {variant: excl_bots, outcome: Lead Time}, col: p}
+
+  - id: bot_pr_cfr_with_p
+    macro: BotPrCfrWithP
+    value: "0.0032"
+    statement: Mann-Whitney p, Change Failure Rate, AI vs non-AI, within the 85-repo subsample, bot PRs included -- nominally significant (AI worse), consistent with the full-sample headline direction.
+    source: scripts/bot_pr_sensitivity.py; analyses/bot_pr_sensitivity.csv.
+    check: {type: row_value, file: analyses/bot_pr_sensitivity.csv, where: {variant: with_bots, outcome: Change Failure Rate}, col: p}
+
+  - id: bot_pr_cfr_excl_p
+    macro: BotPrCfrExclP
+    value: "0.0034"
+    statement: Mann-Whitney p, Change Failure Rate, AI vs non-AI, within the 85-repo subsample, bot PRs excluded -- still nominally significant; excluding bots does not change the qualitative conclusion.
+    source: scripts/bot_pr_sensitivity.py; analyses/bot_pr_sensitivity.csv.
+    check: {type: row_value, file: analyses/bot_pr_sensitivity.csv, where: {variant: excl_bots, outcome: Change Failure Rate}, col: p}
+
+  # D-68: TOST (Two One-Sided Tests) equivalence testing (scripts/equivalence_tost.py),
+  # resolving the Backlog "no equivalence test backs any null claim" limitation. Margin
+  # = each design's own already-disclosed (or, for slopes, freshly-derived via the same
+  # Duflo/Glennerster/Kremer formula used throughout) native-unit MDE. Full 24-row table
+  # in analyses/equivalence_tost.csv; only the Bonferroni-survivors and the notable
+  # non-survivor (Lead Time, nowhere equivalent) are registered individually below.
+
+  - id: tost_its_cfr_level_p
+    macro: TostItsCfrLevelP
+    value: "0.005536"
+    statement: TOST p, ITS Change Failure Rate LEVEL -- equivalence to zero confirmed even under the 0.00625 Bonferroni threshold (one of 4 Bonferroni-surviving equivalence results out of 24 tests).
+    source: scripts/equivalence_tost.py; analyses/equivalence_tost.csv.
+    check: {type: row_value, file: analyses/equivalence_tost.csv, where: {design: ITS, estimate: level, label: Change Failure Rate}, col: p_tost}
+
+  - id: tost_its_mttr_level_p
+    macro: TostItsMttrLevelP
+    value: "0.004669"
+    statement: TOST p, ITS MTTR LEVEL -- equivalence to zero confirmed under Bonferroni.
+    source: scripts/equivalence_tost.py; analyses/equivalence_tost.csv.
+    check: {type: row_value, file: analyses/equivalence_tost.csv, where: {design: ITS, estimate: level, label: MTTR}, col: p_tost}
+
+  - id: tost_twfe_df_level_p
+    macro: TostTwfeDfLevelP
+    value: "0.002618"
+    statement: TOST p, TWFE Deployment Frequency LEVEL -- equivalence to zero confirmed under Bonferroni.
+    source: scripts/equivalence_tost.py; analyses/equivalence_tost.csv.
+    check: {type: row_value, file: analyses/equivalence_tost.csv, where: {design: TWFE, estimate: level, label: Deployment Frequency}, col: p_tost}
+
+  - id: tost_twfe_mttr_level_p
+    macro: TostTwfeMttrLevelP
+    value: "0.002673"
+    statement: TOST p, TWFE MTTR LEVEL -- equivalence to zero confirmed under Bonferroni. The 4th and last of the 4 Bonferroni-surviving equivalence results.
+    source: scripts/equivalence_tost.py; analyses/equivalence_tost.csv.
+    check: {type: row_value, file: analyses/equivalence_tost.csv, where: {design: TWFE, estimate: level, label: MTTR}, col: p_tost}
+
+  - id: tost_lt_never_equivalent_note
+    macro: TostLtNeverEquivalentNote
+    value: "0/6"
+    statement: Of Lead Time's 6 TOST tests (level+slope across ITS/TWFE/CS-DiD), zero achieve even uncorrected equivalence -- Lead Time's null remains genuinely undetermined (underpowered-or-real), not confirmed negligible, the opposite situation from CFR/MTTR/DF level.
+    source: scripts/equivalence_tost.py; analyses/equivalence_tost.csv (hand-counted across the 6 Lead Time rows, not a single checkable cell).
+
+  - id: tost_n_tests
+    macro: TostNTests
+    value: "24"
+    statement: Total TOST tests run -- 3 designs (ITS, TWFE, CS-DiD) x 2 estimates (level, slope) x 4 outcomes.
+    source: scripts/equivalence_tost.py (row count by construction).
+
+  - id: tost_n_bonferroni
+    macro: TostNBonferroni
+    value: "4"
+    statement: Of 24 TOST tests, 4 confirm equivalence to zero under the same 0.00625 Bonferroni threshold used throughout this dissertation's multiple-testing family (ITS CFR/MTTR level, TWFE DF/MTTR level).
+    source: scripts/equivalence_tost.py; analyses/equivalence_tost.csv.

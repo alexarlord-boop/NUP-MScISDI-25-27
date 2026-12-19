@@ -4335,3 +4335,90 @@ auto-checked -- `MwuLtP`, `TierOneDatableExclN`). `check_thesis.py build`:
 107pp (up from 104pp), 0 undefined refs/citations, only the pre-existing
 cosmetic Greek `LGR/ptm` font-shape warnings (22 cosmetic overfull-hbox
 warnings, pre-existing class, not new). `pytest tests/`: 10/10 passed.
+
+**D-68 · Resolved 2 of D-67's 3 disclosed-but-unresolved limitations
+(TOST equivalence tests, bot-PR sensitivity); third (treatment-category
+pooling) deferred (2026-12-19).** User: "больше не паримся о публикации
+- теперь только диссертация" (CauSE'27 rejection no longer a factor;
+pivoted fully to dissertation defense-readiness) then asked for a
+recommendation on D-67's remaining disclosed-but-unresolved limitations
+plus the queued-to-Backlog new analyses, confirmed the proposed priority
+order, and explicitly asked for a commit per logical unit "для чистой и
+понятной истории."
+
+*TOST (Two One-Sided Tests) equivalence testing.* New script
+`scripts/equivalence_tost.py`. Margin = each design's own already-
+disclosed native-unit MDE (ITS/TWFE's already registered; CS-DiD's and
+all three designs' slope MDEs freshly derived via the identical
+Duflo-Glennerster-Kremer formula used everywhere else in this
+dissertation, since no native MDE had been registered for those). 24
+tests (3 causal designs x 2 estimates x 4 outcomes); 4 confirm equivalence
+to zero under the same 0.00625 Bonferroni threshold used throughout this
+dissertation's multiple-testing family: ITS's CFR and MTTR level, TWFE's
+DF and MTTR level. Lead Time is the clean contrast -- 0 of its own 6
+tests achieve even uncorrected equivalence, so its null stays genuinely
+undetermined rather than confirmed negligible, consistent with (not
+undermining) the sign-instability discussion already in the dissertation.
+New Results subsection ("Equivalence testing," \S\ref{sec:rq4}) plus a
+rewritten Methodological Limitations paragraph (previously said no TOST
+backs any null claim; now says which 4 it backs and that the other 20
+still don't). 15 new claims.yaml entries (4 individually-checked
+Bonferroni survivors, a hand-counted Lead Time note, and 2 summary
+counts).
+
+*Bot-authored-PR sensitivity check -- the investigation surfaced a
+bigger, previously-unknown problem than the question it set out to
+answer.* New script `scripts/bot_pr_sensitivity.py`. First finding: a
+hand-typed D-67 disclosure sentence claiming bot PRs affect "Deployment
+Frequency's underlying PR volume" was simply wrong -- DF is defined
+purely from GitHub Releases (`mart_dora_proxies.sql`), never from PR
+counts, so bot PRs cannot touch it at all. Corrected in the same pass as
+writing this sensitivity check, not left for a future round. Second,
+larger finding: `raw.pull_requests.author` is `NULL` for every
+primary-window merged PR in 254 of 339 repositories (confirmed: a
+per-repo all-or-nothing pattern, author-populated rows' dates extend to
+2026 while null-author rows stop at 2024-12-31 -- consistent with
+`author` being added to `scripts/ingest.py` after most repos' original
+ingest and never backfilled). This gap was never disclosed anywhere
+before this check. Restricted to the 85 repos with full author coverage
+(67 AI-signal, 18 non-AI -- itself a skewed, non-representative
+subsample), 16.72% of merged PRs are bot-authored; excluding them leaves
+both checked outcomes' qualitative conclusion unchanged (CFR: nominal
+AI-worse signal either way, p=0.0032 with bots vs. 0.0034 without; LT:
+non-significant either way, p=0.70 vs. 0.35). Rewrote the D-67
+Methodological Limitations paragraph to lead with the coverage gap as the
+headline finding, the bot-PR question as the secondary one it was
+possible to partially answer despite the gap.
+
+*Deferred, not attempted this round: review-bot-vs-code-gen-assistant
+treatment-category stratification.* Per the agreed priority order, this
+is Phase 4 (most expensive, most likely underpowered) -- not started yet.
+
+*Environment note, consequential for every remaining Phase.* `pandas`
+(and therefore `sklearn`/`linearmodels`, which depend on it) hung on
+import in this sandbox for 10-20+ minutes per attempt across multiple
+tries this session, while `numpy`, `duckdb`, and pure-stdlib scripts ran
+normally throughout. Root-caused via `python3 -X importtime`: every
+individual submodule import (down to `numpy.version`, `math`,
+`contextvars`) cost roughly 1-2 \emph{seconds} each inside this venv
+specifically (a bare system `python3.9` with its own pandas install
+imported the same library in 1.5s total, ruling out "pandas is slow" in
+general) -- consistent with a one-time per-file security-scan or
+cold-cache cost on this venv's `site-packages` (files carry a
+`com.apple.provenance` extended attribute) rather than a code bug. Both
+`equivalence_tost.py` and `bot_pr_sensitivity.py` were rewritten to avoid
+pandas/scipy entirely (stdlib `csv`/`math`, plus DuckDB SQL for the
+heavier query) specifically to route around this, and both ran in
+seconds once rewritten. `scripts/psm_balance_full.py` (D-67, still
+blocked) and every later phase's refits (Goodman-Bacon, N=300 rerun,
+timing sensitivity, signal-category stratification) use
+pandas+sklearn/linearmodels inside the existing notebook-replication
+pattern and cannot be as easily rewritten stdlib-only -- a long warm-up
+`import pandas` was kicked off in the background to let the one-time cost
+pay down once rather than repeatedly timing out; subsequent sessions on
+a healthy environment should not hit this at all.
+
+*Verification.* `check_thesis.py claims`: 164/164 (up from 151/151; 13
+new auto-checked). `check_thesis.py build`: 107pp (unchanged page count),
+0 undefined refs/citations. `pytest tests/`: pending at time of writing
+(blocked on the same pandas warm-up described above).

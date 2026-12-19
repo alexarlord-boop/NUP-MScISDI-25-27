@@ -1,0 +1,5 @@
+variant,outcome,ai_median,non_ai_median,n_ai,n_non_ai,p,r_rb
+with_bots,Lead Time,14.0,10.0,67,14,0.6981,-0.0672
+with_bots,Change Failure Rate,0.0005,0.0,67,14,0.0032,-0.4552
+excl_bots,Lead Time,15.0,7.0,67,14,0.3451,-0.162
+excl_bots,Change Failure Rate,0.0006,0.0,67,14,0.0034,-0.4531

@@ -1,0 +1,25 @@
+design,estimate,label,col,unit,beta,se,margin_native,p_tost,n,equivalent_uncorrected,equivalent_bonferroni
+ITS,level,Deployment Frequency,df_monthly,releases/month,-1.628179,2.000365,5.604193,0.023426,2756,True,False
+ITS,level,Lead Time,lt_p50_hours,hours,34.219189,23.873683,66.884158,0.085618,2744,False,False
+ITS,level,Change Failure Rate,cfr_monthly,fraction,0.001752,0.006708,0.018793,0.005536,2744,True,True
+ITS,level,MTTR,mttr_p50_hours,hours,173.770643,859.689198,2408.492549,0.004669,1637,True,True
+ITS,slope,Deployment Frequency,df_monthly,releases/month,-0.139491,0.117971,0.330505,0.052706,2756,False,False
+ITS,slope,Lead Time,lt_p50_hours,hours,-1.583923,1.98496,5.561034,0.022555,2744,True,False
+ITS,slope,Change Failure Rate,cfr_monthly,fraction,0.002073,0.000544,0.001523,0.843983,2744,False,False
+ITS,slope,MTTR,mttr_p50_hours,hours,91.975792,83.338771,233.480668,0.044759,1637,True,False
+TWFE,level,Deployment Frequency,df_monthly,releases/month,-0.004176,0.440202,1.233263,0.002618,10968,True,True
+TWFE,level,Lead Time,lt_p50_hours,hours,-30.97852,17.937621,50.253773,0.141283,10762,False,False
+TWFE,level,Change Failure Rate,cfr_monthly,fraction,-0.00753,0.005076,0.01422,0.093737,10762,False,False
+TWFE,level,MTTR,mttr_p50_hours,hours,-10.114936,627.312252,1757.468733,0.002673,5436,True,True
+TWFE,slope,Deployment Frequency,df_monthly,releases/month,-0.057019,0.038899,0.10898,0.09081,10968,False,False
+TWFE,slope,Lead Time,lt_p50_hours,hours,-3.828904,1.44888,4.059161,0.436866,10762,False,False
+TWFE,slope,Change Failure Rate,cfr_monthly,fraction,0.001702,0.000691,0.001937,0.367006,10762,False,False
+TWFE,slope,MTTR,mttr_p50_hours,hours,46.743601,58.689342,164.423194,0.022475,5436,True,False
+CS-DiD,level,Deployment Frequency,df_monthly,releases/month,-0.8742,1.542304,4.320896,0.012716,10968,True,False
+CS-DiD,level,Lead Time,lt_p50_hours,hours,-47.235817,61.019021,170.949986,0.021307,10762,True,False
+CS-DiD,level,Change Failure Rate,cfr_monthly,fraction,0.020715,0.009738,0.027282,0.250057,10762,False,False
+CS-DiD,level,MTTR,mttr_p50_hours,hours,1924.5922,1414.020056,3961.497686,0.074862,5436,False,False
+CS-DiD,slope,Deployment Frequency,df_monthly,releases/month,0.332008,0.148659,0.41648,0.28494,12,False,False
+CS-DiD,slope,Lead Time,lt_p50_hours,hours,-9.107592,4.808266,13.470766,0.182089,12,False,False
+CS-DiD,slope,Change Failure Rate,cfr_monthly,fraction,0.000786,0.000788,0.002208,0.035604,12,True,False
+CS-DiD,slope,MTTR,mttr_p50_hours,hours,82.675921,140.528671,393.703049,0.01344,12,True,False

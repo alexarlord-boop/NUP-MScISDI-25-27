@@ -1,0 +1,2 @@
+n_repos_total,n_repos_known_author,n_ai_known,n_non_ai_known,n_total_prs_known,n_bot_prs_known,bot_pct_known
+339,85,67,18,59857,10008,16.72

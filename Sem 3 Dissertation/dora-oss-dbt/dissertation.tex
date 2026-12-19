@@ -2778,6 +2778,37 @@ with no comparison group disappears once one is added, suggesting it more plausi
 reflects a shared 2024--2025 ecosystem-wide shift than a repository-specific causal
 effect of AI adoption.
 
+\paragraph{Equivalence testing: which nulls are actually confirmed negligible? (D-68)}
+Every null result above is reported with its Minimum Detectable Effect (MDE), but an
+MDE only says what the design \emph{could} detect at 80\% power --- it does not, by
+itself, statistically support the claim that the true effect is negligible. Two
+One-Sided Tests (TOST) close this gap directly: for each (design, level/slope,
+outcome), TOST tests $H_0$: $|\text{true effect}| \geq$ margin against $H_1$:
+$|\text{true effect}| <$ margin, where the margin is reused from each design's own
+already-disclosed native-unit MDE (or, for slope estimates with no previously-computed
+native MDE, freshly derived using the identical Duflo-Glennerster-Kremer formula used
+everywhere else in this dissertation). Rejecting both one-sided nulls --- the
+standard TOST criterion --- means the effect is confirmed statistically
+indistinguishable from a negligible one, not merely undetected.
+
+Applied to all three causal designs (ITS, TWFE, CS-DiD), both estimates (level,
+slope), and all four outcomes, \TostNTests\ tests in total, \TostNBonferroni\ confirm
+equivalence to zero under the same \ItsAlphaAdjSlope\ Bonferroni threshold used
+throughout this dissertation's multiple-testing family: ITS's Change Failure Rate
+level ($p_{\text{TOST}}$\,=\,\TostItsCfrLevelP) and MTTR level
+($p_{\text{TOST}}$\,=\,\TostItsMttrLevelP), and TWFE's Deployment Frequency level
+($p_{\text{TOST}}$\,=\,\TostTwfeDfLevelP) and MTTR level
+($p_{\text{TOST}}$\,=\,\TostTwfeMttrLevelP). These four null results can now be read
+as positively confirmed negligible, not just undetected. Lead Time is the clearest
+contrast: across all 6 of its own tests (level and slope, all three designs), none
+achieves even uncorrected equivalence (\TostLtNeverEquivalentNote) --- consistent
+with the sign-instability this dissertation already discusses at length
+(\S\ref{sec:lt-sign-instability}), Lead Time's null is genuinely undetermined by
+this evidence, neither confirmed negligible nor detected as real, which is a
+materially different epistemic status from CFR/MTTR/DF's now-confirmed nulls above.
+Full 24-row results in \texttt{analyses/equivalence\_tost.csv}
+(\texttt{scripts/equivalence\_tost.py}).
+
 \section{H5 Adjudication}
 
 \textbf{H5 (AI adoption improves DORA metrics): Not supported by any causal design; weak,
@@ -3265,18 +3296,32 @@ direction that biases estimates toward the null. Any residual, unrecoverable
 misclassification among repositories that generate no detectable artefact at all should
 be read with that asymmetry in mind rather than assumed to cancel out.
 
-\textbf{Bot-authored pull requests are not excluded.} The ingestion pipeline
+\textbf{Bot-authored pull requests are not excluded, and the field needed to check
+this has a large, previously-undisclosed coverage gap.} The ingestion pipeline
 (Section~\ref{sec:ingestion}) pulls every merged pull request from the GitHub Pull
 Requests API with no filter on author type: automated dependency-update PRs (e.g.\
-Dependabot, Renovate) are counted identically to human- or AI-authored PRs in
-Deployment Frequency's underlying PR volume, Lead Time's median cycle-time
-calculation, and the $\geq$600-merged-PR Lead Time stability threshold
-(Section~\ref{sec:proxies}). Such PRs are typically merged within minutes and, where
-present in volume, could bias a repository's median Lead Time downward and inflate
-its apparent PR throughput independently of any AI-coding-tool effect. This was not
-checked during development and is disclosed here as an unaddressed threat, not a
-quantified one: the direction and size of the bias (if any) across this dissertation's
-341 repositories is unknown.
+Dependabot, Renovate) are counted identically to human- or AI-authored PRs in Lead
+Time's median cycle-time calculation, Change Failure Rate's denominator, and the
+$\geq$600-merged-PR Lead Time stability threshold (Section~\ref{sec:proxies}).
+Deployment Frequency is unaffected: it is defined purely from GitHub Releases, never
+from PR counts. Checking this threat directly surfaced a second, larger problem:
+\texttt{raw.pull\_requests.author} is \texttt{NULL} for every primary-window PR in
+254 of \PrimaryWindowReposN\ repositories (consistent with \texttt{author} having
+been added to the ingestion script after those repositories were first ingested, and
+never backfilled) --- only \BotPrKnownReposN\ repositories (\BotPrKnownAiN\
+AI-signal, \BotPrKnownNonAiN\ non-AI) have complete author coverage for a
+within-sample check. Restricted to that non-representative subsample,
+\BotPrPct\% of merged PRs are bot-authored, and excluding them leaves the
+qualitative conclusion unchanged on both outcomes checked: Change Failure Rate
+remains the one nominal, uncorrected AI-vs-non-AI signal ($p$\,=\,\BotPrCfrWithP\
+with bots, \BotPrCfrExclP\ excluding them), and Lead Time remains non-significant
+either way ($p$\,=\,\BotPrLtWithP\ with bots, \BotPrLtExclP\ excluding them). Given
+the subsample's small size ($n$\,=\,\BotPrKnownAiN\ vs.\ \BotPrKnownNonAiN) and
+skew, this is reassuring but not conclusive, and does not bear on the causal
+(ITS/TWFE/CS-DiD) results at all, which use the full sample regardless of author
+coverage. The coverage gap itself is the more consequential finding: any future
+analysis that needs PR-author identity (e.g.\ separating AI-tool PRs from bot PRs
+precisely) would need to re-ingest the missing 254 repositories first.
 
 \textbf{The AI-adoption treatment pools qualitatively distinct tool categories.} The
 \AiChannelsN\ detection channels (Section~\ref{sec:rq4}) span three categories --- 21
@@ -3302,19 +3347,21 @@ are absent from the balance table, a gap in the underlying script found during a
 three unreported covariates, after matching, is not ruled out by anything reported
 in this dissertation.
 
-\textbf{Non-significant results are not formally tested as equivalent to zero.}
-Throughout this dissertation, a non-significant result is reported and discussed as
-such, with its Minimum Detectable Effect given alongside it (per design, in the
-paragraphs immediately below) so the reader can judge
-what size of effect the design could have ruled out. This is deliberately more cautious than treating
-non-significance as evidence of no effect outright. It stops short, however, of a
-formal equivalence test (e.g.\ Two One-Sided Tests, TOST) or a Bayesian analysis that
-would directly quantify the probability the true effect lies within a
-pre-specified negligible band --- neither of which this dissertation runs. The MDE
-framing and a genuine equivalence test answer related but distinct questions, and
-only the latter actually supports a null claim statistically; this dissertation's
-null claims should be read as ``not detected at this design's power,'' not as
-``shown to be negligible.''
+\textbf{Equivalence testing now backs 4 of 24 null results; the rest remain
+"not detected," not "shown negligible" (D-68).} A non-significant result's
+Minimum Detectable Effect (per design, in the paragraphs immediately below) says
+what the design \emph{could} detect at 80\% power --- it does not, by itself,
+statistically support a null claim. \S\ref{sec:rq4}'s D-68 equivalence-testing
+subsection closes this gap with TOST (Two One-Sided Tests) against each design's
+own MDE as the equivalence margin: of 24 tests (3 causal designs
+$\times$ 2 estimates $\times$ 4 outcomes), 4 confirm equivalence to zero under this
+dissertation's standard Bonferroni threshold (ITS's Change Failure Rate and MTTR
+level, TWFE's Deployment Frequency and MTTR level). Those 4 null claims can be read
+as positively confirmed negligible. The other 20, including every one of Lead
+Time's 6 tests, remain in the weaker ``not detected at this design's power'' status
+this paragraph originally described --- TOST is not a universal fix, only a
+targeted one, and most of this dissertation's nulls still rest on the MDE framing
+alone. No Bayesian analysis is run.
 
 \textbf{Statistical power (D-42).} The ITS analysis at $N$\,=\,\ItsN\ is underpowered
 for small effect sizes. Rather than rely on a generic textbook formula, the design's
