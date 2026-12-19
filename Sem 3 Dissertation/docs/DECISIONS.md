@@ -4553,3 +4553,50 @@ after the macro-name fix), 0 undefined refs/citations (confirmed clean
 after the rename -- the control-sequence errors were caught and fixed
 before this verification step, not left for the reader to find).
 `pytest tests/`: 10/10 passed.
+
+**D-72 · Adoption-date timing sensitivity (±1/±2 months) -- stable
+everywhere except Lead Time, which flips Bonferroni status at one shift
+(2026-12-19).** Phase 3, second half. Reviewer #18B: sensitivity
+analyses to adoption-date shifts of ±1/±2 months "are needed," since the
+adoption date (first visible artefact) likely lags actual tool usage.
+
+*Design.* New script `scripts/robustness_timing_sensitivity.py`: shifts
+every ever-treated repository's adoption date by $\{-2,-1,+1,+2\}$
+months, re-fits the identical D-47 TWFE level+slope PanelOLS call at
+each shift plus the unshifted baseline -- 40 tests (5 shifts x 4
+outcomes x 2 estimates), same 0.00625 Bonferroni family used throughout.
+ITS and Callaway-Sant'Anna were not re-run under every shift (scope:
+TWFE needs no cohort reassignment, just a shifted `post` indicator,
+making it the cleanest design for this specific check).
+
+*Result.* 1 of 40 tests flips Bonferroni-survival status relative to the
+unshifted estimate: Lead Time's slope at a $-2$-month shift
+($\hat\delta$=-3.88h/mo, $p$=0.0042) crosses the threshold the unshifted
+estimate (TwfeSlopeLtP, 0.0082) narrowly misses. Every other
+outcome/estimate is stable across the full shift range -- Change Failure
+Rate's slope stays tightly clustered (p=0.0129-0.0157) at every shift,
+never crossing Bonferroni either way; DF and MTTR show no qualitative
+change. This is a fourth independent piece of evidence (after
+sign-instability, no TOST equivalence, and the D-70 early/late split)
+that Lead Time specifically is sensitive to small, plausible measurement
+choices, while reinforcing that CFR's recurring nominal signal is not an
+artefact of the adoption-date convention.
+
+*Same bug class as D-71, caught the same way.* `TimingShiftM2LtSlopeBeta`/
+`...P` again embedded a digit (the "2" in "M2" for minus-two), again
+caught immediately as "Undefined control sequence" by the latexmk build
+step before any commit. Renamed to `TimingShiftMTwoLtSlopeBeta`/`...P`.
+Two macro-naming mistakes in two consecutive decisions is a real pattern,
+not a one-off -- noted in Backlog.md as a process fix (grep for digits
+in new macro names before registering, not after the build fails).
+
+*Propagation.* New paragraph immediately after D-70's early/late-split
+paragraph in the same "TWFE estimator under staggered treatment"
+Methodological Limitations entry -- both now sit together as the
+dissertation's two most direct empirical checks on Lead Time's
+instability. 5 new claims.yaml entries.
+
+*Verification.* `check_thesis.py claims`: 207/207 (up from 203/203; 4
+new auto-checked). `check_thesis.py build`: 109pp (unchanged), 0
+undefined refs/citations (clean after the rename). `pytest tests/`:
+10/10 passed.

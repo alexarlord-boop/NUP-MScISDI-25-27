@@ -2391,3 +2391,43 @@ claims:
     statement: Callaway-Sant'Anna MTTR level p, N=300 subsample -- closer to nominal significance than the full sample (CsDidMttrP, 0.1735) but still not significant at 0.05; the MTTR deterioration signal already flagged elsewhere (D-66, event-study) as underestimated by the TWFE strengthens slightly, not newly, at N=300.
     source: scripts/robustness_n300_rerun.py; analyses/n300_cs_results.csv.
     check: {type: row_value, file: analyses/n300_cs_results.csv, where: {label: MTTR}, col: p}
+
+  # D-72 (2026-12-19): TWFE adoption-date timing sensitivity (scripts/robustness_timing_sensitivity.py),
+  # Phase 3 second half. Shifts every ever-treated repo's adoption date by {-2,-1,0,+1,+2}
+  # months and re-fits the identical TWFE level+slope PanelOLS call at each shift -- same
+  # 0.00625 Bonferroni family as everywhere else in this dissertation (40 tests: 5 shifts
+  # x 4 outcomes x 2 estimates).
+
+  - id: timing_shift_survivors_n
+    macro: TimingShiftSurvivorsN
+    value: "1"
+    statement: Of 40 tests (5 shifts x 4 outcomes x level+slope), exactly 1 survives the 0.00625 Bonferroni threshold -- Lead Time's slope at the -2-month shift. Every other test, at every shift, matches the shift=0 (unshifted) qualitative conclusion.
+    source: scripts/robustness_timing_sensitivity.py (printed summary); analyses/timing_sensitivity_results.csv.
+
+  - id: timing_shift_m2_lt_slope_beta
+    macro: TimingShiftMTwoLtSlopeBeta
+    value: "-3.8819"
+    statement: TWFE Lead Time slope beta at a -2-month adoption-date shift -- the one Bonferroni survivor in the 40-test timing-sensitivity family.
+    source: scripts/robustness_timing_sensitivity.py; analyses/timing_sensitivity_results.csv.
+    check: {type: row_value, file: analyses/timing_sensitivity_results.csv, where: {shift_months: "-2", label: Lead Time}, col: beta_slope}
+
+  - id: timing_shift_m2_lt_slope_p
+    macro: TimingShiftMTwoLtSlopeP
+    value: "0.0042"
+    statement: TWFE Lead Time slope p at a -2-month adoption-date shift -- SURVIVES the 0.00625 Bonferroni threshold, unlike the unshifted estimate (TwfeSlopeLtP, 0.0082, nominal only). The only one of 40 timing-sensitivity tests to flip survival status under a shift.
+    source: scripts/robustness_timing_sensitivity.py; analyses/timing_sensitivity_results.csv.
+    check: {type: row_value, file: analyses/timing_sensitivity_results.csv, where: {shift_months: "-2", label: Lead Time}, col: p_slope}
+
+  - id: timing_shift_cfr_slope_p_range_lo
+    macro: TimingShiftCfrSlopePRangeLo
+    value: "0.0129"
+    statement: Smallest TWFE Change Failure Rate slope p-value across all 5 adoption-date shifts (-2 to +2 months) -- never survives Bonferroni at any shift, same qualitative conclusion throughout.
+    source: scripts/robustness_timing_sensitivity.py; analyses/timing_sensitivity_results.csv.
+    check: {type: row_value, file: analyses/timing_sensitivity_results.csv, where: {shift_months: "1", label: Change Failure Rate}, col: p_slope}
+
+  - id: timing_shift_cfr_slope_p_range_hi
+    macro: TimingShiftCfrSlopePRangeHi
+    value: "0.0157"
+    statement: Largest TWFE Change Failure Rate slope p-value across all 5 adoption-date shifts -- the full range (0.0129-0.0157) stays tightly clustered just above the 0.00625 Bonferroni threshold at every shift tried.
+    source: scripts/robustness_timing_sensitivity.py; analyses/timing_sensitivity_results.csv.
+    check: {type: row_value, file: analyses/timing_sensitivity_results.csv, where: {shift_months: "-2", label: Change Failure Rate}, col: p_slope}

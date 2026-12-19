@@ -3268,6 +3268,29 @@ discussed at length (\S\ref{sec:lt-sign-instability}) and Lead Time's failure to
 achieve equivalence under any TOST test above, this is the third independent piece
 of evidence that Lead Time's null is genuinely unsettled, not merely underpowered.
 
+\textbf{Adoption-date timing sensitivity (D-72): a fourth piece of evidence for Lead
+Time specifically, stability everywhere else.} The adoption date used throughout this
+dissertation is the first visible artefact's month, which likely lags actual tool
+usage by some unknown amount. Every ever-treated repository's adoption date was
+shifted by $\{-2,-1,+1,+2\}$ months and the identical TWFE level+slope specification
+re-fit at each shift, alongside the unshifted estimate: 40 tests in total (5 shifts
+$\times$ 4 outcomes $\times$ 2 estimates). \TimingShiftSurvivorsN\ of these 40 flips
+Bonferroni-survival status relative to the unshifted estimate: Lead Time's slope at a
+$-2$-month shift ($\hat\delta$\,=\,\TimingShiftMTwoLtSlopeBeta\,h,
+$p$\,=\,\TimingShiftMTwoLtSlopeP) crosses the 0.00625 threshold the unshifted estimate
+(\TwfeSlopeLtP) narrowly misses. Every other outcome and estimate is stable across
+the full shift range: Change Failure Rate's slope, the dissertation's other
+recurring nominal signal, stays tightly clustered between
+$p$\,=\,\TimingShiftCfrSlopePRangeLo\ and \TimingShiftCfrSlopePRangeHi\ at every
+shift tried, never crossing Bonferroni either way, and Deployment Frequency and MTTR
+show no qualitative change at any shift. This adds a fourth, independent piece of
+evidence (alongside sign-instability, no TOST equivalence, and the early/late-cohort
+split above) that Lead Time specifically --- not the other three DORA dimensions ---
+is sensitive to small, plausible measurement choices in a way that should caution
+against reading any single Lead Time point estimate in this dissertation
+directionally, while reinforcing that Change Failure Rate's recurring nominal signal
+is not an artefact of the particular adoption-date convention chosen.
+
 \textbf{Proxy validity.} The four DORA proxies are approximations, not direct measures.
 GitHub Releases misses deployments that do not use this mechanism (quantified: an
 independent tag-based sensitivity check finds \TagDfBlindN\ of \SampleN\ sample
