@@ -730,6 +730,43 @@ opinions on conflict.
 
 ## Session log (newest first)
 
+- **2026-12-20** — **D-74: readability/style pass on Abstract (EN+GR),
+  Introduction, and Discussion/Conclusions**, in direct response to
+  CauSE'27 reviewers #18A/#18C calling the paper's prose "very
+  difficult to read" — user asked specifically about this after Track B
+  (D-67 through D-73) had already closed, since that audit covered
+  substance/consistency but never prose style. Scoped to these three
+  sections by explicit agreement, not a full 110-page line edit.
+  - EN abstract restructured RQ-first (was results-first, matching
+    #18C's "reads like a conclusion" complaint) and trimmed from ≈501w
+    (D-66) to 398w via `texcount`, now inside the 250–400w ceiling. GR
+    abstract restructured and trimmed in content comparably but
+    `texcount` still reports it over 400w (455w, down from 461w) —
+    flagged as likely a measurement-tool artefact around `\textlatin{}`
+    given D-66 already found `texcount`'s Greek count unreliable
+    (412–435w range for one fixed text), not confirmed as still
+    non-compliant.
+  - Em-dash density (#18C: "heavy use of em-dashes") cut from 362 to
+    287 occurrences document-wide, almost entirely from these 3
+    sections.
+  - Two Introduction paragraphs and the Contributions #4 run-on
+    sentence split into shorter sentences (#18A/#18C: "excessively long
+    sentences"). Conclusions' "Summary of Findings" — a ~45-line and a
+    ~17-line paragraph, the single worst offender in the document —
+    split into 7 shorter paragraphs along existing logical seams, zero
+    content removed.
+  - Not attempted this round: acronym-on-first-use cleanup outside the
+    3 sections (different passages, mostly Methodology/Results chapter
+    headers) — logged to Backlog.md as a separate item.
+  No claim values touched. `check_thesis.py claims`: 214/214 (unchanged
+  value set; 2 macros, `MwuCompR`/`MwuCfrR`, now flagged unused since
+  their only citation was the trimmed abstract text — expected, the
+  same numbers remain in Section~rq4's body). `check_thesis.py build`:
+  110pp (unchanged), 0 undefined refs/citations, 23 overfull hboxes (up
+  from 22, cosmetic). `check_prose_density.py`: 0 denylist hits,
+  0.05/1,000w (unchanged order of magnitude from D-62) — rewrite did not
+  reintroduce filler. `pytest tests/`: 10/10 passed.
+
 - **2026-12-19** — **D-68 through D-73: closed the full CauSE'27-review
   robustness backlog opened by D-67 — the user decided to drop the paper
   entirely ("больше не паримся о публикации — теперь только

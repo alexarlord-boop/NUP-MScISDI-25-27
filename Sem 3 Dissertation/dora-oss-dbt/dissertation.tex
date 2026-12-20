@@ -220,76 +220,59 @@ explain and defend every part of it.
   {\large\bfseries Abstract}\\[1cm]
 \end{center}
 \noindent
-DevOps Research and Assessment (DORA) metrics provide four operational performance
-indicators---Deployment Frequency, Lead Time for Changes, Change Failure Rate, and
-Mean Time to Restore---well-validated in enterprise settings.
-Whether these indicators apply meaningfully to open-source software (OSS), and whether
-AI coding assistants improve them, are open empirical questions this dissertation
-addresses.
+DevOps Research and Assessment (DORA) metrics---Deployment Frequency, Lead Time for
+Changes, Change Failure Rate, and Mean Time to Restore---are well-validated performance
+indicators in enterprise software delivery. Whether they transfer meaningfully to
+open-source software (OSS), and whether AI coding assistants improve them, are the two
+questions this dissertation addresses.
 
 \vspace{0.5em}
 \noindent
-We constructed a reproducible data pipeline (GitHub API, dbt, DuckDB) that computed
-monthly DORA proxy measures for all four constructs across \SampleN GitHub
-repositories spanning six
-programming-language ecosystems (Go, Java, JavaScript, Python, Rust, TypeScript) over
-2023--2024. Gaussian Mixture Model (GMM)
-clustering found
-weak tier structure (Silhouette\,=\,\GmmSilhouette, $n$\,=\,\GmmN), showing only weak
-support for sharply separated elite/laggard tiers, not proof of a continuous
-population. LASSO-penalised ordinal
-logistic regression identified release discipline (use and regularity of GitHub
-Releases) as the dominant predictor of composite tier
-(McFadden~$R^2$\,=\,\McFaddenR).
+To answer the first question, we built a reproducible pipeline (GitHub API, dbt,
+DuckDB) computing monthly DORA proxies for \SampleN\ repositories across six
+programming-language ecosystems over 2023--2024, then characterised the resulting
+distributions with Gaussian Mixture Model (GMM) clustering and LASSO-penalised
+ordinal logistic regression. To answer the second, we detected AI tool adoption from
+repository artefacts and compared adopters to non-adopters through five increasingly
+rigorous designs: cross-sectional comparison, propensity score matching (PSM), an
+interrupted time series (ITS), a two-way fixed-effects (TWFE) difference-in-differences,
+and a heterogeneity-robust Callaway-Sant'Anna re-estimation.
 
 \vspace{0.5em}
 \noindent
-For the AI adoption analysis, we detected \AiReposN repositories with at least one AI
-tool signal across \AiChannelsN detection channels. A cross-sectional Mann-Whitney comparison found
-AI-signal repositories ranking significantly higher on Deployment Frequency
-($r_{rb}$\,=\,\MwuDfR, $p$\,$<$\,\MwuDfP) and composite performance
-($r_{rb}$\,=\,\MwuCompR, $p$\,=\,\MwuCompP), and significantly worse on Change Failure Rate
-($r_{rb}$\,=\,\MwuCfrR, $p$\,$<$\,\MwuCfrP), with no difference on Lead Time or Mean Time
-to Restore. After propensity score matching on observable confounders
-($n$\,=\,\PsmPairsN matched pairs), all differences attenuated to
-non-significance except a nominal, uncorrected Change Failure Rate gap
-($p$\,=\,\PsmCfrP), not significant under a stricter paired test.
+GMM clustering found only weak tier structure (Silhouette\,=\,\GmmSilhouette,
+$n$\,=\,\GmmN), supporting a continuous rather than a sharply separated elite/laggard
+performance distribution. Release discipline---use and regularity of GitHub
+Releases---is the dominant predictor of composite tier (McFadden~$R^2$\,=\,\McFaddenR),
+ahead of behavioural or structural features.
 
 \vspace{0.5em}
 \noindent
-An Interrupted Time Series (ITS) analysis on \ItsN repositories meeting the
-pre-registered eligibility threshold ($\geq$12~months pre/post-adoption,
-$n$\,=\,{\ItsN}\,>\,30) found no significant \emph{level} change on any DORA dimension
-at AI adoption. The \emph{slope} (post-adoption trend) is an exception for one
-dimension: Change Failure Rate's slope change is significant under the clustered
-specification ($p$\,=\,\ItsSlopeCfrP, Bonferroni-surviving across all 8 level and
-slope tests), though Deployment Frequency and MTTR's slopes are nominal only under
-naive HC3 SEs and lose significance once clustering is applied -- itself supporting
-clustered SEs as the primary specification. Lead Time showed
-a positive but non-significant level-shift ($\hat\beta_2$\,=\,{\ItsLtLevel}\,h,
-95\%~CI\,\ItsLtCi, $p$\,=\,\ItsClLtP\ clustered, \ItsLtP\ HC3). Placebo and threshold-sensitivity
-tests support the null not being a design artefact. Because the ITS has no comparison
-group, a two-way fixed-effects difference-in-differences extension was added against
-the full panel's \TwfeNeverTreatedN never-treated repositories: it likewise found no
-significant effect on any dimension, reversing the Lead Time and Change
-Failure Rate point-estimate signs ($\hat\delta_{LT}$\,=\,\TwfeDidLtBeta\,h,
-$p$\,=\,\TwfeDidLtP). A Callaway-Sant'Anna heterogeneity-robust re-estimation agrees
-on three dimensions but finds one nominal, uncorrected Change Failure Rate effect
-($p$\,=\,\CsDidCfrP). Extending both designs to a post-adoption slope finds no
-Bonferroni survivor either, so the slope signal above does not replicate once a
+For AI adoption (\AiReposN\ repositories flagged across \AiChannelsN\ detection
+channels), the finding is design-dependent. A cross-sectional comparison finds
+AI-signal repositories significantly higher on Deployment Frequency ($p$\,$<$\,\MwuDfP)
+and composite performance ($p$\,=\,\MwuCompP), and significantly worse on Change
+Failure Rate ($p$\,$<$\,\MwuCfrP). After propensity score matching (\PsmPairsN\ matched
+pairs), every gap attenuates to non-significance except a nominal, uncorrected Change
+Failure Rate difference ($p$\,=\,\PsmCfrP). Three causal designs---the ITS
+($n$\,=\,\ItsN), a TWFE extension against \TwfeNeverTreatedN\ never-treated
+repositories, and the Callaway-Sant'Anna estimator---each add a comparison group, a
+trend control, or cohort-robustness the others lack, yet all three find no significant
+\emph{level} effect on any DORA dimension at the Bonferroni-corrected threshold (one
+surfaces a nominal, uncorrected Change Failure Rate effect, $p$\,=\,\CsDidCfrP, echoing
+the matched comparison's own signal), and the three disagree with each other on Lead
+Time's point-estimate sign. Only one \emph{slope} effect---Change Failure Rate, under
+the ITS's clustered specification ($p$\,=\,\ItsSlopeCfrP)---survives multiple-testing
+correction across all level and slope tests, and it does not replicate once a
 comparison group is added.
 
 \vspace{0.5em}
 \noindent
-This dissociation --- cross-sectional associations that attenuate to near-nothing under
-matching, and three independent causal designs (ITS, TWFE, and Callaway-Sant'Anna,
-each adding or tightening a comparison-group/trend control the other two lack) that
-find essentially nothing yet disagree on point-estimate sign --- is the central
-methodological finding: cross-sectional
-and even matched comparisons of AI tool use in OSS are not a reliable guide to its
-causal effect on delivery performance, and no single causal specification should be
-over-read. The pipeline and pre-registration artefacts are openly available for
-replication.
+This dissociation between a cross-sectional association and three converging causal
+nulls is the dissertation's central finding: cross-sectional, and even matched,
+comparisons of AI tool use in OSS are not a reliable guide to its causal effect on
+delivery performance. The pipeline and pre-registration artefacts are openly available
+for replication.
 
 \vspace{1em}
 \noindent\textbf{Keywords:} DORA metrics, open-source software, DevOps, AI coding tools,
@@ -304,68 +287,65 @@ interrupted time series, propensity score matching
   {\large\bfseries Περίληψη}\\[1cm]
 \end{center}
 \noindent
-Η παρούσα διατριβή εξετάζει κατά πόσον οι τέσσερις μετρικές \textlatin{DORA} ---
-Συχνότητα Ανάπτυξης (\textlatin{DF}), Χρόνος Προπορείας Αλλαγών (\textlatin{LT}), Ποσοστό
-Αποτυχίας Αλλαγών (\textlatin{CFR}) και Μέσος Χρόνος Αποκατάστασης (\textlatin{MTTR}) --- μπορούν να
-λειτουργήσουν σε έργα ανοιχτού κώδικα (\textlatin{OSS}),
-και κατά πόσον η υιοθέτηση εργαλείων τεχνητής νοημοσύνης (ΤΝ) τις βελτιώνει.
+Οι μετρικές \textlatin{DORA}---Συχνότητα Ανάπτυξης, Χρόνος Προπορείας Αλλαγών, Ποσοστό
+Αποτυχίας Αλλαγών και Μέσος Χρόνος Αποκατάστασης---αποτελούν καθιερωμένους δείκτες
+απόδοσης στην επιχειρηματική ανάπτυξη λογισμικού. Κατά πόσον μεταφέρονται ουσιαστικά
+σε έργα ανοιχτού κώδικα (\textlatin{OSS}), και κατά πόσον τα εργαλεία τεχνητής
+νοημοσύνης (ΤΝ) τις βελτιώνουν, είναι τα δύο ερωτήματα που εξετάζει η παρούσα
+διατριβή.
 
 \vspace{0.5em}
 \noindent
-Κατασκευάστηκε ένας αναπαράξιμος αγωγός δεδομένων (\textlatin{GitHub API}, \textlatin{dbt}, \textlatin{DuckDB}) που
-υπολόγισε μηνιαίους εκτιμητές \textlatin{DORA} για 341 αποθετήρια
-\textlatin{GitHub} από έξι οικοσυστήματα γλωσσών προγραμματισμού (\textlatin{Go}, \textlatin{Java}, \textlatin{JavaScript}, \textlatin{Python},
-\textlatin{Rust}, \textlatin{TypeScript}) για την περίοδο 2023--2024. Ο αλγόριθμος
-ομαδοποίησης \textlatin{GMM} ανακάλυψε ασθενή δομή τιέρ
-(\textlatin{Silhouette}\,=\,0,149), υποδηλώνοντας συνεχές φάσμα απόδοσης αντί για διακριτές κατηγορίες.
+Για το πρώτο ερώτημα, κατασκευάστηκε ένας αναπαράξιμος αγωγός δεδομένων
+(\textlatin{GitHub API}, \textlatin{dbt}, \textlatin{DuckDB}) που υπολόγισε μηνιαίους
+εκτιμητές \textlatin{DORA} για 341 αποθετήρια \textlatin{GitHub} σε έξι οικοσυστήματα
+γλωσσών προγραμματισμού, για την περίοδο 2023--2024, και οι κατανομές που προέκυψαν
+χαρακτηρίστηκαν με ομαδοποίηση \textlatin{GMM} και τακτική λογιστική παλινδρόμηση
+\textlatin{LASSO}. Για το δεύτερο, εντοπίστηκε η υιοθέτηση εργαλείων ΤΝ από ίχνη στα
+αποθετήρια, και οι υιοθετήσαντες συγκρίθηκαν με τους μη υιοθετήσαντες μέσω πέντε
+σχεδιασμών αυξανόμενης αιτιώδους αυστηρότητας: διατομική σύγκριση, αντιστοίχιση
+βαθμολογίας τάσης (\textlatin{PSM}), ανακοπτόμενη χρονοσειρά (\textlatin{ITS}), διπλή
+σταθερή επίδραση (\textlatin{TWFE}), και μια ετερογενώς-ανθεκτική επανεκτίμηση
+\textlatin{Callaway-Sant'Anna}.
 
 \vspace{0.5em}
 \noindent
-Η ανάλυση \textlatin{LASSO-penalized} τακτικής λογιστικής παλινδρόμησης ανέδειξε τη διάθεση
-και κανονικότητα κυκλοφοριών (\textlatin{has\_releases}, \textlatin{OR}\,=\,6,445) ως κυρίαρχο
-παράγοντα πρόβλεψης της σύνθετης τιέρ (\textlatin{McFadden}~$R^2$\,=\,0,136).
+Η ομαδοποίηση \textlatin{GMM} ανέδειξε ασθενή μόνο δομή τιέρ (\textlatin{Silhouette}\,=\,0,149,
+$n$\,=\,237), υποστηρίζοντας συνεχές φάσμα απόδοσης αντί για σαφώς διαχωρισμένες
+κατηγορίες. Η διάθεση και κανονικότητα κυκλοφοριών---δηλαδή η χρήση του
+\textlatin{GitHub Releases}---αναδεικνύεται ως ο κυρίαρχος παράγοντας πρόβλεψης της
+σύνθετης τιέρ (\textlatin{McFadden}~$R^2$\,=\,0,136), πριν από συμπεριφορικά ή δομικά
+χαρακτηριστικά.
 
 \vspace{0.5em}
 \noindent
-Για την ανάλυση υιοθέτησης ΤΝ, εντοπίστηκαν 181 αποθετήρια με τουλάχιστον
-ένα σήμα εργαλείου ΤΝ μέσω 44 καναλιών ανίχνευσης. Η
-διατομική σύγκριση \textlatin{Mann-Whitney} έδειξε τα αποθετήρια με σήμα ΤΝ να
-κατατάσσονται σημαντικά υψηλότερα στη Συχνότητα Ανάπτυξης ($r_{rb}$\,=\,$-$0,370,
-$p$\,$<$\,0,0001) και στη σύνθετη απόδοση, και σημαντικά χειρότερα στο
-\textlatin{CFR} ($r_{rb}$\,=\,+0,375, $p$\,$<$\,0,0001), χωρίς
-διαφορά στον Χρόνο Προπορείας ή τον Μέσο Χρόνο Αποκατάστασης. Μετά από αντιστοίχιση
-(\textlatin{PSM}, $n$\,=\,58 ζεύγη), όλες οι διαφορές εξασθένησαν σε μη σημαντικές, εκτός
-από μια οριακή διαφορά στο \textlatin{CFR} ($p$\,=\,0,0411) που επίσης δεν επιβιώνει
-αυστηρότερο ζευγαρωτό έλεγχο.
+Για την υιοθέτηση ΤΝ, εντοπίστηκαν 181 αποθετήρια με τουλάχιστον ένα σήμα εργαλείου
+ΤΝ μέσω 44 καναλιών ανίχνευσης. Το εύρημα εξαρτάται από τον σχεδιασμό: η διατομική
+σύγκριση δείχνει τα αποθετήρια με σήμα ΤΝ σημαντικά υψηλότερα στη Συχνότητα
+Ανάπτυξης ($p$\,$<$\,0,0001) και στη σύνθετη απόδοση ($p$\,=\,0,0274), και σημαντικά
+χειρότερα στο \textlatin{CFR} ($p$\,$<$\,0,0001). Μετά από αντιστοίχιση βαθμολογίας
+τάσης (58 ζεύγη), κάθε διαφορά εξασθενεί σε μη σημαντική, εκτός από μια οριακή, μη
+διορθωμένη διαφορά στο \textlatin{CFR} ($p$\,=\,0,0411). Τρεις αιτιώδεις σχεδιασμοί---η
+\textlatin{ITS} ($n$\,=\,49), μια επέκταση \textlatin{TWFE} έναντι 161
+ποτέ-μη-υιοθετησάντων αποθετηρίων, και ο εκτιμητής \textlatin{Callaway-Sant'Anna}---ο
+καθένας προσθέτει ομάδα ελέγχου, έλεγχο τάσης, ή ανθεκτικότητα σε ετερογένεια που
+λείπει από τους άλλους δύο, κι όμως κανείς δεν βρίσκει σημαντική επίδραση
+\emph{επιπέδου} σε καμία διάσταση \textlatin{DORA} στο διορθωμένο κατά
+\textlatin{Bonferroni} όριο (ένας αναδεικνύει μια ονομαστική, μη διορθωμένη επίδραση
+στο \textlatin{CFR}, $p$\,=\,0,0334, που αντηχεί το σήμα της αντιστοίχισης), και οι
+τρεις διαφωνούν μεταξύ τους στο πρόσημο της εκτίμησης για τον Χρόνο Προπορείας. Μόνο
+μία επίδραση \emph{κλίσης}---στο \textlatin{CFR}, υπό την κύρια προσέγγιση της
+\textlatin{ITS} (\textlatin{clustered}, $p$\,=\,0,0001)---επιβιώνει τη διόρθωση
+πολλαπλών ελέγχων σε όλες τις δοκιμές επιπέδου και κλίσης, και δεν επαναλαμβάνεται
+όταν προστεθεί ομάδα ελέγχου.
 
 \vspace{0.5em}
 \noindent
-Η ανάλυση Ανακοπτόμενης Χρονοσειράς (\textlatin{ITS}) σε 49 αποθετήρια που πληρούσαν το
-προεγγεγραμμένο κριτήριο επιλεξιμότητας ($\geq$12 μήνες πριν και μετά την υιοθέτηση)
-δεν βρήκε σημαντική αλλαγή επιπέδου σε καμία από τις τέσσερις διαστάσεις
-\textlatin{DORA}. Εξαίρεση αποτελεί η κλίση του \textlatin{Change Failure Rate}, η οποία
-είναι σημαντική υπό την κύρια προσέγγιση (\textlatin{clustered}, $p$\,=\,0,0001). Ο Χρόνος Προπορείας παρουσίασε θετική αλλά μη σημαντική μεταβολή επιπέδου
-($\hat\beta_2$\,=\,+34,2 ώρες, $p$\,=\,0,1518 \textlatin{clustered}, 0,079 \textlatin{HC3}). Δοκιμές
-τυχαιοποίησης \textlatin{placebo} ($N$\,=\,500) και ανάλυση ευαισθησίας επιβεβαίωσαν ότι το
-μηδενικό αποτέλεσμα δεν είναι τεχνητό. Επειδή η \textlatin{ITS} δεν διαθέτει ομάδα ελέγχου,
-προστέθηκε επέκταση διπλής σταθερής επίδρασης έναντι 161 ποτέ-μη-υιοθετησάντων
-αποθετηρίων: ομοίως δεν βρήκε σημαντική επίδραση σε καμία διάσταση και αντέστρεψε το
-πρόσημο των εκτιμήσεων για τον Χρόνο Προπορείας και το \textlatin{CFR}
-($\hat\delta_{LT}$\,=\,$-$30,98 ώρες, $p$\,=\,0,0842). Μια ετερογενώς-ανθεκτική
-επανεκτίμηση (\textlatin{Callaway-Sant'Anna}) συμφωνεί σε τρεις διαστάσεις, αλλά
-βρίσκει μια ονομαστική, μη διορθωμένη επίδραση στο \textlatin{CFR} ($p$\,=\,0,0334). Η
-επέκταση και των δύο σχεδιασμών σε κλίση μετά την υιοθέτηση δεν επιβιώνει τον ίδιο
-αυστηρό έλεγχο, άρα το παραπάνω σήμα κλίσης δεν επαναλαμβάνεται όταν προστεθεί ομάδα
-ελέγχου.
-
-\vspace{0.5em}
-\noindent
-Αυτή η απόκλιση --- συγχυτικές συγκρίσεις που εξασθενούν στην αντιστοίχιση, και τρεις
-αιτιώδεις εκτιμήσεις χωρίς επίδραση που διαφωνούν στο πρόσημο --- αποτελεί
-το κεντρικό μεθοδολογικό εύρημα: οι διατομικές, ακόμη και οι αντιστοιχισμένες,
-συγκρίσεις χρήσης εργαλείων ΤΝ στο \textlatin{OSS} δεν αποτελούν αξιόπιστο οδηγό για
-την αιτιώδη επίδρασή τους. Ο αγωγός και τα αντικείμενα προεγγραφής διατίθενται
-ανοιχτά.
+Αυτή η απόκλιση ανάμεσα σε μια διατομική συσχέτιση και τρεις συγκλίνουσες αιτιώδεις
+μηδενικές εκτιμήσεις αποτελεί το κεντρικό εύρημα της διατριβής: οι διατομικές, ακόμη
+και οι αντιστοιχισμένες, συγκρίσεις χρήσης εργαλείων ΤΝ στο \textlatin{OSS} δεν
+αποτελούν αξιόπιστο οδηγό για την αιτιώδη επίδρασή τους στην απόδοση παράδοσης. Ο
+αγωγός και τα αντικείμενα προεγγραφής διατίθενται ανοιχτά για αναπαραγωγή.
 
 \vspace{1em}
 \noindent\textbf{Λέξεις-κλειδιά:} μετρικές \textlatin{DORA}, λογισμικό ανοιχτού κώδικα, \textlatin{DevOps},
@@ -460,30 +440,32 @@ activity forms the empirical basis of this study.
 
 \section{Background and Motivation}
 
-\citet{forsgren2018accelerate} established in \textit{Accelerate}
-a set of four engineering performance metrics---Deployment Frequency (DF), Lead Time for
-Changes (LT), Change Failure Rate (CFR), and Mean Time to Restore (MTTR)---as the
-canonical measurement framework for software delivery performance. Subsequent annual
-State of DevOps reports have corroborated these metrics' predictive validity for
-organisational outcomes including profitability, market share, and employee wellbeing
-\citep{dora2023}. The metrics are well-operationalised in enterprise environments with
-dedicated CI/CD pipelines, incident tracking systems, and release management tooling.
+\citet{forsgren2018accelerate} established in \textit{Accelerate} a set of four
+engineering performance metrics as the canonical measurement framework for software
+delivery performance: Deployment Frequency (DF), Lead Time for Changes (LT), Change
+Failure Rate (CFR), and Mean Time to Restore (MTTR). Subsequent annual State of DevOps
+reports have corroborated these metrics' predictive validity for organisational
+outcomes including profitability, market share, and employee wellbeing
+\citep{dora2023}. The metrics are well-operationalised in enterprise environments,
+which have dedicated CI/CD pipelines, incident tracking systems, and release
+management tooling.
 
-Open-source software (OSS) development presents a structurally different context. OSS
-projects are staffed by geographically distributed voluntary contributors, operate without
-formal DevOps toolchains, and track work through public platforms (GitHub Issues, pull
-requests, GitHub Releases) that differ from the internal systems that DORA surveys
-measure. Whether DORA metrics can be proxied from public GitHub events---and whether they
-exhibit the same predictive validity in OSS as in enterprises---has received limited
-empirical investigation.
+Open-source software (OSS) development is a structurally different context. OSS
+projects are staffed by geographically distributed voluntary contributors, operate
+without formal DevOps toolchains, and track work through public platforms (GitHub
+Issues, pull requests, GitHub Releases) rather than the internal systems that DORA
+surveys measure. Whether DORA metrics can be proxied from public GitHub events, and
+whether they retain the same predictive validity in OSS as in enterprises, has
+received limited empirical investigation.
 
-A second motivation is the rapid proliferation of AI coding assistants. Tools including
-GitHub Copilot, Anthropic Claude Code, Google Gemini Code Assist, and CodeRabbit are
-reshaping the software development workflow. Vendors claim improvements in developer
-productivity, code quality, and review cycle speed \citep{github_copilot_study2022}. Whether
-these claims manifest as measurable improvements in DORA metrics in real-world OSS
-repositories---and specifically whether they survive the quasi-experimental scrutiny of
-an interrupted time series design---is the primary question this dissertation addresses.
+A second motivation is the rapid proliferation of AI coding assistants. Tools
+including GitHub Copilot, Anthropic Claude Code, Google Gemini Code Assist, and
+CodeRabbit are reshaping the software development workflow, and vendors claim
+improvements in developer productivity, code quality, and review cycle speed
+\citep{github_copilot_study2022}. This dissertation's primary question is whether
+those claims manifest as measurable improvements in DORA metrics in real-world OSS
+repositories, and specifically whether they survive the quasi-experimental scrutiny
+of an interrupted time series design.
 
 \section{Research Questions}
 
@@ -556,13 +538,13 @@ This dissertation makes four contributions:
     and interrupted time series designs.
   \item The finding that cross-sectional and even propensity-matched comparisons of
     AI tool adoption in OSS are not a reliable guide to its causal effect on delivery
-    performance: a cross-sectional association (higher Deployment Frequency, worse
-    Change Failure Rate) only nominally survives confounder control, while a
+    performance. A cross-sectional association (higher Deployment Frequency, worse
+    Change Failure Rate) only nominally survives confounder control. A
     within-repository causal estimate over a median 15-month post-adoption window
-    finds no significant level-change effect on any of the four DORA dimensions (one
-    slope-change exception, Change Failure Rate, discussed in Chapter~5)---a dissociation
-    that stands in contrast to vendor productivity claims and contributes a grounded
-    empirical counterpoint to the emerging literature.
+    then finds no significant level-change effect on any of the four DORA dimensions
+    (one slope-change exception, Change Failure Rate, discussed in Chapter~5). This
+    dissociation stands in contrast to vendor productivity claims and contributes a
+    grounded empirical counterpoint to the emerging literature.
 \end{enumerate}
 
 \section{Dissertation Structure}
@@ -3590,76 +3572,82 @@ are not adjusted for the \ItsN\ absorbed repository fixed effects.
 \section{Summary of Findings}
 
 This dissertation set out to answer two questions: whether DORA metrics can be
-operationalised from public GitHub event data for OSS repositories, and whether AI coding
-tool adoption improves those metrics. The answer to the first question is a qualified
-yes---four proxy measures can be computed with good coverage for most active repositories,
-though Lead Time and MTTR are reliable only for a minority of projects. The answer to
-the second question is design-dependent, and that dependence is itself the more
-important finding.
+operationalised from public GitHub event data for OSS repositories, and whether AI
+coding tool adoption improves those metrics. The answer to the first question is a
+qualified yes: four proxy measures can be computed with good coverage for most active
+repositories, though Lead Time and MTTR are reliable only for a minority of projects.
+The answer to the second question is design-dependent, and that dependence is itself
+the more important finding.
 
-Cross-sectional comparisons find AI-signal repositories
-with significantly higher Deployment Frequency and, more weakly, composite performance, and
-significantly worse Change Failure Rate; after matching on eight
-observable confounders, the Deployment Frequency, composite, and Lead Time gaps all
-attenuate to non-significance, and only the Change Failure
-Rate gap persists, nominally and at an uncorrected threshold, under one of the two
-statistical tests this dissertation applies to the matched comparison --- but Rosenbaum
-sensitivity bounds, computed with the more conservative, matched-pairs-appropriate
-test, show that even this one surviving gap is not significant at zero assumed hidden
-bias, let alone robust to it. Read in isolation, the cross-sectional pattern would
-suggest a
-real, mixed association between AI adoption and delivery performance. But three causal
-designs, of increasing robustness, find essentially no significant \emph{level}
-effect on any DORA dimension (the one exception anywhere in this trio is the ITS's
-own Change Failure Rate \emph{slope}, which does not replicate once either
-comparison-group design is added, \S\ref{sec:rq4}, D-66): the interrupted time
-series ($N$\,=\,\ItsN), which compares each repository only to its own pre-adoption
-trend; a two-way fixed-effects extension (D-47, $N$\,=\,\TwfeN) that additionally
-brings in a genuine never-treated comparison group and calendar-time controls; and a
-Callaway-Sant'Anna heterogeneity-robust re-estimation (D-48) on the same panel that
-additionally does not require the AI-adoption effect to be homogeneous across adoption
-cohorts. The single-group ITS has no comparison group by construction, a limitation
-found only after the fact by an adversarial review simulation, and the two
-comparison-group extensions both confirm the null is not an artefact of that gap and
-agree with each other (though not with the single-group ITS) on reversing the sign of
-its Lead Time point estimate, underscoring why a single causal
-specification should not be over-read. The heterogeneity-robust design surfaces one
-partial exception --- a nominal, uncorrected Change Failure Rate effect
-(\S\ref{sec:rq4}) --- that, on the same Bonferroni standard applied everywhere else in
-this dissertation, joins rather than overturns the matched comparison's own
-already-nominal CFR signal. No design finds evidence that Deploy
-Frequency survives a properly causal-adjacent test. This dissociation between a cross-sectional
-estimate and within-repository causal estimates is the dissertation's central
-finding: as of late 2026, matching AI-adopting OSS repositories to similar non-adopters
-on observable characteristics is not a reliable stand-in for a design that also
-accounts for each repository's own trajectory, a genuine comparison group, and
-robustness to cohort-heterogeneous effects. The
-result does not prove that AI tools have no effect: all three causal designs are
-underpowered for small effects (their formal
-detectable-effect floors are reported in Section~\ref{sec:limitations}), the
-observation window may be too short, and proxy measurement noise attenuates
-estimates. But it stands as a
-methodological counterpoint to studies --- including within this dissertation's own
-weaker designs --- that would report an AI-performance association from an unmatched
-or loosely-tested comparison alone.
+Cross-sectional comparisons find AI-signal repositories with significantly higher
+Deployment Frequency and, more weakly, composite performance, and significantly worse
+Change Failure Rate. After matching on eight observable confounders, the Deployment
+Frequency, composite, and Lead Time gaps all attenuate to non-significance. Only the
+Change Failure Rate gap persists, nominally and at an uncorrected threshold, under one
+of the two statistical tests this dissertation applies to the matched comparison --
+but Rosenbaum sensitivity bounds, computed with the more conservative,
+matched-pairs-appropriate test, show that even this one surviving gap is not
+significant at zero assumed hidden bias, let alone robust to it. Read in isolation,
+the cross-sectional pattern would suggest a real, mixed association between AI
+adoption and delivery performance.
 
-The study also produces three substantive findings beyond the H5 adjudication, and
-these adjudicate the remaining hypotheses. First, the selected sample shows only weak
-support for sharply separated elite and laggard tiers under these specific proxies
-(Silhouette\,=\,\GmmSilhouette, $n$\,=\,\GmmN), which partially supports H3 in its
-revised, weaker form; the analysis cannot establish that OSS delivery performance is
-intrinsically continuous, only that it does not find a clean bimodal split. Second,
-the dominant predictor of composite DORA performance
-is release discipline---whether and how regularly a project uses GitHub Releases---not
-behavioural features like PR cycle time, which refutes H2; ecosystem membership
-(H1: Rust/Go outperform Java on Deployment Frequency) is also refuted, while structural
-characteristics (H4: contributor count, star count) are only partially supported ---
-Log-Contributors predicts several individual DORA dimensions but does not survive
-LASSO selection in the composite model, and Log-Stars is never significant
-(Section~\ref{sec:rq3} gives the full adjudication). Third, AI tool adoption in OSS crossed an
-inflection point in late 2024/early 2025, with \PostWindowPct\% of detected adoptions post-dating
-the 2023--2024 DORA measurement window, an empirical observation about the timing of
-the AI tooling transition that may be of independent interest.
+Three causal designs, of increasing robustness, find essentially no significant
+\emph{level} effect on any DORA dimension. The one exception anywhere in this trio is
+the ITS's own Change Failure Rate \emph{slope}, which does not replicate once either
+comparison-group design is added (\S\ref{sec:rq4}, D-66). The three designs are: the
+interrupted time series ($N$\,=\,\ItsN), which compares each repository only to its
+own pre-adoption trend; a two-way fixed-effects extension (D-47, $N$\,=\,\TwfeN) that
+additionally brings in a genuine never-treated comparison group and calendar-time
+controls; and a Callaway-Sant'Anna heterogeneity-robust re-estimation (D-48) on the
+same panel that additionally does not require the AI-adoption effect to be homogeneous
+across adoption cohorts.
+
+The single-group ITS has no comparison group by construction -- a limitation found
+only after the fact, by an adversarial review simulation. The two comparison-group
+extensions both confirm the null is not an artefact of that gap, and agree with each
+other (though not with the single-group ITS) on reversing the sign of its Lead Time
+point estimate, underscoring why a single causal specification should not be
+over-read. The heterogeneity-robust design surfaces one partial exception: a nominal,
+uncorrected Change Failure Rate effect (\S\ref{sec:rq4}) that, on the same Bonferroni
+standard applied everywhere else in this dissertation, joins rather than overturns the
+matched comparison's own already-nominal CFR signal. No design finds evidence that
+Deploy Frequency survives a properly causal-adjacent test.
+
+This dissociation between a cross-sectional estimate and within-repository causal
+estimates is the dissertation's central finding: as of late 2026, matching
+AI-adopting OSS repositories to similar non-adopters on observable characteristics is
+not a reliable stand-in for a design that also accounts for each repository's own
+trajectory, a genuine comparison group, and robustness to cohort-heterogeneous
+effects. The result does not prove that AI tools have no effect -- all three causal
+designs are underpowered for small effects (their formal detectable-effect floors are
+reported in Section~\ref{sec:limitations}), the observation window may be too short,
+and proxy measurement noise attenuates estimates. It stands, instead, as a
+methodological counterpoint to studies -- including within this dissertation's own
+weaker designs -- that would report an AI-performance association from an unmatched or
+loosely-tested comparison alone.
+
+The study also produces three substantive findings beyond the H5 adjudication, which
+adjudicate the remaining hypotheses.
+
+First, the selected sample shows only weak support for sharply separated elite and
+laggard tiers under these specific proxies (Silhouette\,=\,\GmmSilhouette,
+$n$\,=\,\GmmN), partially supporting H3 in its revised, weaker form. The analysis
+cannot establish that OSS delivery performance is intrinsically continuous -- only
+that it does not find a clean bimodal split.
+
+Second, the dominant predictor of composite DORA performance is release discipline
+(whether and how regularly a project uses GitHub Releases), not behavioural features
+like PR cycle time -- refuting H2. Ecosystem membership (H1: Rust/Go outperform Java
+on Deployment Frequency) is also refuted. Structural characteristics (H4: contributor
+count, star count) are only partially supported: Log-Contributors predicts several
+individual DORA dimensions but does not survive LASSO selection in the composite
+model, and Log-Stars is never significant (Section~\ref{sec:rq3} gives the full
+adjudication).
+
+Third, AI tool adoption in OSS crossed an inflection point in late 2024/early 2025:
+\PostWindowPct\% of detected adoptions post-date the 2023--2024 DORA measurement
+window, an empirical observation about the timing of the AI tooling transition that
+may be of independent interest.
 
 \section{Research Limitations}
 

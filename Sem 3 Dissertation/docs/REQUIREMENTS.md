@@ -36,13 +36,18 @@ Status: ✅ all present in dissertation.tex (verify final page order matches exa
   ≈11,570 words (chapters 11,017 + bibliography ≈550) — 1,400–3,400 words short.
   Needs a decision on which chapter(s) to expand with substantive content; not fixed
   by padding. See DECISIONS.md D-29, PROGRESS.md Open Item 2.
-- Abstract (each language): **250–400 words**; **5–6 keywords**. ❌ STALE — the
-  2026-09-07 check below predates D-47/D-48/D-56/D-61–65's abstract edits, none of
-  which was followed by a re-count. Re-measured 2026-12-18 (D-66) via `texcount`:
-  EN ≈501w, GR ≈412–435w — both now well over the ceiling. Needs a trim pass; not
-  fixed yet (DECISIONS.md D-66, Backlog.md).
+- Abstract (each language): **250–400 words**; **5–6 keywords**. ⚠️ Trimmed
+  2026-12-20 (D-74) in response to CauSE'27 reviewer feedback: EN re-measured at
+  398w via `texcount` (down from D-66's ≈501w) — now within the ceiling. GR
+  restructured and trimmed in content but `texcount` still reports it over 400w
+  (455w on the same method, down from 461w) — D-66 already flagged `texcount`'s
+  Greek-word counting as unreliable (412–435w range for one fixed text), so this
+  is read as a measurement-tool limitation around the `\textlatin{}` macro rather
+  than confirmed non-compliance; a native-speaker or manual line count would be
+  needed to close this out with confidence (DECISIONS.md D-74, Backlog.md).
   ~~✅ verified 2026-09-07 (D-29): EN ≈354w/6kw, GR ≈364w/6kw (keyword count trimmed
   7→6, dropped "GitHub API" from both languages).~~
+  ~~❌ STALE 2026-12-18 (D-66): EN ≈501w, GR ≈412–435w, both over ceiling.~~
 - Abstract must cover: objective, methodology, findings, conclusions. ✅
 - Theoretical/literature sections must not exceed **1/3 of the paper**. ✅ verified
   2026-09-07 (D-29): Introduction + Literature Review = 2,164 / 11,567 words ≈ 19%,

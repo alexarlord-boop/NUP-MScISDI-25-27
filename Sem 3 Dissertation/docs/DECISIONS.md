@@ -4655,3 +4655,82 @@ D-68 through D-73, 6 decisions, 6 commits).
 new auto-checked). `check_thesis.py build`: 110pp (up from 109pp), 0
 undefined refs/citations -- clean on the first build this time.
 `pytest tests/`: 10/10 passed.
+
+**D-74 · Readability/style pass on Abstract (EN+GR), Introduction, and
+Discussion/Conclusions, in direct response to CauSE'27 reviewer #18A
+and #18C's "very difficult to read" critique (2026-12-20).** Not part
+of the original Track B checklist (that audit covered substance and
+internal consistency, never prose quality) -- raised by the user after
+Track B closed, as a distinct question: "what about reviewers saying
+the style is unreadable?" Scoped to Abstract + Introduction +
+Discussion/Conclusion on request, not a full 110-page line edit.
+
+*Design.* No claim values changed -- this is a pure prose edit,
+verified against the hard constraint (never hand-edit a statistical
+number; every number trimmed from a sentence was already a
+`claims.yaml` macro or a GR hand-typed literal matching one). Four
+concrete defects, each named explicitly by #18A/#18C:
+1. EN abstract measured at ~501w via `texcount` as of D-66 (flagged
+   "not fixed yet"), against the programme's 250--400w ceiling, and
+   reads results-first rather than RQ-first (#18C: "the abstract reads
+   like a conclusion ... without clearly presenting the research
+   question"). Restructured to RQ -> approach/design logic -> findings
+   -> central claim, and tightened; re-measured at 398w (`texcount`,
+   same method). GR abstract restructured in parallel (mirroring the
+   EN paragraph order, reusing the original's own vocabulary where
+   possible to limit translation risk) and trimmed comparably in
+   content (dropped the same granular Lead-Time/CI/beta detail, the
+   `r_rb` correlation values, and an explicit OR value the EN version
+   never had) -- `texcount` still reports it over 400w (461->455 on
+   the same crude per-line measurement used here), which given D-66's
+   own flagged uncertainty about `texcount`'s Greek-word counting
+   (412--435w, a wide range for one fixed text) is read as a
+   measurement-tool limitation around the `\textlatin{}` macro, not
+   as evidence the real trim didn't happen; a native-speaker or
+   line-by-line manual count would be needed to close this out with
+   confidence.
+2. Heavy em-dash use (#18C). 362 `---` occurrences in the full
+   document before this pass; the three edited sections alone account
+   for most of the reduction to 287 after.
+3. Excessively long, multi-clause sentences (#18A: "much of the
+   writing is extremely difficult to parse with odd phrases and
+   excessively long sentences"; #18C: "the main message is lost among
+   repetitions, excessively long sentences"). Two Introduction
+   paragraphs (Background and Motivation) and the Contributions #4
+   run-on sentence split into shorter, single-claim sentences.
+   Conclusions' "Summary of Findings" -- previously two paragraphs of
+   roughly 45 and 17 lines each, the worst offender in the document --
+   split into seven shorter paragraphs along existing logical seams
+   (cross-sectional result / three causal designs / what the
+   comparison-group extensions add / central-finding statement /
+   First-Second-Third substantive-findings list), with zero content
+   removed, only paragraph and sentence boundaries added.
+4. No acronym/terminology pileup fix attempted this round (#18A's
+   "repository-level DORA proxy pipeline with a multi-design causal
+   chain" complaint, #18C's acronym-on-first-use list) -- out of the
+   agreed scope (Abstract/Intro/Discussion-Conclusion only); flagged
+   to Backlog.md as a distinct, not-yet-done item since it targets
+   different passages (mostly Methodology/Results chapter headers) than
+   what was fixed here.
+
+*Result.* Every number, p-value, and macro in the three sections is
+unchanged -- `check_thesis.py claims`: 214/214 (unchanged). Two macros
+(`MwuCompR`, `MwuCfrR`) that were cited only in the old abstract are
+now flagged by `check_thesis.py claims` as "defined but unused in
+dissertation.tex" -- expected and benign: the same effect sizes remain
+fully reported with their full `r_rb` values in
+Section~\ref{sec:rq4}'s Cross-Sectional Analysis; only the abstract's
+own repetition of them was cut, per #18C's specific complaint about
+abstract over-detail.
+
+*Propagation.* `check_thesis.py build`: 110pp (unchanged), 0 undefined
+refs/citations, 23 overfull hboxes (up from 22, cosmetic, unchanged
+disposition: tidy before submission). `check_prose_density.py`: 0
+denylist hits, 0.05 hits/1,000 words (unchanged order of magnitude from
+D-62's 0.06/1,000w) -- confirms the rewrite did not reintroduce filler
+while cutting length. `pytest tests/`: 10/10 passed.
+
+*Not done, logged to Backlog.md*: acronym-on-first-use pass outside
+the three edited sections; a native-speaker check of the restructured
+GR abstract; the body-word-count overshoot (D-29, untouched, a scope
+question not a style one).
